@@ -6,6 +6,7 @@ libvsot_broadcast_a_SOURCES = src/bcastMain.c \
                         src/bcastLinein.c \
                         src/bcastSchedule.c \
                         src/bcastSip.c \
+                        src/bcastKey.c \
                         src/bcastWeb.c 
 						
 DEFS+=-D__LINUX_OS__

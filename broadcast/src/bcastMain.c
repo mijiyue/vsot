@@ -3,6 +3,7 @@
 #include "bcastSip.h"
 #include "bcastSchedule.h"
 #include "bcastLinein.h"
+#include "bcastKey.h"
 
 #include "imApi.h"
 #include "imCoreMain.h"
@@ -41,6 +42,7 @@ const char *bcastEventStrGet(bcastEventType_e event)
         case BCAST_EVENT_MEDIA:        return "MEDIA";
         case BCAST_EVENT_NOTIFY:       return "NOTIFY";
         case BCAST_EVENT_TIMEOUT:      return "TIMEOUT";
+        case BCAST_EVENT_KEY:          return "KEY";
         default:                       return "Unknown Event";
     }    
 }
@@ -53,6 +55,7 @@ const char *bcastSourceStrGet(bcastSourceType_e source)
         case BCAST_SOURCE_SHEDULE:      return "SHEDULE";
         case BCAST_SOURCE_COMMOND:      return "COMMOND";
         case BCAST_SOURCE_LINEIN:       return "LINEIN";
+        case BCAST_SOURCE_KEY:          return "KEY";
         default:                        return "Unknown Source";
     }    
 }
@@ -783,6 +786,29 @@ STATIC status_t bcastMediaLocalPlay()
     return OK;
 }
 
+bool_t bcastPlayRingStateGet(bcastSourceType_e source,int32_t listIndex)
+{
+    int32_t pos = 0;
+    bcastPlayInfo_t *playInfo = NULL;
+
+    while (!uListEol(bcastContextInfo->playList, pos))
+    {
+        playInfo = uListGet(bcastContextInfo->playList, pos);
+        if (!playInfo)
+        {
+            pos++;
+            continue;
+        }
+        if (playInfo->source == source && playInfo->listIndex == listIndex)
+        {
+            logDebug(bcastMainLogName, "%s: Playing item found (listIndex=%d)",__FUNCTION__, playInfo->listIndex);
+            return TRUE;
+        }
+        pos++;
+    }
+    return FALSE;
+}
+
 STATIC void bcastMediaStopSource(bcastSourceType_e source, int32_t listIndex)
 {
     int32_t pos = 0;
@@ -1340,7 +1366,7 @@ STATIC status_t bcastMediaLineinProcess(bool_t start, bcastSourceType_e ctrlSour
     
     logInfo(bcastMainLogName, "%s start=%d .\n", __FUNCTION__, start);
 
-    bcastMediaStopSource(BCAST_SOURCE_LINEIN, -1);   
+    bcastMediaStopSource(BCAST_SOURCE_LINEIN, -1);
     
     if (start)
     {
@@ -1433,6 +1459,125 @@ STATIC status_t bcastMediaLineinProcess(bool_t start, bcastSourceType_e ctrlSour
     return OK;
 }
 
+STATIC status_t bcastMediaKeyProcess(bool_t start, int32_t listIndex)
+{
+    bcastKeyConfig_t keyInfo, *tempKeyInfo;
+    bcastPatternConf_t patternInfo;
+    bcastPlayInfo_t *playInfo;
+    char fileArray[BCAST_RING_LIST_MAX][FILE_NAME_LEN_MAX];
+    int32_t fileNum;
+    char *file = NULL;
+    char fullPath[FILE_PATH_LEN_MAX];
+    int32_t i = 0;
+    
+    logInfo(bcastMainLogName, "%s start=%d listIndex=%d .\n", __FUNCTION__, start, listIndex);
+
+    if (start)
+    {
+        bcastMediaStopSource(BCAST_SOURCE_KEY, listIndex);
+        memset(&keyInfo, 0, sizeof(bcastKeyConfig_t));
+        tempKeyInfo = bcastConfKeyInfoGetByIndex(listIndex, &keyInfo);
+        if (!tempKeyInfo)
+        {
+            logWarn(bcastMainLogName, "%s keyInfo get fail .\n", __FUNCTION__);
+            return ERROR;
+        }
+        
+        if (!keyInfo.patternIndex)
+        {
+            logWarn(bcastMainLogName, "%s pattern index error .\n", __FUNCTION__);
+            return ERROR;
+        }
+
+        if (keyInfo.direction!=BCAST_DIR_LOCAL && !keyInfo.destIndex)
+        {
+            logWarn(bcastMainLogName, "%s dest index fail \n", __FUNCTION__);
+            return ERROR;
+        }
+
+        playInfo = uMalloc(sizeof(bcastPlayInfo_t));
+        if (!playInfo)
+        {
+            logWarn(bcastMainLogName, "%s playInfo malloc error .\n", __FUNCTION__);
+            return ERROR;
+        }
+
+        playInfo->source = BCAST_SOURCE_KEY;
+        playInfo->listIndex = listIndex;
+        playInfo->streamId = -1;
+        playInfo->fileList = uListInit(FALSE);
+        if (keyInfo.ringType && strlen(keyInfo.ringType) && strcmp(keyInfo.ringType, "0"))
+        {
+            uStrSafeCopy(playInfo->promptTone, FILE_NAME_LEN_MAX, keyInfo.ringType);
+        }
+
+        memset(&patternInfo, 0, sizeof(bcastPatternConf_t));
+        bcastConfPatternInfoGetByIndex(keyInfo.patternIndex, &patternInfo);
+        if (strlen(patternInfo.ringType) == 0)
+        {
+            bcastPlayInfoFree(playInfo);
+            logWarn(bcastMainLogName, "%s ring list empty .\n", __FUNCTION__);
+            return ERROR;
+        }
+        fileNum = uStrListGet(patternInfo.ringType, fileArray, BCAST_RING_LIST_MAX, FILE_NAME_LEN_MAX, ';');
+        i = 0;
+        while (i < fileNum)
+        {
+            memset(fullPath, 0, FILE_PATH_LEN_MAX);
+            pfmRingNameCheck(fileArray[i], fullPath);
+            if (strlen(fullPath))
+            {
+                file = uStrGetCopy(fileArray[i]);
+                uListAppend(playInfo->fileList, (addr_t)file);
+            }
+            else
+            {
+                logWarn(bcastMainLogName, "%s file [%s] not exist .\n", __FUNCTION__, fileArray[i]);
+            }
+            i++;
+        }
+        if (uListSize(playInfo->fileList) <= 0)
+        {
+            bcastPlayInfoFree(playInfo);
+            logWarn(bcastMainLogName, "%s fileList empty .\n", __FUNCTION__);
+            return ERROR;
+        }
+
+        playInfo->playMode = keyInfo.ringMode;
+        playInfo->timeValue = keyInfo.ringModeValue;
+        
+        if (keyInfo.direction == BCAST_DIR_LOCAL)
+        {
+            playInfo->playType = BCAST_PLAY_FILE_LOCAL;
+        }
+        else if (keyInfo.direction == BCAST_DIR_REMOTE)
+        {
+            playInfo->playType = BCAST_PLAY_FILE_REMOTE;
+        }
+        else
+        {
+            playInfo->playType = BCAST_PLAY_FILE_BOTH;
+        }
+
+        bcastConfDestInfoGetByIndex(keyInfo.destIndex, &playInfo->destInfo);
+
+        if (bcastMediaPlay(playInfo) == OK)
+        {
+            uListAppend(bcastContextInfo->playList, playInfo);
+        }
+        else
+        {
+            bcastPlayInfoFree(playInfo);
+            logWarn(bcastMainLogName, "%s play fail .\n", __FUNCTION__);
+        }
+    }
+    else
+    {
+        bcastMediaStopSource(BCAST_SOURCE_KEY, -1);
+    }
+
+    return OK;
+}
 
 
 
@@ -1455,6 +1600,10 @@ STATIC status_t bcastMediaEventProcess(bcastMediaEvent_t *eventInfo)
     else if (BCAST_SOURCE_LINEIN == eventInfo->source)
     {
         bcastMediaLineinProcess(eventInfo->start, eventInfo->ctrlSource, eventInfo->listIndex);
+    }
+    else if (BCAST_SOURCE_KEY == eventInfo->source)
+    {
+        bcastMediaKeyProcess(eventInfo->start, eventInfo->listIndex);
     }
     
     return OK;
@@ -1619,6 +1768,11 @@ STATIC status_t bcastActiveUriEventProcess(bcastActiveUriEvent_t *eventInfo)
     return OK;
 }
 
+STATIC status_t bcastKeyEventProcess(bcastKeyEvent_t *eventInfo)
+{
+    bcastKeyRecvProcess(eventInfo->keyType, eventInfo->status);
+    return OK;
+}
 
 STATIC void bcastTaskCenter()
 {
@@ -1678,6 +1832,15 @@ STATIC void bcastTaskCenter()
                 bcastPlayInfo_t *playInfo = (bcastPlayInfo_t *)(msg.param);
                 bcastTimeoutEventProcess(playInfo);
                 msg.param = NULL; /*超时传的参数并非malloc的 不需要释放*/
+                break;
+            }
+            case BCAST_EVENT_KEY:
+            {
+                bcastKeyEvent_t *keyEvent = (bcastKeyEvent_t *)(msg.param);
+                if (keyEvent)
+                {
+                    bcastKeyEventProcess(keyEvent);
+                }
                 break;
             }
             default:
@@ -1790,14 +1953,45 @@ STATIC status_t bcastCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInfo)
     return OK;
 }
 
+/**
+ * @brief 监听cfm按键,并将结果发给主处理任务
+ * @param keyType 按键值
+ * @param isDown 是按下或者抬起
+ * @return OK/ERROR
+ */
+STATIC int32_t bcastKeyEventNotifyCb(vCoreKey_e keyType, vCoreKeyStatus_e status)
+{
+    bcastMsgInfo_t msg;
+    bcastKeyEvent_t *keyEvent;
+    keyEvent = uMalloc(sizeof(bcastKeyEvent_t));
+    if (!keyEvent)
+    {
+        logWarn(bcastMainLogName, "%s malloc fail ", __FUNCTION__);
+        return ERROR;
+    }
+    
+    memset(&msg, 0, sizeof(bcastMsgInfo_t));
+    msg.event = BCAST_EVENT_KEY;
+    msg.param = keyEvent;
+    keyEvent->keyType = keyType;
+    keyEvent->status = status;
+    if (bcastMsgSend(&msg) == ERROR)
+    {
+        uFree(msg.param);
+        logWarn(bcastMainLogName, "%s msg send error ", __FUNCTION__);
+    }
+    return OK;
+}
+
 STATIC status_t bcastCallRegisterToCfm()
 {
+status_t ret = 0;
     cfmUiCbRegistry_t egsRegistry;
-
     memset(&egsRegistry, 0, sizeof(egsRegistry));
     strcpy(egsRegistry.moduleName, "bcast");
     egsRegistry.onDTMFReceived = bcastRemoteDtmfReceivedCb;
     egsRegistry.onCallInfoChanged = bcastCallInfoChangedCb;
+    egsRegistry.onKeyEventNotify = bcastKeyEventNotifyCb;
     return cfmUiCbRegister(&egsRegistry);
 }
 

@@ -27,9 +27,11 @@ STATIC configErrNo_e bcastConfigRepeatModeCheckCb(const char *value);
 STATIC void bcastTimePlanTableDestroyCb(addr_t dataTable);
 STATIC bcastTimePlanConf_t *timePlanTable[BCAST_TIMEPLAN_NUMS_MAX];
 STATIC bcastTimePlanPauseConfig_t *timePlanPauseTable[BCAST_TIMEPLAN_NUMS_MAX];
+STATIC bcastKeyConfig_t *bcastKeyTable[BCAST_KEY_NUMS_MAX];
 
 STATIC int32_t timePlanEntryNum = 0;
 STATIC int32_t timePlanPauseEntryNum = 0;
+STATIC int32_t bcastKeyEntryNum = 0;
 
 #define offsetof(TYPE, MEMBER) ((size_t) &((TYPE *)0)->MEMBER)
 
@@ -127,6 +129,20 @@ STATIC configItem_t gBcastTimePlanPauseTable[] =
     {CONFIG_BCAST_TIMEPLAN_PAUSE_NAME,      (addr_t)offsetof(bcastTimePlanPauseConfig_t, name),          CONFIG_ITEM_DATA_STRING,    TIMEPLAN_NAME_MAX_LEN,   1,        bcastConfigPlanNameCheckCb,        NULL,      1},
     {CONFIG_BCAST_TIMEPLAN_PAUSE_STARTTIME, (addr_t)offsetof(bcastTimePlanPauseConfig_t, startTime),     CONFIG_ITEM_DATA_STRING,    TIMEPLAN_TIEMSTR_LEN,    1,        bcastConfigTimeCheckCb,            NULL,      1},
     {CONFIG_BCAST_TIMEPLAN_PAUSE_ENDTIME,   (addr_t)offsetof(bcastTimePlanPauseConfig_t, stopTime),      CONFIG_ITEM_DATA_STRING,    TIMEPLAN_TIEMSTR_LEN,    1,        bcastConfigTimeCheckCb,            NULL,      1},
+};
+
+
+STATIC configItem_t gBcastKeyConfigTable[] =
+{
+    /*name                                     address                                     type                         length                        flag                         errorCb               dscp     groupId*/
+    {CONFIG_BCAST_KEY_SELECT,      (addr_t)offsetof(bcastKeyConfig_t, key),             CONFIG_ITEM_DATA_INT32,       KEY_NAME_LEN,          CONFIG_ITEM_ACCESS_NORMAL,            NULL,                 NULL,       0},
+    {CONFIG_BCAST_KEY_TRIGGERMODE, (addr_t)offsetof(bcastKeyConfig_t, triggerMode),     CONFIG_ITEM_DATA_INT32,           8,                 CONFIG_ITEM_ACCESS_NORMAL,            NULL,                 NULL,       0},
+    {CONFIG_BCAST_KEY_PLAYMODE,    (addr_t)offsetof(bcastKeyConfig_t, ringMode),        CONFIG_ITEM_DATA_INT32,           8,                 CONFIG_ITEM_ACCESS_NORMAL,    bcastConfigRepeatModeCheckCb, NULL,       0},
+    {CONFIG_BCAST_KEY_REMODEVALUE, (addr_t)offsetof(bcastKeyConfig_t, ringModeValue),   CONFIG_ITEM_DATA_INT32,           8,                 CONFIG_ITEM_ACCESS_NORMAL,            NULL,                 NULL,       0},
+    {CONFIG_BCAST_KEY_DIRECTION,   (addr_t)offsetof(bcastKeyConfig_t, direction),       CONFIG_ITEM_DATA_INT32,           8,                 CONFIG_ITEM_ACCESS_NORMAL,            NULL,                 NULL,       0},
+    {CONFIG_BCAST_KEY_DEST,        (addr_t)offsetof(bcastKeyConfig_t, destIndex),       CONFIG_ITEM_DATA_INT32,           8,                 CONFIG_ITEM_ACCESS_NORMAL,            NULL,                 NULL,       0},
+    {CONFIG_BCAST_KEY_PATTERN,     (addr_t)offsetof(bcastKeyConfig_t, patternIndex),    CONFIG_ITEM_DATA_INT32,           8,                 CONFIG_ITEM_ACCESS_NORMAL,            NULL,                 NULL,       0},
+    {CONFIG_BCAST_KEY_PROMPTTONE,  (addr_t)offsetof(bcastKeyConfig_t, ringType),        CONFIG_ITEM_DATA_STRING,       FILE_NAME_LEN_MAX,    CONFIG_ITEM_ACCESS_NORMAL,    bcastRingNameErrorCheckCB ,   NULL,       0},
 };
 
 STATIC configErrNo_e bcastRingNameErrorCheckCB(const char *value)
@@ -902,7 +918,7 @@ STATIC status_t bcastTimePlanPauseConfigGroupDeleteCb(int32_t dataTableIndex)
             timePlanPauseTable[i-1] = timePlanPauseTable[i];
             timePlanPauseTable[i] = NULL;
         }
- 
+
         timePlanPauseEntryNum--;
         return OK;
     }
@@ -1011,6 +1027,160 @@ STATIC addr_t bcastTimePlanPauseTableCopyCb(int32_t groupId, int32_t index)
 
     return (addr_t)dataTable;
 }
+
+STATIC status_t bcastCheckKeyInfo(int32_t index, bcastKeyConfig_t *keyInfo)
+{
+    int32_t i = 0;
+    char dateList[32][4];
+    int32_t dateNum = 0;
+    int32_t date = 0;
+
+    memset(dateList, 0, sizeof(dateList));
+    if (NULL == keyInfo)
+    {
+        return ERROR;
+    }
+
+    if (index>=bcastKeyEntryNum || index<0)
+    {
+        return ERROR;
+    }
+
+    if (bcastKeyEntryNum > BCAST_KEY_NUMS_MAX)
+    {
+        configErrNoSet(CONF_ETIMEPLAN_UP_TO_MAX);
+        return ERROR;  
+    }
+    for(i=0; i<bcastKeyEntryNum; i++)
+    {
+        if (i!=index && bcastKeyTable[i])
+        {
+            if(-1 != bcastKeyTable[i]->key)
+            {
+                if(bcastKeyTable[i]->key == keyInfo->key)
+                {
+                    configErrNoSet(CONF_EVAL_INVALID);
+                    return ERROR;
+                }
+            }
+        }
+    }
+
+    return OK;
+}
+
+STATIC void bcastKeyTableDestroyCb(addr_t dataTable)
+{
+    bcastKeyConfig_t *tmp = NULL;
+
+    tmp = (bcastKeyConfig_t *)dataTable;
+    if (NULL != tmp)
+    {
+        uFree(tmp->ringType);
+        uFree(tmp);
+    }
+}
+
+STATIC status_t bcastKeyConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
+{
+    bcastKeyConfig_t *group = (bcastKeyConfig_t *)groupCacheAddr;
+    status_t ret = OK;
+
+    if (dataTableIndex>=bcastKeyEntryNum || dataTableIndex<0)
+    {
+        return ERROR;
+    }
+    ret = bcastCheckKeyInfo(dataTableIndex, group);
+    return ret;
+}
+
+STATIC status_t bcastKeyConfigGroupPostModifyCb(int32_t dataTableIndex)
+{
+    return OK;
+}
+
+STATIC int32_t bcastKeyConfigGroupAddCb()
+{
+    if ((bcastKeyEntryNum>=0) && (bcastKeyEntryNum<=BCAST_KEY_NUMS_MAX-1))
+    {
+        bcastKeyEntryNum++;
+        return bcastKeyEntryNum;
+    }
+    return -1;
+}
+
+STATIC status_t bcastKeyConfigGroupDeleteCb(int32_t dataTableIndex)
+{
+    int32_t i = 0;
+
+    dataTableIndex -= 1;
+    if ((dataTableIndex>=0) && (dataTableIndex<bcastKeyEntryNum))
+    {
+        if (NULL != bcastKeyTable[dataTableIndex])
+        {
+            bcastKeyTableDestroyCb(bcastKeyTable[dataTableIndex]);
+            bcastKeyTable[dataTableIndex] = NULL;
+        }
+
+        for (i=dataTableIndex+1; i<bcastKeyEntryNum; i++)
+        {
+            bcastKeyTable[i-1] = bcastKeyTable[i];
+            bcastKeyTable[i] = NULL;
+        }
+ 
+        bcastKeyEntryNum--;
+        return OK;
+    }
+    
+    return ERROR;
+}
+
+int32_t bcastKeyConfigTotalNumberGet()
+{
+    return bcastKeyEntryNum;
+}
+
+STATIC void bcastKeyConfigInitByDefault(int32_t groupId)
+{
+    memset(bcastKeyTable, 0, sizeof(bcastKeyConfig_t *) * BCAST_KEY_NUMS_MAX);
+}
+
+STATIC addr_t bcastKeyTableCopyCb(int32_t groupId, int32_t index)
+{
+    bcastKeyConfig_t *dataTable;
+
+    dataTable = (bcastKeyConfig_t *)uMalloc(sizeof(bcastKeyConfig_t));
+    if (NULL == dataTable)
+    {
+        return NULL;
+    }
+    if (index>=0 && index<bcastKeyEntryNum && NULL!=bcastKeyTable[index])
+    {
+        dataTable->key = bcastKeyTable[index]->key;
+        dataTable->triggerMode = bcastKeyTable[index]->triggerMode;
+        dataTable->ringMode = bcastKeyTable[index]->ringMode;
+        dataTable->ringModeValue = bcastKeyTable[index]->ringModeValue;
+        dataTable->direction = bcastKeyTable[index]->direction;
+        dataTable->destIndex = bcastKeyTable[index]->destIndex;
+        dataTable->patternIndex = bcastKeyTable[index]->patternIndex;
+        dataTable->ringType = uStrGetCopy(bcastKeyTable[index]->ringType);
+    }
+
+    return (addr_t)dataTable;
+}
+
+STATIC configGroup_t bcastKeyConfigGroupTable[] = 
+{
+    {0, FALSE,
+    (configGroupModifyCb)bcastKeyConfigGroupModifyCb, 
+    NULL,
+    (configGroupPostModifyCb)bcastKeyConfigGroupPostModifyCb,
+    (configGroupAddCb)bcastKeyConfigGroupAddCb,
+    (configGroupDeleteCb)bcastKeyConfigGroupDeleteCb,
+    NULL,
+    (configGroupTotalNumberGetCb)bcastKeyConfigTotalNumberGet,
+    },
+};
 
 status_t bcastConfigInit()
 {
@@ -1206,6 +1376,36 @@ status_t bcastConfigInit()
         logWarn(bcastConfigLogName, "bcast time plan pause config register error!\n");
         return ERROR;
     }
+
+    memset(&bcastRegistry, 0, sizeof(moduleConfigRegistry_t));
+    memset(&moduleAlias, 0, sizeof(moduleAliasInfo_t));
+    snprintf(moduleAlias.moduleName, sizeof(moduleAlias.moduleName), "%s", CONFIG_BCAST_KEY_LIST);
+    snprintf(moduleAlias.aliasName, sizeof(moduleAlias.aliasName), "%s", CONFIG_BCAST_KEY_ALIAS);
+    addModuleAlias(&moduleAlias);
+
+    uStrSafeCopy(bcastRegistry.moduleName, sizeof(bcastRegistry.moduleName), CONFIG_BCAST_MODULE);
+    uStrSafeCopy(bcastRegistry.subModuleName, sizeof(bcastRegistry.subModuleName), CONFIG_BCAST_KEY_LIST);
+    uStrSafeCopy(bcastRegistry.prefix, sizeof(bcastRegistry.prefix), CONFIG_BCAST_KEY_PREFIX);
+
+    bcastRegistry.itemTable = gBcastKeyConfigTable;
+    bcastRegistry.itemTotal = sizeof(gBcastKeyConfigTable)/sizeof(configItem_t);
+    bcastRegistry.dataTable = (addr_t)bcastKeyTable;
+    bcastRegistry.dataTableTotal = &bcastKeyEntryNum;
+    bcastRegistry.dataTableSize = sizeof(bcastKeyConfig_t);
+    bcastRegistry.groupTable = &bcastKeyConfigGroupTable[0];
+    bcastRegistry.groupTotal = sizeof(bcastKeyConfigGroupTable[0])/sizeof(configGroup_t);
+    bcastRegistry.initByDefault = bcastKeyConfigInitByDefault;
+    bcastRegistry.initState = MODULE_CONFIG_INIT_NONE;
+    bcastRegistry.dataTableCopyCb = bcastKeyTableCopyCb;
+    bcastRegistry.dataTableDestoryCb = bcastKeyTableDestroyCb;
+    bcastRegistry.isDyncList = TRUE;
+    bcastRegistry.dataTableMax = BCAST_KEY_NUMS_MAX;
+
+    if (OK != moduleConfigRegister(&bcastRegistry))
+    {
+        logWarn(bcastConfigLogName, "bcast key config register error!\n");
+        return ERROR;
+    }
     return OK;
 }
 
@@ -1215,6 +1415,7 @@ status_t bcastConfigUnInit()
     moduleConfigUnregister(CONFIG_BCAST_MODULE, CONFIG_BCAST_RULE_LIST);
     moduleConfigUnregister(CONFIG_BCAST_MODULE, CONFIG_BCAST_SIP_LIST);
     moduleConfigUnregister(CONFIG_BCAST_MODULE, CONFIG_BCAST_TIMEPLAN_LIST);
+    moduleConfigUnregister(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST);
     return OK;
 }
 
@@ -1371,4 +1572,19 @@ char *bcastConfLineinPlaytypeGet(char *name, int32_t nameSize)
     }
     return gBcastConfig.lineinPlayType;
 }
+
+bcastKeyConfig_t *bcastConfKeyInfoGetByIndex(int32_t index, bcastKeyConfig_t *keyInfo)
+{
+    if (index<=0 || index>bcastKeyEntryNum)
+    {
+        return NULL;
+    }
+
+    if (keyInfo)
+    {
+        memcpy(keyInfo, bcastKeyTable[index-1], sizeof(bcastKeyConfig_t));
+    }
+    return bcastKeyTable[index-1];
+}
+
 

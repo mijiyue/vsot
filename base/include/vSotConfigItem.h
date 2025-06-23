@@ -599,6 +599,18 @@ extern "C" {
 #define CONFIG_BCAST_COMMAND_REPEATMODE   "Repeat Mode :"
 #define CONFIG_BCAST_COMMAND_REMODEVALUE  "Repeat Mode Value :"
 
+#define CONFIG_BCAST_KEY_LIST          "--BCAST KEY LIST--:"
+#define CONFIG_BCAST_KEY_ALIAS         "bcastKey"
+#define CONFIG_BCAST_KEY_PREFIX        "bKey"
+#define CONFIG_BCAST_KEY_SELECT        "Key  :"
+#define CONFIG_BCAST_KEY_TRIGGERMODE   "Trigger Mode  :"
+#define CONFIG_BCAST_KEY_PLAYMODE      "Play Mode     :"
+#define CONFIG_BCAST_KEY_REMODEVALUE   "Repeat Mode Value:"
+#define CONFIG_BCAST_KEY_DIRECTION     "Direction  :"
+#define CONFIG_BCAST_KEY_DEST          "Dest  :"
+#define CONFIG_BCAST_KEY_PATTERN       "Pattern  :"
+#define CONFIG_BCAST_KEY_PROMPTTONE    "Prompt Tone  :"
+
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */
