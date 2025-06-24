@@ -247,6 +247,8 @@ status_t imDeviceTamperStatusNotify(imTamperStatus_e state);
 #define IM_DEVICE_OUTPUT_STATE  "IM_DEVICE_OUTPUT_STATE"
 #define IM_DEVICE_TAMPER_STATE  "IM_DEVICE_TAMPER_STATE"
 #define IM_DEVICE_KEYWORD_STATE "IM_DEVICE_KEYWORD_STATE"
+#define IM_EVENT_DURESS_EVENT   "IM_EVENT_DURESS_EVENT"
+
 
 /**
  * @brief 输入口状态变化上报给应用层的数据定义

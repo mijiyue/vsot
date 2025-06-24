@@ -363,6 +363,14 @@ extern "C" {
 #define CONFIG_VSOT_KEYWORD_TRIGGER_TYPE    "Type               :"
 #define CONFIG_VSOT_KEYWORD_TRIGGER_ACTION  "Action             :"
 
+/*security duress alarm*/
+#define CONFIG_VSOT_DURESS_ALIAS             "vduress"
+#define CONFIG_VSOT_DURESS_LIST              "--Duress Config--   :"
+#define CONFIG_VSOT_DURESS_PREFIX            "Duress"
+#define CONFIG_VSOT_DURESS_ALARM_PWD         "Duress Alarm pwd    :"
+#define CONFIG_VSOT_DURESS_ALARM_MESSAGE     "Duress Alarm Message:"
+#define CONFIG_VSOT_DURESS_ALARM_DSSKEY      "Duress Alarm Dsskey :"
+
 /*imCti globle*/
 #define CONFIG_VSOT_IMCTI_LIST            "--CTI IM CONFIG--  :"
 #define CONFIG_VSOT_IMCTI_ALIAS           "vimCti"

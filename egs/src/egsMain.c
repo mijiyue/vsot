@@ -40,6 +40,8 @@
 #include "configItemDefine.h"
 #include "mqttApi.h"
 #include "ctiApi.h"
+#include "duressAlarmApi.h"
+
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -3651,7 +3653,10 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
     }
 
     logDebug(egsMainLogName, "%s pwd=[%s] result is [ %d ]\n", __FUNCTION__, pwdInfo->pwd, pwdInfo->result);    
-
+    if (duressAlarmConfigCheckPwd(pwdInfo->pwd))
+    {
+        uEventRaise(IM_EVENT_DURESS_EVENT, NULL, 0);
+    }
     if (gEgsContext.status != EGS_STATUS_CHECK_PWD && egsStatusIsMultiCheck(gEgsContext.status))
     {
         return OK;

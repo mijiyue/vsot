@@ -9,6 +9,7 @@
 #include "webOutput.h"
 #include "webTamper.h"
 #include "webNoise.h"
+#include "webDuressAlarm.h"
 #include "webSecurity.h"
 #include "webActionUrl.h"
 #include "webFdms.h"
@@ -878,6 +879,17 @@ status_t webModuleInit()
     DB_CreateEntry("NoiseRing_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webNoiseRingSelectRead, NULL, NULL, 0);    
     DB_CreateEntry("VSOT_NoiseRing_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webNoiseRingNameGet, NULL, NULL, 0);
     DB_CreateEntry("NoiseRingIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webNoiseRingTabIndexPlusRead, NULL, NULL, 0);
+
+    /*security duress alarm*/
+    DB_CreateEntry("DuressAlarmPwd_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webDuressAlarmPwdRead, webDuressAlarmPwdWrite, NULL, 0);
+    DB_CreateEntry("DuressAlarmSms_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webDuressAlarmSendSmsRead, webDuressAlarmSendSmsWrite, NULL, 0);
+
+    DB_CreateEntry("VSOT_DuressAlarmDssKey_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webDuressAlarmDsskeyWrite, NULL, 0);
+    DB_CreateEntry("DuressAlarmDsskeyInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webDuressAlarmDsskeyTabInit, NULL, NULL, 0);
+    DB_CreateEntry("DuressAlarmDsskeyNum_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webDuressAlarmDssKeyNumberRead, NULL, NULL, 0);
+    DB_CreateEntry("DuressAlarmDsskey_Select_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webDuressAlarmDsskeySelectRead, NULL, NULL, 0);    
+    DB_CreateEntry("VSOT_DuressAlarmDssKey_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webDuressAlarmDsskeyNameGet, NULL, NULL, 0);
+    DB_CreateEntry("DuressAlarmDsskeyIndexPlusPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webDuressAlarmDsskeyTabIndexPlusRead, NULL, NULL, 0);
 
 
     /*input logs*/
