@@ -628,9 +628,26 @@ STATIC status_t imCmdUpgradeFileNameGet(char *cmd, int32_t len)
         
         closedir(dir);
     }
-    
+
+    dir = opendir("/mnt/sdcard");
+    if (dir)
+    {
+        while((ptr = readdir(dir)) != NULL)
+        {
+            if (0==strncmp(voipStr, ptr->d_name, strlen(voipStr)))
+            {
+                length = strlen(ptr->d_name);
+                if (*(ptr->d_name + length-1) == 'z' && *(ptr->d_name + length-2) == '.')
+                {
+                    snprintf(cmd, len, "/mnt/sdcard/%s", ptr->d_name);
+                    break;
+                }
+            }
+        }
+        closedir(dir);
+    }
+
     return OK;
-    
 }
 
 STATIC status_t imCmdUpdateRequest()
