@@ -359,30 +359,32 @@ status_t imSecurityKeywordStateChangedProcess(imKeywordAlertType_e keywordAlertT
             memset(&action, 0, sizeof(vSotKeywordTriggerAction_t));
             triggerActionConfig = keywordConfigTriggerActionGet(i);
             imSecurityKeywordKeywordTriggerActionParse(triggerActionConfig, &action);
+
+            configItemValueGetWithLen(CONFIG_PFM_MODULE, CONFIG_PFM_DISPLAYINPUT, CONFIG_PFM_DEFAULTLLANGUAGE, language, sizeof(language));
+            if(gKeywordInfo.keywordStatus == IM_KEYWORD_STATE_START && NULL != strstr(language, "cn") && 0 == gKeywordInfo.intervalTimerId)
+            {
+                imSecurityKeywordAlarmTriggerProcess(&action);
+                imSecurityOutputTriggerByKeywordProcess();
+
+                memset(&logsInfo, 0, sizeof(keywordLogInfo_t));
+                snprintf(logsInfo.triggerType, sizeof(logsInfo.triggerType), "%s", imSecurityEnumToTriggerKeyword(keywordAlertType));
+                triggerAction = imSecurityConfigToTriggerAction(triggerActionConfig);
+                if (triggerAction)
+                {
+                    snprintf(logsInfo.triggerAction, sizeof(logsInfo.triggerAction), "%s", triggerAction);
+                    free(triggerAction);
+                    triggerAction = NULL;
+                }
+                logsInfo.issuingTime = time(NULL);
+                keywordLogsInfoAdd(&logsInfo);
+            }
+            else
+            {
+                logWarn(gKeywordLogName, "%s: keyword recognition stop", __FUNCTION__);
+            }
+
             break;
         }
-    }
-    configItemValueGetWithLen(CONFIG_PFM_MODULE, CONFIG_PFM_DISPLAYINPUT, CONFIG_PFM_DEFAULTLLANGUAGE, language, sizeof(language));
-    if(gKeywordInfo.keywordStatus == IM_KEYWORD_STATE_START && NULL != strstr(language, "cn") && 0 == gKeywordInfo.intervalTimerId)
-    {
-        imSecurityKeywordAlarmTriggerProcess(&action);
-        imSecurityOutputTriggerByKeywordProcess();
-
-        memset(&logsInfo, 0, sizeof(keywordLogInfo_t));
-        snprintf(logsInfo.triggerType, sizeof(logsInfo.triggerType), "%s", imSecurityEnumToTriggerKeyword(keywordAlertType));
-        triggerAction = imSecurityConfigToTriggerAction(triggerActionConfig);
-        if (triggerAction)
-        {
-            snprintf(logsInfo.triggerAction, sizeof(logsInfo.triggerAction), "%s", triggerAction);
-            free(triggerAction);
-            triggerAction = NULL;
-        }
-        logsInfo.issuingTime = time(NULL);
-        keywordLogsInfoAdd(&logsInfo);
-    }
-    else
-    {
-        logWarn(gKeywordLogName, "%s: keyword recognition stop", __FUNCTION__);
     }
 
     if (action.dsskeyName)
