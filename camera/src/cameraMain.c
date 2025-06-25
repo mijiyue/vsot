@@ -792,7 +792,6 @@ STATIC int32_t cameraCaptureTriggerByVmdProcessCb(char * eventName, void * handl
 STATIC int32_t cameraCaptureTriggerByKeywordProcessCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
 {
     cameraMsg_t msg;
-    int32_t on;
 
     if(NULL == eventParam)
     {
@@ -806,14 +805,10 @@ STATIC int32_t cameraCaptureTriggerByKeywordProcessCb(char *eventName, void *han
         return 0;
     }
 
-    on = *eventParam;
-    if (on)
-    {
-        memset(&msg, 0, sizeof(cameraMsg_t));
-        msg.event = CAMERA_CAPTURE_EVENT_KEYWORD;
+    memset(&msg, 0, sizeof(cameraMsg_t));
+    msg.event = CAMERA_CAPTURE_EVENT_KEYWORD;
 
-        cameraMsgSend(&msg);
-    }
+    cameraMsgSend(&msg);
 
     return 0;
 }
