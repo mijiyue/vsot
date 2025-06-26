@@ -3879,7 +3879,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
     return OK;
 }
 
-int egsGzipDecompress(const char *src, int srcLen, const char *dst, int dstLen)
+int egsGzipDecompress(char *src, int srcLen, char *dst, int dstLen)
 {
     z_stream strm;
     strm.zalloc=NULL;
@@ -4054,13 +4054,22 @@ char *egsQrcodeDecrypt(char *qrString)
     int len = -1;
     int ret = -1;
     char *strBase64Decrypt = NULL;
-    char compressed[128] = {0};
+    char *compressed = NULL;
     char *unCompressed = NULL;
     char *strKey = "4CADB82095639211A1403639D91E9150";
     char *strAESDecrypt  = NULL;
     char hexKey[64] = {0};
 
     egsHexStringToByteArray(strKey, strlen(strKey), hexKey);
+
+    compressed = (char *)uMalloc(strlen(qrString) + 1);
+    if (!compressed)
+    {
+        vSotDebug(egsMainLogName, "malloc error for compressed.");
+        return NULL;
+    }
+    memset(compressed, 0, strlen(qrString) + 1);
+
 
     sscanf(qrString,"%*[^/]//%[^ ]",compressed);
 
@@ -4089,6 +4098,8 @@ char *egsQrcodeDecrypt(char *qrString)
     }
     else
     {
+        uFree(compressed);
+        compressed = NULL;
         return NULL;
     }
 
@@ -4105,6 +4116,8 @@ char *egsQrcodeDecrypt(char *qrString)
             {
                 uFree(unCompressed);
                 unCompressed = NULL;
+                uFree(compressed);
+                compressed = NULL;
                 return strAESDecrypt;
             }
         }
@@ -4117,9 +4130,11 @@ char *egsQrcodeDecrypt(char *qrString)
     {
         vSotDebug(egsMainLogName, "malloc error.");
     }
-    
+    uFree(compressed);
+    compressed = NULL;
     return NULL;
 }
+
 
 STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
 {
@@ -4256,7 +4271,45 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
             {
                 if (actualTime > currentTime)
                 {
-                    openInfo.result = RELAY_OPEN_SUCCESS;
+                    if (qrCodeInfo.status == EGS_TABLE_PERIOD)
+                    {
+                        if (TRUE == egsTimeProfileCheck(qrCodeInfo.profile))
+                        {
+                            openInfo.result = RELAY_OPEN_SUCCESS;
+                            if (qrCodeInfo.times > 0)
+                            {
+                                qrCodeInfo.times--;
+                                if (qrCodeInfo.times == 0)
+                                {
+                                    qrCodeInfo.status = EGS_TABLE_DISABLE;
+                                }
+                            }
+                            egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
+                        }
+                        else
+                        {
+                            openInfo.result = RELAY_OPEN_FAILED;
+                            openInfo.reason = RELAY_REASON_TIME_FAIL;
+                        }  
+                    }
+                    else if (qrCodeInfo.status == EGS_TABLE_ENABLE)
+                    {
+                        openInfo.result = RELAY_OPEN_SUCCESS;
+                        if (qrCodeInfo.times > 0)
+                        {
+                            qrCodeInfo.times--;
+                            if (qrCodeInfo.times == 0)
+                            {
+                                qrCodeInfo.status = EGS_TABLE_DISABLE;
+                            }
+                            egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
+                        }
+                    }
+                    else
+                    {
+                        openInfo.result = RELAY_OPEN_FAILED;
+                        openInfo.reason = RELAY_REASON_DISABLE;
+                    }
                 }
                 else
                 {
