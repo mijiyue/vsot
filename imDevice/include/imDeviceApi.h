@@ -77,14 +77,15 @@ typedef enum
 
 typedef enum
 {
-    IM_KEYWORD_ALERT_NONE = 0,
+    IM_KEYWORD_ALERT_NONE = -1,
     IM_KEYWORD_ALERT_REPORT,       // 报警
     IM_KEYWORD_ALERT_HELP,         // 救命
     IM_KEYWORD_ALERT_FIRE,         // 着火
     IM_KEYWORD_ALERT_DONT_HIT_ME,  // 别打我
     IM_KEYWORD_ALERT_FIGHT,        // 打架
     IM_KEYWORD_ALERT_ATTACK,       // 打人
-    IM_KEYWORD_ALERT_ROBBERY       // 抢劫
+    IM_KEYWORD_ALERT_ROBBERY,      // 抢劫
+    IM_KEYWORD_ALERT_MAX
 }imKeywordAlertType_e;
 
 /**
@@ -130,7 +131,7 @@ typedef status_t (*imDeviceKeywordEnable)(int32_t enable);
 /*
  * @brief 关键字识别参数设置回调函数
  */
-typedef status_t (*imDeviceKeywordParamSet)(int32_t timesThreshold, int32_t countsThreshold, float scoresThreshold);
+typedef status_t (*imDeviceKeywordParamSet)(int32_t keywordLevel);
 
 /**
  * @brief vSot设备管理模块支持的device类型
@@ -348,12 +349,10 @@ status_t imSecurityKeywordEnableSet(bool_t enable);
 
 /**
  * @brief 通知产品设置关键字识别参数
- * @param timesThreshold   要设置的时间阈值
- * @param countsThreshold  要设置的次数阈值
- * @param scoresThreshold  要设置的评分阈值
+ * @param keywordLevel   关键字识别准确度等级
  * @return OK/ERROR
  */
-status_t imSecurityKeywordParamSet(int timesThreshold, int countsThreshold, float scoresThreshold);
+status_t imSecurityKeywordParamSet(int32_t keywordLevel);
 
 /**
  * @brief 产品对关键字识别成功的通知接口

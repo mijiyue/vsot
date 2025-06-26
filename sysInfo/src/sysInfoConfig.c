@@ -73,6 +73,7 @@ typedef struct
     int32_t supportLcd;
     int32_t supportBlueTooth;
     int32_t supportAiDetectlogsNums;
+    int32_t supportKeywordLogsNums;
 }productConfig_t;
 
 STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
@@ -137,6 +138,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_BLUETOOTH,        (addr_t)&gSysInfoConfig.supportBlueTooth,       CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,          NULL,         0},
 {CONFIG_VSOT_SYSINFO_AI_DETECT_LOGS_NUMS, (addr_t)&gSysInfoConfig.supportAiDetectlogsNums,        CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_KEYWORD_SUPPORT,  (addr_t)&gSysInfoConfig.supportKeyword,         CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,          NULL,         0},
+{CONFIG_VSOT_SYSINFO_KEYWORD_LOGS_NUMS,(addr_t)&gSysInfoConfig.supportKeywordLogsNums, CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,          NULL,         0},
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))
@@ -181,6 +183,7 @@ STATIC void sysInfoConfigInitByDefault(int32_t groupId)
     gSysInfoConfig.supportBlueTooth = 0;
     gSysInfoConfig.supportAiDetectlogsNums = 10000;
     gSysInfoConfig.supportKeyword = 0;
+    gSysInfoConfig.supportKeywordLogsNums = 10000;
 
     gSysInfoConfig.hardVersion = uStrGetCopy("V1.0");
 }

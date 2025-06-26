@@ -47,11 +47,11 @@ status_t imSecurityKeywordEnableSet(bool_t enable)
 }
 
 /* 通知产品设置关键字识别参数 */
-status_t imSecurityKeywordParamSet(int32_t timesThreshold, int32_t countsThreshold, float scoresThreshold)
+status_t imSecurityKeywordParamSet(int32_t keywordLevel)
 {
     if (gKeywordParamSetCb)
     {
-        return gKeywordParamSetCb(timesThreshold, countsThreshold, scoresThreshold);
+        return gKeywordParamSetCb(keywordLevel);
     }
 
     return ERROR;

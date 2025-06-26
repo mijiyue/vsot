@@ -40,6 +40,8 @@
 #include "cfmApi.h"
 #include "imApi.h"
 #include "imCallApi.h"
+#include "keywordConfig.h"
+#include "keywordLogsDbApi.h"
 
 static void webEgsFacePictureDataAddToJson(cJSON *array, char *picturePath, char *picture);
 
@@ -919,6 +921,86 @@ STATIC void webSearchPersonInfoJsonDataCreat(cJSON *responseData,char * searchTy
 
     egsSearchResultFree(searchResult);
 }
+
+STATIC void webKeywordListJsonDataCreate(cJSON *responseData)
+{
+    int32_t keywordListNum = 0;
+    int32_t keywordListIndex = 0;
+    cJSON *dataItem = NULL;
+    cJSON *keywordListDataItem = NULL;
+    vSotKeywordTriggerListConfig_t *keywordListInfo = NULL;
+
+    if (NULL == responseData)
+    {
+        return;
+    }
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+
+    keywordListNum = keywordTriggerListTotalNumberGet();
+    uParaAddInt(&responseData, "total", keywordListNum);
+
+    for (keywordListIndex = 0; keywordListIndex < keywordListNum; keywordListIndex++)
+    {
+        keywordListDataItem = cJSON_CreateObject();
+
+        keywordListInfo = keywordConfigInfoGetByIndex(keywordListIndex);
+        if (NULL == keywordListInfo)
+        {
+            cJSON_Delete(keywordListDataItem);
+            return ;
+        }
+
+        cJSON_AddNumberToObject(keywordListDataItem, "id", keywordListIndex + 1);
+        cJSON_AddStringToObject(keywordListDataItem, "triggerType", keywordListInfo->triggerTypes);
+        cJSON_AddStringToObject(keywordListDataItem, "triggerAction", keywordListInfo->triggerActions);
+
+        cJSON_AddItemToArray(dataItem, keywordListDataItem);
+    }
+}
+
+STATIC void webKeywordLogsJsonDataCreate(cJSON *responseData, int32_t page, int32_t pagecount)
+{
+    sDbResult_t *searchResult = NULL;
+    cJSON *keywordLogsDataItem = NULL;
+    cJSON *dataItem = NULL;
+    int32_t i = 0;
+
+    if (NULL == responseData)
+    {
+        return;
+    }
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+
+    searchResult = keywordLogsInfoSearch(pagecount, (page-1)*pagecount);
+    if (NULL==searchResult)
+    {
+        return;
+    }
+
+    if (KEYWORD_LOGS_COLUMN_NUM != searchResult->column)
+    {
+        keywordLogsSearchResultFree(searchResult);
+        return;
+    }
+
+    uParaAddInt(&responseData, "total", keywordLogsDbListTotalGet());
+    for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+    {
+        keywordLogsDataItem = cJSON_CreateObject();
+
+        cJSON_AddStringToObject(keywordLogsDataItem, "id", searchResult->result[i]);
+        cJSON_AddStringToObject(keywordLogsDataItem, "triggerType", searchResult->result[i+1]);
+        cJSON_AddStringToObject(keywordLogsDataItem, "triggerAction", searchResult->result[i+2]);
+        cJSON_AddStringToObject(keywordLogsDataItem, "issuingTime", searchResult->result[i+3]);
+
+        cJSON_AddItemToArray(dataItem, keywordLogsDataItem);
+    }
+
+    keywordLogsSearchResultFree(searchResult);
+}
+
 STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, char *query)
 {
     ulist_t *queryList = NULL;
@@ -1078,6 +1160,14 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
     {
         webEgsDoorLogsJsonDataCreat(responseData, RELAY_AI_DETECT_TABLE, pageInt, countInt);
     }
+    else if (0 == strcmp(listType, "keywordList"))
+    {
+        webKeywordListJsonDataCreate(responseData);
+    }
+    else if (0 == strcmp(listType, "keywordLogs"))
+    {
+        webKeywordLogsJsonDataCreate(responseData, pageInt, countInt);
+    }
     else
     {
         cJSON_Delete(responseData);
@@ -1155,7 +1245,6 @@ webButtonType_e webGetButtonTypeByResource(char *resource)
     }
 
     buttonStr = resource + len;
-    printf("buttonStr:%s\n",buttonStr);
     if (NULL == buttonStr)
     {
         return WEB_BUTTON_TYPE_INVALID;
@@ -1703,6 +1792,38 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
 
 }
 
+status_t webAddKeywordListByJson(cJSON *array)
+{
+    char itemName[40];
+    int32_t keywordIndex = 0;
+    char triggerType[16] = {0};
+    char triggerAction[64] = {0};
+
+    if (cJSON_Array == array->type)
+    {
+        return webAddKeywordListByJson(cJSON_GetArrayItem(array, 0));
+    }
+
+    keywordIndex = configGroupAdd(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_KEYWORD_TRIGGER_LIST);
+    if (keywordIndex == ERROR)
+    {
+        return ERROR;
+    }
+
+    getItemValueFromObject("triggerType", triggerType, sizeof(triggerType), array);
+    memset(itemName, 0, sizeof(itemName));
+    sprintf(itemName, "%s%d %s", CONFIG_VSOT_KEYWORD_TRIGGER_PREFIX, keywordIndex, CONFIG_VSOT_KEYWORD_TRIGGER_TYPE);
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_KEYWORD_TRIGGER_LIST, itemName, triggerType);
+
+    getItemValueFromObject("triggerAction", triggerAction, sizeof(triggerAction), array);
+    memset(itemName, 0, sizeof(itemName));
+    sprintf(itemName, "%s%d %s", CONFIG_VSOT_KEYWORD_TRIGGER_PREFIX, keywordIndex, CONFIG_VSOT_KEYWORD_TRIGGER_ACTION);
+    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_KEYWORD_TRIGGER_LIST, itemName, triggerAction);
+
+    configApplySave();
+    return OK;
+}
+
 STATIC void webAddProcessFromJson(int32_t sock, char *data)
 {
     cJSON * root = NULL;
@@ -1747,6 +1868,10 @@ STATIC void webAddProcessFromJson(int32_t sock, char *data)
         else if (0 == strcmp(item->valuestring, "egsProfile"))
         {
             status = webAddEgsProfileByJson(cJSON_GetArrayItem(root, 1), FALSE);
+        }
+        else if (0 == strcmp(item->valuestring, "keywordList"))
+        {
+            status = webAddKeywordListByJson(cJSON_GetArrayItem(root, 1));
         }
         else
         {
@@ -1868,6 +1993,47 @@ status_t webDeleteSelectItem(cJSON *array, FUNCPTR deleteSelectItemCb)
     return OK;    
 }
 
+status_t webConfigGroupDeleteSelectItem(cJSON *array, FUNCPTR deleteSelectItemCb)
+{
+    int32_t i = 0;
+    char itemStr[400] = {0};
+    char *tmp = NULL;
+    char *pColon = NULL;
+    int32_t count = 0;
+    char *tokens[64] = {0};
+
+    if (NULL==array)
+    {
+        return -1408;
+    }
+
+    if (cJSON_Array == array->type)
+    {
+        return webConfigGroupDeleteSelectItem(cJSON_GetArrayItem(array, 0), (FUNCPTR)deleteSelectItemCb);
+    }
+
+    getItemValueFromObject("selectItem", itemStr, sizeof(itemStr), array);
+    if(strlen(itemStr) <= 0)
+    {
+        return -1408;
+    }
+
+    pColon = strtok_r(itemStr,";",&tmp);
+    while(pColon)
+    {
+        tokens[count++] = pColon;
+        pColon = strtok_r(NULL,";",&tmp);
+    }
+
+    for (i = count - 1; i >= 0; i--)
+    {
+        deleteSelectItemCb(atoi(tokens[i]));
+    }
+
+    configApplySave();
+    return OK;
+}
+
 STATIC void webDeleteProcessFromJson(int32_t sock, char *data)
 {
     cJSON * root = NULL;
@@ -1931,6 +2097,14 @@ STATIC void webDeleteProcessFromJson(int32_t sock, char *data)
         else if (0 == strcmp(item->valuestring, "aiDetectLogs"))
         {
             status = webDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)aiDetetcLogsInfoDelById);
+        }
+        else if (0 == strcmp(item->valuestring, "keywordList"))
+        {
+            status = webConfigGroupDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)keywordConfigDeleteByIndex);
+        }
+        else if (0 == strcmp(item->valuestring, "keywordLogs"))
+        {
+            status = webDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)keywordLogsInfoDelById);
         }
         else
         {
@@ -2013,6 +2187,10 @@ STATIC void webDeleteAllProcessFromJson(int32_t sock, char *data)
         else if (0 == strcmp(item->valuestring, "aiDetectLogs"))
         {
             relayLogsInfoDelByType(RELAY_AI_DETECT_TABLE);
+        }
+        else if (0 == strcmp(item->valuestring, "keywordLogs"))
+        {
+            keywordLogsInfoDelAll();
         }
         else
         {
