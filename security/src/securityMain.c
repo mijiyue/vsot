@@ -332,14 +332,13 @@ status_t imSecurityNoiseAlarmRingToneTimeOutInform(int32_t status)
     return OK;
 }
 
-status_t imSecurityKeywordRingToneTimeOutInform(int32_t status)
+status_t imSecurityKeywordRingToneTimeOutInform()
 {
     imSecurityMsg_t msg;
 
     memset(&msg, 0, sizeof(imSecurityMsg_t));
     msg.event = IM_SECURITY_EVENT_TIMER;
     msg.u.timerExpire.type = IM_SECURITY_TIMER_KEYWORD_ALARM;
-    msg.u.timerExpire.u.noiseRingStatus = status;
 
     imSecurityMsgSend(&msg);
     return OK;

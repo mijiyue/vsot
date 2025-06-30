@@ -135,19 +135,29 @@ STATIC status_t imSecurityKeywordDsskeyTriggerProcess(char *dsskeyName)
     return OK;
 }
 
-STATIC status_t imSecurityKeywordAlarmRingPlayProcess(char *ringName)
+STATIC status_t imSecurityKeywordAlarmRingPlayProcess(char *ringName, int32_t duration)
 {
     if (NULL == ringName)
     {
+        logWarn(gKeywordLogName, "%s: ringName is NULL", __FUNCTION__);
         return ERROR;
     }
 
     if (TRUE == imSecurityCheckRingNameIsValid(ringName))
     {
-        imRingTonePlay(IM_TONE_KEYWORD_ALARM, ringName, NULL);
+        if(gKeywordInfo.ringTimerId == 0)
+        {
+            imRingTonePlay(IM_TONE_KEYWORD_ALARM, ringName, NULL);
+            gKeywordInfo.ringTimerId = uTimerAddSec((void*)imSecurityKeywordRingToneTimeOutInform, NULL, duration);
+        }
+        else
+        {
+            uTimerRefreshSec(gKeywordInfo.ringTimerId, duration);
+        }
     }
     else
     {
+        logWarn(gKeywordLogName, "%s: ringName is invalid", __FUNCTION__);
         return ERROR;
     }
 
@@ -169,32 +179,14 @@ status_t imSecurityKeywordAlarmIntervalTimeOutProcess()
 
 status_t imSecurityKeywordAlarmTimeOutProcess()
 {
-    imRingToneStop(IM_TONE_KEYWORD_ALARM);
     gKeywordInfo.ringTimerId = 0;
-
-    if(gKeywordInfo.keywordStatus == NOISE_STATE_STOP)
-    {
-        return ERROR;
-    }
-    
-    logInfo(gKeywordLogName, "%s: keyword alarm work end,opening interval timer.", __FUNCTION__);
-
-    if(gKeywordInfo.intervalTimerId > 0)
-    {
-        /*do nothing*/
-    }
-    else
-    {
-        gKeywordInfo.intervalTimerId = uTimerAddSec((void*)imSecurityKeywordAlarmIntervalTimeOutInform, NULL, keywordConfigAlarmIntervalGet());
-    }
-
+    imRingToneStop(IM_TONE_KEYWORD_ALARM);
     return OK;
 }
 
 STATIC status_t imSecurityKeywordAlarmTriggerProcess(vSotKeywordTriggerAction_t *action)
 {
     logInfo(gKeywordLogName, "%s: keyword alarm work start", __FUNCTION__);
-    int32_t status = 0;
 
     if(1 == action->smsEnable)
     {
@@ -202,18 +194,7 @@ STATIC status_t imSecurityKeywordAlarmTriggerProcess(vSotKeywordTriggerAction_t 
     }
 
     imSecurityKeywordDsskeyTriggerProcess(action->dsskeyName);
-
-    status = imSecurityKeywordAlarmRingPlayProcess(action->ringName);
-
-    if(gKeywordInfo.ringTimerId > 0)
-    {
-        /*do nothig*/
-    }
-    else
-    {
-        gKeywordInfo.ringTimerId = uTimerAddSec((void*)imSecurityKeywordRingToneTimeOutInform, status, action->keywordDuration);
-    }
-
+    imSecurityKeywordAlarmRingPlayProcess(action->ringName, action->keywordDuration);
     return OK;
 }
 
@@ -363,6 +344,8 @@ status_t imSecurityKeywordStateChangedProcess(imKeywordAlertType_e keywordAlertT
             configItemValueGetWithLen(CONFIG_PFM_MODULE, CONFIG_PFM_DISPLAYINPUT, CONFIG_PFM_DEFAULTLLANGUAGE, language, sizeof(language));
             if(gKeywordInfo.keywordStatus == IM_KEYWORD_STATE_START && NULL != strstr(language, "cn") && 0 == gKeywordInfo.intervalTimerId)
             {
+                gKeywordInfo.intervalTimerId = uTimerAddSec((void*)imSecurityKeywordAlarmIntervalTimeOutInform, NULL, keywordConfigAlarmIntervalGet());
+
                 imSecurityKeywordAlarmTriggerProcess(&action);
                 imSecurityOutputTriggerByKeywordProcess();
 

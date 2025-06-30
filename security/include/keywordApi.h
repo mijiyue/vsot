@@ -11,7 +11,7 @@ extern "C"
 {
 #endif
 
-status_t imSecurityKeywordRingToneTimeOutInform(int32_t status);
+status_t imSecurityKeywordRingToneTimeOutInform();
 status_t imSecurityKeywordAlarmIntervalTimeOutInform();
 status_t imSecurityKeywordStateChangedProcess(imKeywordAlertType_e keywordAlertType);
 void imSecurityKeywordStartWork();
