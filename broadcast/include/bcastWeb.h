@@ -197,6 +197,36 @@ extern RLSTATUS deleteAllBcastTimePlan(environment *pEnv, void *pDest, void *pIn
 void bcastTPRepeatModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void bcastTPRepeatModeValueRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
+/***                              bcast Key                              ***/
+
+extern RLSTATUS writeAddBcastKey(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
+void bcastKeyDestInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyDestNumsWebRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyDestIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyDestNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyDestPlusRead();
+void bcastKeyPatternInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyPatternNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyPatternIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyPatternNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyPatternPlusRead();
+void bcastKeyRingTypeTabInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyRingTypeNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyRingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyRingTypeTabIndexPlusRead();
+void bcastKeyTabInit(environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs);
+void getCurrentBcastKeyTabindex(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyNumEntryIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyNumTabIndexPlus();
+void bcastKeyKeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyTriggerModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyPlayModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyRepeatValueRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyDirectionRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyDestRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyPatternRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void bcastKeyRingTypeRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs );
+extern RLSTATUS bcastKeyTabDelete(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
 
 #ifdef __cplusplus
 }

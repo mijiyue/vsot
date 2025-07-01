@@ -22,6 +22,7 @@ extern "C"
 #define TIMEPLAN_PAUSEDATE_STR_LEN  128
 #define TIMEPLAN_COLOR_LEN          64
 #define BCAST_RING_LIST_MAX         10
+#define BCAST_KEY_NUMS_MAX          100
 
 /**
  * @brief 广播来源
@@ -41,7 +42,7 @@ typedef enum
 {
     BC_PLAY_MODE_TIMES = 0,    /* 播放次数方式 */
     BC_PLAY_MODE_DURATION = 1,   /* 铃声持续时间方式 */
-
+    BC_PLAY_MODE_LEVEL = 2,   /* 持续播放方式 */
     BC_PLAY_MODE_MAX
 }bcastPlayMode_e;
 
@@ -90,6 +91,15 @@ typedef enum {
     BC_ACTION_MCSAT,
     BC_ACTION_RECORD,
 }bcastActionType_e;
+
+
+/*
+ * @ brief 按键触发方式
+ */
+typedef enum {
+    BC_KEY_TRIGGER_LEVEL,   /* 按下触发 */
+    BC_KEY_TRIGGER_EDGE,    /* 按下抬起触发 */
+}bcastKeyTriggerMode_e;
 
 
 typedef struct
@@ -175,6 +185,19 @@ typedef struct
     char *stopTime;     /* 暂停结束时间 */
     uint32_t pauseId;   /* 唯一ID */
 }bcastTimePlanPauseConfig_t;
+
+
+typedef struct
+{
+    int32_t key;                                /* 选择按键 */
+    bcastKeyTriggerMode_e triggerMode;          /* 触发方式 */
+    bcastPlayMode_e ringMode;                   /*铃声播放模式 */
+    int32_t ringModeValue;                      /* 铃声播放次数或持续时间的值 */
+    int32_t direction;                          /* 方向 0:remote 1:local   2:remote&local */
+    int32_t destIndex;                          /* 组播地址 */
+    int32_t patternIndex;                       /* 播放规则 */
+    char *ringType;                             /* 提示音 */
+}bcastKeyConfig_t;
 
 /**
     * @brief bacst config模块初始化接口

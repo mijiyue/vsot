@@ -33,6 +33,10 @@ STATIC int32_t gBcastTimePlanPauseListIndex = 0;
 STATIC int32_t bcastTPDestListIndex = 0;
 STATIC int32_t bcastTPPatternListIndex = 0;
 static int currentBcastPatternIndex = 1;
+STATIC int32_t bcastKeyDestListIndex = 0;
+STATIC int32_t bcastKeyPatternIndex = 0;
+STATIC int32_t bcastKeyRingTypeIndex = 0;
+STATIC int32_t currentIndex = 0;
 
 static bcastTimePlanConf_t *timePlanConfig = NULL;
 static bcastTimePlanPauseConfig_t *timePlanPauseConfig = NULL;
@@ -2559,6 +2563,382 @@ void bcastLineInRingTypeTabIndexPlusRead()
     bcastLineInRingTypeIndex++;
 }
 
+/***       bcast key       ***/
+
+extern RLSTATUS writeAddBcastKey(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    char itemName[40];
+    int32_t addResult = 0;
+    int32_t bacstKeyIndex = 0;
+    char key[32] = {0};
+    char triggerMode[8] = {0};
+    char repeatMode[8] = {0};
+    char repeatModeValue[20] = {0};
+    char direction[8] = {0};
+    char dest[8] = {0};
+    char pattern[8] = {0};
+    char ringType[128] = {0};
+
+    bacstKeyIndex = configGroupAdd(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST);
+    if (bacstKeyIndex == ERROR)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -60101, NULL);
+        return ERROR;
+    }
+    if(OK == CgiLookup(pEnv, "BcastKey_Key", key, sizeof(key)))
+    {
+        memset(itemName, 0, sizeof(itemName));
+        sprintf(itemName, "%s%d %s", CONFIG_BCAST_KEY_PREFIX, bacstKeyIndex, CONFIG_BCAST_KEY_SELECT);
+        configItemValueSet(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, itemName, key);
+    }
+    if(OK == CgiLookup(pEnv, "BcastKey_TriggerMode", triggerMode, sizeof(triggerMode)))
+    {
+        memset(itemName, 0, sizeof(itemName));
+        sprintf(itemName, "%s%d %s", CONFIG_BCAST_KEY_PREFIX, bacstKeyIndex, CONFIG_BCAST_KEY_TRIGGERMODE);
+        configItemValueSet(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, itemName, triggerMode);
+    }
+    if(OK == CgiLookup(pEnv, "BcastKey_RepeatMode", repeatMode, sizeof(repeatMode)))
+    {
+        memset(itemName, 0, sizeof(itemName));
+        sprintf(itemName, "%s%d %s", CONFIG_BCAST_KEY_PREFIX, bacstKeyIndex, CONFIG_BCAST_KEY_PLAYMODE);
+        configItemValueSet(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, itemName, repeatMode);
+    }
+    if(OK == CgiLookup(pEnv, "BcastKey_RepeatValue", repeatModeValue, sizeof(repeatModeValue)))
+    {
+        memset(itemName, 0, sizeof(itemName));
+        sprintf(itemName, "%s%d %s", CONFIG_BCAST_KEY_PREFIX, bacstKeyIndex, CONFIG_BCAST_KEY_REMODEVALUE);
+        configItemValueSet(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, itemName, repeatModeValue);
+    }
+    if(OK == CgiLookup(pEnv, "BcastKey_Direction", direction, sizeof(direction)))
+    {
+        memset(itemName, 0, sizeof(itemName));
+        sprintf(itemName, "%s%d %s", CONFIG_BCAST_KEY_PREFIX, bacstKeyIndex, CONFIG_BCAST_KEY_DIRECTION);
+        configItemValueSet(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, itemName, direction);
+    }
+    if(OK == CgiLookup(pEnv, "BcastKey_McastDest", dest, sizeof(dest)))
+    {
+        memset(itemName, 0, sizeof(itemName));
+        sprintf(itemName, "%s%d %s", CONFIG_BCAST_KEY_PREFIX, bacstKeyIndex, CONFIG_BCAST_KEY_DEST);
+        configItemValueSet(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, itemName, dest);
+    }
+
+    if(OK == CgiLookup(pEnv, "Bcast_Key_Pattern", pattern, sizeof(pattern)))
+    {
+        memset(itemName, 0, sizeof(itemName));
+        sprintf(itemName, "%s%d %s", CONFIG_BCAST_KEY_PREFIX, bacstKeyIndex, CONFIG_BCAST_KEY_PATTERN);
+        configItemValueSet(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, itemName, pattern);
+    }
+
+    if(OK == CgiLookup(pEnv, "Bcast_Key_RingType", ringType, sizeof(ringType)))
+    {
+        if(0 != strlen(ringType))
+        {
+            memset(itemName, 0, sizeof(itemName));
+            sprintf(itemName, "%s%d %s", CONFIG_BCAST_KEY_PREFIX, bacstKeyIndex, CONFIG_BCAST_KEY_PROMPTTONE);
+            configItemValueSet(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, itemName, ringType);
+        }
+    }
+    if (OK != configApplySave())
+    {
+        configGroupDelete(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, bacstKeyIndex);
+        addResult = configErrNoGet();
+        if(CONF_EVAL_INVALID == addResult)
+        {
+            VD_ERROR_ClearError("IP");
+            VD_ERROR_RegisterError("IP", -60103, NULL);
+            return ERROR;
+        }
+        else if(CONF_ETIMEPLAN_UP_TO_MAX == addResult)
+        {
+            VD_ERROR_ClearError("IP");
+            VD_ERROR_RegisterError("IP", -60104, NULL);
+            return ERROR;
+        }
+        else
+        {
+            VD_ERROR_ClearError("IP");
+            VD_ERROR_RegisterError("IP", -9199, NULL);
+            return ERROR;
+        }
+    }
+    return OK;
+}
+
+void bcastKeyDestInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    bcastKeyDestListIndex = 0;
+}
+
+void bcastKeyDestNumsWebRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", BCAST_DEST_NUMS_MAX);
+}
+
+void bcastKeyDestIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf(pOutputBuf,"%d",bcastKeyDestListIndex+1);
+}
+
+void bcastKeyDestNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char temp[FILE_NAME_LEN_MAX];
+    char itemName[40];
+
+    memset(itemName, 0, sizeof(itemName));
+    sprintf(itemName, "%s%d %s", CONFIG_BCAST_DEST_PREFIX, bcastKeyDestListIndex+1, CONFIG_BCAST_DEST_NAME);
+    configItemValueGetWithLen(CONFIG_BCAST_MODULE, CONFIG_BCAST_DEST_LIST, itemName, temp, kMagicMarkupBufferSize);
+    if(0 != strlen(temp))
+    {
+        uStrSafeCopy((char *)pOutputBuf,kMagicMarkupBufferSize, temp);
+    }
+    else
+    {
+        snprintf((char *)pOutputBuf,kMagicMarkupBufferSize, "%d",bcastKeyDestListIndex+1);
+    }
+}
+
+void bcastKeyDestPlusRead()
+{
+    bcastKeyDestListIndex++;
+}
+void bcastKeyPatternInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    bcastKeyPatternIndex = 0;
+}
+
+void bcastKeyPatternNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", BCAST_PATTERN_NUMS_MAX);
+}
+
+void bcastKeyPatternIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf(pOutputBuf,"%d",bcastKeyPatternIndex+1);
+}
+
+void bcastKeyPatternNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    char temp[FILE_NAME_LEN_MAX];
+
+    memset(itemName, 0, sizeof(itemName));
+    sprintf(itemName, "%s%d %s", CONFIG_BCAST_RULE_PREFIX, bcastKeyPatternIndex+1, CONFIG_BCAST_RULE_NAME);
+    configItemValueGetWithLen(CONFIG_BCAST_MODULE, CONFIG_BCAST_RULE_LIST, itemName, temp, kMagicMarkupBufferSize);
+    if(0 != strlen(temp))
+    {
+        uStrSafeCopy((char *)pOutputBuf,kMagicMarkupBufferSize, temp);
+    }
+    else
+    {
+        snprintf((char *)pOutputBuf,kMagicMarkupBufferSize, "%d",bcastKeyPatternIndex+1);
+    }
+}
+
+void bcastKeyPatternPlusRead()
+{
+    bcastKeyPatternIndex++;
+}
+
+void bcastKeyRingTypeTabInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    bcastKeyRingTypeIndex = 0;
+    if (NULL != gBcastRingAudioFileList)
+    {
+        while (FALSE == uListEol(gBcastRingAudioFileList, 0))
+        {
+            uListRemoveAndFree(gBcastRingAudioFileList, 0, NULL);
+        }
+
+        uListUninit(gBcastRingAudioFileList);
+    }
+    gBcastRingAudioFileList = bcastUpgradeRingFileListGet();
+}
+
+void bcastKeyRingTypeNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+
+    num = uListSize(gBcastRingAudioFileList);
+    snprintf(pOutputBuf, kMagicMarkupBufferSize, "%d", num > 0 ? num : 0);
+}
+
+void bcastKeyRingNameGet(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char *fileName = NULL;
+
+    fileName = uListGet(gBcastRingAudioFileList, bcastKeyRingTypeIndex);
+    if (fileName)
+    {
+        sprintf((char *)pOutputBuf, "%s", fileName);
+    }
+    else
+    {
+        vSotInfo(bcastWebLogName, "%s:get ring name falied!\n", __FUNCTION__);
+    }   
+}
+
+void bcastKeyRingTypeTabIndexPlusRead()
+{
+    bcastKeyRingTypeIndex++;
+}
+
+void bcastKeyTabInit(environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs)
+{
+    currentIndex = 0;
+}
+
+void getCurrentBcastKeyTabindex(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf(pOutputBuf, "%d", currentIndex+1);
+}
+
+void bcastKeyNumEntryIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf(pOutputBuf,"%d", configGroupTotalNumberGet(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST));
+}
+
+void bcastKeyNumTabIndexPlus()
+{
+    currentIndex++;
+}
+
+void bcastKeyKeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_BCAST_KEY_PREFIX, currentIndex + 1, CONFIG_BCAST_KEY_SELECT);
+    configItemValueGetWithLen(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, itemName, (char *)pOutputBuf, kMagicMarkupBufferSize);
+}
+
+void bcastKeyTriggerModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_BCAST_KEY_PREFIX, currentIndex + 1, CONFIG_BCAST_KEY_TRIGGERMODE);
+    configItemValueGetWithLen(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, itemName, (char *)pOutputBuf, kMagicMarkupBufferSize);
+}
+
+void bcastKeyPlayModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_BCAST_KEY_PREFIX, currentIndex + 1, CONFIG_BCAST_KEY_PLAYMODE);
+    configItemValueGetWithLen(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, itemName, (char *)pOutputBuf, kMagicMarkupBufferSize);
+}
+
+void bcastKeyRepeatValueRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_BCAST_KEY_PREFIX, currentIndex + 1, CONFIG_BCAST_KEY_REMODEVALUE);
+    configItemValueGetWithLen(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, itemName, (char *)pOutputBuf, kMagicMarkupBufferSize);
+}
+
+void bcastKeyDirectionRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sbyte4  receivedOption;
+    sbyte   pTempString[32];
+    char itemValue[16];
+    char itemName[40];
+
+    memset(itemName, 0, sizeof(itemName));
+
+    sprintf(itemName, "%s%d %s", CONFIG_BCAST_KEY_PREFIX, currentIndex+1, CONFIG_BCAST_KEY_DIRECTION);
+    configItemValueGetWithLen(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, itemName, (char *)pOutputBuf, kMagicMarkupBufferSize);
+}
+
+void bcastKeyDestRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    char temp[FILE_NAME_LEN_MAX];
+    char tempName[FILE_NAME_LEN_MAX];
+    int i = 0;
+    char temp1[FILE_NAME_LEN_MAX];
+    char itemName1[40];
+    memset(temp, 0, sizeof(temp));
+    memset(itemName, 0, sizeof(itemName));
+    sprintf(itemName, "%s%d %s", CONFIG_BCAST_KEY_PREFIX, currentIndex+1, CONFIG_BCAST_KEY_DEST);
+    configItemValueGet(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, itemName, temp);
+    i = atoi(temp);
+
+    memset(temp1, 0, sizeof(temp1));
+    memset(itemName1, 0, sizeof(itemName1));
+    sprintf(itemName1, "%s%d %s", CONFIG_BCAST_DEST_PREFIX, i, CONFIG_BCAST_DEST_NAME);
+    configItemValueGetWithLen(CONFIG_BCAST_MODULE, CONFIG_BCAST_DEST_LIST, itemName1, temp1, kMagicMarkupBufferSize);
+    if(0 != strlen(temp1))
+    {
+        uStrSafeCopy((char *)pOutputBuf,kMagicMarkupBufferSize, temp1);
+    }
+    else
+    {
+        snprintf((char *)pOutputBuf,kMagicMarkupBufferSize, "%d",i);
+    }
+}
+
+void bcastKeyPatternRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    char temp[FILE_NAME_LEN_MAX];
+    char tempName[FILE_NAME_LEN_MAX];
+    int i = 0;
+    char itemName1[40];
+    char temp1[FILE_NAME_LEN_MAX];
+    memset(temp, 0, sizeof(temp));
+    memset(itemName, 0, sizeof(itemName));
+    sprintf(itemName, "%s%d %s", CONFIG_BCAST_KEY_PREFIX, currentIndex+1, CONFIG_BCAST_KEY_PATTERN);
+    configItemValueGet(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, itemName, temp);
+    i = atoi(temp);
+
+    memset(temp1, 0, sizeof(temp1));
+    memset(itemName1, 0, sizeof(itemName1));
+    sprintf(itemName1, "%s%d %s", CONFIG_BCAST_RULE_PREFIX, i, CONFIG_BCAST_RULE_NAME);
+    configItemValueGetWithLen(CONFIG_BCAST_MODULE, CONFIG_BCAST_RULE_LIST, itemName1, temp1, kMagicMarkupBufferSize);
+    if(0 != strlen(temp1))
+    {
+        uStrSafeCopy((char *)pOutputBuf,kMagicMarkupBufferSize, temp1);
+    }
+    else
+    {
+        snprintf((char *)pOutputBuf,kMagicMarkupBufferSize, "%d",i);
+    }
+}
+
+void bcastKeyRingTypeRead( environment *pEnv, void *pOutputBuf, void *pObject, char *pArgs )
+{
+    char itemName[40];
+
+    memset(itemName, 0, sizeof(itemName));
+    sprintf(itemName, "%s%d %s", CONFIG_BCAST_KEY_PREFIX, currentIndex+1, CONFIG_BCAST_KEY_PROMPTTONE);
+    configItemValueGet(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, itemName, (char *)pOutputBuf);
+}
+
+extern RLSTATUS bcastKeyTabDelete(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+{
+    char pIndexEntry[20] = {0};
+
+    memset(pIndexEntry, 0, sizeof(pIndexEntry));
+    if (OK == CgiLookup(pEnv, "Bcast_Key_NumTabIndex_R", pIndexEntry, sizeof(pIndexEntry)))
+    {
+        if(0 == strlen(pIndexEntry)) 
+        {
+            VD_ERROR_ClearError("IP");
+            VD_ERROR_RegisterError("IP", -1408, NULL);
+            return ERROR;
+        }
+        configGroupDelete(CONFIG_BCAST_MODULE, CONFIG_BCAST_KEY_LIST, atoi(pIndexEntry));
+        configApplySave();
+    }
+    else
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -1408, NULL);
+        return ERROR;
+    }
+
+    return OK;
+}
+
 status_t bcastWebModuleInit()
 {   
     printf("->  %s ========================================\n", __FUNCTION__);
@@ -2725,6 +3105,36 @@ status_t bcastWebModuleInit()
     DB_CreateEntry("Bcast_Command_RepeatMode_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, bcastCommandRepeatModeWrite, NULL, 0);
     DB_CreateEntry("Bcast_Command_RepeatMode_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, bcastCommandRepeatModeRead, NULL, NULL, 0);
     DB_CreateEntry("Bcast_Command_ReModeValue_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, bcastCommandReModeValueRead, bcastCommandReModeValueWrite, NULL, 0);
+
+    /* Key */
+    DB_CreateEntry("BcastKeyAdd", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, writeAddBcastKey, NULL, 0);
+    DB_CreateEntry("Bcast_Key_DestInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, bcastKeyDestInit, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_DestNum_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, bcastKeyDestNumsWebRead, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_Dest_Index", NULL, kDTinteger, kReadAccess, 0, 0, NULL, bcastKeyDestIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_Dest_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, bcastKeyDestNameGet, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_DestPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, bcastKeyDestPlusRead, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_PatternInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, bcastKeyPatternInit, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_PatternNum_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, bcastKeyPatternNumberRead, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_Pattern_Index", NULL, kDTinteger, kReadAccess, 0, 0, NULL, bcastKeyPatternIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_Pattern_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, bcastKeyPatternNameGet, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_PatternPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, bcastKeyPatternPlusRead, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_RingInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, bcastKeyRingTypeTabInit, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_RingNum_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, bcastKeyRingTypeNumberRead, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_RingType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, bcastKeyRingNameGet, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_RingIndexPlus", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, bcastKeyRingTypeTabIndexPlusRead, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_NumTabIndex_R", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, getCurrentBcastKeyTabindex, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_NumTabInit", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, bcastKeyTabInit, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_NumTabLen_R", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, bcastKeyNumEntryIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_NumTabIndexPlusPlus", NULL, kDTstring, kReadAccess, 0, 0, NULL, bcastKeyNumTabIndexPlus, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_Key_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, bcastKeyKeyRead, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_TriggerMode_R", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, bcastKeyTriggerModeRead, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_PlayMode_R", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, bcastKeyPlayModeRead, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_RepeatValue_R", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, bcastKeyRepeatValueRead, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_Direction_R", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, bcastKeyDirectionRead, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_McastSDest_R", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, bcastKeyDestRead, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_PlayList_R", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, bcastKeyPatternRead, NULL, NULL, 0);
+    DB_CreateEntry("Bcast_Key_PromptTone_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, bcastKeyRingTypeRead, NULL, NULL, 0);
+    DB_CreateEntry("BcastKeyAddDelete", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, NULL, bcastKeyTabDelete, NULL, 0);
 
     return OK;
 }

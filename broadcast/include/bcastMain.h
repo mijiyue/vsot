@@ -26,6 +26,7 @@ typedef enum
     BCAST_SOURCE_SHEDULE,
     BCAST_SOURCE_COMMOND,
     BCAST_SOURCE_LINEIN,
+    BCAST_SOURCE_KEY,
     BCAST_SOURCE_MAX,
 }bcastSourceType_e;
 
@@ -61,6 +62,7 @@ typedef enum
     BCAST_EVENT_MEDIA,
     BCAST_EVENT_NOTIFY,
     BCAST_EVENT_TIMEOUT,
+    BCAST_EVENT_KEY,
 }bcastEventType_e;
 
 /**
@@ -111,6 +113,15 @@ typedef struct
 {
     char queryString[URL_LEN_MAX];
 }bcastActiveUriEvent_t;
+
+/**
+ * @brief 收到按键事件
+ */
+typedef struct
+{
+    vCoreKey_e keyType;
+    vCoreKeyStatus_e status;
+}bcastKeyEvent_t;
 
 
 typedef struct
@@ -195,6 +206,9 @@ typedef struct
  *@return OK/ERROR
  */
 status_t bcastMediaAction(bcastSourceType_e source, bcastSourceType_e ctrlSource, bool_t start, int32_t listIndex, char *recordPath);
+
+bool_t bcastPlayRingStateGet(bcastSourceType_e source,int32_t listIndex);
+
 
 #ifdef __cplusplus
 }
