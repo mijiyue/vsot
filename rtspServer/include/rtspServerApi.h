@@ -258,6 +258,15 @@ typedef struct
 }rtpTransportInfo_t;
 
 /**
+ * @brief
+ */
+typedef struct
+{
+    rtpType_e type;
+    int32_t timeout;
+    time_t rtpRecvTimestamp;
+}rtspMcastInfo_t;
+/**
  * @brief 一个rtsp server创建的会话参数定义
  */
 typedef struct
@@ -293,6 +302,7 @@ typedef struct
     uint32_t videoSSRC;
     rtspSession_t *sessionList;
     rtspRequireType_e rtspRequireType;
+    rtspMcastInfo_t rtspMcastInfo;
 }rtspSessionInfo_t;
 
 /**

@@ -15,6 +15,8 @@
 extern "C" {
 #endif
 
+// #define RTSP_AUDIO_BACKCHANNEL_USE_PA
+
 typedef imVideoCodecType_e (*vSotRtspVideoStreamCodecGetCb)(int32_t index);
 
 typedef mmVideoResolution_e (*vSotRtspVideoStreamResolutionGetCb)(int32_t index);

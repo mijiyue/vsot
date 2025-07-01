@@ -452,6 +452,13 @@ void *readAudioBackChannelDataFromSocket(void *arg)
     rtcpOutPeer.sin_family = AF_INET;
     rtcpOutPeer.sin_addr.s_addr = inet_addr("127.0.0.1");
     rtcpOutPeer.sin_port = htons(rtpPort->localRtpPort+1);
+    
+    sessionInfo->rtspMcastInfo.timeout = configItemValueGetInteger(MCAST_CONF_TABLE_HEAD, MCAST_DYNAMIC_TABLE_HEAD, MCAST_DYNAMIC_IDLE_EXPIRES);
+    if (sessionInfo->rtspMcastInfo.timeout > 0)
+    {
+        sessionInfo->rtspMcastInfo.timeout -= 1;
+    }
+
     while (1)
     {
         timeout.tv_sec = 5;
@@ -465,11 +472,17 @@ void *readAudioBackChannelDataFromSocket(void *arg)
 
         if (activity <= 0)
         {
-            if (0 == uListSize(sessionList) || rtspAudioBackCallIdGet() < 0)
+            if (0 == uListSize(sessionList))
             {
                 logInfo(rtspServerLogTag, "%s :%d not need audio data, detach audio phread.", __FUNCTION__, __LINE__);
                 break;
             }
+        #ifdef RTSP_AUDIO_BACKCHANNEL_USE_PA
+            if (rtspAudioBackCallIdGet() < 0)
+            {
+                break;
+            }
+        #endif
             pos = 0;
             rtspSessionListLock();
             while (sessionList && !uListEol(sessionList, pos) && gRtspServerContext->valid)
@@ -478,7 +491,6 @@ void *readAudioBackChannelDataFromSocket(void *arg)
                 if (sessionInfo && sessionInfo->recvAudio == TRUE)
                 {
                     recvAudio = TRUE;
-                    rtspSessionListUnlock();
                     break;
                 }
                 pos++;
@@ -497,6 +509,15 @@ void *readAudioBackChannelDataFromSocket(void *arg)
             len = recvfrom(sockfd, data, 2*1024, 0, (struct sockaddr *)&client_addr, &addr_len);
             if (len > 0)
             {
+                if ((time(NULL) - sessionInfo->rtspMcastInfo.rtpRecvTimestamp) > sessionInfo->rtspMcastInfo.timeout)
+                {
+                    if (sessionInfo->rtspMcastInfo.rtpRecvTimestamp > 0)
+                    {
+                        rtspRecvNewInComing(FALSE);
+                    }
+                }
+                
+                sessionInfo->rtspMcastInfo.rtpRecvTimestamp = time(NULL);
                 bytes_sent = sendto(rtpSendFd, data, len, 0, (const struct sockaddr *)&rtpOutPeer, sizeof(struct sockaddr_in));
                 if (bytes_sent == -1 && EINVAL == errno)
                 {
@@ -538,7 +559,6 @@ int32_t  rtspStartAudioBackRtpThread(char *eventName, void *handle,int32_t *even
         pthread_attr_init(&attr);
         pthread_attr_setschedpolicy(&attr, SCHED_FIFO);
         pthread_attr_setschedparam(&attr, &param);
-    
         pthread_create(&tRtpThread, &attr, readAudioBackChannelDataFromSocket, rtpPort);
     
         pthread_detach(tRtpThread);
@@ -1262,12 +1282,12 @@ STATIC void rtspMediaStreamDestoryCheck(rtspSessionInfo_t *sessionInfo)
         logInfo(rtspServerLogTag, "%s destory video stream Success mmStreamId=%d", __FUNCTION__, gMmVideoStreamId[videoChan]);
         gMmVideoStreamId[videoChan] = -1;
     }
-
+#ifdef RTSP_AUDIO_BACKCHANNEL_USE_PA
     if (sessionInfo->recvAudio == TRUE)
     {
         rtspAudioBackCloseCall();
     }
-
+#endif
 
 }
 STATIC void rtspAudioMediaStart(rtspSessionInfo_t *sessionInfo)
@@ -1760,11 +1780,12 @@ STATIC void rtspServerSessionDestroy(rtspServerContext_t *serverContext, int32_t
                 close(sessionInfo->rtpTransportInfo.videoUdpInfo.rtcpFd);
                 sessionInfo->rtpTransportInfo.videoUdpInfo.rtcpFd = -1;
             }
-
+#ifdef RTSP_AUDIO_BACKCHANNEL_USE_PA
             if (TRUE == sessionInfo->recvAudio && 0 < rtspAudioBackCallIdGet())
             {
                 rtspAudioBackCloseCall();
             }
+#endif
             rtpSessionDestroy(sessionInfo);
             uFree(sessionInfo);
             sessionInfo = NULL;
@@ -1886,6 +1907,7 @@ STATIC void rtspServerScheduling(rtspServerContext_t *serverContext)
     pos = 0;
     while(!uListEol(sessionList, pos) && serverContext->valid)
     {
+        
         sessionInfo = (rtspSessionInfo_t *)uListGet(sessionList, pos);
         if (sessionInfo)
         {     
@@ -1899,7 +1921,6 @@ STATIC void rtspServerScheduling(rtspServerContext_t *serverContext)
                 memset(sessionInfo->recvBuffer, 0, RTSP_BUFFERSIZE);
                 sessionInfo->offset = 0;
             }
-            
             /*read client*/
             ret = tcpRead(sessionInfo->clientSocket, sessionInfo->recvBuffer+sessionInfo->offset, RTSP_BUFFERSIZE-sessionInfo->offset, &sessionInfo->recvSize);
             if (ret == OK)
@@ -1907,7 +1928,7 @@ STATIC void rtspServerScheduling(rtspServerContext_t *serverContext)
                 if (sessionInfo->recvSize > 0)
                 {
                     logDebug(rtspServerLogTag, "%s session=%lu client read new msg. size=%d.", __FUNCTION__, sessionInfo->sessionId, sessionInfo->recvSize);
-                    rtspSessionListLock();    
+                    rtspSessionListLock();
                     rtspServerMsgParse(sessionInfo);
                     rtspSessionListUnlock();
                 }
@@ -1917,7 +1938,6 @@ STATIC void rtspServerScheduling(rtspServerContext_t *serverContext)
                 logInfo(rtspServerLogTag, "%s session=%d client read error.", __FUNCTION__, sessionInfo->sessionId);
                 goto DISCONNECT;
             }
-
             /*write client*/
             if (sessionInfo->outSize > 0)
             {
@@ -2031,7 +2051,7 @@ STATIC void rtspServerTask(rtspServerContext_t *serverContext)
                 }
             }
         }
-        
+
         if (clientIp)
         {
             uFree(clientIp);
@@ -2282,22 +2302,22 @@ status_t rtspServerUrlGet(char *url, int32_t size, int32_t index)
     
     if (1==rtspServerEnableRtspAuth())
     {
-        uStrSafeCopy(usr,sizeof(usr), rtspServerGetUser());
-        uStrSafeCopy(pwd,sizeof(pwd), rtspServerGetPasswd());
+        // uStrSafeCopy(usr,sizeof(usr), rtspServerGetUser());
+        // uStrSafeCopy(pwd,sizeof(pwd), rtspServerGetPasswd());
 
         if (1 == index || 2 == index)
         {
             /*rtsp://usr:pwd@172.16.10.104/h264/stream.live1*/
-            snprintf(url, size, "rtsp://%s:%s@%s/h264/stream.live%d", usr, pwd, strIp, index-1);
+            snprintf(url, size, "rtsp://%s:554/h264/stream.live%d", strIp, index-1);
 
         }
         else if (3 == index || 4 == index)
         {
-            snprintf(url, size, "rtsp://%s:%s@%s/h265/stream.live%d", usr, pwd, strIp, index-3);
+            snprintf(url, size, "rtsp://%s:554/h265/stream.live%d", strIp, index-3);
         }
         else
         {
-            snprintf(url, size, "rtsp://%s:%s@%s/stream.live%d", usr, pwd, strIp, index-1);
+            snprintf(url, size, "rtsp://%s:554/stream.live%d", strIp, index-1);
         }
     }
     else
@@ -2305,24 +2325,24 @@ status_t rtspServerUrlGet(char *url, int32_t size, int32_t index)
         if (1 == rtspServerGetCameraType(0))
         {
             /*rtsp://172.16.10.104/user=admin&password=tlJwpbo6&channel=1&stream=1.sdp?real_stream*/
-            snprintf(url, size, "rtsp://%s/user=admin&password=tlJwpbo6&channel=1&stream=%d.sdp?real_stream", strIp, index-1);
+            snprintf(url, size, "rtsp://%s:554/user=admin&password=tlJwpbo6&channel=1&stream=%d.sdp?real_stream", strIp, index-1);
         }
         else
         {
             if (1 == index || 2 == index)
             {
                 /*rtsp://172.16.10.104/stream.live1*/
-                snprintf(url, size, "rtsp://%s/h264/stream.live%d", strIp, index-1);
+                snprintf(url, size, "rtsp://%s:554/h264/stream.live%d", strIp, index-1);
 
             }
             else if (3 == index || 4 == index)
             {
-                snprintf(url, size, "rtsp://%s/h265/stream.live%d", strIp, index-3);
+                snprintf(url, size, "rtsp://%s:554/h265/stream.live%d", strIp, index-3);
             }
             else
             {
                 /*rtsp://172.16.10.104/stream.live1*/
-                snprintf(url, size, "rtsp://%s/stream.live%d", strIp, index-1);
+                snprintf(url, size, "rtsp://%s:554/stream.live%d", strIp, index-1);
             }
                 
         }

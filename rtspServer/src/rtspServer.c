@@ -3,6 +3,8 @@
 #include "logApi.h"
 #include "rtspServerApi.h"
 #include "uString.h"
+#include "configItemDefine.h"
+#include "uTimer.h"
 
 static char *rtspServerLogTag = "vsot.rtspServer";
 /**
@@ -192,11 +194,10 @@ status_t rtspInterlvdPacketParse(rtspSessionInfo_t *sessionInfo)
 
         if (ntohs(*packetLen) > (sessionInfo->offset + sessionInfo->recvSize - 4))/*收到的数据不完整*/
         {
-            logError(rtspServerLogTag,"%s:%d offset:%d recvSize:%d\n", __FUNCTION__, __LINE__, sessionInfo->offset, sessionInfo->recvSize);
-            sessionInfo->offset += sessionInfo->recvSize;
+            logError(rtspServerLogTag,"%s:%d len:%d, offset:%d recvSize:%d\n", __FUNCTION__, __LINE__, ntohs(*packetLen), sessionInfo->offset, sessionInfo->recvSize);
+            sessionInfo->offset = dataLen;
             return ERROR;
         }
-
         udpInfo = &(sessionInfo->rtpTransportInfo.audioUdpInfo);
         rtspAudioBackLocalRtpPortGet(&rtpPort);
         if (sessionInfo->recvAudio == TRUE && rtpPort > 0)
@@ -230,9 +231,8 @@ status_t rtspInterlvdPacketParse(rtspSessionInfo_t *sessionInfo)
             dataLen = sessionInfo->offset + sessionInfo->recvSize - 4 - ntohs(*packetLen);
             if (dataLen > 0)
             {
-                sessionInfo->offset = dataLen;
                 sessionInfo->recvSize -= (4 + ntohs(*packetLen));
-                memmove(sessionInfo->recvBuffer, sessionInfo->recvBuffer+4+ntohs(*packetLen), sessionInfo->offset);
+                memmove(sessionInfo->recvBuffer, sessionInfo->recvBuffer+4+ntohs(*packetLen), dataLen);
             }
             else
             {
@@ -246,7 +246,6 @@ status_t rtspInterlvdPacketParse(rtspSessionInfo_t *sessionInfo)
             break;
         }
     }
-
     return OK;
 }
 
@@ -272,6 +271,14 @@ void rtspServerMsgParse(rtspSessionInfo_t *sessionInfo)
     {
         if (RTCP_OR_RTP_PACKET == code)/*rtp or rtcp packet*/
         {
+            if (sessionInfo->recvAudio == TRUE)
+            {
+                if ((time(NULL) - sessionInfo->rtspMcastInfo.rtpRecvTimestamp) > sessionInfo->rtspMcastInfo.timeout)
+                {
+                    rtspRecvNewInComing(TRUE);
+                }
+            } 
+            sessionInfo->rtspMcastInfo.rtpRecvTimestamp = time(NULL);
             rtspInterlvdPacketParse(sessionInfo);
         }
         else

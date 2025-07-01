@@ -762,10 +762,21 @@ int RtspPlay(rtspSessionInfo_t *sessionInfo)
             return RTSP_SERVER_NOERROR;
         }
     }
-    if (-1 == rtspAudioBackCallIdGet() && sessionInfo->recvAudio == TRUE)
+
+    if (sessionInfo->recvAudio == TRUE)
     {
-        rtspRecvNewInComing();//TODO:可以优化为rtp over udp模式下 不走本地回环
+        if (RTP_AVP_TYPE == sessionInfo->rtpTransportInfo.type)
+        {
+            rtspRecvNewInComing(FALSE);//TODO:可以优化为rtp over udp模式下 不走本地回环
+        }
+        sessionInfo->rtspMcastInfo.timeout = configItemValueGetInteger(MCAST_CONF_TABLE_HEAD, MCAST_DYNAMIC_TABLE_HEAD, MCAST_DYNAMIC_IDLE_EXPIRES);
+        if (sessionInfo->rtspMcastInfo.timeout > 0)
+        {
+            sessionInfo->rtspMcastInfo.timeout -= 1;
+        }
+
     }
+
     sendPlayReply(sessionInfo);
     return RTSP_SERVER_NOERROR;
 }

@@ -29,7 +29,7 @@ int32_t rtspAudioBackCallIdGet();
 /*
  * @brief rtsp AudioBack incoming处理
  */
-status_t rtspRecvNewInComing();
+status_t rtspRecvNewInComing(bool_t isTcp);
  /*
  * @brief rtsp 音频接收模块初始化
  */

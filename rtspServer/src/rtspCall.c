@@ -13,6 +13,9 @@
 #include "rtspCallApi.h"
 #include "cfmApi.h"
 #include "logApi.h"
+#include "mcastApi.h"
+#include "configItemDefine.h"
+#include "rtspMainApi.h"
 
 STATIC const char *rtspCallLogTag = "vsot.rtspServer.call";
 static rtspRtpPortInfo_t gRtpPortInfo = {0};
@@ -131,11 +134,11 @@ STATIC cJSON *rtspCallNegotiateMedia()
 
 }
 
-status_t rtspRecvNewInComing()
+status_t rtspRecvNewInComing(bool_t isTcp)
 {
+#ifdef RTSP_AUDIO_BACKCHANNEL_USE_PA
     paIncoming_t remoteIncoming;
 
-    
     if (gRtpPortInfo.callId > 0)
     {
         logError(rtspCallLogTag, "%s:%d gRtpPortInfo.callId = %d", __FUNCTION__, __LINE__, gRtpPortInfo.callId);
@@ -149,7 +152,30 @@ status_t rtspRecvNewInComing()
     uStrSafeCopy(remoteIncoming.remoteNumber, PA_MAX_NUMBER_LEN, "127.0.0.1");
     remoteIncoming.media = rtspCallNegotiateMedia();
     paRecvNewIncoming(gRtpPortInfo.callId, remoteIncoming);
+#else
+    int32_t volume = 0;
+    status_t ret = ERROR;
+    rtspRtpPortInfo_t *pRtpPortInfo = &gRtpPortInfo;
 
+    if (0 == gRtpPortInfo.localRtpPort)
+    {
+        gRtpPortInfo.localRtpPort = mmRtpPortGet();
+        if (0 == gRtpPortInfo.localRtpPort)
+        {
+            return ERROR;
+        }
+    }
+    volume = configItemValueGetInteger(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDFREE_VOL);
+    if (volume < 0)
+    {
+        volume = 5;
+    }
+    ret = mcastSocketCreateCmd(0, MCAST_TYPE_DYNAMIC, "127.0.0.1", gRtpPortInfo.localRtpPort, 0, volume, "rtsp");
+    if (FALSE == isTcp)
+    {
+        uEventRaise(RTSP_LOCAL_RTP_INFO_INFORM, pRtpPortInfo, sizeof(rtspRtpPortInfo_t));
+    }
+#endif
     return OK;
 }
 status_t rtspAudioBackCloseCall()
@@ -166,13 +192,16 @@ status_t rtspAudioBackCloseCall()
     mmRtpPortFree(gRtpPortInfo.remoteRtpPort);
     gRtpPortInfo.localRtpPort = 0;
     gRtpPortInfo.remoteRtpPort = 0;
+
     return OK;
 }
 
 void rtspAudioBackModuleInit()
 {
+#ifdef RTSP_AUDIO_BACKCHANNEL_USE_PA
     rtspAudioBackProtocolRegister();
     gRtpPortInfo.callId = -1;
+#endif
 }
 
 
