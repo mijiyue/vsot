@@ -50,6 +50,7 @@ STATIC bool_t gIpcamreaListEnable = FALSE;
 STATIC alarmHandleResetCb gAlarmHandleResetCb = NULL;
 STATIC tamperHandleResetCb gTamperHandleResetCb = NULL;
 STATIC inputalarmHandleResetCb gInputAlarmHandleResetCb = NULL;
+STATIC frpStatusHandleCb gfrpHandleStatusCb = NULL;
 
 status_t mqttFanvilIpcameraListEnableSet(bool_t flag)
 {
@@ -72,6 +73,12 @@ status_t inputAlarmHandleResetCbRegister(inputalarmHandleResetCb cb)
 status_t tamperHandleResetCbRegister(tamperHandleResetCb cb)
 {
     gTamperHandleResetCb = cb;
+    return OK;
+}
+
+status_t frpStatusCbRegister(frpStatusHandleCb cb)
+{
+    gfrpHandleStatusCb = cb;
     return OK;
 }
 
@@ -583,6 +590,37 @@ STATIC status_t mqttFanvilNotifyReqProcess(void* client, message_data_t* msg)
     return OK;
 }
 
+STATIC status_t mqttFanvilFrpReqProcess(void* client, message_data_t* msg)
+{
+    mqttFvMsgInfo_t msgInfo;
+    char *ackMsg = NULL;
+    int32_t ret;
+
+    if (!msg || !msg->message || !msg->message->payload)
+    {
+        logError(mqttFanvilLogName, "%s msg error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    
+    ret = fvFrpReqMsgParse(msg->message->payload, msg->message->payloadlen, &msgInfo);
+    if (ret == ERROR)
+    {
+        logWarn(mqttFanvilLogName, "%s msg parse fail !\n", __FUNCTION__);
+        return ERROR;
+    }
+    
+    if(msgInfo.type == MQTT_FV_MSG_TYPE_FRP_START)
+    {
+        if(gfrpHandleStatusCb)
+        {
+            gfrpHandleStatusCb(msgInfo.u.config);
+        }
+    }
+    
+    return OK;
+}
+
+
 void mqttClientFanvilSubcribe(mqtt_client_t *client)
 {
     if (!gFvTopicInfo || gMqttFanvilHaveSub)
@@ -598,6 +636,7 @@ void mqttClientFanvilSubcribe(mqtt_client_t *client)
     mqtt_subscribe(client, gFvTopicInfo->informAck, QOS1, mqttFanvilInformAckProcess);
     mqtt_subscribe(client, gFvTopicInfo->tokenAck, QOS1, mqttFanvilTokenAckProcess);
     mqtt_subscribe(client, gFvTopicInfo->rinoAck, QOS1, mqttFanvilRinoInfoAckProcess);
+    mqtt_subscribe(client, gFvTopicInfo->frpReq, QOS1, mqttFanvilFrpReqProcess);
 
     gMqttFanvilHaveSub = 1;
 }
@@ -617,6 +656,7 @@ void mqttClientFanvilUnsubcribe(mqtt_client_t *client)
     mqtt_unsubscribe(client, gFvTopicInfo->informAck);
     mqtt_unsubscribe(client, gFvTopicInfo->tokenAck);
     mqtt_unsubscribe(client, gFvTopicInfo->rinoAck);
+    mqtt_unsubscribe(client, gFvTopicInfo->frpReq);
 
     gMqttFanvilHaveSub = 0;
 }
@@ -718,6 +758,15 @@ void mqttFanvilTopicInit()
     memset(temp, 0, sizeof(temp));
     sprintf(temp, "vendor/fvIot/%s/rinoIot/ack", mac);
     gFvTopicInfo->rinoAck = uStrGetCopy(temp);
+
+    memset(temp, 0, sizeof(temp));
+    sprintf(temp, "vendor/device/%s/frp/request", mac);
+    gFvTopicInfo->frpReq = uStrGetCopy(temp);
+
+    memset(temp, 0, sizeof(temp));
+    sprintf(temp, "vendor/device/%s/frp/ack", mac);
+    gFvTopicInfo->frpAck = uStrGetCopy(temp);
+
     return ;
 }
 
@@ -756,6 +805,10 @@ void mqttFanvilTopicFree()
     gFvTopicInfo->rino = NULL;
     uFree(gFvTopicInfo->rinoAck);
     gFvTopicInfo->rinoAck = NULL;
+    uFree(gFvTopicInfo->frpReq);
+    gFvTopicInfo->frpReq = NULL;
+    uFree(gFvTopicInfo->frpAck);
+    gFvTopicInfo->frpAck = NULL;
 
     uFree(gFvTopicInfo);
     gFvTopicInfo = NULL;
@@ -1123,6 +1176,46 @@ status_t mqttFanvilSipUpSend(mqtt_client_t *client, char *data, lbSipHeader_t *s
 
     uFree(msg);
     msg = NULL;
+
+    return OK;
+}
+
+
+status_t mqttFanvilFrpStatusChangeSend(mqtt_client_t *client, mqttFrpInfo_t *info)
+{
+    char *msg = NULL;
+    mqtt_message_t mqttMsg;
+    mqtt_error_t ret = MQTT_FAILED_ERROR;
+
+    if(NULL == gFvTopicInfo->frpAck || NULL == info)
+    {
+        logError(mqttFanvilLogName, "%s frpAck topic or info is NULL!\n", __FUNCTION__);
+        return ERROR;
+    }
+    logDebug(mqttFanvilLogName, "%s !\n", __FUNCTION__);
+
+    msg = fvFrpChangeMsgCreate(info);
+    if (!msg)
+    {
+        logError(mqttFanvilLogName, "%s msg create error !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    memset(&mqttMsg, 0, sizeof(mqtt_message_t));
+    mqttMsg.qos = QOS1;
+    mqttMsg.payload = msg;
+    
+    ret = mqtt_publish(client, gFvTopicInfo->frpAck, &mqttMsg);
+    if(MQTT_SUCCESS_ERROR != ret)
+    {
+        logError(mqttFanvilLogName, "%s msg send error [%d] !\n", __FUNCTION__,ret);
+    }
+
+    if(NULL != msg)
+    {
+        uFree(msg);
+        msg = NULL;
+    }
 
     return OK;
 }

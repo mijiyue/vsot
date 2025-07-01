@@ -192,6 +192,7 @@ typedef enum
 typedef status_t (*alarmHandleResetCb)(int32_t index);
 typedef status_t (*tamperHandleResetCb)();
 typedef status_t (*inputalarmHandleResetCb)(int32_t index);
+typedef status_t (*frpStatusHandleCb)(char* config);
 
 
 /*******************回调接口，函数指针声明**********************************/
@@ -300,6 +301,11 @@ status_t tamperHandleResetCbRegister(tamperHandleResetCb cb);
 * @brief 布防延迟报警回调函数注册接口，用于延迟时间内取消上报动作
 */
 status_t inputAlarmHandleResetCbRegister(inputalarmHandleResetCb cb);
+
+/**
+* @brief frpc回调函数注册接口
+*/
+status_t frpStatusCbRegister(frpStatusHandleCb cb);
 
 /**
 * @brief 向云端申请加入声网通道的token

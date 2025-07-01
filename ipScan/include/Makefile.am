@@ -1,1 +1,2 @@
-include_HEADERS = ipScanApi.h
+include_HEADERS = ipScanApi.h \
+                  ipFrpApi.h

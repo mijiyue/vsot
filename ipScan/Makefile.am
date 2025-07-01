@@ -1,5 +1,6 @@
 lib_LIBRARIES = libvsot_ipscan.a
-libvsot_ipscan_a_SOURCES = src/ipScanMain.c
+libvsot_ipscan_a_SOURCES = src/ipScanMain.c \
+                           src/ipFrpcMain.c 
 
 include $(top_srcdir)/common.mk
 
