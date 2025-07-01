@@ -130,11 +130,13 @@ STATIC int32_t onvifServerSetAuthInfo(struct soap *soap)
                         return soap_wsse_verify_Password(soap, password);
                     }
 
-                    return soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
+                    soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
+                    return 401;
                 }
             }
         }
-        return soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
+        soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
+        return 401;
     }
     else
     {
@@ -489,6 +491,9 @@ STATIC soap_status onvifServerGetServicesProcess(struct soap *soap, struct _tds_
                 tempPtr->Capabilities->__any =  soap_strdup(soap, "<tt:Analytics RuleSupport=\"true\" AnalyticsModuleSupport=\"true\" />");
             }
         }
+        tempPtr->__size = 0;
+        tempPtr->__any = NULL;
+        tempPtr->__anyAttribute = NULL;
         tempPtr++;
     }
     if (tempPtr)
