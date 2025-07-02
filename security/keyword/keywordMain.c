@@ -402,12 +402,6 @@ STATIC status_t imSecurityKeywordCloseProcess()
         uTimerDel(gKeywordInfo.ringTimerId);
         gKeywordInfo.ringTimerId = 0;
     }
-
-    if(gKeywordInfo.intervalTimerId > 0)
-    {
-        uTimerDel(gKeywordInfo.intervalTimerId);
-        gKeywordInfo.intervalTimerId = 0;
-    }
     return OK;
 }
 
@@ -457,12 +451,6 @@ void imSecurityKeywordStopWork()
     if(gKeywordInfo.keywordStatus == IM_KEYWORD_STATE_START)
     {
         imSecurityKeywordCloseProcess();
-    }
-
-    if(gKeywordInfo.intervalTimerId > 0)
-    {
-        uTimerDel(gKeywordInfo.intervalTimerId);
-        gKeywordInfo.intervalTimerId = 0;
     }
     return;
 }
