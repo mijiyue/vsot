@@ -930,22 +930,18 @@ status_t imSecurityOutputTriggerByOnvifProcess(imSecurityOnvifEvent_t event)
     return OK;
 }
 
-status_t imSecurityOutputTriggerByKeywordProcess()
+status_t imSecurityOutputTriggerByKeywordProcess(int32_t index)
 {
     int32_t outputNums = 0;
-    int32_t i = 0;
 
     outputNums = outputConfigGetOutputNums();
-    for (i=0; i < outputNums; i++)
+    if (outputConfigGetOutputEnable(index) && index < outputNums)
     {
-        if (outputConfigGetOutputEnable(i) && outputConfigGetOutputByKeywordEnable(i))
-        {
-            imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_KEYWORD);
-        }
-        else
-        {
-            vSotDebug(imOutputLogName, "output[%d] not enable keyword", i);
-        }
+        imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_KEYWORD);
+    }
+    else
+    {
+        vSotDebug(imOutputLogName, "output[%d] not enable", index);
     }
 
     return OK;

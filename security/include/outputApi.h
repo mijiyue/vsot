@@ -126,7 +126,12 @@ status_t imSecurityOutputTriggerByDsskeyProcess(char *dsskeyValue);
  */
 status_t imSecurityOutputTriggerByHumanoidProcess();
 
-
+/**
+ * @brief 关键字触发输出口
+ * @param index 输出口索引，从0开始
+ * @return OK/ERROR
+ */
+status_t imSecurityOutputTriggerByKeywordProcess(int32_t index);
 /**
  * @brief 初始化输出口的电平状态
  */

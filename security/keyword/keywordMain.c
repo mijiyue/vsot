@@ -198,6 +198,42 @@ STATIC status_t imSecurityKeywordAlarmTriggerProcess(vSotKeywordTriggerAction_t 
     return OK;
 }
 
+STATIC status_t imSecurityKeywordTriggerOutputProcess(char *triggerActionConfig)
+{
+    if (NULL == triggerActionConfig)
+    {
+        return ERROR;
+    }
+
+    const char* current = triggerActionConfig;
+    const char* end = triggerActionConfig + strlen(triggerActionConfig);
+    const char* outputPos = NULL;
+    const char* numStart = NULL;
+    char* numEnd = NULL;
+    int outputIndex = 0;
+
+    while (current < end)
+    {
+        outputPos = strstr(current, "output");
+        if (!outputPos)
+        {
+            break;
+        }
+
+        numStart = outputPos + 6;
+        if (numStart >= end || !isdigit((unsigned char)*numStart))
+        {
+            current = numStart;
+            continue;
+        }
+
+        outputIndex = strtol(numStart, &numEnd, 10);
+        imSecurityOutputTriggerByKeywordProcess((int)(outputIndex - 1));
+        current = numEnd;
+    }
+    return OK;
+}
+
 STATIC bool_t imSecurityKeywordTriggerTypeCheck(const char *keywordTriggerType, imKeywordAlertType_e type)
 {
     int32_t i = 0;
@@ -347,7 +383,7 @@ status_t imSecurityKeywordStateChangedProcess(imKeywordAlertType_e keywordAlertT
                 gKeywordInfo.intervalTimerId = uTimerAddSec((void*)imSecurityKeywordAlarmIntervalTimeOutInform, NULL, keywordConfigAlarmIntervalGet());
 
                 imSecurityKeywordAlarmTriggerProcess(&action);
-                imSecurityOutputTriggerByKeywordProcess();
+                imSecurityKeywordTriggerOutputProcess(triggerActionConfig);
 
                 memset(&logsInfo, 0, sizeof(keywordLogInfo_t));
                 snprintf(logsInfo.triggerType, sizeof(logsInfo.triggerType), "%s", imSecurityEnumToTriggerKeyword(keywordAlertType));
