@@ -158,6 +158,154 @@ status_t imSecurityOutputParseActionUriMessage(char *message, imOutputKeyValue_t
 
     return OK;
 }
+
+
+imOutputLockStatus_e imSecurityDoorSensorStatus(int32_t index)
+{
+    int32_t inputNums = inputConfigGetInputNums();
+    int32_t i = 0;
+    int32_t sensorIndex;
+    imInputStatus_e status;
+    imOutputLockStatus_e lockStatus = OUTPUT_LOCK_STAUS_INVALID;
+    if (0>index || index>=inputNums || inputNums <= 0)
+    {
+        vSotDebug(imOutputLogName, "index=[%d] error\n", index);
+        return OUTPUT_LOCK_STAUS_INVALID;
+    }
+
+    while (i < inputNums)
+    {
+        sensorIndex = inputConfigCheckInputActionWithDoorSensorkey(i);
+        if (sensorIndex>0 && sensorIndex==(index+1))
+        {
+            //status = imDeviceInputStatusGet(i+1);
+            status = imSecurityInputStateGet(i);
+            if (status == IM_INPUT_STATE_UNAVAILABLE)
+            {
+                logError(imOutputLogName, "%s input %d get failed !\n", __FUNCTION__, i+1);
+                lockStatus = OUTPUT_LOCK_STAUS_INVALID;
+            }
+            else if (status == inputConfigGetInputTriggerMode(i))
+            {
+                lockStatus = OUTPUT_LOCK_STAUS_OPEN;
+            }
+            else
+            {
+                lockStatus = OUTPUT_LOCK_STAUS_CLOSED;
+            }
+            break;
+        }
+        i++;
+    }
+    
+    return lockStatus;
+}
+
+
+imOutputLockStatus_e imSecurityOutputTriggerStatus(int32_t index)
+{
+    imOutputStatus_e status;
+    imOutputLockStatus_e lockStatus;
+
+    if (0>index || index>=outputConfigGetOutputNums())
+    {
+        vSotDebug(imOutputLogName, "index=[%d] error\n", index);
+        return OUTPUT_LOCK_STAUS_INVALID;
+    }
+
+    status = imSecurityOutputStateGet(index);
+    if (status == IM_OUTPUT_STATE_UNAVAILABLE)
+    {
+        logError(imOutputLogName, "%s output %d get failed !\n", __FUNCTION__, index+1);
+        lockStatus = OUTPUT_LOCK_STAUS_INVALID;
+    }
+    else if (status == outputConfigGetOutputDefaultState(index))
+    {
+        lockStatus = OUTPUT_LOCK_STAUS_CLOSED;
+    }
+    else
+    {
+        lockStatus = OUTPUT_LOCK_STAUS_OPEN;
+    }
+
+    return lockStatus;
+}
+int32_t imSecurityGetDoorSensorEnable(int32_t index)
+{
+    int32_t sensorEnable = 0;
+    if(index == RELAY_1)
+    {
+        sensorEnable = configItemValueGetInteger(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_ENABLE_SENSOR1);
+    }
+    else if (index == RELAY_2)
+    {
+        sensorEnable = configItemValueGetInteger(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_ENABLE_SENSOR2);
+    }
+    return sensorEnable;
+}
+int32_t imSecurityOutputInterlockRuleEnableCheck()
+{
+    int32_t enabledRelays = 0;
+    int32_t i = 0;
+    int32_t outputNums = outputConfigGetOutputNums();
+    for (i = 0; i < outputNums; i++) {
+        if (outputConfigGetOutputByInterlockEnable(i))
+        {
+            enabledRelays++;
+            if (enabledRelays >= 2)
+            {
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
+}
+
+/**
+ * 检查互锁条件是否满足
+ * @param doorIndex 请求开启的门索引
+ * @return true-允许开门, false-互锁阻止开门
+ */
+int32_t imSecurityOutputCheckInterlock(int32_t doorIndex)
+{
+    int32_t i = 0;
+    int32_t outputNums = outputConfigGetOutputNums();
+
+    if (0>doorIndex || doorIndex>=outputNums)
+    {
+        vSotDebug(imOutputLogName, "index=[%d] error\n", doorIndex);
+        return FALSE;
+    }
+
+    if (FALSE == outputConfigGetOutputByInterlockEnable(doorIndex))
+    {
+        return TRUE;
+    }
+
+    for (i = 0; i < outputNums; i++)
+    {
+        if (i == doorIndex)
+        {
+            continue;
+        }
+
+        if (outputConfigGetOutputByInterlockEnable(i))    // 其余继电器参与互锁
+        {
+            if (imSecurityOutputTriggerStatus(i) == OUTPUT_LOCK_STAUS_OPEN)
+            {
+                return FALSE;
+            }
+            if (imSecurityGetDoorSensorEnable(i) && imSecurityDoorSensorStatus(i) == OUTPUT_LOCK_STAUS_OPEN)
+            {
+                return FALSE;
+            }
+        }
+    }
+    
+    return TRUE;
+
+}
+
 status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode)
 {
     imOutputRaiseInfo_t info;
@@ -210,7 +358,7 @@ status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode)
     
 }
 
-STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_e mode)
+STATIC imOutputTriggerResult_e imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_e mode)
 {
     imOutputStatus_e triggerState = 0;
     imOutputRaiseInfo_t info;
@@ -220,8 +368,18 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
     if (0>index || index>=outputConfigGetOutputNums())
     {
         vSotDebug(imOutputLogName, "index=[%d] error\n", index);
-        return ERROR;
+        return OUTPUT_TRIGGER_FAIL;
     }
+
+    if (imSecurityOutputInterlockRuleEnableCheck())
+    {
+        if (FALSE == imSecurityOutputCheckInterlock(index))
+        {
+            vSotError(imOutputLogName, "Interlock rule check error,index=[%d]\n", index);
+            return OUTPUT_TRIGGER_INTERLOCK_ERROR;
+        }
+    }
+
     
     triggerState = outputConfigGetOutputDefaultState(index);
     triggerState = abs(triggerState-1);
@@ -231,7 +389,7 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
 
         if (mode == gOutputInfo.triggerBy[index])
         {
-            return OK;
+            return OUTPUT_TRIGGER_OK;
         }
     }
     else
@@ -356,7 +514,7 @@ STATIC status_t imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_
     info.mode = mode;
     uEventRaise(IM_SECURITY_OUTPUT_TRIGGER, (int32_t *)&info, sizeof(imOutputRaiseInfo_t));
 
-    return OK;
+    return OUTPUT_TRIGGER_OK;
 }
 
 status_t imSecurityOutputStateChangedProcess(imOutputStatus_e state, int32_t index)
@@ -386,7 +544,9 @@ status_t imSecurityOutputTriggerByInputProcess(bool_t inputTrigger, char *inputS
 {
     int32_t outputNums = 0;
     int32_t i = 0;
-    
+    relayOpenResult_e openResult = RELAY_OPEN_SUCCESS;
+    relayReason_e reason = RELAY_REASON_NONE;
+
     outputNums = outputConfigGetOutputNums();
     for (i=0; i<outputNums; i++)
     {
@@ -396,14 +556,26 @@ status_t imSecurityOutputTriggerByInputProcess(bool_t inputTrigger, char *inputS
             {
                 if (TRUE==inputTrigger)
                 {
-                    imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_INPUT);
+
+                    if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_INPUT))
+                    {
+                        openResult = RELAY_OPEN_FAILED;
+                        reason = RELAY_REASON_INTERLOCK_RULE_ERROR;
+                    }
+                    else
+                    {
+                        openResult = RELAY_OPEN_SUCCESS;
+                        reason = RELAY_REASON_NONE;
+                    }
+
                     if (securityConfigGetEnableLogs())
                     {
                         relayLogsInfo_t logsInfo;
                         
                         memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
                         logsInfo.relay = i;
-                        logsInfo.openResult = RELAY_OPEN_SUCCESS;
+                        logsInfo.openResult = openResult;
+                        logsInfo.reason = reason;
                         logsInfo.openType = RELAY_OPEN_TYPE_INPUT;
                         logsInfo.openTime = time(NULL);
                         relayLogsInfoAdd(&logsInfo);
@@ -473,7 +645,8 @@ status_t imSecurityOutputResetBySms(int32_t index, char *message)
 status_t imSecurityOutputTriggerBySmsWithIndex(int32_t index, char *message, bool_t mode)
 {
     status_t ret = ERROR;
-
+    relayOpenResult_e openResult = RELAY_OPEN_SUCCESS;
+    relayReason_e reason = RELAY_REASON_NONE;
     if (NULL==message || 0==strlen(message))
     {
         vSotDebug(imOutputLogName, "param error");
@@ -489,14 +662,21 @@ status_t imSecurityOutputTriggerBySmsWithIndex(int32_t index, char *message, boo
     {
         if (TRUE==outputConfigCheckOutputSmsCode(index, message))
         {
-            ret = imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_SMS);
+
+            if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_SMS))
+            {
+                openResult = RELAY_OPEN_FAILED;
+                reason = RELAY_REASON_INTERLOCK_RULE_ERROR;
+            }
+            
             if (securityConfigGetEnableLogs())
             {
                 relayLogsInfo_t logsInfo;
                 
                 memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
                 logsInfo.relay = index;
-                logsInfo.openResult = RELAY_OPEN_SUCCESS;
+                logsInfo.openResult = openResult;
+                logsInfo.reason = reason;
                 logsInfo.openType = RELAY_OPEN_TYPE_SMS;
                 logsInfo.openTime = time(NULL);
                 relayLogsInfoAdd(&logsInfo);
@@ -547,7 +727,8 @@ status_t imSecurityOutputTriggerByUriProcess(char *message)
     char *outputValue = NULL;
     int32_t i = 0;
     imOutputKeyValue_t kvArray[3] = {0}; // 目前最多支持三个参数
-
+    relayOpenResult_e openResult = RELAY_OPEN_SUCCESS;
+    relayReason_e reason = RELAY_REASON_NONE;
     if (NULL==message || 0==strlen(message))
     {
         vSotDebug(imOutputLogName, "param error");
@@ -600,7 +781,11 @@ status_t imSecurityOutputTriggerByUriProcess(char *message)
     if (TRUE==outputConfigCheckOutputUriCode(index, outputValue))
     {
 
-        imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_URI);
+        if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_URI))
+        {
+            openResult = RELAY_OPEN_FAILED;
+            reason = RELAY_REASON_INTERLOCK_RULE_ERROR;
+        }
 
         if (securityConfigGetEnableLogs())
         {
@@ -608,7 +793,8 @@ status_t imSecurityOutputTriggerByUriProcess(char *message)
             
             memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
             logsInfo.relay = index;
-            logsInfo.openResult = RELAY_OPEN_SUCCESS;
+            logsInfo.openResult = openResult;
+            logsInfo.reason = reason;
             logsInfo.openType = RELAY_OPEN_TYPE_ACTIVE_URI;
             logsInfo.openTime = time(NULL);
             relayLogsInfoAdd(&logsInfo);
@@ -633,7 +819,8 @@ bool_t imSecurityOutputTriggerByDtmfProcess(char *dtmfBuf)
     bool_t dtmfMatch = FALSE;
     int32_t outputNums = 0;
     int32_t i = 0;
-    
+    relayOpenResult_e openResult = RELAY_OPEN_SUCCESS;
+    relayReason_e reason = RELAY_REASON_NONE;
     outputNums = outputConfigGetOutputNums();
     for (i=0; i<outputNums; i++)
     {
@@ -642,14 +829,25 @@ bool_t imSecurityOutputTriggerByDtmfProcess(char *dtmfBuf)
             if (TRUE==outputConfigCheckOutputDtmfCode(i, dtmfBuf))
             {
                 dtmfMatch = TRUE;
-                imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_DTMF);
+                if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_DTMF))
+                {
+                    openResult = RELAY_OPEN_FAILED;
+                    reason = RELAY_REASON_INTERLOCK_RULE_ERROR;
+                }
+                else
+                {
+                    openResult = RELAY_OPEN_SUCCESS;
+                    reason = RELAY_REASON_NONE;
+                }
+
                 if (securityConfigGetEnableLogs())
                 {
                     relayLogsInfo_t logsInfo;
                     
                     memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
                     logsInfo.relay = i;
-                    logsInfo.openResult = RELAY_OPEN_SUCCESS;
+                    logsInfo.openResult = openResult;
+                    logsInfo.reason = reason;
                     logsInfo.openType = RELAY_OPEN_TYPE_REMOTEPWD;
                     logsInfo.openTime = time(NULL);
                     relayLogsInfoAdd(&logsInfo);
@@ -699,6 +897,8 @@ status_t imSecurityOutputResetByCallProcess()
 
 status_t imSecurityOutputTriggerByOnvifProcess(imSecurityOnvifEvent_t event)
 {
+    relayOpenResult_e openResult = RELAY_OPEN_SUCCESS;
+    relayReason_e reason = RELAY_REASON_NONE;
     if (event.relayStatus)
     {
         /*inactive : 1*/
@@ -707,7 +907,11 @@ status_t imSecurityOutputTriggerByOnvifProcess(imSecurityOnvifEvent_t event)
     else
     {
         /*active : 0*/
-        imSecurityOutputTriggerProcess(event.relayIndex-1, OUTPUT_TRIGGER_BY_ONVIF);
+        if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_ONVIF))
+        {
+            openResult = RELAY_OPEN_FAILED;
+            reason = RELAY_REASON_INTERLOCK_RULE_ERROR;
+        }
 
         if (securityConfigGetEnableLogs())
         {
@@ -715,7 +919,8 @@ status_t imSecurityOutputTriggerByOnvifProcess(imSecurityOnvifEvent_t event)
 
             memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
             logsInfo.relay = event.relayIndex-1;
-            logsInfo.openResult = RELAY_OPEN_SUCCESS;
+            logsInfo.openResult = openResult;
+            logsInfo.reason = reason;
             logsInfo.openType = RELAY_OPEN_TYPE_ONVIF;
             logsInfo.openTime = time(NULL);
             relayLogsInfoAdd(&logsInfo);
@@ -729,7 +934,7 @@ status_t imSecurityOutputTriggerByKeywordProcess()
 {
     int32_t outputNums = 0;
     int32_t i = 0;
-    
+
     outputNums = outputConfigGetOutputNums();
     for (i=0; i < outputNums; i++)
     {
@@ -855,7 +1060,8 @@ status_t imSecurityOutputTriggerByCallProcess(int32_t chan, cfmCallState_e state
 {
     int32_t outputNums = 0;
     int32_t i = 0;
-
+    relayOpenResult_e openResult = RELAY_OPEN_SUCCESS;
+    relayReason_e reason = RELAY_REASON_NONE;
     if (CALL_STATE_IDLE == state)
     {
         if (gOutputInfo.hangupTimerId > 0)
@@ -872,7 +1078,16 @@ status_t imSecurityOutputTriggerByCallProcess(int32_t chan, cfmCallState_e state
         {
             if (TRUE == imSecurityOutputCallStateTriggerCheck(chan, i, state))
             {
-                imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_CALL);
+                if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_CALL))
+                {
+                    openResult = RELAY_OPEN_FAILED;
+                    reason = RELAY_REASON_INTERLOCK_RULE_ERROR;
+                }
+                else
+                {
+                    openResult = RELAY_OPEN_SUCCESS;
+                    reason = RELAY_REASON_NONE;
+                }
 
                 if (securityConfigGetEnableLogs())
                 {
@@ -880,7 +1095,8 @@ status_t imSecurityOutputTriggerByCallProcess(int32_t chan, cfmCallState_e state
                     
                     memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
                     logsInfo.relay = i;
-                    logsInfo.openResult = RELAY_OPEN_SUCCESS;
+                    logsInfo.openResult = openResult;
+                    logsInfo.reason = reason;
                     logsInfo.openType = RELAY_OPEN_TYPE_CALL_STATE;
                     logsInfo.openTime = time(NULL);
                     relayLogsInfoAdd(&logsInfo);
@@ -927,7 +1143,8 @@ status_t imSecurityOutputTriggerByDsskeyProcess(char *dsskeyValue)
     int32_t sipState = 0, i;
     bool_t isRegister = FALSE;
     int32_t outputNums = 0;
-    
+    relayOpenResult_e openResult = RELAY_OPEN_SUCCESS;
+    relayReason_e reason = RELAY_REASON_NONE;  
     if (NULL==dsskeyValue || 0==strlen(dsskeyValue))
     {
         vSotDebug(imOutputLogName, "param error");
@@ -960,7 +1177,16 @@ status_t imSecurityOutputTriggerByDsskeyProcess(char *dsskeyValue)
                     }
                 }
 
-                imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_DSSKEY);
+                if(OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_DSSKEY))
+                {
+                    openResult = RELAY_OPEN_FAILED;
+                    reason = RELAY_REASON_INTERLOCK_RULE_ERROR;
+                }
+                else
+                {
+                    openResult = RELAY_OPEN_SUCCESS;
+                    reason = RELAY_REASON_NONE;
+                }
 
                 if (securityConfigGetEnableLogs())
                 {
@@ -968,7 +1194,8 @@ status_t imSecurityOutputTriggerByDsskeyProcess(char *dsskeyValue)
                 
                     memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
                     logsInfo.relay = index;
-                    logsInfo.openResult = RELAY_OPEN_SUCCESS;
+                    logsInfo.openResult = openResult;
+                    logsInfo.reason = reason;
                     logsInfo.openType = RELAY_OPEN_TYPE_DSS;
                     logsInfo.openTime = time(NULL);
                     relayLogsInfoAdd(&logsInfo);
@@ -994,7 +1221,9 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
     relayIndex_e relayStart;
     relayIndex_e relayEnd;
     int32_t outputNums = 0;
-    
+    relayOpenResult_e openResult = RELAY_OPEN_SUCCESS;
+    relayReason_e reason = RELAY_REASON_NONE;
+
     if (NULL == openInfo)
     {
         vSotDebug(imOutputLogName, "param error");
@@ -1015,7 +1244,23 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
         {
             if (openInfo->result == RELAY_OPEN_SUCCESS)
             {
-                imSecurityOutputTriggerProcess(relayStart, OUTPUT_TRIGGER_BY_EGS);
+
+                if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(relayStart, OUTPUT_TRIGGER_BY_EGS))
+                {   
+                    openResult = RELAY_OPEN_FAILED;
+                    reason = RELAY_REASON_INTERLOCK_RULE_ERROR;
+                }
+                else
+                {
+                    openResult = RELAY_OPEN_SUCCESS;
+                    reason = openInfo->reason;
+                }
+
+            }
+            else
+            {
+                openResult = openInfo->result;
+                reason = openInfo->reason;
             }
 
             if (securityConfigGetEnableLogs())
@@ -1024,9 +1269,9 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
             
                 memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
                 logsInfo.relay = relayStart;
-                logsInfo.openResult = openInfo->result;
+                logsInfo.openResult = openResult;
                 logsInfo.openType = openInfo->type;
-                logsInfo.reason = openInfo->reason;
+                logsInfo.reason = reason;
                 logsInfo.openTime = time(NULL);
 
                 uStrSafeCopy(logsInfo.refID, IM_EXTRA_DATA_LEN, openInfo->refID);

@@ -149,6 +149,7 @@ typedef enum
     RELAY_REASON_FACE_TIMEOUT,                /*刷脸超时*/
     RELAY_REASON_PWD_TIMEOUT,                 /*输入密码超时*/
     RELAY_REASON_BLUETOOTH_ID_ERROR,          /*蓝牙用户id错误*/
+    RELAY_REASON_INTERLOCK_RULE_ERROR,        /*互锁规则检查错误*/
 }relayReason_e;
 
 /**
@@ -261,6 +262,23 @@ int32_t securityConfigGetEnableVdm();
  * @param OK/ERROR
  */
 status_t securityAlarmZoneChangeProcess(imAlarmMode_e mode);
+
+
+int32_t imSecurityInputStateGet(int32_t index);
+int32_t imSecurityOutputStateGet(int32_t index);
+
+/**
+ * @brief 获取当前互锁规则是否正常生效(需要至少两个输出口开启互锁)
+
+ */
+int32_t imSecurityOutputInterlockRuleEnableCheck();
+
+/**
+ * @brief 检查当前的输出口索引是否通过互锁检查
+
+ */
+int32_t imSecurityOutputCheckInterlock(int32_t doorIndex);
+
 
 /**
  * @brief security模块的初始化

@@ -18,6 +18,8 @@ libvsot_security_a_SOURCES = input/inputLogs.c \
                              keyword/keywordMain.c \
                              src/securityConfig.c \
                              src/securityMain.c \
+                             duressAlarm/duressAlarmConfig.c \
+                             duressAlarm/duressAlarmMain.c \
                              inputModule/inputModuleConfig.c \
                              inputModule/inputModuleMain.c
 

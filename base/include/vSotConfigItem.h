@@ -315,6 +315,7 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT_DSSKEY_CONDITION "Dsskey Trigger term:"
 #define CONFIG_VSOT_OUTPUT_HUMANOID_ENABLE  "Trigger By Humanoid:"
 #define CONFIG_VSOT_OUTPUT_KEYWORD_ENABLE "Trigger By Keyword:"
+#define CONFIG_VSOT_OUTPUT_ENABLE_INTERLOCK "Enable Interlock  :"
 
 /*security tamper*/
 #define CONFIG_VSOT_TAMPER_ALIAS          "vtamper"
@@ -362,6 +363,14 @@ extern "C" {
 #define CONFIG_VSOT_KEYWORD_TRIGGER_PREFIX  "KeywordTrigger"
 #define CONFIG_VSOT_KEYWORD_TRIGGER_TYPE    "Type               :"
 #define CONFIG_VSOT_KEYWORD_TRIGGER_ACTION  "Action             :"
+
+/*security duress alarm*/
+#define CONFIG_VSOT_DURESS_ALIAS             "vduress"
+#define CONFIG_VSOT_DURESS_LIST              "--Duress Config--   :"
+#define CONFIG_VSOT_DURESS_PREFIX            "Duress"
+#define CONFIG_VSOT_DURESS_ALARM_PWD         "Duress Alarm pwd    :"
+#define CONFIG_VSOT_DURESS_ALARM_MESSAGE     "Duress Alarm Message:"
+#define CONFIG_VSOT_DURESS_ALARM_DSSKEY      "Duress Alarm Dsskey :"
 
 /*imCti globle*/
 #define CONFIG_VSOT_IMCTI_LIST            "--CTI IM CONFIG--  :"
@@ -425,7 +434,8 @@ extern "C" {
 #define CONFIG_EGS_NUCLEIC_ACID_PROMPTING       "Nucleic Acid Anomaly Prompting    :"
 #define CONFIG_EGS_VERIFICATION_ANOMALY_PROMPTING       "Verification Anomaly Prompting    :"
 #define CONFIG_EGS_CARD_READ_ORDER         "Card Read Order    :"
-
+#define CONFIG_EGS_RELAY1_UNLOCK_METHOD         "Relay1 Interlock Unlock Method:"
+#define CONFIG_EGS_RELAY2_UNLOCK_METHOD         "Relay2 Interlock Unlock Method:"
 
 #define CONFIG_EGS_RULE_LIST              "--EGS RULE LIST--   :"
 #define CONFIG_EGS_RULE_ALIAS             "egsRule"

@@ -844,17 +844,7 @@ extern void egsPersonSourceRead(environment *pEnv, void *pOutputBuf, void *pObje
 
 void egsRelay1ModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sbyte4 receivedOption;
-    char pTempString[40];
-
-    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
-    {
-        receivedOption = ATOI(pTempString);
-        *((sbyte *)pOutputBuf) = '\0';
-
-        if (receivedOption == egsConfigRelaySwitchModeGet(RELAY_1))
-            STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
-    }
+    sprintf(pOutputBuf,"%d",egsConfigRelaySwitchModeGet(RELAY_1));
 }
 
 RLSTATUS egsRelay1ModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
@@ -866,17 +856,7 @@ RLSTATUS egsRelay1ModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, s
 
 void egsRelay2ModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sbyte4 receivedOption;
-    char pTempString[40];
-
-    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
-    {
-        receivedOption = ATOI(pTempString);
-        *((sbyte *)pOutputBuf) = '\0';
-
-        if (receivedOption == egsConfigRelaySwitchModeGet(RELAY_2))
-            STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
-    }
+    sprintf(pOutputBuf,"%d",egsConfigRelaySwitchModeGet(RELAY_2));
 }
 
 RLSTATUS egsRelay2ModeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
@@ -1401,6 +1381,35 @@ RLSTATUS egsEnableDoorSensor2Write(environment *pEnv,void *pObject,  void *pInpu
     return OK;
 }
 
+
+
+void egsInterlockUnlockMethodRelay1Read(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+
+    sprintf(pOutputBuf,"%d",egsConfigInterlockUnlockMethodGet(RELAY_1));
+}
+
+RLSTATUS egsInterlockUnlockMethodRelay1Write(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_RELAY1_UNLOCK_METHOD, pInputBuf);
+    return OK;
+}
+
+
+void egsInterlockUnlockMethodRelay2Read(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sprintf(pOutputBuf,"%d",egsConfigInterlockUnlockMethodGet(RELAY_2));
+}
+
+
+RLSTATUS egsInterlockUnlockMethodRelay2Write(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_RELAY2_UNLOCK_METHOD, pInputBuf);
+    
+    return OK;
+}
+
+
 void egsDoorSensor1DelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     sprintf(pOutputBuf,"%d",egsConfigDoorSensorDelayGet(RELAY_1));
@@ -1845,6 +1854,8 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsDoorSensor2Enable", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsEnableDoorSensor2Read, egsEnableDoorSensor2Write, NULL, 0);
     DB_CreateEntry("EgsDoorSensor1Delay", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor1DelayRead, egsDoorSensor1DelayWrite, NULL, 0);
     DB_CreateEntry("EgsDoorSensor2Delay", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsDoorSensor2DelayRead, egsDoorSensor2DelayWrite, NULL, 0);
+    DB_CreateEntry("EgsRelay1InterlockMethod", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsInterlockUnlockMethodRelay1Read, egsInterlockUnlockMethodRelay1Write, NULL, 0);
+    DB_CreateEntry("EgsRelay2InterlockMethod", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsInterlockUnlockMethodRelay2Read, egsInterlockUnlockMethodRelay2Write, NULL, 0);
 
     DB_CreateEntry("EgsRelay1Status", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelay1StatusRead, NULL, NULL, 0);
     DB_CreateEntry("EgsRelay2Status", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelay2StatusRead, NULL, NULL, 0);

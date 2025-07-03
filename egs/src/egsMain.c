@@ -19,6 +19,7 @@
 #include "vSotBaseDefs.h"
 #include "mqttApi.h"
 
+#include "securityApi.h"
 #include "storageReset.h"
 #include "logApi.h"
 #include "uString.h"
@@ -40,6 +41,8 @@
 #include "configItemDefine.h"
 #include "mqttApi.h"
 #include "ctiApi.h"
+#include "duressAlarmApi.h"
+
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1206,6 +1209,8 @@ STATIC status_t egsDoorSensorTonePlay()
     }    
 }
 
+
+
 /*
 type 多重认证类型
 */
@@ -1356,6 +1361,59 @@ STATIC void egsRelayClose(egsRelayOpenInfo_t *closeInfo, relayIndex_e relay, rel
     }
 }
 
+
+
+status_t egsDetermineTargetRelay(egsRelayOpenInfo_t *openInfo)
+{
+    egsInterlockUnlockMethod_e interLockUnlockSource = EGS_INTERLOCK_UNLOCK_METHOD_NONE;
+    int32_t i = 0;
+    if (openInfo == NULL || openInfo->relayIndex != RELAY_ALL)
+    {
+        return ERROR;
+    }
+    switch (openInfo->type)
+    {
+        case RELAY_OPEN_TYPE_CARD:
+        {
+            if (openInfo->cardType == EGS_CARD_READER_WIEGAND)
+            {
+                interLockUnlockSource = EGS_INTERLOCK_UNLOCK_METHOD_WIEGAND_IN;
+                break;
+            }
+        }
+        case RELAY_OPEN_TYPE_LOCALPWD:
+        case RELAY_OPEN_TYPE_FACE:
+        case RELAY_OPEN_TYPE_BLUETOOTH:
+        case RELAY_OPEN_TYPE_CARD_AND_PWD:
+        case RELAY_OPEN_TYPE_FACE_AND_CARD:
+        case RELAY_OPEN_TYPE_FACE_AND_PWD:
+        {
+            interLockUnlockSource = EGS_INTERLOCK_UNLOCK_METHOD_LOCAL;
+            break;
+        }
+        default:
+        {
+            break;
+        }
+    }
+
+    if (interLockUnlockSource != EGS_INTERLOCK_UNLOCK_METHOD_NONE)
+    {
+        for (i = RELAY_1; i < RELAY_ALL; i++)
+        {
+                if (egsConfigInterlockUnlockMethodGet(i) == interLockUnlockSource)
+                {
+                    openInfo->relayIndex = i;
+                    return OK;
+                }
+        }
+    }
+
+
+    return OK;
+}
+
+
 STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
 {
     int32_t saveLogs = 1;
@@ -1379,6 +1437,19 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
     logDebug(egsMainLogName, "%s always=%d,result=%d,type=%s,index=%d,name=%s,extra=%s\n",
              __FUNCTION__, openInfo->isAlways, openInfo->result, egsOpenTypeStrGet(openInfo->type), openInfo->relayIndex,
              openInfo->userName, openInfo->extra);
+
+
+    if (openInfo->result == RELAY_OPEN_SUCCESS && imSecurityOutputInterlockRuleEnableCheck())
+    {
+        egsDetermineTargetRelay(openInfo);
+        if (openInfo->relayIndex != RELAY_ALL && FALSE == imSecurityOutputCheckInterlock(openInfo->relayIndex))
+        {
+            vSotError(egsMainLogName, "Interlock rule check error,index=[%d]\n", openInfo->relayIndex);
+            openInfo->result = RELAY_OPEN_FAILED;
+            openInfo->reason = RELAY_REASON_INTERLOCK_RULE_ERROR;
+        }
+    }
+
 
     if (openInfo->result == RELAY_OPEN_SUCCESS)
     {
@@ -2803,6 +2874,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
     memset(&info, 0, sizeof(egsSummaryInfo_t));
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
     memset(&reportInfo, 0, sizeof(egsCardReport_t));
+    openInfo.cardType = recvInfo->type;
     if (egsStatus == EGS_STATUS_CHECK_CARD && NULL != gEgsContext.multiInfo)
     {
         dbRes = egsSummaryInfoGetById(gEgsContext.multiInfo->id, &info);
@@ -3091,7 +3163,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
         {
             egsRelayExtraItemCopy(recvInfo->cardId, openInfo.extra, EGS_CARD_HEADER, IM_EXTRA_DATA_LEN);
         }
-            
+
         egsRelayOpenProcess(&openInfo);
    }
    if (egsStatusIsMultiCheck(gEgsContext.status))
@@ -3243,7 +3315,6 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         remove(recvInfo->picPath);
         return OK;
     }
-    
     logDebug(egsMainLogName, "%s faceId=%llu picPath=%s temperature=%d masks=%d", 
         __FUNCTION__, recvInfo->faceId, recvInfo->picPath, recvInfo->temperature, recvInfo->masks);
 
@@ -3633,6 +3704,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
     int32_t multiIndex = -1;
     egsSummaryInfo_t faceInfo;
 
+    
     if (NULL == pwdInfo)
     {
         logDebug(egsMainLogName, "%s empty info \n", __FUNCTION__);
@@ -3651,7 +3723,10 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
     }
 
     logDebug(egsMainLogName, "%s pwd=[%s] result is [ %d ]\n", __FUNCTION__, pwdInfo->pwd, pwdInfo->result);    
-
+    if (duressAlarmConfigCheckPwd(pwdInfo->pwd))
+    {
+        uEventRaise(IM_EVENT_DURESS_EVENT, NULL, 0);
+    }
     if (gEgsContext.status != EGS_STATUS_CHECK_PWD && egsStatusIsMultiCheck(gEgsContext.status))
     {
         return OK;

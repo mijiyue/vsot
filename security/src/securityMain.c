@@ -38,6 +38,8 @@
 #include "ctiApi.h"
 #include "tamperApi.h"
 #include "mqttApi.h"
+#include "duressAlarmApi.h"
+
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -83,6 +85,7 @@ typedef enum
     IM_SECURITY_EVENT_EGS,          /*收到门禁事件*/
     IM_SECURITY_EVENT_VMD,          /*收到移动侦测事件*/
     IM_SECURITY_EVENT_ONVIF,        /*收到ONVIF事件*/
+    IM_SECURITY_EVENT_DURESS_ALARM, /*收到胁迫报警事件*/
 }imSecurityEventType_e;
 
 /**
@@ -227,6 +230,8 @@ typedef struct
 {
     int32_t value;        /*距离*/
 }imSecurityVMDEvent_t;
+
+
 
 /**
  * @brief imSecurity接收事件的参数定义 
@@ -997,6 +1002,10 @@ STATIC void imSecurityTaskCenter()
         {
             imSecurityOutputTriggerByOnvifProcess(msg.u.onvifReceived);
         }
+        else if(IM_SECURITY_EVENT_DURESS_ALARM == msg.event)
+        {
+            imSecurityDuressAlarmTriggerProcess(msg.u.onvifReceived);
+        }
         else
         {
             vSotInfo(imsecurityLogName, "event error");
@@ -1297,6 +1306,19 @@ STATIC status_t imSecurityOnvifReceivedCb(char * eventName, void * handle, int32
 
     return OK;
 }
+
+STATIC int32_t imSecurityDuressAlarmReceivedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    imSecurityMsg_t msg;
+
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_DURESS_ALARM;
+
+    imSecurityMsgSend(&msg);
+
+    return 0;
+}
+
 
 
 STATIC status_t imSecurityDsskeyReceivedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
@@ -1859,6 +1881,7 @@ status_t securityModuleInit()
     {
         keywordModuleInit();
     }
+    duressAlarmMoudleInit();
 
     uEventCare("VCORE_START_EVENT", (EVENTPROCESS)imSecuritySysStartProcess, NULL);
     uEventCare(IM_DEVICE_INPUT_STATE, (EVENTPROCESS)imSecurityInputStateChangedCb, NULL);
@@ -1879,7 +1902,7 @@ status_t securityModuleInit()
     uEventCare(IM_EVENT_DSSKEY_EVENT, (EVENTPROCESS)imSecurityDsskeyReceivedCb, NULL);
     
     uEventCare("IM_EVENT_ONVIF_EVENT", (EVENTPROCESS)imSecurityOnvifReceivedCb, NULL);
-    
+    uEventCare(IM_EVENT_DURESS_EVENT, (EVENTPROCESS)imSecurityDuressAlarmReceivedCb, NULL);
     pfmSmsPlainRecvCallBackRegister(IM_SECURITY_SMS_MODULE_NAME, (pfmSmsRecvFunc)imSecuritySmsReceivedCb);
     //ctiActiveUriProcessFuncRegister((ctiActiveUriProcessCb)imSecurityActiveUriReceivedCb);
     uEventCare("MOTION_DETECTION_EVENT", (EVENTPROCESS)imSecurityVmdCb, NULL);
@@ -1919,7 +1942,7 @@ status_t securityModuleUnInit()
     {
         keywordModuleUninit();
     }
-
+    duressAlarmMoudleUninit();
     gsecurityInitialized = FALSE;
     vSotDebug(imsecurityLogName, "security uninit finished!\n");
     
