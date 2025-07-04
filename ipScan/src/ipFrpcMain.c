@@ -16,6 +16,13 @@
 
 #define FRPC_CONFIG_PATH    "/userdata/frpc.ini"
 #define FRPC_BIN_NAME       "xfrpc"
+#define FRPC_XFRPC_NETSTAT_CMD       "netstat -ntp 2>/dev/null | grep \"ESTABLISHED.*xfrpc\""
+
+#define FRPC_CMD_CONNECT_TIMEOUT 900  //frp无访问超时时间
+#define FRPC_INTERVAL_CHECK_TIME 60  //frp检测周期
+
+STATIC int32_t gFrpcDurationCheckTimerId = -1;
+STATIC int32_t gFrpcTimeOutCloseTimerId = -1;
 
 STATIC char *frpLogName = "frp";
 
@@ -84,6 +91,35 @@ STATIC status_t ipFrpcIniSubdomainGet(const char* file_path, char* result, size_
     return ERROR;
 }
 
+STATIC int ipFrpcNetstatConnectNumGet()
+{
+    FILE *fp = NULL;
+    char line[1024];
+    int line_count = 0;
+
+    fp = popen(FRPC_XFRPC_NETSTAT_CMD, "r");
+    if (fp == NULL)
+    {
+        perror("Failed to run command");
+        return 0;
+    }
+
+    while(fgets(line, sizeof(line), fp) != NULL)
+    {
+        line_count++;
+    }
+
+    if(fp)
+    {
+        pclose(fp);
+        fp = NULL;
+    }
+
+    logDebug(frpLogName, "xfrpc connect socket num = [%d]", line_count);
+
+    return line_count;
+}
+
 STATIC status_t ipFrpcProcessRunningStatusGet(const char *process_name)
 {
     char cmd[256];
@@ -91,12 +127,12 @@ STATIC status_t ipFrpcProcessRunningStatusGet(const char *process_name)
     FILE *fp = NULL;
     int ret = FALSE;
     memset(cmd, 0, sizeof(cmd));
-    snprintf(cmd, sizeof(cmd), "pgrep \"%s\"", process_name);
+    snprintf(cmd, sizeof(cmd), "ps | grep \"%s\" | grep -v grep", process_name);
 
     fp = popen(cmd, "r");
     if(fp == NULL)
     {
-        logError(frpLogName, "pgrep run failed!");
+        logError(frpLogName, "grep or ps run failed!");
         return FALSE;
     }
 
@@ -119,6 +155,82 @@ STATIC status_t ipFrpcProcessRunningStatusGet(const char *process_name)
     return ret;
 }
 
+STATIC void ipFrpcStopTimeoutCb()
+{
+    if(0 < gFrpcDurationCheckTimerId)
+    {
+        uTimerDel(gFrpcDurationCheckTimerId);
+        gFrpcDurationCheckTimerId = 0;
+    }
+    else
+    {
+        /*do nothing*/
+    }
+
+    if(0 < gFrpcTimeOutCloseTimerId)
+    {
+        uTimerDel(gFrpcTimeOutCloseTimerId);
+        gFrpcTimeOutCloseTimerId = 0;
+    }
+    else
+    {
+        /*do nothing*/
+    }
+
+    logDebug(frpLogName, "xfrpc time out exit!");
+
+    ipFrpcStopProcess(FRPC_BIN_NAME);
+}
+
+void ipFrpcDurationTimeoutCb()
+{
+    int num = -1;
+
+    if(0 < gFrpcDurationCheckTimerId)
+    {
+        uTimerDel(gFrpcDurationCheckTimerId);
+        gFrpcDurationCheckTimerId = 0;
+    }
+    else
+    {
+        /*do nothing*/
+    }
+
+    num = ipFrpcNetstatConnectNumGet();
+    if(0 >= num)
+    {
+        ipFrpcStopTimeoutCb();
+
+        return;
+    }
+    else if(1 == num)
+    {
+        if(0 < gFrpcTimeOutCloseTimerId)
+        {
+            /*do nothing*/
+        }
+        else
+        {
+            gFrpcTimeOutCloseTimerId = uTimerAddSec((void*)ipFrpcStopTimeoutCb, NULL, FRPC_CMD_CONNECT_TIMEOUT);
+        }
+    }
+    else
+    {
+        if(0 < gFrpcTimeOutCloseTimerId)
+        {
+            uTimerRefreshSec(gFrpcTimeOutCloseTimerId, FRPC_CMD_CONNECT_TIMEOUT);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+
+    gFrpcDurationCheckTimerId = uTimerAddSec((void*)ipFrpcDurationTimeoutCb, NULL, FRPC_INTERVAL_CHECK_TIME);
+
+    return;
+}
+
 status_t ipFrpcStartProcess()
 {
     char cmd[512];
@@ -134,6 +246,8 @@ status_t ipFrpcStartProcess()
     }
 
     logDebug(frpLogName, "xfrpc start!");
+
+    gFrpcDurationCheckTimerId = uTimerAddSec((void*)ipFrpcDurationTimeoutCb, NULL, 3);
 
     return ret;
 }
@@ -161,12 +275,6 @@ status_t ipFrpcStopProcess(const char *process_name)
     logDebug(frpLogName, "xfrpc stop!");
 
     return TRUE;
-}
-
-void ipFrpcWebTimeOutExit()
-{
-    logDebug(frpLogName, "xfrpc time out, exit!");
-    ipFrpcStopProcess(FRPC_BIN_NAME);
 }
 
 STATIC status_t ipFrpcPayloadUpdate(char* payload)
@@ -212,7 +320,6 @@ STATIC status_t ipFrpcUpdateProcess(char* payload)
     {
         info.mode = 2;
         ipFrpcIniSubdomainGet(FRPC_CONFIG_PATH, info.subdomain, sizeof(info.subdomain));
-        uTimerAddSec((void*)ipFrpcWebTimeOutExit, NULL, 10);
     }
     else
     {
