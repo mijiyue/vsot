@@ -12,6 +12,7 @@
 
 static char *rtspGetIInfoLogTag = "vsot.rtspServer.Get.Infomation";
 
+#define RTSP_REQUIRE_ONVIF_AUDIO_BACK_CHANNEL_VALUE "www.onvif.org/ver20/backchannel"
 char *get_stat(int err)
 {
     int i; 
@@ -107,6 +108,43 @@ int32_t getRtspSec(char* buf)
     return sec;
 }
 
+int32_t RtspRequireCheck(rtspSessionInfo_t *sessionInfo)
+{
+    char* buffer;
+    char key[64] = {0};
+    char value[64] = {0};
+    int pcnt = 0;
+
+    if (NULL == sessionInfo || 0 == strlen(sessionInfo->recvBuffer))
+    {
+        return ERROR;
+    }
+
+    if (strstr(sessionInfo->recvBuffer, HDR_REQUIRE) != NULL)
+    {
+        buffer = strstr(sessionInfo->recvBuffer, HDR_REQUIRE);
+
+        if ((pcnt = sscanf(buffer,"%63[^:]: %255[^\r\n]", key, value)) != 2)
+        {
+            sessionInfo->rtspRequireType = RTSP_REQUIRE_INVALIDE;
+            return ERROR;
+        }
+        
+        if (0 == strcmp(value, RTSP_REQUIRE_ONVIF_AUDIO_BACK_CHANNEL_VALUE))
+        {
+            sessionInfo->rtspRequireType = RTSP_REQUIRE_ONVIF_AUDIO_BACKCHANNEL;
+        }
+    }
+    else
+    {
+        if(sessionInfo->rtspRequireType != RTSP_NO_REQUIRE)
+        {
+            return ERROR;
+        }
+    }
+
+    return OK;
+}
 /*
  *如果传入的URL非法，返回1，合法返回0，内部错误(如缓冲太小等)返回-1
  *填写对应的地址、端口号、文件名等参数变量，传出
@@ -153,6 +191,10 @@ rtspServerError_e parse_url(rtspSessionInfo_t *sessionInfo, char *file_name, siz
         ret = RTSP_SERVER_REQUEST_ERROR;
     }
 
+    if (ERROR == RtspRequireCheck(sessionInfo))
+    {   
+        ret = RTSP_SERVER_REQUIRE_INVALIDE;
+    }
     memcpy(file_name, site, file_name_len);
 
     return ret;

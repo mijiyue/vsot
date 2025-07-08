@@ -90,7 +90,7 @@ int sendOptionsReply(rtspSessionInfo_t *sessionInfo, long cseq)
     
     sprintf(r, "%s %d %s"RTSP_EL"CSeq: %ld"RTSP_EL, RTSP_VER, 200, get_stat(200), cseq);
     add_time_stamp(r);
-    strcat(r, "Public: OPTIONS,DESCRIBE,SETUP,PLAY,TEARDOWN"RTSP_EL);
+    strcat(r, "Public: OPTIONS,DESCRIBE,SETUP,PLAY,TEARDOWN,GET_PARAMETER"RTSP_EL);
     strcat(r, RTSP_EL);
     
     bwrite(r, (unsigned short) strlen(r), sessionInfo);
@@ -182,7 +182,7 @@ int sendSetupReply(rtspSessionInfo_t *sessionInfo)
     addr.s_addr = nmGetActiveIp(NULL);
     inet_ntop(AF_INET, &addr, ip, sizeof(ip));
     
-    if (strstr(sessionInfo->recvBuffer, "trackID=2"))
+    if (strstr(sessionInfo->recvBuffer, "trackID=2") || strstr(sessionInfo->recvBuffer, "trackID=3"))
     {
         udpInfo = &(sessionInfo->rtpTransportInfo.audioUdpInfo);
     }
@@ -253,36 +253,40 @@ int sendPlayReply(rtspSessionInfo_t *sessionInfo)
     add_time_stamp(s8Str);
     w_pos = strlen(s8Str);
     w_pos += sprintf(s8Str + w_pos, "Session: %X"RTSP_EL, (sessionInfo->sessionId));
-    w_pos += sprintf(s8Str + w_pos, "RTP-info: ");
-    do {
-        if (sessionInfo->playAudio == TRUE && strstr(p->url, "trackID=2"))
-        {
-            w_pos += sprintf(s8Str + w_pos, "url=%s;seq=%d;rtptime=%u", p->url, sessionInfo->audioCseq, sessionInfo->audioRtpTimeStamp);
-            if (p->next != NULL)
+    if (RTSP_REQUIRE_ONVIF_AUDIO_BACKCHANNEL != sessionInfo->rtspRequireType)
+    {
+        w_pos += sprintf(s8Str + w_pos, "RTP-info: ");
+        do {
+            if (sessionInfo->playAudio == TRUE && strstr(p->url, "trackID=2"))
             {
-                w_pos += sprintf(s8Str + w_pos, ", ");
+                w_pos += sprintf(s8Str + w_pos, "url=%s;seq=%d;rtptime=%u", p->url, sessionInfo->audioCseq, sessionInfo->audioRtpTimeStamp);
+                if (p->next != NULL)
+                {
+                    w_pos += sprintf(s8Str + w_pos, ", ");
+                }
+                else
+                {
+                    w_pos += sprintf(s8Str + w_pos, RTSP_EL);
+                }
             }
-            else
-            {
-                w_pos += sprintf(s8Str + w_pos, RTSP_EL);
-            }
-        }
 
-        if (sessionInfo->playVideo == TRUE && strstr(p->url, "trackID=1"))
-        {
-            w_pos += sprintf(s8Str + w_pos, "url=%s;seq=%d;rtptime=%u", p->url, sessionInfo->videoCseq, sessionInfo->videoRtpTimeStamp);
-            if (p->next != NULL)
+            if (sessionInfo->playVideo == TRUE && strstr(p->url, "trackID=1"))
             {
-                w_pos += sprintf(s8Str + w_pos, ", ");
+                w_pos += sprintf(s8Str + w_pos, "url=%s;seq=%d;rtptime=%u", p->url, sessionInfo->videoCseq, sessionInfo->videoRtpTimeStamp);
+                if (p->next != NULL)
+                {
+                    w_pos += sprintf(s8Str + w_pos, ", ");
+                }
+                else
+                {
+                    w_pos += sprintf(s8Str + w_pos, RTSP_EL);
+                }
             }
-            else
-            {
-                w_pos += sprintf(s8Str + w_pos, RTSP_EL);
-            }
-        }
 
-        p = p->next;
-    } while (p != NULL);
+            p = p->next;
+        } while (p != NULL);
+
+    }
     // end of message
     w_pos += sprintf(s8Str + w_pos, RTSP_EL);
     //bwrite(s8Str, (unsigned short) strlen(s8Str), sessionInfo);
@@ -313,9 +317,32 @@ int sendTeardownReply(rtspSessionInfo_t *sessionInfo)
 
     w_pos = strlen(s8Str);
     w_pos += sprintf(s8Str + w_pos, "Session: %X"RTSP_EL, (sessionInfo->sessionId));
-
+    w_pos += sprintf(s8Str + w_pos, RTSP_EL);
     bwrite(s8Str, (unsigned short) strlen(s8Str), sessionInfo);
 
     return RTSP_SERVER_NOERROR;
 }
 
+/**
+* @brief Get parameter方法的响应
+* @param rtsp会话信息
+* @return 
+*/
+int sendGetParametersReply(rtspSessionInfo_t *sessionInfo)
+{
+    char s8Str[1024] = {0};
+    char temp[30] = {0};
+    int w_pos = 0;
+
+    if (!sessionInfo)
+    {
+        return -1;
+    }
+
+    sprintf(s8Str, "%s %d %s"RTSP_EL"CSeq: %d"RTSP_EL, RTSP_VER, 200, get_stat(200), sessionInfo->rtspCseq);
+    add_time_stamp(s8Str);
+    strcat(s8Str, RTSP_EL);
+    bwrite(s8Str, (unsigned short) strlen(s8Str), sessionInfo);
+
+    return RTSP_SERVER_NOERROR;
+}

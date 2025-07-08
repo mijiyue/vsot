@@ -54,13 +54,12 @@ int udpOpen(uint16_t port, struct sockaddr *s_addr, int16_t *fd)
         return ERROR;
     }
     *s_addr = *((struct sockaddr *) &s);
-
+    
     return OK;
 }
 
-int udpConnect(unsigned short to_port, struct sockaddr *s_addr, int addr, int16_t *fd)
+int udpConnect(struct sockaddr *s_addr, int16_t *fd)
 {
-    struct sockaddr_in s;
     int on = 1;//,v=1;
     if (!*fd)
     {
@@ -75,17 +74,13 @@ int udpConnect(unsigned short to_port, struct sockaddr *s_addr, int addr, int16_
             return ERROR;
         }
     }
-    s.sin_family = AF_INET;
-    s.sin_addr.s_addr = addr;
-    s.sin_port = htons(to_port);
-    if (connect(*fd, (struct sockaddr *) &s, sizeof(s)) < 0)
+
+    if (connect(*fd, (struct sockaddr *)s_addr, sizeof(struct sockaddr)) < 0)
     {
         close(*fd);
         return ERROR;
     }
     
-    *s_addr = *((struct sockaddr *) &s);
-
     return OK;
 }
 

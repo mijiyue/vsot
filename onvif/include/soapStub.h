@@ -856,7 +856,11 @@ struct tt__VideoEncoderOptionsExtension2;	/* onvif.h:3282 */
 struct tt__JpegOptions;	/* onvif.h:3224 */
 struct tt__Mpeg4Options;	/* onvif.h:3230 */
 struct tt__H264Options;	/* onvif.h:3236 */
+struct tt__AudioSourceConfigurationOptions;	/* onvif.h:7150 */
+struct tt__AudioSourceOptionsExtension;	/* onvif.h:7160 */
 struct tt__MetadataConfigurationExtension;	/* onvif.h:3450 */
+struct tt__AudioEncoderConfigurationOptions;	/* onvif.h:7197 */
+struct tt__AudioEncoderConfigurationOption;	/* onvif.h:7205 */
 struct tt__PTZFilter;	/* onvif.h:3469 */
 struct _tt__EventSubscription_SubscriptionPolicy;	/* onvif.h:3514 */
 struct tt__EventSubscription;	/* onvif.h:3503 */
@@ -865,6 +869,11 @@ struct tt__MetadataConfigurationOptionsExtension;	/* onvif.h:3555 */
 struct tt__MetadataConfigurationOptionsExtension2;	/* onvif.h:3589 */
 struct tt__PTZStatusFilterOptions;	/* onvif.h:3547 */
 struct tt__PTZStatusFilterOptionsExtension;	/* onvif.h:3653 */
+struct tt__AudioOutputConfigurationOptions;	/* onvif.h:7813 */
+struct tt__AudioDecoderConfigurationOptions;	/* onvif.h:7875 */
+struct tt__G711DecOptions;	/* onvif.h:7887 */
+struct tt__AACDecOptions;	/* onvif.h:7881 */
+struct tt__G726DecOptions;	/* onvif.h:7893 */
 struct tt__MulticastConfiguration;	/* onvif.h:3690 */
 struct tt__StreamSetup;	/* onvif.h:3738 */
 struct tt__Transport;	/* onvif.h:3746 */
@@ -1096,8 +1105,14 @@ struct wstop__ExtensibleDocumented;	/* onvif.h:10731 */
 struct wstop__QueryExpressionType;	/* onvif.h:10751 */
 struct trt__VideoSourceMode;	/* onvif.h:10785 */
 struct trt__VideoSourceModeExtension;	/* onvif.h:10817 */
+struct _trt__GetServiceCapabilities;	/* onvif.h:21250 */
+struct _trt__GetServiceCapabilitiesResponse;	/* onvif.h:21264 */
 struct _trt__GetVideoSources;	/* onvif.h:10867 */
 struct _trt__GetVideoSourcesResponse;	/* onvif.h:10881 */
+struct _trt__GetAudioSources;	/* onvif.h:21320 */
+struct _trt__GetAudioSourcesResponse;	/* onvif.h:21334 */
+struct _trt__GetAudioOutputs;	/* onvif.h:21356 */
+struct _trt__GetAudioOutputsResponse;	/* onvif.h:21370 */
 struct _trt__CreateProfile;	/* onvif.h:10903 */
 struct _trt__CreateProfileResponse;	/* onvif.h:10929 */
 struct _trt__GetProfile;	/* onvif.h:10949 */
@@ -1112,24 +1127,60 @@ struct _trt__AddVideoSourceConfiguration;	/* onvif.h:11100 */
 struct _trt__AddVideoSourceConfigurationResponse;	/* onvif.h:11126 */
 struct _trt__RemoveVideoSourceConfiguration;	/* onvif.h:11140 */
 struct _trt__RemoveVideoSourceConfigurationResponse;	/* onvif.h:11161 */
+struct _trt__AddAudioEncoderConfiguration;	/* onvif.h:21664 */
+struct _trt__AddAudioEncoderConfigurationResponse;	/* onvif.h:21690 */
+struct _trt__RemoveAudioEncoderConfiguration;	/* onvif.h:21704 */
+struct _trt__RemoveAudioEncoderConfigurationResponse;	/* onvif.h:21725 */
+struct _trt__AddAudioSourceConfiguration;	/* onvif.h:21739 */
+struct _trt__AddAudioSourceConfigurationResponse;	/* onvif.h:21765 */
+struct _trt__RemoveAudioSourceConfiguration;	/* onvif.h:21779 */
+struct _trt__RemoveAudioSourceConfigurationResponse;	/* onvif.h:21800 */
+struct _trt__AddMetadataConfiguration;	/* onvif.h:21964 */
+struct _trt__AddMetadataConfigurationResponse;	/* onvif.h:21990 */
+struct _trt__RemoveMetadataConfiguration;	/* onvif.h:22004 */
+struct _trt__RemoveMetadataConfigurationResponse;	/* onvif.h:22025 */
 struct _trt__DeleteProfile;	/* onvif.h:11175 */
 struct _trt__DeleteProfileResponse;	/* onvif.h:11195 */
 struct _trt__GetVideoEncoderConfigurations;	/* onvif.h:11209 */
 struct _trt__GetVideoEncoderConfigurationsResponse;	/* onvif.h:11223 */
 struct _trt__GetVideoSourceConfigurations;	/* onvif.h:11245 */
 struct _trt__GetVideoSourceConfigurationsResponse;	/* onvif.h:11259 */
+struct _trt__GetAudioEncoderConfigurations;	/* onvif.h:22294 */
+struct _trt__GetAudioEncoderConfigurationsResponse;	/* onvif.h:22308 */
+struct _trt__GetAudioSourceConfigurations;	/* onvif.h:22330 */
+struct _trt__GetAudioSourceConfigurationsResponse;	/* onvif.h:22344 */
 struct _trt__GetVideoAnalyticsConfigurations;	/* onvif.h:11281 */
 struct _trt__GetVideoAnalyticsConfigurationsResponse;	/* onvif.h:11295 */
 struct _trt__GetMetadataConfigurations;	/* onvif.h:11317 */
 struct _trt__GetMetadataConfigurationsResponse;	/* onvif.h:11331 */
+struct _trt__GetAudioOutputConfigurations;	/* onvif.h:22438 */
+struct _trt__GetAudioOutputConfigurationsResponse;	/* onvif.h:22452 */
+struct _trt__GetAudioDecoderConfigurations;	/* onvif.h:22474 */
+struct _trt__GetAudioDecoderConfigurationsResponse;	/* onvif.h:22488 */
 struct _trt__GetVideoSourceConfiguration;	/* onvif.h:11353 */
 struct _trt__GetVideoSourceConfigurationResponse;	/* onvif.h:11373 */
 struct _trt__GetVideoEncoderConfiguration;	/* onvif.h:11393 */
 struct _trt__GetVideoEncoderConfigurationResponse;	/* onvif.h:11413 */
+struct _trt__GetAudioSourceConfiguration;	/* onvif.h:22590 */
+struct _trt__GetAudioSourceConfigurationResponse;	/* onvif.h:22610 */
+struct _trt__GetAudioEncoderConfiguration;	/* onvif.h:22630 */
+struct _trt__GetAudioEncoderConfigurationResponse;	/* onvif.h:22650 */
 struct _trt__GetVideoAnalyticsConfiguration;	/* onvif.h:11433 */
 struct _trt__GetVideoAnalyticsConfigurationResponse;	/* onvif.h:11453 */
 struct _trt__GetMetadataConfiguration;	/* onvif.h:11473 */
 struct _trt__GetMetadataConfigurationResponse;	/* onvif.h:11493 */
+struct _trt__GetAudioOutputConfiguration;	/* onvif.h:22750 */
+struct _trt__GetAudioOutputConfigurationResponse;	/* onvif.h:22770 */
+struct _trt__GetAudioDecoderConfiguration;	/* onvif.h:22790 */
+struct _trt__GetAudioDecoderConfigurationResponse;	/* onvif.h:22810 */
+struct _trt__GetCompatibleAudioEncoderConfigurations;	/* onvif.h:22914 */
+struct _trt__GetCompatibleAudioEncoderConfigurationsResponse;	/* onvif.h:22934 */
+struct _trt__GetCompatibleAudioSourceConfigurations;	/* onvif.h:22956 */
+struct _trt__GetCompatibleAudioSourceConfigurationsResponse;	/* onvif.h:22976 */
+struct _trt__GetCompatibleAudioOutputConfigurations;	/* onvif.h:23082 */
+struct _trt__GetCompatibleAudioOutputConfigurationsResponse;	/* onvif.h:23102 */
+struct _trt__GetCompatibleAudioDecoderConfigurations;	/* onvif.h:23124 */
+struct _trt__GetCompatibleAudioDecoderConfigurationsResponse;	/* onvif.h:23144 */
 struct _trt__SetVideoEncoderConfiguration;	/* onvif.h:11513 */
 struct _trt__SetVideoEncoderConfigurationResponse;	/* onvif.h:11539 */
 struct _trt__SetVideoSourceConfiguration;	/* onvif.h:11553 */
@@ -1138,12 +1189,24 @@ struct _trt__SetVideoAnalyticsConfiguration;	/* onvif.h:11593 */
 struct _trt__SetVideoAnalyticsConfigurationResponse;	/* onvif.h:11619 */
 struct _trt__SetMetadataConfiguration;	/* onvif.h:11633 */
 struct _trt__SetMetadataConfigurationResponse;	/* onvif.h:11659 */
+struct _trt__SetAudioOutputConfiguration;	/* onvif.h:23406 */
+struct _trt__SetAudioOutputConfigurationResponse;	/* onvif.h:23432 */
+struct _trt__SetAudioDecoderConfiguration;	/* onvif.h:23446 */
+struct _trt__SetAudioDecoderConfigurationResponse;	/* onvif.h:23472 */
 struct _trt__GetVideoSourceConfigurationOptions;	/* onvif.h:11673 */
 struct _trt__GetVideoSourceConfigurationOptionsResponse;	/* onvif.h:11699 */
 struct _trt__GetVideoEncoderConfigurationOptions;	/* onvif.h:11719 */
 struct _trt__GetVideoEncoderConfigurationOptionsResponse;	/* onvif.h:11745 */
+struct _trt__GetAudioSourceConfigurationOptions;	/* onvif.h:23574 */
+struct _trt__GetAudioSourceConfigurationOptionsResponse;	/* onvif.h:23600 */
+struct _trt__GetAudioEncoderConfigurationOptions;	/* onvif.h:23620 */
+struct _trt__GetAudioEncoderConfigurationOptionsResponse;	/* onvif.h:23646 */
 struct _trt__GetMetadataConfigurationOptions;	/* onvif.h:11761 */
 struct _trt__GetMetadataConfigurationOptionsResponse;	/* onvif.h:11787 */
+struct _trt__GetAudioOutputConfigurationOptions;	/* onvif.h:23712 */
+struct _trt__GetAudioOutputConfigurationOptionsResponse;	/* onvif.h:23738 */
+struct _trt__GetAudioDecoderConfigurationOptions;	/* onvif.h:23758 */
+struct _trt__GetAudioDecoderConfigurationOptionsResponse;	/* onvif.h:23784 */
 struct _trt__GetStreamUri;	/* onvif.h:11807 */
 struct _trt__GetStreamUriResponse;	/* onvif.h:11833 */
 struct _trt__SetSynchronizationPointResponse;
@@ -1199,6 +1262,7 @@ struct tt__AudioSourceConfiguration;	/* onvif.h:2533 */
 struct tt__AudioEncoderConfiguration;	/* onvif.h:2545 */
 struct tt__VideoAnalyticsConfiguration;	/* onvif.h:2551 */
 struct tt__MetadataConfiguration;	/* onvif.h:2563 */
+struct tt__AudioOutput;	/* onvif.h:21378 */
 struct tt__AudioOutputConfiguration;	/* onvif.h:2611 */
 struct tt__AudioDecoderConfiguration;	/* onvif.h:2617 */
 struct tt__NetworkInterface;	/* onvif.h:2023 */
@@ -1344,28 +1408,51 @@ struct __timg__SetImagingSettings;	/* onvif.h:19430 */
 struct __timg__GetOptions;	/* onvif.h:19496 */
 struct __timg__GetPresets;	/* onvif.h:19552 */
 struct __tmd__GetRelayOutputs;	/* onvif.h:30472 */
+struct __trt__GetServiceCapabilities;	/* onvif.h:34912 */
 struct __trt__GetVideoSources;	/* onvif.h:19624 */
+struct __trt__GetAudioSources;	/* onvif.h:35024 */
+struct __trt__GetAudioOutputs;	/* onvif.h:35080 */
 struct __trt__CreateProfile;	/* onvif.h:19684 */
 struct __trt__GetProfile;	/* onvif.h:19741 */
 struct __trt__GetProfiles;	/* onvif.h:19802 */
 struct __trt__AddVideoEncoderConfiguration;	/* onvif.h:19865 */
 struct __trt__AddVideoSourceConfiguration;	/* onvif.h:19924 */
+struct __trt__AddAudioEncoderConfiguration;	/* onvif.h:35443 */
+struct __trt__AddAudioSourceConfiguration;	/* onvif.h:35502 */
+struct __trt__AddMetadataConfiguration;	/* onvif.h:35691 */
 struct __trt__RemoveVideoEncoderConfiguration;	/* onvif.h:19983 */
 struct __trt__RemoveVideoSourceConfiguration;	/* onvif.h:20044 */
+struct __trt__RemoveAudioEncoderConfiguration;	/* onvif.h:35987 */
+struct __trt__RemoveAudioSourceConfiguration;	/* onvif.h:36049 */
+struct __trt__RemoveMetadataConfiguration;	/* onvif.h:36225 */
 struct __trt__DeleteProfile;	/* onvif.h:20101 */
 struct __trt__GetVideoSourceConfigurations;	/* onvif.h:20159 */
 struct __trt__GetVideoEncoderConfigurations;	/* onvif.h:20218 */
+struct __trt__GetAudioSourceConfigurations;	/* onvif.h:36574 */
+struct __trt__GetAudioEncoderConfigurations;	/* onvif.h:36632 */
 struct __trt__GetVideoAnalyticsConfigurations;	/* onvif.h:20276 */
 struct __trt__GetMetadataConfigurations;	/* onvif.h:20333 */
 struct __trt__GetVideoSourceConfiguration;	/* onvif.h:20390 */
 struct __trt__GetVideoEncoderConfiguration;	/* onvif.h:20447 */
+struct __trt__GetAudioSourceConfiguration;	/* onvif.h:37034 */
+struct __trt__GetAudioEncoderConfiguration;	/* onvif.h:37091 */
 struct __trt__GetVideoAnalyticsConfiguration;	/* onvif.h:20504 */
 struct __trt__GetMetadataConfiguration;	/* onvif.h:20561 */
+struct __trt__GetCompatibleAudioEncoderConfigurations;	/* onvif.h:37501 */
+struct __trt__GetCompatibleAudioSourceConfigurations;	/* onvif.h:37561 */
+struct __trt__GetCompatibleAudioOutputConfigurations;	/* onvif.h:37740 */
+struct __trt__GetCompatibleAudioDecoderConfigurations;	/* onvif.h:37799 */
 struct __trt__SetVideoSourceConfiguration;	/* onvif.h:20622 */
 struct __trt__SetVideoEncoderConfiguration;	/* onvif.h:20687 */
+struct __trt__SetAudioSourceConfiguration;	/* onvif.h:37988 */
+struct __trt__SetAudioEncoderConfiguration;	/* onvif.h:38052 */
 struct __trt__GetVideoSourceConfigurationOptions;	/* onvif.h:20749 */
 struct __trt__GetVideoEncoderConfigurationOptions;	/* onvif.h:20819 */
+struct __trt__GetAudioSourceConfigurationOptions;	/* onvif.h:38493 */
+struct __trt__GetAudioEncoderConfigurationOptions;	/* onvif.h:38551 */
 struct __trt__GetMetadataConfigurationOptions;	/* onvif.h:20876 */
+struct __trt__GetAudioOutputConfigurationOptions;	/* onvif.h:38665 */
+struct __trt__GetAudioDecoderConfigurationOptions;	/* onvif.h:38723 */
 struct __trt__GetStreamUri;	/* onvif.h:20956 */
 struct __trt__GetSnapshotUri;	/* onvif.h:21022 */
 struct __trt__GetVideoSourceModes;	/* onvif.h:21080 */
@@ -3332,9 +3419,7 @@ struct xsd__hexBinary {
 #define SOAP_TYPE__tds__Service_Capabilities (469)
 /* complex XML schema type 'tds:Service-Capabilities': */
 struct _tds__Service_Capabilities {
-#ifdef WITH_NOEMPTYSTRUCT
-	char dummy;	/* empty struct is a GNU extension */
-#endif
+        char *__any;
 };
 #endif
 
@@ -3351,6 +3436,11 @@ struct tds__Service {
         struct _tds__Service_Capabilities *Capabilities;
         /** Required element 'tds:Version' of XML schema type 'tt:OnvifVersion' */
         struct tt__OnvifVersion *Version;
+        /** Sequence of elements '-any' of XML schema type 'xsd:anyType' stored in dynamic array __any of length __size */
+        int __size;
+        char **__any;
+        /** Optional attribute '-anyAttribute' of XML schema type 'xsd:anyType' */
+        char *__anyAttribute;
 };
 #endif
 
@@ -3393,6 +3483,9 @@ struct tds__NetworkCapabilities {
         int *NTP;
         /** Optional attribute 'DHCPv6' of XML schema type 'xsd:boolean' */
         enum xsd__boolean *DHCPv6;
+        /** Optional attribute '-anyAttribute' of XML schema type 'xsd:anyType' */
+        char *__anyAttribute;
+
 };
 #endif
 
@@ -3437,6 +3530,8 @@ struct tds__SecurityCapabilities {
         int *MaxUserNameLength;
         /** Optional attribute 'MaxPasswordLength' of XML schema type 'xsd:int' */
         int *MaxPasswordLength;
+        /** Optional attribute '-anyAttribute' of XML schema type 'xsd:anyType' */
+        char *__anyAttribute;
 };
 #endif
 
@@ -3475,6 +3570,8 @@ struct tds__SystemCapabilities {
         char *AutoGeo;
         /** Optional attribute 'StorageTypesSupported' of XML schema type 'tt:StringAttrList' */
         char *StorageTypesSupported;
+        /** Optional attribute '-anyAttribute' of XML schema type 'xsd:anyType' */
+        char *__anyAttribute;
 };
 #endif
 
@@ -3485,6 +3582,8 @@ struct tds__SystemCapabilities {
 struct tds__MiscCapabilities {
         /** Optional attribute 'AuxiliaryCommands' of XML schema type 'tt:StringAttrList' */
         char *AuxiliaryCommands;
+        /** Optional attribute '-anyAttribute' of XML schema type 'xsd:anyType' */
+        char *__anyAttribute;
 };
 #endif
 
@@ -6476,6 +6575,279 @@ struct tt__ImagingOptions20Extension4 {
 #endif
 };
 #endif
+/* onvif.h:7875 */
+#ifndef SOAP_TYPE_tt__AudioDecoderConfigurationOptions
+#define SOAP_TYPE_tt__AudioDecoderConfigurationOptions (960)
+/* complex XML schema type 'tt:AudioDecoderConfigurationOptions': */
+struct tt__AudioDecoderConfigurationOptions {
+        /** Optional element 'tt:AACDecOptions' of XML schema type 'tt:AACDecOptions' */
+        struct tt__AACDecOptions *AACDecOptions;
+        /** Optional element 'tt:G711DecOptions' of XML schema type 'tt:G711DecOptions' */
+        struct tt__G711DecOptions *G711DecOptions;
+        /** Optional element 'tt:G726DecOptions' of XML schema type 'tt:G726DecOptions' */
+        struct tt__G726DecOptions *G726DecOptions;
+        /** Optional element 'tt:Extension' of XML schema type 'tt:AudioDecoderConfigurationOptionsExtension' */
+        struct tt__AudioDecoderConfigurationOptionsExtension *Extension;
+};
+#endif
+/* onvif.h:5917 */
+#ifndef SOAP_TYPE_tt__IntItems
+#define SOAP_TYPE_tt__IntItems (1835)
+/* complex XML schema type 'tt:IntItems': */
+struct tt__IntItems {
+        /** Sequence of elements 'tt:Items' of XML schema type 'xsd:int' stored in dynamic array Items of length __sizeItems */
+        int __sizeItems;
+        int *Items;
+};
+#endif
+
+/* onvif.h:7887 */
+#ifndef SOAP_TYPE_tt__G711DecOptions
+#define SOAP_TYPE_tt__G711DecOptions (1983)
+/* complex XML schema type 'tt:G711DecOptions': */
+struct tt__G711DecOptions {
+        /** Required element 'tt:Bitrate' of XML schema type 'tt:IntItems' */
+        struct tt__IntItems *Bitrate;
+        /** Required element 'tt:SampleRateRange' of XML schema type 'tt:IntItems' */
+        struct tt__IntItems *SampleRateRange;
+};
+#endif
+/* onvif.h:7881 */
+#ifndef SOAP_TYPE_tt__AACDecOptions
+#define SOAP_TYPE_tt__AACDecOptions (1981)
+/* complex XML schema type 'tt:AACDecOptions': */
+struct tt__AACDecOptions {
+        /** Required element 'tt:Bitrate' of XML schema type 'tt:IntItems' */
+        struct tt__IntItems *Bitrate;
+        /** Required element 'tt:SampleRateRange' of XML schema type 'tt:IntItems' */
+        struct tt__IntItems *SampleRateRange;
+};
+#endif
+
+/* onvif.h:7893 */
+#ifndef SOAP_TYPE_tt__G726DecOptions
+#define SOAP_TYPE_tt__G726DecOptions (1985)
+/* complex XML schema type 'tt:G726DecOptions': */
+struct tt__G726DecOptions {
+        /** Required element 'tt:Bitrate' of XML schema type 'tt:IntItems' */
+        struct tt__IntItems *Bitrate;
+        /** Required element 'tt:SampleRateRange' of XML schema type 'tt:IntItems' */
+        struct tt__IntItems *SampleRateRange;
+};
+#endif
+
+/* onvif.h:21250 */
+#ifndef SOAP_TYPE__trt__GetServiceCapabilities
+#define SOAP_TYPE__trt__GetServiceCapabilities (1764)
+/* complex XML schema type 'trt:GetServiceCapabilities': */
+struct _trt__GetServiceCapabilities {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:21012 */
+#ifndef SOAP_TYPE_trt__Capabilities
+#define SOAP_TYPE_trt__Capabilities (1756)
+/* complex XML schema type 'trt:Capabilities': */
+struct trt__Capabilities {
+        /** Required element 'trt:ProfileCapabilities' of XML schema type 'trt:ProfileCapabilities' */
+        struct trt__ProfileCapabilities *ProfileCapabilities;
+        /** Required element 'trt:StreamingCapabilities' of XML schema type 'trt:StreamingCapabilities' */
+        struct trt__StreamingCapabilities *StreamingCapabilities;
+        /** Optional attribute 'SnapshotUri' of XML schema type 'xsd:boolean' */
+        enum xsd__boolean *SnapshotUri;
+        /** Optional attribute 'Rotation' of XML schema type 'xsd:boolean' */
+        enum xsd__boolean *Rotation;
+        /** Optional attribute 'VideoSourceMode' of XML schema type 'xsd:boolean' */
+        enum xsd__boolean *VideoSourceMode;
+        /** Optional attribute 'OSD' of XML schema type 'xsd:boolean' */
+        enum xsd__boolean *OSD;
+        /** Optional attribute 'TemporaryOSDText' of XML schema type 'xsd:boolean' */
+        enum xsd__boolean *TemporaryOSDText;
+        /** Optional attribute 'EXICompression' of XML schema type 'xsd:boolean' */
+        enum xsd__boolean *EXICompression;
+};
+#endif
+/* onvif.h:21018 */
+#ifndef SOAP_TYPE_trt__ProfileCapabilities
+#define SOAP_TYPE_trt__ProfileCapabilities (1657)
+/* complex XML schema type 'trt:ProfileCapabilities': */
+struct trt__ProfileCapabilities {
+        /** Optional attribute 'MaximumNumberOfProfiles' of XML schema type 'xsd:int' */
+        int *MaximumNumberOfProfiles;
+};
+#endif
+
+/* onvif.h:21024 */
+#ifndef SOAP_TYPE_trt__StreamingCapabilities
+#define SOAP_TYPE_trt__StreamingCapabilities (1759)
+/* complex XML schema type 'trt:StreamingCapabilities': */
+struct trt__StreamingCapabilities {
+        /** Optional attribute 'RTPMulticast' of XML schema type 'xsd:boolean' */
+        enum xsd__boolean *RTPMulticast;
+        /** Optional attribute 'RTP_TCP' of XML schema type 'xsd:boolean' */
+        enum xsd__boolean *RTP_USCORETCP;
+        /** Optional attribute 'RTP_RTSP_TCP' of XML schema type 'xsd:boolean' */
+        enum xsd__boolean *RTP_USCORERTSP_USCORETCP;
+        /** Optional attribute 'NonAggregateControl' of XML schema type 'xsd:boolean' */
+        enum xsd__boolean *NonAggregateControl;
+        /** Optional attribute 'NoRTSPStreaming' of XML schema type 'xsd:boolean' */
+        enum xsd__boolean *NoRTSPStreaming;
+};
+#endif
+
+/* onvif.h:21264 */
+#ifndef SOAP_TYPE__trt__GetServiceCapabilitiesResponse
+#define SOAP_TYPE__trt__GetServiceCapabilitiesResponse (1665)
+/* complex XML schema type 'trt:GetServiceCapabilitiesResponse': */
+struct _trt__GetServiceCapabilitiesResponse {
+        /** Required element 'trt:Capabilities' of XML schema type 'trt:Capabilities' */
+        struct trt__Capabilities *Capabilities;
+};
+#endif
+
+/* onvif.h:34912 */
+#ifndef SOAP_TYPE___trt__GetServiceCapabilities
+#define SOAP_TYPE___trt__GetServiceCapabilities (2436)
+/* Wrapper: */
+struct __trt__GetServiceCapabilities {
+        /** Optional element 'trt:GetServiceCapabilities' of XML schema type 'trt:GetServiceCapabilities' */
+        struct _trt__GetServiceCapabilities *trt__GetServiceCapabilities;
+};
+#endif
+
+/* onvif.h:21356 */
+#ifndef SOAP_TYPE__trt__GetAudioOutputs
+#define SOAP_TYPE__trt__GetAudioOutputs (1775)
+/* complex XML schema type 'trt:GetAudioOutputs': */
+struct _trt__GetAudioOutputs {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+/* onvif.h:21370 */
+#ifndef SOAP_TYPE__trt__GetAudioOutputsResponse
+#define SOAP_TYPE__trt__GetAudioOutputsResponse (1776)
+/* complex XML schema type 'trt:GetAudioOutputsResponse': */
+struct _trt__GetAudioOutputsResponse {
+        /** Sequence of elements 'trt:AudioOutputs' of XML schema type 'tt:AudioOutput' stored in dynamic array AudioOutputs of length __sizeAudioOutputs */
+        int __sizeAudioOutputs;
+        struct tt__AudioOutput *AudioOutputs;
+};
+#endif
+/* onvif.h:23406 */
+#ifndef SOAP_TYPE__trt__SetAudioOutputConfiguration
+#define SOAP_TYPE__trt__SetAudioOutputConfiguration (1784)
+/* complex XML schema type 'trt:SetAudioOutputConfiguration': */
+struct _trt__SetAudioOutputConfiguration {
+        /** Required element 'trt:Configuration' of XML schema type 'tt:AudioOutputConfiguration' */
+        struct tt__AudioOutputConfiguration *Configuration;
+        /** Required element 'trt:ForcePersistence' of XML schema type 'xsd:boolean' */
+        enum xsd__boolean ForcePersistence;
+};
+#endif
+
+/* onvif.h:23432 */
+#ifndef SOAP_TYPE__trt__SetAudioOutputConfigurationResponse
+#define SOAP_TYPE__trt__SetAudioOutputConfigurationResponse (1785)
+/* complex XML schema type 'trt:SetAudioOutputConfigurationResponse': */
+struct _trt__SetAudioOutputConfigurationResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:7150 */
+#ifndef SOAP_TYPE_tt__AudioSourceConfigurationOptions
+#define SOAP_TYPE_tt__AudioSourceConfigurationOptions (1925)
+/* complex XML schema type 'tt:AudioSourceConfigurationOptions': */
+struct tt__AudioSourceConfigurationOptions {
+        /** Sequence of at least 1 elements 'tt:InputTokensAvailable' of XML schema type 'tt:ReferenceToken' stored in dynamic array InputTokensAvailable of length __sizeInputTokensAvailable */
+        int __sizeInputTokensAvailable;
+        char **InputTokensAvailable;
+        /** Optional element 'tt:Extension' of XML schema type 'tt:AudioSourceOptionsExtension' */
+        struct tt__AudioSourceOptionsExtension *Extension;
+};
+#endif
+
+/* onvif.h:7160 */
+#ifndef SOAP_TYPE_tt__AudioSourceOptionsExtension
+#define SOAP_TYPE_tt__AudioSourceOptionsExtension (926)
+/* complex XML schema type 'tt:AudioSourceOptionsExtension': */
+struct tt__AudioSourceOptionsExtension {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:7265 */
+#ifndef SOAP_TYPE_tt__AudioEncoder2ConfigurationOptions
+#define SOAP_TYPE_tt__AudioEncoder2ConfigurationOptions (931)
+/* complex XML schema type 'tt:AudioEncoder2ConfigurationOptions': */
+struct tt__AudioEncoder2ConfigurationOptions {
+        /** Required element 'tt:Encoding' of XML schema type 'xsd:string' */
+        char *Encoding;
+        /** Required element 'tt:BitrateList' of XML schema type 'tt:IntItems' */
+        struct tt__IntItems *BitrateList;
+        /** Required element 'tt:SampleRateList' of XML schema type 'tt:IntItems' */
+        struct tt__IntItems *SampleRateList;
+};
+#endif
+/* onvif.h:21342 */
+#ifndef SOAP_TYPE_tt__AudioSource
+#define SOAP_TYPE_tt__AudioSource (1673)
+/* complex XML schema type 'tt:AudioSource': */
+struct tt__AudioSource {
+        /** Required attribute 'token' of XML schema type 'tt:ReferenceToken' */
+        char *token;
+        /** Required element 'tt:Channels' of XML schema type 'xsd:int' */
+        int Channels;
+};
+#endif
+/* onvif.h:6050 */
+#ifndef SOAP_TYPE_tt__AudioSourceConfiguration
+#define SOAP_TYPE_tt__AudioSourceConfiguration (1889)
+/* complex XML schema type 'tt:AudioSourceConfiguration': */
+struct tt__AudioSourceConfiguration {
+        /** Required element 'tt:Name' of XML schema type 'tt:Name' */
+        char *Name;
+        /** Required element 'tt:UseCount' of XML schema type 'xsd:int' */
+        int UseCount;
+        /** Required attribute 'token' of XML schema type 'tt:ReferenceToken' */
+        char *token;
+        /** Required element 'tt:SourceToken' of XML schema type 'tt:ReferenceToken' */
+        char *SourceToken;
+};
+#endif
+
+/* onvif.h:6062 */
+#ifndef SOAP_TYPE_tt__AudioEncoderConfiguration
+#define SOAP_TYPE_tt__AudioEncoderConfiguration (1951)
+/* complex XML schema type 'tt:AudioEncoderConfiguration': */
+struct tt__AudioEncoderConfiguration {
+        /** Required element 'tt:Name' of XML schema type 'tt:Name' */
+        char *Name;
+        /** Required element 'tt:UseCount' of XML schema type 'xsd:int' */
+        int UseCount;
+        /** Required attribute 'token' of XML schema type 'tt:ReferenceToken' */
+        char *token;
+        /** Required element 'tt:Encoding' of XML schema type 'tt:AudioEncoding' */
+        enum tt__AudioEncoding Encoding;
+        /** Required element 'tt:Bitrate' of XML schema type 'xsd:int' */
+        int Bitrate;
+        /** Required element 'tt:SampleRate' of XML schema type 'xsd:int' */
+        int SampleRate;
+        /** Required element 'tt:Multicast' of XML schema type 'tt:MulticastConfiguration' */
+        struct tt__MulticastConfiguration *Multicast;
+        /** Required element 'tt:SessionTimeout' of XML schema type 'xsd:duration' */
+        char *SessionTimeout;
+};
+#endif
 
 /* onvif.h:7757 */
 #ifndef SOAP_TYPE_tt__ImageStabilizationOptions
@@ -6613,6 +6985,21 @@ struct tt__WhiteBalance20Extension {
 #ifdef WITH_NOEMPTYSTRUCT
 	char dummy;	/* empty struct is a GNU extension */
 #endif
+};
+#endif
+/* onvif.h:7813 */
+#ifndef SOAP_TYPE_tt__AudioOutputConfigurationOptions
+#define SOAP_TYPE_tt__AudioOutputConfigurationOptions (959)
+/* complex XML schema type 'tt:AudioOutputConfigurationOptions': */
+struct tt__AudioOutputConfigurationOptions {
+        /** Sequence of at least 1 elements 'tt:OutputTokensAvailable' of XML schema type 'tt:ReferenceToken' stored in dynamic array OutputTokensAvailable of length __sizeOutputTokensAvailable */
+        int __sizeOutputTokensAvailable;
+        char **OutputTokensAvailable;
+        /** Sequence of elements 'tt:SendPrimacyOptions' of XML schema type 'xsd:anyURI' stored in dynamic array SendPrimacyOptions of length __sizeSendPrimacyOptions */
+        int __sizeSendPrimacyOptions;
+        char **SendPrimacyOptions;
+        /** Required element 'tt:OutputLevelRange' of XML schema type 'tt:IntRange' */
+        struct tt__IntRange *OutputLevelRange;
 };
 #endif
 
@@ -8068,6 +8455,113 @@ struct _trt__RemoveVideoSourceConfigurationResponse {
 #endif
 };
 #endif
+/* onvif.h:21664 */
+#ifndef SOAP_TYPE__trt__AddAudioEncoderConfiguration
+#define SOAP_TYPE__trt__AddAudioEncoderConfiguration (1694)
+/* complex XML schema type 'trt:AddAudioEncoderConfiguration': */
+struct _trt__AddAudioEncoderConfiguration {
+        /** Required element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+        /** Required element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+};
+#endif
+
+/* onvif.h:21690 */
+#ifndef SOAP_TYPE__trt__AddAudioEncoderConfigurationResponse
+#define SOAP_TYPE__trt__AddAudioEncoderConfigurationResponse (1695)
+/* complex XML schema type 'trt:AddAudioEncoderConfigurationResponse': */
+struct _trt__AddAudioEncoderConfigurationResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:21704 */
+#ifndef SOAP_TYPE__trt__RemoveAudioEncoderConfiguration
+#define SOAP_TYPE__trt__RemoveAudioEncoderConfiguration (1696)
+/* complex XML schema type 'trt:RemoveAudioEncoderConfiguration': */
+struct _trt__RemoveAudioEncoderConfiguration {
+        /** Required element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:21725 */
+#ifndef SOAP_TYPE__trt__RemoveAudioEncoderConfigurationResponse
+#define SOAP_TYPE__trt__RemoveAudioEncoderConfigurationResponse (1697)
+/* complex XML schema type 'trt:RemoveAudioEncoderConfigurationResponse': */
+struct _trt__RemoveAudioEncoderConfigurationResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:21739 */
+#ifndef SOAP_TYPE__trt__AddAudioSourceConfiguration
+#define SOAP_TYPE__trt__AddAudioSourceConfiguration (1698)
+/* complex XML schema type 'trt:AddAudioSourceConfiguration': */
+struct _trt__AddAudioSourceConfiguration {
+        /** Required element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+        /** Required element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+};
+#endif
+
+/* onvif.h:21765 */
+#ifndef SOAP_TYPE__trt__AddAudioSourceConfigurationResponse
+#define SOAP_TYPE__trt__AddAudioSourceConfigurationResponse (1699)
+/* complex XML schema type 'trt:AddAudioSourceConfigurationResponse': */
+struct _trt__AddAudioSourceConfigurationResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:21779 */
+#ifndef SOAP_TYPE__trt__RemoveAudioSourceConfiguration
+#define SOAP_TYPE__trt__RemoveAudioSourceConfiguration (1700)
+/* complex XML schema type 'trt:RemoveAudioSourceConfiguration': */
+struct _trt__RemoveAudioSourceConfiguration {
+        /** Required element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:21800 */
+#ifndef SOAP_TYPE__trt__RemoveAudioSourceConfigurationResponse
+#define SOAP_TYPE__trt__RemoveAudioSourceConfigurationResponse (1701)
+/* complex XML schema type 'trt:RemoveAudioSourceConfigurationResponse': */
+struct _trt__RemoveAudioSourceConfigurationResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+/* onvif.h:36283 */
+#ifndef SOAP_TYPE___trt__RemoveAudioOutputConfiguration
+#define SOAP_TYPE___trt__RemoveAudioOutputConfiguration (2528)
+/* Wrapper: */
+struct __trt__RemoveAudioOutputConfiguration {
+        /** Optional element 'trt:RemoveAudioOutputConfiguration' of XML schema type 'trt:RemoveAudioOutputConfiguration' */
+        struct _trt__RemoveAudioOutputConfiguration *trt__RemoveAudioOutputConfiguration;
+};
+#endif
+
+/* onvif.h:36341 */
+#ifndef SOAP_TYPE___trt__RemoveAudioDecoderConfiguration
+#define SOAP_TYPE___trt__RemoveAudioDecoderConfiguration (2532)
+/* Wrapper: */
+struct __trt__RemoveAudioDecoderConfiguration {
+        /** Optional element 'trt:RemoveAudioDecoderConfiguration' of XML schema type 'trt:RemoveAudioDecoderConfiguration' */
+        struct _trt__RemoveAudioDecoderConfiguration *trt__RemoveAudioDecoderConfiguration;
+};
+#endif
+
 
 /* onvif.h:11175 */
 #ifndef SOAP_TYPE__trt__DeleteProfile
@@ -8451,7 +8945,7 @@ struct _trt__GetAudioEncoderConfigurationOptionsResponse {
 
 /* onvif.h:23469 */
 #ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions
-#define SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions (1787)
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions (1987)
 /* complex XML schema type 'trt:GetAudioEncoderConfigurationOptions': */
 struct _trt__GetAudioEncoderConfigurationOptions {
         /** Optional element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
@@ -9153,22 +9647,6 @@ struct tt__H264Options2 {
         enum tt__H264Profile *H264ProfilesSupported;
         /** Required element 'tt:BitrateRange' of XML schema type 'tt:IntRange' */
         struct tt__IntRange *BitrateRange;
-};
-#endif
-
-/* onvif.h:2533 */
-#ifndef SOAP_TYPE_tt__AudioSourceConfiguration
-#define SOAP_TYPE_tt__AudioSourceConfiguration (574)
-/* complex XML schema type 'tt:AudioSourceConfiguration': */
-struct tt__AudioSourceConfiguration {
-        /** Required element 'tt:Name' of XML schema type 'tt:Name' */
-        char *Name;
-        /** Required element 'tt:UseCount' of XML schema type 'xsd:int' */
-        int UseCount;
-        /** Required attribute 'token' of XML schema type 'tt:ReferenceToken' */
-        char *token;
-        /** Required element 'tt:SourceToken' of XML schema type 'tt:ReferenceToken' */
-        char *SourceToken;
 };
 #endif
 
@@ -11514,6 +11992,25 @@ struct __trt__AddVideoSourceConfiguration {
 };
 #endif
 
+/* onvif.h:35443 */
+#ifndef SOAP_TYPE___trt__AddAudioEncoderConfiguration
+#define SOAP_TYPE___trt__AddAudioEncoderConfiguration (2472)
+/* Wrapper: */
+struct __trt__AddAudioEncoderConfiguration {
+        /** Optional element 'trt:AddAudioEncoderConfiguration' of XML schema type 'trt:AddAudioEncoderConfiguration' */
+        struct _trt__AddAudioEncoderConfiguration *trt__AddAudioEncoderConfiguration;
+};
+#endif
+
+/* onvif.h:35502 */
+#ifndef SOAP_TYPE___trt__AddAudioSourceConfiguration
+#define SOAP_TYPE___trt__AddAudioSourceConfiguration (2476)
+/* Wrapper: */
+struct __trt__AddAudioSourceConfiguration {
+        /** Optional element 'trt:AddAudioSourceConfiguration' of XML schema type 'trt:AddAudioSourceConfiguration' */
+        struct _trt__AddAudioSourceConfiguration *trt__AddAudioSourceConfiguration;
+};
+#endif
 /* onvif.h:19983 */
 #ifndef SOAP_TYPE___trt__RemoveVideoEncoderConfiguration
 #define SOAP_TYPE___trt__RemoveVideoEncoderConfiguration (1578)
@@ -11533,6 +12030,390 @@ struct __trt__RemoveVideoSourceConfiguration {
         struct _trt__RemoveVideoSourceConfiguration *trt__RemoveVideoSourceConfiguration;
 };
 #endif
+
+/* onvif.h:21964 */
+#ifndef SOAP_TYPE__trt__AddMetadataConfiguration
+#define SOAP_TYPE__trt__AddMetadataConfiguration (1910)
+/* complex XML schema type 'trt:AddMetadataConfiguration': */
+struct _trt__AddMetadataConfiguration {
+        /** Required element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+        /** Required element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+};
+#endif
+
+/* onvif.h:21990 */
+#ifndef SOAP_TYPE__trt__AddMetadataConfigurationResponse
+#define SOAP_TYPE__trt__AddMetadataConfigurationResponse (1711)
+/* complex XML schema type 'trt:AddMetadataConfigurationResponse': */
+struct _trt__AddMetadataConfigurationResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:22004 */
+#ifndef SOAP_TYPE__trt__RemoveMetadataConfiguration
+#define SOAP_TYPE__trt__RemoveMetadataConfiguration (1712)
+/* complex XML schema type 'trt:RemoveMetadataConfiguration': */
+struct _trt__RemoveMetadataConfiguration {
+        /** Required element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:22025 */
+#ifndef SOAP_TYPE__trt__RemoveMetadataConfigurationResponse
+#define SOAP_TYPE__trt__RemoveMetadataConfigurationResponse (1713)
+/* complex XML schema type 'trt:RemoveMetadataConfigurationResponse': */
+struct _trt__RemoveMetadataConfigurationResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+
+/* onvif.h:22039 */
+#ifndef SOAP_TYPE__trt__AddAudioOutputConfiguration
+#define SOAP_TYPE__trt__AddAudioOutputConfiguration (1714)
+/* complex XML schema type 'trt:AddAudioOutputConfiguration': */
+struct _trt__AddAudioOutputConfiguration {
+        /** Required element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+        /** Required element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+};
+#endif
+
+/* onvif.h:22065 */
+#ifndef SOAP_TYPE__trt__AddAudioOutputConfigurationResponse
+#define SOAP_TYPE__trt__AddAudioOutputConfigurationResponse (1715)
+/* complex XML schema type 'trt:AddAudioOutputConfigurationResponse': */
+struct _trt__AddAudioOutputConfigurationResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:22079 */
+#ifndef SOAP_TYPE__trt__RemoveAudioOutputConfiguration
+#define SOAP_TYPE__trt__RemoveAudioOutputConfiguration (1716)
+/* complex XML schema type 'trt:RemoveAudioOutputConfiguration': */
+struct _trt__RemoveAudioOutputConfiguration {
+        /** Required element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:22100 */
+#ifndef SOAP_TYPE__trt__RemoveAudioOutputConfigurationResponse
+#define SOAP_TYPE__trt__RemoveAudioOutputConfigurationResponse (1717)
+/* complex XML schema type 'trt:RemoveAudioOutputConfigurationResponse': */
+struct _trt__RemoveAudioOutputConfigurationResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:22114 */
+#ifndef SOAP_TYPE__trt__AddAudioDecoderConfiguration
+#define SOAP_TYPE__trt__AddAudioDecoderConfiguration (1718)
+/* complex XML schema type 'trt:AddAudioDecoderConfiguration': */
+struct _trt__AddAudioDecoderConfiguration {
+        /** Required element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+        /** Required element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+};
+#endif
+
+/* onvif.h:22140 */
+#ifndef SOAP_TYPE__trt__AddAudioDecoderConfigurationResponse
+#define SOAP_TYPE__trt__AddAudioDecoderConfigurationResponse (1719)
+/* complex XML schema type 'trt:AddAudioDecoderConfigurationResponse': */
+struct _trt__AddAudioDecoderConfigurationResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:22154 */
+#ifndef SOAP_TYPE__trt__RemoveAudioDecoderConfiguration
+#define SOAP_TYPE__trt__RemoveAudioDecoderConfiguration (1720)
+/* complex XML schema type 'trt:RemoveAudioDecoderConfiguration': */
+struct _trt__RemoveAudioDecoderConfiguration {
+        /** Required element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:22174 */
+#ifndef SOAP_TYPE__trt__RemoveAudioDecoderConfigurationResponse
+#define SOAP_TYPE__trt__RemoveAudioDecoderConfigurationResponse (1721)
+/* complex XML schema type 'trt:RemoveAudioDecoderConfigurationResponse': */
+struct _trt__RemoveAudioDecoderConfigurationResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:35691 */
+#ifndef SOAP_TYPE___trt__AddMetadataConfiguration
+#define SOAP_TYPE___trt__AddMetadataConfiguration (2488)
+/* Wrapper: */
+struct __trt__AddMetadataConfiguration {
+        /** Optional element 'trt:AddMetadataConfiguration' of XML schema type 'trt:AddMetadataConfiguration' */
+        struct _trt__AddMetadataConfiguration *trt__AddMetadataConfiguration;
+};
+#endif
+
+
+/* onvif.h:35749 */
+#ifndef SOAP_TYPE___trt__AddAudioOutputConfiguration
+#define SOAP_TYPE___trt__AddAudioOutputConfiguration (2492)
+/* Wrapper: */
+struct __trt__AddAudioOutputConfiguration {
+        /** Optional element 'trt:AddAudioOutputConfiguration' of XML schema type 'trt:AddAudioOutputConfiguration' */
+        struct _trt__AddAudioOutputConfiguration *trt__AddAudioOutputConfiguration;
+};
+#endif
+
+/* onvif.h:35807 */
+#ifndef SOAP_TYPE___trt__AddAudioDecoderConfiguration
+#define SOAP_TYPE___trt__AddAudioDecoderConfiguration (2496)
+/* Wrapper: */
+struct __trt__AddAudioDecoderConfiguration {
+        /** Optional element 'trt:AddAudioDecoderConfiguration' of XML schema type 'trt:AddAudioDecoderConfiguration' */
+        struct _trt__AddAudioDecoderConfiguration *trt__AddAudioDecoderConfiguration;
+};
+#endif
+
+/* struct _trt__GetServiceCapabilitiesResponse has binding name '_trt__GetServiceCapabilitiesResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetServiceCapabilitiesResponse
+#define SOAP_TYPE__trt__GetServiceCapabilitiesResponse (1765)
+#endif
+
+
+/* struct _trt__GetServiceCapabilities has binding name '_trt__GetServiceCapabilities' for type '' */
+#ifndef SOAP_TYPE__trt__GetServiceCapabilities
+#define SOAP_TYPE__trt__GetServiceCapabilities (1764)
+#endif
+
+
+/* struct _trt__GetServiceCapabilitiesResponse * has binding name 'PointerTo_trt__GetServiceCapabilitiesResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetServiceCapabilitiesResponse
+#define SOAP_TYPE_PointerTo_trt__GetServiceCapabilitiesResponse (2434)
+#endif
+
+/* struct _trt__GetServiceCapabilities * has binding name 'PointerTo_trt__GetServiceCapabilities' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetServiceCapabilities
+#define SOAP_TYPE_PointerTo_trt__GetServiceCapabilities (2433)
+#endif
+/* struct _trt__RemoveAudioDecoderConfigurationResponse has binding name '_trt__RemoveAudioDecoderConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__RemoveAudioDecoderConfigurationResponse
+#define SOAP_TYPE__trt__RemoveAudioDecoderConfigurationResponse (1721)
+#endif
+
+/* struct _trt__RemoveAudioDecoderConfiguration has binding name '_trt__RemoveAudioDecoderConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__RemoveAudioDecoderConfiguration
+#define SOAP_TYPE__trt__RemoveAudioDecoderConfiguration (1720)
+#endif
+
+/* struct _trt__AddAudioDecoderConfigurationResponse has binding name '_trt__AddAudioDecoderConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__AddAudioDecoderConfigurationResponse
+#define SOAP_TYPE__trt__AddAudioDecoderConfigurationResponse (1719)
+#endif
+
+/* struct _trt__AddAudioDecoderConfiguration has binding name '_trt__AddAudioDecoderConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__AddAudioDecoderConfiguration
+#define SOAP_TYPE__trt__AddAudioDecoderConfiguration (1718)
+#endif
+
+/* struct _trt__RemoveAudioOutputConfigurationResponse has binding name '_trt__RemoveAudioOutputConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__RemoveAudioOutputConfigurationResponse
+#define SOAP_TYPE__trt__RemoveAudioOutputConfigurationResponse (1717)
+#endif
+
+/* struct _trt__RemoveAudioOutputConfiguration has binding name '_trt__RemoveAudioOutputConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__RemoveAudioOutputConfiguration
+#define SOAP_TYPE__trt__RemoveAudioOutputConfiguration (1716)
+#endif
+
+/* struct _trt__AddAudioOutputConfigurationResponse has binding name '_trt__AddAudioOutputConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__AddAudioOutputConfigurationResponse
+#define SOAP_TYPE__trt__AddAudioOutputConfigurationResponse (1715)
+#endif
+
+/* struct _trt__AddAudioOutputConfiguration has binding name '_trt__AddAudioOutputConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__AddAudioOutputConfiguration
+#define SOAP_TYPE__trt__AddAudioOutputConfiguration (1714)
+#endif
+
+/* struct _trt__RemoveMetadataConfigurationResponse has binding name '_trt__RemoveMetadataConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__RemoveMetadataConfigurationResponse
+#define SOAP_TYPE__trt__RemoveMetadataConfigurationResponse (1713)
+#endif
+
+/* struct _trt__RemoveMetadataConfiguration has binding name '_trt__RemoveMetadataConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__RemoveMetadataConfiguration
+#define SOAP_TYPE__trt__RemoveMetadataConfiguration (1712)
+#endif
+
+/* struct _trt__AddMetadataConfigurationResponse has binding name '_trt__AddMetadataConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__AddMetadataConfigurationResponse
+#define SOAP_TYPE__trt__AddMetadataConfigurationResponse (1711)
+#endif
+
+/* struct _trt__AddMetadataConfiguration has binding name '_trt__AddMetadataConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__AddMetadataConfiguration
+#define SOAP_TYPE__trt__AddMetadataConfiguration (1910)
+#endif
+
+/* struct _trt__RemoveAudioDecoderConfigurationResponse * has binding name 'PointerTo_trt__RemoveAudioDecoderConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioDecoderConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioDecoderConfigurationResponse (2530)
+#endif
+
+/* struct _trt__RemoveAudioDecoderConfiguration * has binding name 'PointerTo_trt__RemoveAudioDecoderConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioDecoderConfiguration
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioDecoderConfiguration (2529)
+#endif
+
+/* struct _trt__RemoveAudioOutputConfigurationResponse * has binding name 'PointerTo_trt__RemoveAudioOutputConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioOutputConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioOutputConfigurationResponse (2526)
+#endif
+
+/* struct _trt__RemoveAudioOutputConfiguration * has binding name 'PointerTo_trt__RemoveAudioOutputConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioOutputConfiguration
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioOutputConfiguration (2525)
+#endif
+
+/* struct _trt__RemoveMetadataConfigurationResponse * has binding name 'PointerTo_trt__RemoveMetadataConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveMetadataConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__RemoveMetadataConfigurationResponse (2522)
+#endif
+
+/* struct _trt__AddAudioDecoderConfigurationResponse * has binding name 'PointerTo_trt__AddAudioDecoderConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__AddAudioDecoderConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__AddAudioDecoderConfigurationResponse (2494)
+#endif
+
+/* struct _trt__AddAudioDecoderConfiguration * has binding name 'PointerTo_trt__AddAudioDecoderConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__AddAudioDecoderConfiguration
+#define SOAP_TYPE_PointerTo_trt__AddAudioDecoderConfiguration (2493)
+#endif
+
+/* struct _trt__AddAudioOutputConfigurationResponse * has binding name 'PointerTo_trt__AddAudioOutputConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__AddAudioOutputConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__AddAudioOutputConfigurationResponse (2490)
+#endif
+
+/* struct _trt__AddAudioOutputConfiguration * has binding name 'PointerTo_trt__AddAudioOutputConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__AddAudioOutputConfiguration
+#define SOAP_TYPE_PointerTo_trt__AddAudioOutputConfiguration (2489)
+#endif
+
+/* struct _trt__AddMetadataConfigurationResponse * has binding name 'PointerTo_trt__AddMetadataConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__AddMetadataConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__AddMetadataConfigurationResponse (2486)
+#endif
+
+/* struct _trt__AddMetadataConfiguration * has binding name 'PointerTo_trt__AddMetadataConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__AddMetadataConfiguration
+#define SOAP_TYPE_PointerTo_trt__AddMetadataConfiguration (2485)
+#endif
+
+
+/* onvif.h:35987 */
+#ifndef SOAP_TYPE___trt__RemoveAudioEncoderConfiguration
+#define SOAP_TYPE___trt__RemoveAudioEncoderConfiguration (2508)
+/* Wrapper: */
+struct __trt__RemoveAudioEncoderConfiguration {
+        /** Optional element 'trt:RemoveAudioEncoderConfiguration' of XML schema type 'trt:RemoveAudioEncoderConfiguration' */
+        struct _trt__RemoveAudioEncoderConfiguration *trt__RemoveAudioEncoderConfiguration;
+};
+#endif
+
+/* onvif.h:36049 */
+#ifndef SOAP_TYPE___trt__RemoveAudioSourceConfiguration
+#define SOAP_TYPE___trt__RemoveAudioSourceConfiguration (2512)
+/* Wrapper: */
+struct __trt__RemoveAudioSourceConfiguration {
+        /** Optional element 'trt:RemoveAudioSourceConfiguration' of XML schema type 'trt:RemoveAudioSourceConfiguration' */
+        struct _trt__RemoveAudioSourceConfiguration *trt__RemoveAudioSourceConfiguration;
+};
+#endif
+
+/* onvif.h:22914 */
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurations
+#define SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurations (1960)
+/* complex XML schema type 'trt:GetCompatibleAudioEncoderConfigurations': */
+struct _trt__GetCompatibleAudioEncoderConfigurations {
+        /** Required element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:22934 */
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurationsResponse
+#define SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurationsResponse (1761)
+/* complex XML schema type 'trt:GetCompatibleAudioEncoderConfigurationsResponse': */
+struct _trt__GetCompatibleAudioEncoderConfigurationsResponse {
+        /** Sequence of elements 'trt:Configurations' of XML schema type 'tt:AudioEncoderConfiguration' stored in dynamic array Configurations of length __sizeConfigurations */
+        int __sizeConfigurations;
+        struct tt__AudioEncoderConfiguration *Configurations;
+};
+#endif
+
+/* onvif.h:22956 */
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurations
+#define SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurations (1762)
+/* complex XML schema type 'trt:GetCompatibleAudioSourceConfigurations': */
+struct _trt__GetCompatibleAudioSourceConfigurations {
+        /** Required element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:22976 */
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurationsResponse
+#define SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurationsResponse (1763)
+/* complex XML schema type 'trt:GetCompatibleAudioSourceConfigurationsResponse': */
+struct _trt__GetCompatibleAudioSourceConfigurationsResponse {
+        /** Sequence of elements 'trt:Configurations' of XML schema type 'tt:AudioSourceConfiguration' stored in dynamic array Configurations of length __sizeConfigurations */
+        int __sizeConfigurations;
+        struct tt__AudioSourceConfiguration *Configurations;
+};
+#endif
+
+/* onvif.h:37501 */
+#ifndef SOAP_TYPE___trt__GetCompatibleAudioEncoderConfigurations
+#define SOAP_TYPE___trt__GetCompatibleAudioEncoderConfigurations (2612)
+/* Wrapper: */
+struct __trt__GetCompatibleAudioEncoderConfigurations {
+        /** Optional element 'trt:GetCompatibleAudioEncoderConfigurations' of XML schema type 'trt:GetCompatibleAudioEncoderConfigurations' */
+        struct _trt__GetCompatibleAudioEncoderConfigurations *trt__GetCompatibleAudioEncoderConfigurations;
+};
+#endif
+
+/* onvif.h:37561 */
+#ifndef SOAP_TYPE___trt__GetCompatibleAudioSourceConfigurations
+#define SOAP_TYPE___trt__GetCompatibleAudioSourceConfigurations (2616)
+/* Wrapper: */
+struct __trt__GetCompatibleAudioSourceConfigurations {
+        /** Optional element 'trt:GetCompatibleAudioSourceConfigurations' of XML schema type 'trt:GetCompatibleAudioSourceConfigurations' */
+        struct _trt__GetCompatibleAudioSourceConfigurations *trt__GetCompatibleAudioSourceConfigurations;
+};
+#endif
+
 
 /* onvif.h:20101 */
 #ifndef SOAP_TYPE___trt__DeleteProfile
@@ -11774,6 +12655,811 @@ struct __trt__DeleteOSD {
 };
 #endif
 
+/* onvif.h:21378 */
+#ifndef SOAP_TYPE_tt__AudioOutput
+#define SOAP_TYPE_tt__AudioOutput (1677)
+/* complex XML schema type 'tt:AudioOutput': */
+struct tt__AudioOutput {
+        /** Required attribute 'token' of XML schema type 'tt:ReferenceToken' */
+        char *token;
+};
+#endif
+
+/* onvif.h:6134 */
+#ifndef SOAP_TYPE_tt__AudioDecoderConfiguration
+#define SOAP_TYPE_tt__AudioDecoderConfiguration (863)
+/* complex XML schema type 'tt:AudioDecoderConfiguration': */
+struct tt__AudioDecoderConfiguration {
+        /** Required element 'tt:Name' of XML schema type 'tt:Name' */
+        char *Name;
+        /** Required element 'tt:UseCount' of XML schema type 'xsd:int' */
+        int UseCount;
+        /** Required attribute 'token' of XML schema type 'tt:ReferenceToken' */
+        char *token;
+};
+#endif
+/* onvif.h:7895 */
+#ifndef SOAP_TYPE_tt__AudioDecoderConfigurationOptionsExtension
+#define SOAP_TYPE_tt__AudioDecoderConfigurationOptionsExtension (967)
+/* complex XML schema type 'tt:AudioDecoderConfigurationOptionsExtension': */
+struct tt__AudioDecoderConfigurationOptionsExtension {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:22402 */
+#ifndef SOAP_TYPE__trt__GetMetadataConfigurations
+#define SOAP_TYPE__trt__GetMetadataConfigurations (1734)
+/* complex XML schema type 'trt:GetMetadataConfigurations': */
+struct _trt__GetMetadataConfigurations {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:22416 */
+#ifndef SOAP_TYPE__trt__GetMetadataConfigurationsResponse
+#define SOAP_TYPE__trt__GetMetadataConfigurationsResponse (1735)
+/* complex XML schema type 'trt:GetMetadataConfigurationsResponse': */
+struct _trt__GetMetadataConfigurationsResponse {
+        /** Sequence of elements 'trt:Configurations' of XML schema type 'tt:MetadataConfiguration' stored in dynamic array Configurations of length __sizeConfigurations */
+        int __sizeConfigurations;
+        struct tt__MetadataConfiguration *Configurations;
+};
+#endif
+
+
+/* onvif.h:22438 */
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfigurations
+#define SOAP_TYPE__trt__GetAudioOutputConfigurations (1736)
+/* complex XML schema type 'trt:GetAudioOutputConfigurations': */
+struct _trt__GetAudioOutputConfigurations {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:22452 */
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfigurationsResponse
+#define SOAP_TYPE__trt__GetAudioOutputConfigurationsResponse (1737)
+/* complex XML schema type 'trt:GetAudioOutputConfigurationsResponse': */
+struct _trt__GetAudioOutputConfigurationsResponse {
+        /** Sequence of elements 'trt:Configurations' of XML schema type 'tt:AudioOutputConfiguration' stored in dynamic array Configurations of length __sizeConfigurations */
+        int __sizeConfigurations;
+        struct tt__AudioOutputConfiguration *Configurations;
+};
+#endif
+/* onvif.h:22474 */
+#ifndef SOAP_TYPE__trt__GetAudioDecoderConfigurations
+#define SOAP_TYPE__trt__GetAudioDecoderConfigurations (1738)
+/* complex XML schema type 'trt:GetAudioDecoderConfigurations': */
+struct _trt__GetAudioDecoderConfigurations {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+/* onvif.h:22488 */
+#ifndef SOAP_TYPE__trt__GetAudioDecoderConfigurationsResponse
+#define SOAP_TYPE__trt__GetAudioDecoderConfigurationsResponse (1739)
+/* complex XML schema type 'trt:GetAudioDecoderConfigurationsResponse': */
+struct _trt__GetAudioDecoderConfigurationsResponse {
+        /** Sequence of elements 'trt:Configurations' of XML schema type 'tt:AudioDecoderConfiguration' stored in dynamic array Configurations of length __sizeConfigurations */
+        int __sizeConfigurations;
+        struct tt__AudioDecoderConfiguration *Configurations;
+};
+#endif
+
+/* onvif.h:22710 */
+#ifndef SOAP_TYPE__trt__GetMetadataConfiguration
+#define SOAP_TYPE__trt__GetMetadataConfiguration (1750)
+/* complex XML schema type 'trt:GetMetadataConfiguration': */
+struct _trt__GetMetadataConfiguration {
+        /** Required element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+};
+#endif
+
+/* onvif.h:22730 */
+#ifndef SOAP_TYPE__trt__GetMetadataConfigurationResponse
+#define SOAP_TYPE__trt__GetMetadataConfigurationResponse (1751)
+/* complex XML schema type 'trt:GetMetadataConfigurationResponse': */
+struct _trt__GetMetadataConfigurationResponse {
+        /** Required element 'trt:Configuration' of XML schema type 'tt:MetadataConfiguration' */
+        struct tt__MetadataConfiguration *Configuration;
+};
+#endif
+
+
+/* onvif.h:22750 */
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfiguration
+#define SOAP_TYPE__trt__GetAudioOutputConfiguration (1752)
+/* complex XML schema type 'trt:GetAudioOutputConfiguration': */
+struct _trt__GetAudioOutputConfiguration {
+        /** Required element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+};
+#endif
+
+/* onvif.h:22770 */
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfigurationResponse
+#define SOAP_TYPE__trt__GetAudioOutputConfigurationResponse (1753)
+/* complex XML schema type 'trt:GetAudioOutputConfigurationResponse': */
+struct _trt__GetAudioOutputConfigurationResponse {
+        /** Required element 'trt:Configuration' of XML schema type 'tt:AudioOutputConfiguration' */
+        struct tt__AudioOutputConfiguration *Configuration;
+};
+#endif
+/* onvif.h:22790 */
+#ifndef SOAP_TYPE__trt__GetAudioDecoderConfiguration
+#define SOAP_TYPE__trt__GetAudioDecoderConfiguration (1754)
+/* complex XML schema type 'trt:GetAudioDecoderConfiguration': */
+struct _trt__GetAudioDecoderConfiguration {
+        /** Required element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+};
+#endif
+
+/* onvif.h:22810 */
+#ifndef SOAP_TYPE__trt__GetAudioDecoderConfigurationResponse
+#define SOAP_TYPE__trt__GetAudioDecoderConfigurationResponse (1755)
+/* complex XML schema type 'trt:GetAudioDecoderConfigurationResponse': */
+struct _trt__GetAudioDecoderConfigurationResponse {
+        /** Required element 'trt:Configuration' of XML schema type 'tt:AudioDecoderConfiguration' */
+        struct tt__AudioDecoderConfiguration *Configuration;
+};
+#endif
+/* onvif.h:23082 */
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurations
+#define SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurations (1768)
+/* complex XML schema type 'trt:GetCompatibleAudioOutputConfigurations': */
+struct _trt__GetCompatibleAudioOutputConfigurations {
+        /** Required element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:23102 */
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurationsResponse
+#define SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurationsResponse (1769)
+/* complex XML schema type 'trt:GetCompatibleAudioOutputConfigurationsResponse': */
+struct _trt__GetCompatibleAudioOutputConfigurationsResponse {
+        /** Sequence of elements 'trt:Configurations' of XML schema type 'tt:AudioOutputConfiguration' stored in dynamic array Configurations of length __sizeConfigurations */
+        int __sizeConfigurations;
+        struct tt__AudioOutputConfiguration *Configurations;
+};
+#endif
+/* onvif.h:23124 */
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurations
+#define SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurations (1770)
+/* complex XML schema type 'trt:GetCompatibleAudioDecoderConfigurations': */
+struct _trt__GetCompatibleAudioDecoderConfigurations {
+        /** Required element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:23144 */
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurationsResponse
+#define SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurationsResponse (1771)
+/* complex XML schema type 'trt:GetCompatibleAudioDecoderConfigurationsResponse': */
+struct _trt__GetCompatibleAudioDecoderConfigurationsResponse {
+        /** Sequence of elements 'trt:Configurations' of XML schema type 'tt:AudioDecoderConfiguration' stored in dynamic array Configurations of length __sizeConfigurations */
+        int __sizeConfigurations;
+        struct tt__AudioDecoderConfiguration *Configurations;
+};
+#endif
+/* onvif.h:23446 */
+#ifndef SOAP_TYPE__trt__SetAudioDecoderConfiguration
+#define SOAP_TYPE__trt__SetAudioDecoderConfiguration (1786)
+/* complex XML schema type 'trt:SetAudioDecoderConfiguration': */
+struct _trt__SetAudioDecoderConfiguration {
+        /** Required element 'trt:Configuration' of XML schema type 'tt:AudioDecoderConfiguration' */
+        struct tt__AudioDecoderConfiguration *Configuration;
+        /** Required element 'trt:ForcePersistence' of XML schema type 'xsd:boolean' */
+        enum xsd__boolean ForcePersistence;
+};
+#endif
+
+/* onvif.h:23472 */
+#ifndef SOAP_TYPE__trt__SetAudioDecoderConfigurationResponse
+#define SOAP_TYPE__trt__SetAudioDecoderConfigurationResponse (1787)
+/* complex XML schema type 'trt:SetAudioDecoderConfigurationResponse': */
+struct _trt__SetAudioDecoderConfigurationResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:23666 */
+#ifndef SOAP_TYPE__trt__GetMetadataConfigurationOptions
+#define SOAP_TYPE__trt__GetMetadataConfigurationOptions (1799)
+/* complex XML schema type 'trt:GetMetadataConfigurationOptions': */
+struct _trt__GetMetadataConfigurationOptions {
+        /** Optional element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+        /** Optional element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:23692 */
+#ifndef SOAP_TYPE__trt__GetMetadataConfigurationOptionsResponse
+#define SOAP_TYPE__trt__GetMetadataConfigurationOptionsResponse (1800)
+/* complex XML schema type 'trt:GetMetadataConfigurationOptionsResponse': */
+struct _trt__GetMetadataConfigurationOptionsResponse {
+        /** Required element 'trt:Options' of XML schema type 'tt:MetadataConfigurationOptions' */
+        struct tt__MetadataConfigurationOptions *Options;
+};
+#endif
+
+/* onvif.h:23712 */
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfigurationOptions
+#define SOAP_TYPE__trt__GetAudioOutputConfigurationOptions (1802)
+/* complex XML schema type 'trt:GetAudioOutputConfigurationOptions': */
+struct _trt__GetAudioOutputConfigurationOptions {
+        /** Optional element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+        /** Optional element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:23738 */
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfigurationOptionsResponse
+#define SOAP_TYPE__trt__GetAudioOutputConfigurationOptionsResponse (1803)
+/* complex XML schema type 'trt:GetAudioOutputConfigurationOptionsResponse': */
+struct _trt__GetAudioOutputConfigurationOptionsResponse {
+        /** Required element 'trt:Options' of XML schema type 'tt:AudioOutputConfigurationOptions' */
+        struct tt__AudioOutputConfigurationOptions *Options;
+};
+#endif
+
+/* onvif.h:23758 */
+#ifndef SOAP_TYPE__trt__GetAudioDecoderConfigurationOptions
+#define SOAP_TYPE__trt__GetAudioDecoderConfigurationOptions (1805)
+/* complex XML schema type 'trt:GetAudioDecoderConfigurationOptions': */
+struct _trt__GetAudioDecoderConfigurationOptions {
+        /** Optional element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+        /** Optional element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:23784 */
+#ifndef SOAP_TYPE__trt__GetAudioDecoderConfigurationOptionsResponse
+#define SOAP_TYPE__trt__GetAudioDecoderConfigurationOptionsResponse (1806)
+/* complex XML schema type 'trt:GetAudioDecoderConfigurationOptionsResponse': */
+struct _trt__GetAudioDecoderConfigurationOptionsResponse {
+        /** Required element 'trt:Options' of XML schema type 'tt:AudioDecoderConfigurationOptions' */
+        struct tt__AudioDecoderConfigurationOptions *Options;
+};
+#endif
+
+
+/* onvif.h:35080 */
+#ifndef SOAP_TYPE___trt__GetAudioOutputs
+#define SOAP_TYPE___trt__GetAudioOutputs (2448)
+/* Wrapper: */
+struct __trt__GetAudioOutputs {
+        /** Optional element 'trt:GetAudioOutputs' of XML schema type 'trt:GetAudioOutputs' */
+        struct _trt__GetAudioOutputs *trt__GetAudioOutputs;
+};
+#endif
+
+/* onvif.h:36747 */
+#ifndef SOAP_TYPE___trt__GetMetadataConfigurations
+#define SOAP_TYPE___trt__GetMetadataConfigurations (2560)
+/* Wrapper: */
+struct __trt__GetMetadataConfigurations {
+        /** Optional element 'trt:GetMetadataConfigurations' of XML schema type 'trt:GetMetadataConfigurations' */
+        struct _trt__GetMetadataConfigurations *trt__GetMetadataConfigurations;
+};
+#endif
+
+/* onvif.h:36804 */
+#ifndef SOAP_TYPE___trt__GetAudioOutputConfigurations
+#define SOAP_TYPE___trt__GetAudioOutputConfigurations (2564)
+/* Wrapper: */
+struct __trt__GetAudioOutputConfigurations {
+        /** Optional element 'trt:GetAudioOutputConfigurations' of XML schema type 'trt:GetAudioOutputConfigurations' */
+        struct _trt__GetAudioOutputConfigurations *trt__GetAudioOutputConfigurations;
+};
+#endif
+
+/* onvif.h:36863 */
+#ifndef SOAP_TYPE___trt__GetAudioDecoderConfigurations
+#define SOAP_TYPE___trt__GetAudioDecoderConfigurations (2568)
+/* Wrapper: */
+struct __trt__GetAudioDecoderConfigurations {
+        /** Optional element 'trt:GetAudioDecoderConfigurations' of XML schema type 'trt:GetAudioDecoderConfigurations' */
+        struct _trt__GetAudioDecoderConfigurations *trt__GetAudioDecoderConfigurations;
+};
+#endif
+#ifndef SOAP_TYPE___trt__GetMetadataConfiguration
+#define SOAP_TYPE___trt__GetMetadataConfiguration (2592)
+/* Wrapper: */
+struct __trt__GetMetadataConfiguration {
+        /** Optional element 'trt:GetMetadataConfiguration' of XML schema type 'trt:GetMetadataConfiguration' */
+        struct _trt__GetMetadataConfiguration *trt__GetMetadataConfiguration;
+};
+#endif
+
+/* onvif.h:37262 */
+#ifndef SOAP_TYPE___trt__GetAudioOutputConfiguration
+#define SOAP_TYPE___trt__GetAudioOutputConfiguration (2596)
+/* Wrapper: */
+struct __trt__GetAudioOutputConfiguration {
+        /** Optional element 'trt:GetAudioOutputConfiguration' of XML schema type 'trt:GetAudioOutputConfiguration' */
+        struct _trt__GetAudioOutputConfiguration *trt__GetAudioOutputConfiguration;
+};
+#endif
+
+/* onvif.h:37319 */
+#ifndef SOAP_TYPE___trt__GetAudioDecoderConfiguration
+#define SOAP_TYPE___trt__GetAudioDecoderConfiguration (2600)
+/* Wrapper: */
+struct __trt__GetAudioDecoderConfiguration {
+        /** Optional element 'trt:GetAudioDecoderConfiguration' of XML schema type 'trt:GetAudioDecoderConfiguration' */
+        struct _trt__GetAudioDecoderConfiguration *trt__GetAudioDecoderConfiguration;
+};
+#endif
+
+/* onvif.h:37740 */
+#ifndef SOAP_TYPE___trt__GetCompatibleAudioOutputConfigurations
+#define SOAP_TYPE___trt__GetCompatibleAudioOutputConfigurations (2628)
+/* Wrapper: */
+struct __trt__GetCompatibleAudioOutputConfigurations {
+        /** Optional element 'trt:GetCompatibleAudioOutputConfigurations' of XML schema type 'trt:GetCompatibleAudioOutputConfigurations' */
+        struct _trt__GetCompatibleAudioOutputConfigurations *trt__GetCompatibleAudioOutputConfigurations;
+};
+#endif
+
+/* onvif.h:37799 */
+#ifndef SOAP_TYPE___trt__GetCompatibleAudioDecoderConfigurations
+#define SOAP_TYPE___trt__GetCompatibleAudioDecoderConfigurations (2632)
+/* Wrapper: */
+struct __trt__GetCompatibleAudioDecoderConfigurations {
+        /** Optional element 'trt:GetCompatibleAudioDecoderConfigurations' of XML schema type 'trt:GetCompatibleAudioDecoderConfigurations' */
+        struct _trt__GetCompatibleAudioDecoderConfigurations *trt__GetCompatibleAudioDecoderConfigurations;
+};
+#endif
+/* onvif.h:38241 */
+#ifndef SOAP_TYPE___trt__SetAudioOutputConfiguration
+#define SOAP_TYPE___trt__SetAudioOutputConfiguration (2660)
+/* Wrapper: */
+struct __trt__SetAudioOutputConfiguration {
+        /** Optional element 'trt:SetAudioOutputConfiguration' of XML schema type 'trt:SetAudioOutputConfiguration' */
+        struct _trt__SetAudioOutputConfiguration *trt__SetAudioOutputConfiguration;
+};
+#endif
+
+/* onvif.h:38299 */
+#ifndef SOAP_TYPE___trt__SetAudioDecoderConfiguration
+#define SOAP_TYPE___trt__SetAudioDecoderConfiguration (2664)
+/* Wrapper: */
+struct __trt__SetAudioDecoderConfiguration {
+        /** Optional element 'trt:SetAudioDecoderConfiguration' of XML schema type 'trt:SetAudioDecoderConfiguration' */
+        struct _trt__SetAudioDecoderConfiguration *trt__SetAudioDecoderConfiguration;
+};
+#endif
+/* onvif.h:38608 */
+#ifndef SOAP_TYPE___trt__GetMetadataConfigurationOptions
+#define SOAP_TYPE___trt__GetMetadataConfigurationOptions (2684)
+/* Wrapper: */
+struct __trt__GetMetadataConfigurationOptions {
+        /** Optional element 'trt:GetMetadataConfigurationOptions' of XML schema type 'trt:GetMetadataConfigurationOptions' */
+        struct _trt__GetMetadataConfigurationOptions *trt__GetMetadataConfigurationOptions;
+};
+#endif
+
+/* onvif.h:38665 */
+#ifndef SOAP_TYPE___trt__GetAudioOutputConfigurationOptions
+#define SOAP_TYPE___trt__GetAudioOutputConfigurationOptions (2688)
+/* Wrapper: */
+struct __trt__GetAudioOutputConfigurationOptions {
+        /** Optional element 'trt:GetAudioOutputConfigurationOptions' of XML schema type 'trt:GetAudioOutputConfigurationOptions' */
+        struct _trt__GetAudioOutputConfigurationOptions *trt__GetAudioOutputConfigurationOptions;
+};
+#endif
+
+/* onvif.h:38723 */
+#ifndef SOAP_TYPE___trt__GetAudioDecoderConfigurationOptions
+#define SOAP_TYPE___trt__GetAudioDecoderConfigurationOptions (2692)
+/* Wrapper: */
+struct __trt__GetAudioDecoderConfigurationOptions {
+        /** Optional element 'trt:GetAudioDecoderConfigurationOptions' of XML schema type 'trt:GetAudioDecoderConfigurationOptions' */
+        struct _trt__GetAudioDecoderConfigurationOptions *trt__GetAudioDecoderConfigurationOptions;
+};
+#endif
+
+/* onvif.h:21320 */
+#ifndef SOAP_TYPE__trt__GetAudioSources
+#define SOAP_TYPE__trt__GetAudioSources (1871)
+/* complex XML schema type 'trt:GetAudioSources': */
+struct _trt__GetAudioSources {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* struct tt__AudioSource has binding name 'tt__AudioSource' for type 'tt:AudioSource' */
+#ifndef SOAP_TYPE_tt__AudioSource
+#define SOAP_TYPE_tt__AudioSource (1673)
+#endif
+
+/* onvif.h:21334 */
+#ifndef SOAP_TYPE__trt__GetAudioSourcesResponse
+#define SOAP_TYPE__trt__GetAudioSourcesResponse (1872)
+/* complex XML schema type 'trt:GetAudioSourcesResponse': */
+struct _trt__GetAudioSourcesResponse {
+        /** Sequence of elements 'trt:AudioSources' of XML schema type 'tt:AudioSource' stored in dynamic array AudioSources of length __sizeAudioSources */
+        int __sizeAudioSources;
+        struct tt__AudioSource *AudioSources;
+};
+#endif
+/* onvif.h:22294 */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurations
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurations (1728)
+/* complex XML schema type 'trt:GetAudioEncoderConfigurations': */
+struct _trt__GetAudioEncoderConfigurations {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:22308 */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationsResponse
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationsResponse (1729)
+/* complex XML schema type 'trt:GetAudioEncoderConfigurationsResponse': */
+struct _trt__GetAudioEncoderConfigurationsResponse {
+        /** Sequence of elements 'trt:Configurations' of XML schema type 'tt:AudioEncoderConfiguration' stored in dynamic array Configurations of length __sizeConfigurations */
+        int __sizeConfigurations;
+        struct tt__AudioEncoderConfiguration *Configurations;
+};
+#endif
+/* onvif.h:22630 */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfiguration
+#define SOAP_TYPE__trt__GetAudioEncoderConfiguration (1746)
+/* complex XML schema type 'trt:GetAudioEncoderConfiguration': */
+struct _trt__GetAudioEncoderConfiguration {
+        /** Required element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+};
+#endif
+
+/* onvif.h:22650 */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse (1747)
+/* complex XML schema type 'trt:GetAudioEncoderConfigurationResponse': */
+struct _trt__GetAudioEncoderConfigurationResponse {
+        /** Required element 'trt:Configuration' of XML schema type 'tt:AudioEncoderConfiguration' */
+        struct tt__AudioEncoderConfiguration *Configuration;
+};
+#endif
+/* onvif.h:23620 */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions (1797)
+/* complex XML schema type 'trt:GetAudioEncoderConfigurationOptions': */
+struct _trt__GetAudioEncoderConfigurationOptions {
+        /** Optional element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+        /** Optional element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:23646 */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse (1798)
+/* complex XML schema type 'trt:GetAudioEncoderConfigurationOptionsResponse': */
+struct _trt__GetAudioEncoderConfigurationOptionsResponse {
+        /** Required element 'trt:Options' of XML schema type 'tt:AudioEncoderConfigurationOptions' */
+        struct tt__AudioEncoderConfigurationOptions *Options;
+};
+#endif
+/* onvif.h:36632 */
+#ifndef SOAP_TYPE___trt__GetAudioEncoderConfigurations
+#define SOAP_TYPE___trt__GetAudioEncoderConfigurations (2552)
+/* Wrapper: */
+struct __trt__GetAudioEncoderConfigurations {
+        /** Optional element 'trt:GetAudioEncoderConfigurations' of XML schema type 'trt:GetAudioEncoderConfigurations' */
+        struct _trt__GetAudioEncoderConfigurations *trt__GetAudioEncoderConfigurations;
+};
+#endif
+
+/* onvif.h:36690 */
+#ifndef SOAP_TYPE___trt__GetVideoAnalyticsConfigurations
+#define SOAP_TYPE___trt__GetVideoAnalyticsConfigurations (2556)
+/* Wrapper: */
+struct __trt__GetVideoAnalyticsConfigurations {
+        /** Optional element 'trt:GetVideoAnalyticsConfigurations' of XML schema type 'trt:GetVideoAnalyticsConfigurations' */
+        struct _trt__GetVideoAnalyticsConfigurations *trt__GetVideoAnalyticsConfigurations;
+};
+#endif
+/* onvif.h:37091 */
+#ifndef SOAP_TYPE___trt__GetAudioEncoderConfiguration
+#define SOAP_TYPE___trt__GetAudioEncoderConfiguration (2584)
+/* Wrapper: */
+struct __trt__GetAudioEncoderConfiguration {
+        /** Optional element 'trt:GetAudioEncoderConfiguration' of XML schema type 'trt:GetAudioEncoderConfiguration' */
+        struct _trt__GetAudioEncoderConfiguration *trt__GetAudioEncoderConfiguration;
+};
+#endif
+
+/* onvif.h:37148 */
+#ifndef SOAP_TYPE___trt__GetVideoAnalyticsConfiguration
+#define SOAP_TYPE___trt__GetVideoAnalyticsConfiguration (2588)
+/* Wrapper: */
+struct __trt__GetVideoAnalyticsConfiguration {
+        /** Optional element 'trt:GetVideoAnalyticsConfiguration' of XML schema type 'trt:GetVideoAnalyticsConfiguration' */
+        struct _trt__GetVideoAnalyticsConfiguration *trt__GetVideoAnalyticsConfiguration;
+};
+#endif
+/* onvif.h:38551 */
+#ifndef SOAP_TYPE___trt__GetAudioEncoderConfigurationOptions
+#define SOAP_TYPE___trt__GetAudioEncoderConfigurationOptions (2680)
+/* Wrapper: */
+struct __trt__GetAudioEncoderConfigurationOptions {
+        /** Optional element 'trt:GetAudioEncoderConfigurationOptions' of XML schema type 'trt:GetAudioEncoderConfigurationOptions' */
+        struct _trt__GetAudioEncoderConfigurationOptions *trt__GetAudioEncoderConfigurationOptions;
+};
+#endif
+
+/* onvif.h:22330 */
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfigurations
+#define SOAP_TYPE__trt__GetAudioSourceConfigurations (1730)
+/* complex XML schema type 'trt:GetAudioSourceConfigurations': */
+struct _trt__GetAudioSourceConfigurations {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:22344 */
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfigurationsResponse
+#define SOAP_TYPE__trt__GetAudioSourceConfigurationsResponse (1731)
+/* complex XML schema type 'trt:GetAudioSourceConfigurationsResponse': */
+struct _trt__GetAudioSourceConfigurationsResponse {
+        /** Sequence of elements 'trt:Configurations' of XML schema type 'tt:AudioSourceConfiguration' stored in dynamic array Configurations of length __sizeConfigurations */
+        int __sizeConfigurations;
+        struct tt__AudioSourceConfiguration *Configurations;
+};
+#endif
+
+
+/* onvif.h:22590 */
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfiguration
+#define SOAP_TYPE__trt__GetAudioSourceConfiguration (1744)
+/* complex XML schema type 'trt:GetAudioSourceConfiguration': */
+struct _trt__GetAudioSourceConfiguration {
+        /** Required element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+};
+#endif
+
+/* onvif.h:22610 */
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfigurationResponse
+#define SOAP_TYPE__trt__GetAudioSourceConfigurationResponse (1745)
+/* complex XML schema type 'trt:GetAudioSourceConfigurationResponse': */
+struct _trt__GetAudioSourceConfigurationResponse {
+        /** Required element 'trt:Configuration' of XML schema type 'tt:AudioSourceConfiguration' */
+        struct tt__AudioSourceConfiguration *Configuration;
+};
+#endif
+
+/* onvif.h:22630 */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfiguration
+#define SOAP_TYPE__trt__GetAudioEncoderConfiguration (1746)
+/* complex XML schema type 'trt:GetAudioEncoderConfiguration': */
+struct _trt__GetAudioEncoderConfiguration {
+        /** Required element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+};
+#endif
+
+/* onvif.h:22650 */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse (1747)
+/* complex XML schema type 'trt:GetAudioEncoderConfigurationResponse': */
+struct _trt__GetAudioEncoderConfigurationResponse {
+        /** Required element 'trt:Configuration' of XML schema type 'tt:AudioEncoderConfiguration' */
+        struct tt__AudioEncoderConfiguration *Configuration;
+};
+#endif
+/* onvif.h:23246 */
+#ifndef SOAP_TYPE__trt__SetAudioEncoderConfiguration
+#define SOAP_TYPE__trt__SetAudioEncoderConfiguration (2776)
+/* complex XML schema type 'trt:SetAudioEncoderConfiguration': */
+struct _trt__SetAudioEncoderConfiguration {
+        /** Required element 'trt:Configuration' of XML schema type 'tt:AudioEncoderConfiguration' */
+        struct tt__AudioEncoderConfiguration *Configuration;
+        /** Required element 'trt:ForcePersistence' of XML schema type 'xsd:boolean' */
+        enum xsd__boolean ForcePersistence;
+};
+#endif
+
+/* onvif.h:23272 */
+#ifndef SOAP_TYPE__trt__SetAudioEncoderConfigurationResponse
+#define SOAP_TYPE__trt__SetAudioEncoderConfigurationResponse (1777)
+/* complex XML schema type 'trt:SetAudioEncoderConfigurationResponse': */
+struct _trt__SetAudioEncoderConfigurationResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+
+/* onvif.h:23286 */
+#ifndef SOAP_TYPE__trt__SetAudioSourceConfiguration
+#define SOAP_TYPE__trt__SetAudioSourceConfiguration (1778)
+/* complex XML schema type 'trt:SetAudioSourceConfiguration': */
+struct _trt__SetAudioSourceConfiguration {
+        /** Required element 'trt:Configuration' of XML schema type 'tt:AudioSourceConfiguration' */
+        struct tt__AudioSourceConfiguration *Configuration;
+        /** Required element 'trt:ForcePersistence' of XML schema type 'xsd:boolean' */
+        enum xsd__boolean ForcePersistence;
+};
+#endif
+
+/* onvif.h:23312 */
+#ifndef SOAP_TYPE__trt__SetAudioSourceConfigurationResponse
+#define SOAP_TYPE__trt__SetAudioSourceConfigurationResponse (1779)
+/* complex XML schema type 'trt:SetAudioSourceConfigurationResponse': */
+struct _trt__SetAudioSourceConfigurationResponse {
+#ifdef WITH_NOEMPTYSTRUCT
+	char dummy;	/* empty struct is a GNU extension */
+#endif
+};
+#endif
+/* onvif.h:37988 */
+#ifndef SOAP_TYPE___trt__SetAudioSourceConfiguration
+#define SOAP_TYPE___trt__SetAudioSourceConfiguration (2644)
+/* Wrapper: */
+struct __trt__SetAudioSourceConfiguration {
+        /** Optional element 'trt:SetAudioSourceConfiguration' of XML schema type 'trt:SetAudioSourceConfiguration' */
+        struct _trt__SetAudioSourceConfiguration *trt__SetAudioSourceConfiguration;
+};
+#endif
+
+/* onvif.h:38052 */
+#ifndef SOAP_TYPE___trt__SetAudioEncoderConfiguration
+#define SOAP_TYPE___trt__SetAudioEncoderConfiguration (2648)
+/* Wrapper: */
+struct __trt__SetAudioEncoderConfiguration {
+        /** Optional element 'trt:SetAudioEncoderConfiguration' of XML schema type 'trt:SetAudioEncoderConfiguration' */
+        struct _trt__SetAudioEncoderConfiguration *trt__SetAudioEncoderConfiguration;
+};
+#endif
+
+/* onvif.h:23574 */
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfigurationOptions
+#define SOAP_TYPE__trt__GetAudioSourceConfigurationOptions (1794)
+/* complex XML schema type 'trt:GetAudioSourceConfigurationOptions': */
+struct _trt__GetAudioSourceConfigurationOptions {
+        /** Optional element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+        /** Optional element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:23600 */
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfigurationOptionsResponse
+#define SOAP_TYPE__trt__GetAudioSourceConfigurationOptionsResponse (1795)
+/* complex XML schema type 'trt:GetAudioSourceConfigurationOptionsResponse': */
+struct _trt__GetAudioSourceConfigurationOptionsResponse {
+        /** Required element 'trt:Options' of XML schema type 'tt:AudioSourceConfigurationOptions' */
+        struct tt__AudioSourceConfigurationOptions *Options;
+};
+#endif
+
+/* onvif.h:23620 */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions (1797)
+/* complex XML schema type 'trt:GetAudioEncoderConfigurationOptions': */
+struct _trt__GetAudioEncoderConfigurationOptions {
+        /** Optional element 'trt:ConfigurationToken' of XML schema type 'tt:ReferenceToken' */
+        char *ConfigurationToken;
+        /** Optional element 'trt:ProfileToken' of XML schema type 'tt:ReferenceToken' */
+        char *ProfileToken;
+};
+#endif
+
+/* onvif.h:23646 */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse (1798)
+/* complex XML schema type 'trt:GetAudioEncoderConfigurationOptionsResponse': */
+struct _trt__GetAudioEncoderConfigurationOptionsResponse {
+        /** Required element 'trt:Options' of XML schema type 'tt:AudioEncoderConfigurationOptions' */
+        struct tt__AudioEncoderConfigurationOptions *Options;
+};
+#endif
+
+/* onvif.h:35024 */
+#ifndef SOAP_TYPE___trt__GetAudioSources
+#define SOAP_TYPE___trt__GetAudioSources (2444)
+/* Wrapper: */
+struct __trt__GetAudioSources {
+        /** Optional element 'trt:GetAudioSources' of XML schema type 'trt:GetAudioSources' */
+        struct _trt__GetAudioSources *trt__GetAudioSources;
+};
+#endif
+
+
+/* onvif.h:36574 */
+#ifndef SOAP_TYPE___trt__GetAudioSourceConfigurations
+#define SOAP_TYPE___trt__GetAudioSourceConfigurations (2548)
+/* Wrapper: */
+struct __trt__GetAudioSourceConfigurations {
+        /** Optional element 'trt:GetAudioSourceConfigurations' of XML schema type 'trt:GetAudioSourceConfigurations' */
+        struct _trt__GetAudioSourceConfigurations *trt__GetAudioSourceConfigurations;
+};
+#endif
+
+
+/* onvif.h:36632 */
+#ifndef SOAP_TYPE___trt__GetAudioEncoderConfigurations
+#define SOAP_TYPE___trt__GetAudioEncoderConfigurations (2552)
+/* Wrapper: */
+struct __trt__GetAudioEncoderConfigurations {
+        /** Optional element 'trt:GetAudioEncoderConfigurations' of XML schema type 'trt:GetAudioEncoderConfigurations' */
+        struct _trt__GetAudioEncoderConfigurations *trt__GetAudioEncoderConfigurations;
+};
+#endif
+
+
+/* onvif.h:37034 */
+#ifndef SOAP_TYPE___trt__GetAudioSourceConfiguration
+#define SOAP_TYPE___trt__GetAudioSourceConfiguration (2580)
+/* Wrapper: */
+struct __trt__GetAudioSourceConfiguration {
+        /** Optional element 'trt:GetAudioSourceConfiguration' of XML schema type 'trt:GetAudioSourceConfiguration' */
+        struct _trt__GetAudioSourceConfiguration *trt__GetAudioSourceConfiguration;
+};
+#endif
+
+
+
+/* onvif.h:37091 */
+#ifndef SOAP_TYPE___trt__GetAudioEncoderConfiguration
+#define SOAP_TYPE___trt__GetAudioEncoderConfiguration (2584)
+/* Wrapper: */
+struct __trt__GetAudioEncoderConfiguration {
+        /** Optional element 'trt:GetAudioEncoderConfiguration' of XML schema type 'trt:GetAudioEncoderConfiguration' */
+        struct _trt__GetAudioEncoderConfiguration *trt__GetAudioEncoderConfiguration;
+};
+#endif
+
+
+/* onvif.h:38493 */
+#ifndef SOAP_TYPE___trt__GetAudioSourceConfigurationOptions
+#define SOAP_TYPE___trt__GetAudioSourceConfigurationOptions (2676)
+/* Wrapper: */
+struct __trt__GetAudioSourceConfigurationOptions {
+        /** Optional element 'trt:GetAudioSourceConfigurationOptions' of XML schema type 'trt:GetAudioSourceConfigurationOptions' */
+        struct _trt__GetAudioSourceConfigurationOptions *trt__GetAudioSourceConfigurationOptions;
+};
+#endif
+
+/* onvif.h:38551 */
+#ifndef SOAP_TYPE___trt__GetAudioEncoderConfigurationOptions
+#define SOAP_TYPE___trt__GetAudioEncoderConfigurationOptions (2680)
+/* Wrapper: */
+struct __trt__GetAudioEncoderConfigurationOptions {
+        /** Optional element 'trt:GetAudioEncoderConfigurationOptions' of XML schema type 'trt:GetAudioEncoderConfigurationOptions' */
+        struct _trt__GetAudioEncoderConfigurationOptions *trt__GetAudioEncoderConfigurationOptions;
+};
+#endif
 /******************************************************************************\
  *                                                                            *
  * Typedefs                                                                   *
@@ -12988,6 +14674,218 @@ typedef _QName wstop__SimpleTopicExpression;
 #ifndef SOAP_TYPE__wsnt__ResumeFailedFaultType_FaultCause
 #define SOAP_TYPE__wsnt__ResumeFailedFaultType_FaultCause (1337)
 #endif
+/* struct _trt__GetAudioOutputConfigurationOptionsResponse has binding name '_trt__GetAudioOutputConfigurationOptionsResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfigurationOptionsResponse
+#define SOAP_TYPE__trt__GetAudioOutputConfigurationOptionsResponse (1803)
+#endif
+
+/* struct _trt__GetAudioOutputConfigurationOptions has binding name '_trt__GetAudioOutputConfigurationOptions' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfigurationOptions
+#define SOAP_TYPE__trt__GetAudioOutputConfigurationOptions (1802)
+#endif
+/* struct _trt__SetAudioOutputConfigurationResponse has binding name '_trt__SetAudioOutputConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__SetAudioOutputConfigurationResponse
+#define SOAP_TYPE__trt__SetAudioOutputConfigurationResponse (1785)
+#endif
+
+/* struct _trt__SetAudioOutputConfiguration has binding name '_trt__SetAudioOutputConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__SetAudioOutputConfiguration
+#define SOAP_TYPE__trt__SetAudioOutputConfiguration (1784)
+#endif
+/* struct _trt__GetCompatibleAudioOutputConfigurationsResponse has binding name '_trt__GetCompatibleAudioOutputConfigurationsResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurationsResponse
+#define SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurationsResponse (1769)
+#endif
+
+/* struct _trt__GetCompatibleAudioOutputConfigurations has binding name '_trt__GetCompatibleAudioOutputConfigurations' for type '' */
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurations
+#define SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurations (1768)
+#endif
+/* struct _trt__GetAudioOutputConfigurationResponse has binding name '_trt__GetAudioOutputConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfigurationResponse
+#define SOAP_TYPE__trt__GetAudioOutputConfigurationResponse (1753)
+#endif
+
+/* struct _trt__GetAudioOutputConfiguration has binding name '_trt__GetAudioOutputConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfiguration
+#define SOAP_TYPE__trt__GetAudioOutputConfiguration (1752)
+#endif
+/* struct _trt__GetAudioOutputConfigurationsResponse has binding name '_trt__GetAudioOutputConfigurationsResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfigurationsResponse
+#define SOAP_TYPE__trt__GetAudioOutputConfigurationsResponse (1737)
+#endif
+
+/* struct _trt__GetAudioOutputConfigurations has binding name '_trt__GetAudioOutputConfigurations' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfigurations
+#define SOAP_TYPE__trt__GetAudioOutputConfigurations (1736)
+#endif
+
+/* struct tt__AudioOutput has binding name 'tt__AudioOutput' for type 'tt:AudioOutput' */
+#ifndef SOAP_TYPE_tt__AudioOutput
+#define SOAP_TYPE_tt__AudioOutput (1677)
+#endif
+
+/* struct _trt__GetAudioOutputsResponse has binding name '_trt__GetAudioOutputsResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioOutputsResponse
+#define SOAP_TYPE__trt__GetAudioOutputsResponse (1676)
+#endif
+
+/* struct _trt__GetAudioOutputs has binding name '_trt__GetAudioOutputs' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioOutputs
+#define SOAP_TYPE__trt__GetAudioOutputs (1675)
+#endif
+
+/* struct tt__IntItems has binding name 'tt__IntItems' for type 'tt:IntItems' */
+#ifndef SOAP_TYPE_tt__IntItems
+#define SOAP_TYPE_tt__IntItems (1835)
+#endif
+
+/* struct tt__G726DecOptions * has binding name 'PointerTott__G726DecOptions' for type 'tt:G726DecOptions' */
+#ifndef SOAP_TYPE_PointerTott__G726DecOptions
+#define SOAP_TYPE_PointerTott__G726DecOptions (1966)
+#endif
+
+/* struct tt__G711DecOptions * has binding name 'PointerTott__G711DecOptions' for type 'tt:G711DecOptions' */
+#ifndef SOAP_TYPE_PointerTott__G711DecOptions
+#define SOAP_TYPE_PointerTott__G711DecOptions (1964)
+#endif
+
+/* struct tt__AACDecOptions * has binding name 'PointerTott__AACDecOptions' for type 'tt:AACDecOptions' */
+#ifndef SOAP_TYPE_PointerTott__AACDecOptions
+#define SOAP_TYPE_PointerTott__AACDecOptions (1962)
+#endif
+/* struct tt__G726DecOptions has binding name 'tt__G726DecOptions' for type 'tt:G726DecOptions' */
+#ifndef SOAP_TYPE_tt__G726DecOptions
+#define SOAP_TYPE_tt__G726DecOptions (1985)
+#endif
+
+/* struct tt__G711DecOptions has binding name 'tt__G711DecOptions' for type 'tt:G711DecOptions' */
+#ifndef SOAP_TYPE_tt__G711DecOptions
+#define SOAP_TYPE_tt__G711DecOptions (1983)
+#endif
+
+/* struct tt__AACDecOptions has binding name 'tt__AACDecOptions' for type 'tt:AACDecOptions' */
+#ifndef SOAP_TYPE_tt__AACDecOptions
+#define SOAP_TYPE_tt__AACDecOptions (1981)
+#endif
+
+/* struct tt__AudioDecoderConfigurationOptions has binding name 'tt__AudioDecoderConfigurationOptions' for type 'tt:AudioDecoderConfigurationOptions' */
+#ifndef SOAP_TYPE_tt__AudioDecoderConfigurationOptions
+#define SOAP_TYPE_tt__AudioDecoderConfigurationOptions (960)
+#endif
+
+
+/* struct tt__VideoDecoderConfigurationOptionsExtension has binding name 'tt__VideoDecoderConfigurationOptionsExtension' for type 'tt:VideoDecoderConfigurationOptionsExtension' */
+#ifndef SOAP_TYPE_tt__VideoDecoderConfigurationOptionsExtension
+#define SOAP_TYPE_tt__VideoDecoderConfigurationOptionsExtension (957)
+#endif
+
+
+/* struct _trt__GetAudioOutputConfigurationOptionsResponse * has binding name 'PointerTo_trt__GetAudioOutputConfigurationOptionsResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse (2686)
+#endif
+
+/* struct _trt__GetAudioOutputConfigurationOptions * has binding name 'PointerTo_trt__GetAudioOutputConfigurationOptions' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationOptions
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationOptions (2685)
+#endif
+
+/* struct _trt__SetAudioDecoderConfigurationResponse * has binding name 'PointerTo_trt__SetAudioDecoderConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioDecoderConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__SetAudioDecoderConfigurationResponse (2662)
+#endif
+
+/* struct _trt__SetAudioDecoderConfiguration * has binding name 'PointerTo_trt__SetAudioDecoderConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioDecoderConfiguration
+#define SOAP_TYPE_PointerTo_trt__SetAudioDecoderConfiguration (2661)
+#endif
+
+/* struct _trt__SetAudioOutputConfigurationResponse * has binding name 'PointerTo_trt__SetAudioOutputConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioOutputConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__SetAudioOutputConfigurationResponse (2658)
+#endif
+
+/* struct _trt__SetAudioOutputConfiguration * has binding name 'PointerTo_trt__SetAudioOutputConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioOutputConfiguration
+#define SOAP_TYPE_PointerTo_trt__SetAudioOutputConfiguration (2657)
+#endif
+
+/* struct _trt__GetCompatibleAudioDecoderConfigurationsResponse * has binding name 'PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse (2630)
+#endif
+
+/* struct _trt__GetCompatibleAudioDecoderConfigurations * has binding name 'PointerTo_trt__GetCompatibleAudioDecoderConfigurations' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurations
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurations (2629)
+#endif
+
+/* struct _trt__GetCompatibleAudioOutputConfigurationsResponse * has binding name 'PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse (2626)
+#endif
+
+/* struct _trt__GetCompatibleAudioOutputConfigurations * has binding name 'PointerTo_trt__GetCompatibleAudioOutputConfigurations' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioOutputConfigurations
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioOutputConfigurations (2625)
+#endif
+
+/* struct _trt__GetAudioDecoderConfigurationResponse * has binding name 'PointerTo_trt__GetAudioDecoderConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationResponse (2598)
+#endif
+
+/* struct _trt__GetAudioDecoderConfiguration * has binding name 'PointerTo_trt__GetAudioDecoderConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfiguration
+#define SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfiguration (2597)
+#endif
+
+/* struct _trt__GetAudioOutputConfigurationResponse * has binding name 'PointerTo_trt__GetAudioOutputConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationResponse (2594)
+#endif
+
+/* struct _trt__GetAudioOutputConfiguration * has binding name 'PointerTo_trt__GetAudioOutputConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputConfiguration
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputConfiguration (2593)
+#endif
+/* struct _trt__GetAudioDecoderConfigurationsResponse * has binding name 'PointerTo_trt__GetAudioDecoderConfigurationsResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationsResponse
+#define SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationsResponse (2566)
+#endif
+
+/* struct _trt__GetAudioDecoderConfigurations * has binding name 'PointerTo_trt__GetAudioDecoderConfigurations' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurations
+#define SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurations (2565)
+#endif
+
+/* struct _trt__GetAudioOutputConfigurationsResponse * has binding name 'PointerTo_trt__GetAudioOutputConfigurationsResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationsResponse
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationsResponse (2562)
+#endif
+
+/* struct _trt__GetAudioOutputConfigurations * has binding name 'PointerTo_trt__GetAudioOutputConfigurations' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurations
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurations (2561)
+#endif
+/* struct _trt__GetAudioOutputsResponse * has binding name 'PointerTo_trt__GetAudioOutputsResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputsResponse
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputsResponse (2446)
+#endif
+
+/* struct _trt__GetAudioOutputs * has binding name 'PointerTo_trt__GetAudioOutputs' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputs
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputs (2445)
+#endif
+/* struct tt__AudioOutputConfigurationOptions * has binding name 'PointerTott__AudioOutputConfigurationOptions' for type 'tt:AudioOutputConfigurationOptions' */
+#ifndef SOAP_TYPE_PointerTott__AudioOutputConfigurationOptions
+#define SOAP_TYPE_PointerTott__AudioOutputConfigurationOptions (1804)
+#endif
+/* struct tt__AudioOutput * has binding name 'PointerTott__AudioOutput' for type 'tt:AudioOutput' */
+#ifndef SOAP_TYPE_PointerTott__AudioOutput
+#define SOAP_TYPE_PointerTott__AudioOutput (1678)
+#endif
 
 /* struct _wsnt__ResumeFailedFaultType_Description has binding name '_wsnt__ResumeFailedFaultType_Description' for type '' */
 #ifndef SOAP_TYPE__wsnt__ResumeFailedFaultType_Description
@@ -13684,6 +15582,26 @@ typedef _QName wstop__SimpleTopicExpression;
 #define SOAP_TYPE__trt__SetVideoEncoderConfiguration (1100)
 #endif
 
+/* struct _trt__SetAudioSourceConfigurationResponse has binding name '_trt__SetAudioSourceConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__SetAudioSourceConfigurationResponse
+#define SOAP_TYPE__trt__SetAudioSourceConfigurationResponse (1779)
+#endif
+
+/* struct _trt__SetAudioSourceConfiguration has binding name '_trt__SetAudioSourceConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__SetAudioSourceConfiguration
+#define SOAP_TYPE__trt__SetAudioSourceConfiguration (1778)
+#endif
+
+/* struct _trt__SetAudioEncoderConfigurationResponse has binding name '_trt__SetAudioEncoderConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__SetAudioEncoderConfigurationResponse
+#define SOAP_TYPE__trt__SetAudioEncoderConfigurationResponse (1777)
+#endif
+
+/* struct _trt__SetAudioEncoderConfiguration has binding name '_trt__SetAudioEncoderConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__SetAudioEncoderConfiguration
+#define SOAP_TYPE__trt__SetAudioEncoderConfiguration (2776)
+#endif
+
 /* struct _trt__GetMetadataConfigurationResponse has binding name '_trt__GetMetadataConfigurationResponse' for type '' */
 #ifndef SOAP_TYPE__trt__GetMetadataConfigurationResponse
 #define SOAP_TYPE__trt__GetMetadataConfigurationResponse (1099)
@@ -13773,7 +15691,45 @@ typedef _QName wstop__SimpleTopicExpression;
 #ifndef SOAP_TYPE__trt__DeleteProfile
 #define SOAP_TYPE__trt__DeleteProfile (1082)
 #endif
+/* struct _trt__RemoveAudioSourceConfigurationResponse has binding name '_trt__RemoveAudioSourceConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__RemoveAudioSourceConfigurationResponse
+#define SOAP_TYPE__trt__RemoveAudioSourceConfigurationResponse (1701)
+#endif
 
+/* struct _trt__RemoveAudioSourceConfiguration has binding name '_trt__RemoveAudioSourceConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__RemoveAudioSourceConfiguration
+#define SOAP_TYPE__trt__RemoveAudioSourceConfiguration (1700)
+#endif
+
+/* struct _trt__AddAudioSourceConfigurationResponse has binding name '_trt__AddAudioSourceConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__AddAudioSourceConfigurationResponse
+#define SOAP_TYPE__trt__AddAudioSourceConfigurationResponse (1699)
+#endif
+
+/* struct _trt__AddAudioSourceConfiguration has binding name '_trt__AddAudioSourceConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__AddAudioSourceConfiguration
+#define SOAP_TYPE__trt__AddAudioSourceConfiguration (1698)
+#endif
+
+/* struct _trt__RemoveAudioEncoderConfigurationResponse has binding name '_trt__RemoveAudioEncoderConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__RemoveAudioEncoderConfigurationResponse
+#define SOAP_TYPE__trt__RemoveAudioEncoderConfigurationResponse (1697)
+#endif
+
+/* struct _trt__RemoveAudioEncoderConfiguration has binding name '_trt__RemoveAudioEncoderConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__RemoveAudioEncoderConfiguration
+#define SOAP_TYPE__trt__RemoveAudioEncoderConfiguration (1696)
+#endif
+
+/* struct _trt__AddAudioEncoderConfigurationResponse has binding name '_trt__AddAudioEncoderConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__AddAudioEncoderConfigurationResponse
+#define SOAP_TYPE__trt__AddAudioEncoderConfigurationResponse (1695)
+#endif
+
+/* struct _trt__AddAudioEncoderConfiguration has binding name '_trt__AddAudioEncoderConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__AddAudioEncoderConfiguration
+#define SOAP_TYPE__trt__AddAudioEncoderConfiguration (1694)
+#endif
 /* struct _trt__RemoveVideoSourceConfigurationResponse has binding name '_trt__RemoveVideoSourceConfigurationResponse' for type '' */
 #ifndef SOAP_TYPE__trt__RemoveVideoSourceConfigurationResponse
 #define SOAP_TYPE__trt__RemoveVideoSourceConfigurationResponse (1081)
@@ -13859,6 +15815,11 @@ typedef _QName wstop__SimpleTopicExpression;
 #define SOAP_TYPE__trt__GetVideoSources (1063)
 #endif
 
+/* struct trt__Capabilities has binding name 'trt__Capabilities' for type 'trt:Capabilities' */
+#ifndef SOAP_TYPE_trt__Capabilities
+#define SOAP_TYPE_trt__Capabilities (1756)
+#endif
+
 /* struct trt__VideoSourceModeExtension has binding name 'trt__VideoSourceModeExtension' for type 'trt:VideoSourceModeExtension' */
 #ifndef SOAP_TYPE_trt__VideoSourceModeExtension
 #define SOAP_TYPE_trt__VideoSourceModeExtension (1061)
@@ -13867,6 +15828,20 @@ typedef _QName wstop__SimpleTopicExpression;
 /* struct trt__VideoSourceMode has binding name 'trt__VideoSourceMode' for type 'trt:VideoSourceMode' */
 #ifndef SOAP_TYPE_trt__VideoSourceMode
 #define SOAP_TYPE_trt__VideoSourceMode (1060)
+#endif
+/* struct trt__StreamingCapabilities has binding name 'trt__StreamingCapabilities' for type 'trt:StreamingCapabilities' */
+#ifndef SOAP_TYPE_trt__StreamingCapabilities
+#define SOAP_TYPE_trt__StreamingCapabilities (1759)
+#endif
+
+/* struct trt__ProfileCapabilities has binding name 'trt__ProfileCapabilities' for type 'trt:ProfileCapabilities' */
+#ifndef SOAP_TYPE_trt__ProfileCapabilities
+#define SOAP_TYPE_trt__ProfileCapabilities (1657)
+#endif
+
+/* struct trt__Capabilities has binding name 'trt__Capabilities' for type 'trt:Capabilities' */
+#ifndef SOAP_TYPE_trt__Capabilities
+#define SOAP_TYPE_trt__Capabilities (1756)
 #endif
 
 /* struct wstop__QueryExpressionType has binding name 'wstop__QueryExpressionType' for type 'wstop:QueryExpressionType' */
@@ -15133,7 +17108,10 @@ typedef _QName wstop__SimpleTopicExpression;
 #ifndef SOAP_TYPE_tt__AudioOutputConfiguration
 #define SOAP_TYPE_tt__AudioOutputConfiguration (588)
 #endif
-
+/* struct tt__AudioOutputConfigurationOptions has binding name 'tt__AudioOutputConfigurationOptions' for type 'tt:AudioOutputConfigurationOptions' */
+#ifndef SOAP_TYPE_tt__AudioOutputConfigurationOptions
+#define SOAP_TYPE_tt__AudioOutputConfigurationOptions (959)
+#endif
 /* struct tt__ProfileExtension has binding name 'tt__ProfileExtension' for type 'tt:ProfileExtension' */
 #ifndef SOAP_TYPE_tt__ProfileExtension
 #define SOAP_TYPE_tt__ProfileExtension (586)
@@ -16609,6 +18587,26 @@ typedef _QName wstop__SimpleTopicExpression;
 #define SOAP_TYPE_PointerTo_trt__GetVideoSourceConfigurationOptions (1627)
 #endif
 
+/* struct _trt__SetAudioEncoderConfigurationResponse * has binding name 'PointerTo_trt__SetAudioEncoderConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioEncoderConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__SetAudioEncoderConfigurationResponse (2646)
+#endif
+
+/* struct _trt__SetAudioEncoderConfiguration * has binding name 'PointerTo_trt__SetAudioEncoderConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioEncoderConfiguration
+#define SOAP_TYPE_PointerTo_trt__SetAudioEncoderConfiguration (2645)
+#endif
+
+/* struct _trt__SetAudioSourceConfigurationResponse * has binding name 'PointerTo_trt__SetAudioSourceConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioSourceConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__SetAudioSourceConfigurationResponse (2642)
+#endif
+
+/* struct _trt__SetAudioSourceConfiguration * has binding name 'PointerTo_trt__SetAudioSourceConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioSourceConfiguration
+#define SOAP_TYPE_PointerTo_trt__SetAudioSourceConfiguration (2641)
+#endif
+
 /* struct _trt__SetVideoEncoderConfigurationResponse * has binding name 'PointerTo_trt__SetVideoEncoderConfigurationResponse' for type '' */
 #ifndef SOAP_TYPE_PointerTo_trt__SetVideoEncoderConfigurationResponse
 #define SOAP_TYPE_PointerTo_trt__SetVideoEncoderConfigurationResponse (1624)
@@ -16719,6 +18717,25 @@ typedef _QName wstop__SimpleTopicExpression;
 #define SOAP_TYPE_PointerTo_trt__DeleteProfile (1583)
 #endif
 
+/* struct _trt__RemoveAudioSourceConfigurationResponse * has binding name 'PointerTo_trt__RemoveAudioSourceConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioSourceConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioSourceConfigurationResponse (2510)
+#endif
+
+/* struct _trt__RemoveAudioSourceConfiguration * has binding name 'PointerTo_trt__RemoveAudioSourceConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioSourceConfiguration
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioSourceConfiguration (2509)
+#endif
+
+/* struct _trt__RemoveAudioEncoderConfigurationResponse * has binding name 'PointerTo_trt__RemoveAudioEncoderConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioEncoderConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioEncoderConfigurationResponse (2506)
+#endif
+
+/* struct _trt__RemoveAudioEncoderConfiguration * has binding name 'PointerTo_trt__RemoveAudioEncoderConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioEncoderConfiguration
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioEncoderConfiguration (2505)
+#endif
 /* struct _trt__RemoveVideoSourceConfigurationResponse * has binding name 'PointerTo_trt__RemoveVideoSourceConfigurationResponse' for type '' */
 #ifndef SOAP_TYPE_PointerTo_trt__RemoveVideoSourceConfigurationResponse
 #define SOAP_TYPE_PointerTo_trt__RemoveVideoSourceConfigurationResponse (1580)
@@ -16737,6 +18754,26 @@ typedef _QName wstop__SimpleTopicExpression;
 /* struct _trt__RemoveVideoEncoderConfiguration * has binding name 'PointerTo_trt__RemoveVideoEncoderConfiguration' for type '' */
 #ifndef SOAP_TYPE_PointerTo_trt__RemoveVideoEncoderConfiguration
 #define SOAP_TYPE_PointerTo_trt__RemoveVideoEncoderConfiguration (1575)
+#endif
+
+/* struct _trt__AddAudioSourceConfigurationResponse * has binding name 'PointerTo_trt__AddAudioSourceConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__AddAudioSourceConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__AddAudioSourceConfigurationResponse (2474)
+#endif
+
+/* struct _trt__AddAudioSourceConfiguration * has binding name 'PointerTo_trt__AddAudioSourceConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__AddAudioSourceConfiguration
+#define SOAP_TYPE_PointerTo_trt__AddAudioSourceConfiguration (2473)
+#endif
+
+/* struct _trt__AddAudioEncoderConfigurationResponse * has binding name 'PointerTo_trt__AddAudioEncoderConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__AddAudioEncoderConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__AddAudioEncoderConfigurationResponse (2470)
+#endif
+
+/* struct _trt__AddAudioEncoderConfiguration * has binding name 'PointerTo_trt__AddAudioEncoderConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__AddAudioEncoderConfiguration
+#define SOAP_TYPE_PointerTo_trt__AddAudioEncoderConfiguration (2469)
 #endif
 
 /* struct _trt__AddVideoSourceConfigurationResponse * has binding name 'PointerTo_trt__AddVideoSourceConfigurationResponse' for type '' */
@@ -17853,6 +19890,20 @@ typedef _QName wstop__SimpleTopicExpression;
 #ifndef SOAP_TYPE_PointerTotrt__VideoSourceModeExtension
 #define SOAP_TYPE_PointerTotrt__VideoSourceModeExtension (1062)
 #endif
+/* struct trt__Capabilities * has binding name 'PointerTotrt__Capabilities' for type 'trt:Capabilities' */
+#ifndef SOAP_TYPE_PointerTotrt__Capabilities
+#define SOAP_TYPE_PointerTotrt__Capabilities (1666)
+#endif
+
+/* struct trt__StreamingCapabilities * has binding name 'PointerTotrt__StreamingCapabilities' for type 'trt:StreamingCapabilities' */
+#ifndef SOAP_TYPE_PointerTotrt__StreamingCapabilities
+#define SOAP_TYPE_PointerTotrt__StreamingCapabilities (1760)
+#endif
+
+/* struct trt__ProfileCapabilities * has binding name 'PointerTotrt__ProfileCapabilities' for type 'trt:ProfileCapabilities' */
+#ifndef SOAP_TYPE_PointerTotrt__ProfileCapabilities
+#define SOAP_TYPE_PointerTotrt__ProfileCapabilities (1658)
+#endif
 
 /* struct wstop__Documentation * has binding name 'PointerTowstop__Documentation' for type 'wstop:Documentation' */
 #ifndef SOAP_TYPE_PointerTowstop__Documentation
@@ -18942,6 +20993,65 @@ typedef _QName wstop__SimpleTopicExpression;
 /* struct tt__AudioOutputConfiguration * has binding name 'PointerTott__AudioOutputConfiguration' for type 'tt:AudioOutputConfiguration' */
 #ifndef SOAP_TYPE_PointerTott__AudioOutputConfiguration
 #define SOAP_TYPE_PointerTott__AudioOutputConfiguration (589)
+#endif
+/* struct _trt__GetAudioDecoderConfigurationOptionsResponse * has binding name 'PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse
+#define SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse (2690)
+#endif
+
+/* struct _trt__GetAudioDecoderConfigurationOptions * has binding name 'PointerTo_trt__GetAudioDecoderConfigurationOptions' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationOptions
+#define SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationOptions (2689)
+#endif
+
+/* struct tt__AudioSourceConfigurationOptions * has binding name 'PointerTott__AudioSourceConfigurationOptions' for type 'tt:AudioSourceConfigurationOptions' */
+#ifndef SOAP_TYPE_PointerTott__AudioSourceConfigurationOptions
+#define SOAP_TYPE_PointerTott__AudioSourceConfigurationOptions (1796)
+#endif
+
+/* struct tt__AudioSource * has binding name 'PointerTott__AudioSource' for type 'tt:AudioSource' */
+#ifndef SOAP_TYPE_PointerTott__AudioSource
+#define SOAP_TYPE_PointerTott__AudioSource (1774)
+#endif
+
+/* struct _trt__GetCompatibleAudioSourceConfigurationsResponse has binding name '_trt__GetCompatibleAudioSourceConfigurationsResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurationsResponse
+#define SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurationsResponse (1763)
+#endif
+
+/* struct _trt__GetCompatibleAudioSourceConfigurations has binding name '_trt__GetCompatibleAudioSourceConfigurations' for type '' */
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurations
+#define SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurations (1762)
+#endif
+
+/* struct _trt__GetCompatibleAudioEncoderConfigurationsResponse has binding name '_trt__GetCompatibleAudioEncoderConfigurationsResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurationsResponse
+#define SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurationsResponse (1761)
+#endif
+
+/* struct _trt__GetCompatibleAudioEncoderConfigurations has binding name '_trt__GetCompatibleAudioEncoderConfigurations' for type '' */
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurations
+#define SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurations (1960)
+#endif
+
+/* struct _trt__GetCompatibleAudioSourceConfigurationsResponse * has binding name 'PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse (2614)
+#endif
+
+/* struct _trt__GetCompatibleAudioSourceConfigurations * has binding name 'PointerTo_trt__GetCompatibleAudioSourceConfigurations' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioSourceConfigurations
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioSourceConfigurations (2613)
+#endif
+
+/* struct _trt__GetCompatibleAudioEncoderConfigurationsResponse * has binding name 'PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse (2610)
+#endif
+
+/* struct _trt__GetCompatibleAudioEncoderConfigurations * has binding name 'PointerTo_trt__GetCompatibleAudioEncoderConfigurations' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioEncoderConfigurations
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioEncoderConfigurations (2609)
 #endif
 
 /* struct tt__ProfileExtension * has binding name 'PointerTott__ProfileExtension' for type 'tt:ProfileExtension' */
@@ -20099,7 +22209,216 @@ typedef char *tmd__DelayTimes;
 #ifndef SOAP_TYPE_string
 #define SOAP_TYPE_string (4)
 #endif
+/* struct _trt__GetMetadataConfigurationOptionsResponse has binding name '_trt__GetMetadataConfigurationOptionsResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetMetadataConfigurationOptionsResponse
+#define SOAP_TYPE__trt__GetMetadataConfigurationOptionsResponse (1800)
+#endif
 
+/* struct _trt__GetMetadataConfigurationOptions has binding name '_trt__GetMetadataConfigurationOptions' for type '' */
+#ifndef SOAP_TYPE__trt__GetMetadataConfigurationOptions
+#define SOAP_TYPE__trt__GetMetadataConfigurationOptions (1799)
+#endif
+
+/* struct _trt__GetAudioEncoderConfigurationOptionsResponse has binding name '_trt__GetAudioEncoderConfigurationOptionsResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse (1798)
+#endif
+
+/* struct _trt__GetAudioEncoderConfigurationOptions has binding name '_trt__GetAudioEncoderConfigurationOptions' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions (1797)
+#endif
+
+/* struct _trt__GetAudioSourceConfigurationOptionsResponse has binding name '_trt__GetAudioSourceConfigurationOptionsResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfigurationOptionsResponse
+#define SOAP_TYPE__trt__GetAudioSourceConfigurationOptionsResponse (1795)
+#endif
+
+/* struct _trt__GetAudioSourceConfigurationOptions has binding name '_trt__GetAudioSourceConfigurationOptions' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfigurationOptions
+#define SOAP_TYPE__trt__GetAudioSourceConfigurationOptions (1794)
+#endif
+/* struct _trt__GetMetadataConfigurationResponse has binding name '_trt__GetMetadataConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetMetadataConfigurationResponse
+#define SOAP_TYPE__trt__GetMetadataConfigurationResponse (1751)
+#endif
+
+/* struct _trt__GetMetadataConfiguration has binding name '_trt__GetMetadataConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__GetMetadataConfiguration
+#define SOAP_TYPE__trt__GetMetadataConfiguration (1750)
+#endif
+
+
+/* struct _trt__GetAudioEncoderConfigurationResponse has binding name '_trt__GetAudioEncoderConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse (1747)
+#endif
+
+/* struct _trt__GetAudioEncoderConfiguration has binding name '_trt__GetAudioEncoderConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfiguration
+#define SOAP_TYPE__trt__GetAudioEncoderConfiguration (1746)
+#endif
+
+/* struct _trt__GetAudioSourceConfigurationResponse has binding name '_trt__GetAudioSourceConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfigurationResponse
+#define SOAP_TYPE__trt__GetAudioSourceConfigurationResponse (1745)
+#endif
+
+/* struct _trt__GetAudioSourceConfiguration has binding name '_trt__GetAudioSourceConfiguration' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfiguration
+#define SOAP_TYPE__trt__GetAudioSourceConfiguration (1744)
+#endif
+
+/* struct _trt__GetMetadataConfigurationsResponse has binding name '_trt__GetMetadataConfigurationsResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetMetadataConfigurationsResponse
+#define SOAP_TYPE__trt__GetMetadataConfigurationsResponse (1735)
+#endif
+
+/* struct _trt__GetMetadataConfigurations has binding name '_trt__GetMetadataConfigurations' for type '' */
+#ifndef SOAP_TYPE__trt__GetMetadataConfigurations
+#define SOAP_TYPE__trt__GetMetadataConfigurations (1734)
+#endif
+
+/* struct _trt__GetAudioSourceConfigurationsResponse has binding name '_trt__GetAudioSourceConfigurationsResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfigurationsResponse
+#define SOAP_TYPE__trt__GetAudioSourceConfigurationsResponse (1731)
+#endif
+
+/* struct _trt__GetAudioSourceConfigurations has binding name '_trt__GetAudioSourceConfigurations' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfigurations
+#define SOAP_TYPE__trt__GetAudioSourceConfigurations (1730)
+#endif
+
+/* struct _trt__GetAudioEncoderConfigurationsResponse has binding name '_trt__GetAudioEncoderConfigurationsResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationsResponse
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationsResponse (1729)
+#endif
+
+/* struct _trt__GetAudioEncoderConfigurations has binding name '_trt__GetAudioEncoderConfigurations' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurations
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurations (1728)
+#endif
+
+
+/* struct tt__AudioSource has binding name 'tt__AudioSource' for type 'tt:AudioSource' */
+#ifndef SOAP_TYPE_tt__AudioSource
+#define SOAP_TYPE_tt__AudioSource (1673)
+#endif
+
+/* struct _trt__GetAudioSourcesResponse has binding name '_trt__GetAudioSourcesResponse' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioSourcesResponse
+#define SOAP_TYPE__trt__GetAudioSourcesResponse (1872)
+#endif
+
+/* struct _trt__GetAudioSources has binding name '_trt__GetAudioSources' for type '' */
+#ifndef SOAP_TYPE__trt__GetAudioSources
+#define SOAP_TYPE__trt__GetAudioSources (1871)
+#endif
+
+/* struct tt__VideoSource has binding name 'tt__VideoSource' for type 'tt:VideoSource' */
+#ifndef SOAP_TYPE_tt__VideoSource
+#define SOAP_TYPE_tt__VideoSource (1669)
+#endif
+
+/* struct _trt__GetMetadataConfigurationOptionsResponse * has binding name 'PointerTo_trt__GetMetadataConfigurationOptionsResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationOptionsResponse
+#define SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationOptionsResponse (2682)
+#endif
+
+/* struct _trt__GetMetadataConfigurationOptions * has binding name 'PointerTo_trt__GetMetadataConfigurationOptions' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationOptions
+#define SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationOptions (2681)
+#endif
+
+/* struct _trt__GetAudioEncoderConfigurationOptionsResponse * has binding name 'PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse
+#define SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse (2678)
+#endif
+
+/* struct _trt__GetAudioEncoderConfigurationOptions * has binding name 'PointerTo_trt__GetAudioEncoderConfigurationOptions' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationOptions
+#define SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationOptions (2677)
+#endif
+
+/* struct _trt__GetAudioSourceConfigurationOptionsResponse * has binding name 'PointerTo_trt__GetAudioSourceConfigurationOptionsResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse
+#define SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse (2674)
+#endif
+
+/* struct _trt__GetAudioSourceConfigurationOptions * has binding name 'PointerTo_trt__GetAudioSourceConfigurationOptions' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationOptions
+#define SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationOptions (2673)
+#endif
+
+/* struct _trt__GetMetadataConfigurationResponse * has binding name 'PointerTo_trt__GetMetadataConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationResponse (2590)
+#endif
+
+/* struct _trt__GetMetadataConfiguration * has binding name 'PointerTo_trt__GetMetadataConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetMetadataConfiguration
+#define SOAP_TYPE_PointerTo_trt__GetMetadataConfiguration (2589)
+#endif
+
+/* struct _trt__GetAudioEncoderConfigurationResponse * has binding name 'PointerTo_trt__GetAudioEncoderConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationResponse (2582)
+#endif
+
+/* struct _trt__GetAudioEncoderConfiguration * has binding name 'PointerTo_trt__GetAudioEncoderConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfiguration
+#define SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfiguration (2581)
+#endif
+
+/* struct _trt__GetAudioSourceConfigurationResponse * has binding name 'PointerTo_trt__GetAudioSourceConfigurationResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationResponse
+#define SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationResponse (2578)
+#endif
+
+/* struct _trt__GetAudioSourceConfiguration * has binding name 'PointerTo_trt__GetAudioSourceConfiguration' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioSourceConfiguration
+#define SOAP_TYPE_PointerTo_trt__GetAudioSourceConfiguration (2577)
+#endif
+
+/* struct _trt__GetMetadataConfigurationsResponse * has binding name 'PointerTo_trt__GetMetadataConfigurationsResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationsResponse
+#define SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationsResponse (2558)
+#endif
+
+/* struct _trt__GetMetadataConfigurations * has binding name 'PointerTo_trt__GetMetadataConfigurations' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetMetadataConfigurations
+#define SOAP_TYPE_PointerTo_trt__GetMetadataConfigurations (2557)
+#endif
+
+/* struct _trt__GetAudioEncoderConfigurationsResponse * has binding name 'PointerTo_trt__GetAudioEncoderConfigurationsResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationsResponse
+#define SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationsResponse (2550)
+#endif
+
+/* struct _trt__GetAudioEncoderConfigurations * has binding name 'PointerTo_trt__GetAudioEncoderConfigurations' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurations
+#define SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurations (2549)
+#endif
+
+/* struct _trt__GetAudioSourceConfigurationsResponse * has binding name 'PointerTo_trt__GetAudioSourceConfigurationsResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationsResponse
+#define SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationsResponse (2546)
+#endif
+
+/* struct _trt__GetAudioSourceConfigurations * has binding name 'PointerTo_trt__GetAudioSourceConfigurations' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurations
+#define SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurations (2545)
+#endif
+
+/* struct _trt__GetAudioSourcesResponse * has binding name 'PointerTo_trt__GetAudioSourcesResponse' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioSourcesResponse
+#define SOAP_TYPE_PointerTo_trt__GetAudioSourcesResponse (2442)
+#endif
+
+/* struct _trt__GetAudioSources * has binding name 'PointerTo_trt__GetAudioSources' for type '' */
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioSources
+#define SOAP_TYPE_PointerTo_trt__GetAudioSources (2441)
+#endif
 /******************************************************************************\
  *                                                                            *
  * Externals                                                                  *
@@ -20457,7 +22776,15 @@ typedef char *tmd__DelayTimes;
     SOAP_FMAC5 int SOAP_FMAC6 soap_send___timg__GetPresets(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _timg__GetPresets *timg__GetPresets);
     /** Web service asynchronous operation 'soap_recv___timg__GetPresets' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 soap_recv___timg__GetPresets(struct soap *soap, struct _timg__GetPresetsResponse *timg__GetPresetsResponse);
-    
+    /** Web service synchronous operation 'soap_call___trt__GetServiceCapabilities' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetServiceCapabilities(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetServiceCapabilities *trt__GetServiceCapabilities, struct _trt__GetServiceCapabilitiesResponse *trt__GetServiceCapabilitiesResponse);
+    /** Web service asynchronous operation 'soap_send___trt__GetServiceCapabilities' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetServiceCapabilities(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetServiceCapabilities *trt__GetServiceCapabilities);
+    /** Web service asynchronous operation 'soap_recv___trt__GetServiceCapabilities' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetServiceCapabilities(struct soap *soap, struct _trt__GetServiceCapabilitiesResponse *trt__GetServiceCapabilitiesResponse);
+
+    /** Web service operation '__trt__GetServiceCapabilities' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__GetServiceCapabilities(struct soap*, struct _trt__GetServiceCapabilities *trt__GetServiceCapabilities, struct _trt__GetServiceCapabilitiesResponse *trt__GetServiceCapabilitiesResponse);
     /** Web service synchronous operation 'soap_call___trt__GetVideoSources' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetVideoSources(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetVideoSources *trt__GetVideoSources, struct _trt__GetVideoSourcesResponse *trt__GetVideoSourcesResponse);
     /** Web service asynchronous operation 'soap_send___trt__GetVideoSources' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
@@ -20485,7 +22812,75 @@ typedef char *tmd__DelayTimes;
     SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetProfiles(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetProfiles *trt__GetProfiles);
     /** Web service asynchronous operation 'soap_recv___trt__GetProfiles' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetProfiles(struct soap *soap, struct _trt__GetProfilesResponse *trt__GetProfilesResponse);
-    
+     /** Web service synchronous operation 'soap_call___trt__GetAudioSources' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetAudioSources(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioSources *trt__GetAudioSources, struct _trt__GetAudioSourcesResponse *trt__GetAudioSourcesResponse);
+     /** Web service asynchronous operation 'soap_send___trt__GetAudioSources' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetAudioSources(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioSources *trt__GetAudioSources);
+     /** Web service asynchronous operation 'soap_recv___trt__GetAudioSources' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetAudioSources(struct soap *soap, struct _trt__GetAudioSourcesResponse *trt__GetAudioSourcesResponse);
+     
+     /** Web service synchronous operation 'soap_call___trt__GetAudioSourceConfigurations' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetAudioSourceConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioSourceConfigurations *trt__GetAudioSourceConfigurations, struct _trt__GetAudioSourceConfigurationsResponse *trt__GetAudioSourceConfigurationsResponse);
+     /** Web service asynchronous operation 'soap_send___trt__GetAudioSourceConfigurations' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetAudioSourceConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioSourceConfigurations *trt__GetAudioSourceConfigurations);
+     /** Web service asynchronous operation 'soap_recv___trt__GetAudioSourceConfigurations' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetAudioSourceConfigurations(struct soap *soap, struct _trt__GetAudioSourceConfigurationsResponse *trt__GetAudioSourceConfigurationsResponse);
+     
+     /** Web service synchronous operation 'soap_call___trt__GetAudioEncoderConfigurations' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetAudioEncoderConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioEncoderConfigurations *trt__GetAudioEncoderConfigurations, struct _trt__GetAudioEncoderConfigurationsResponse *trt__GetAudioEncoderConfigurationsResponse);
+     /** Web service asynchronous operation 'soap_send___trt__GetAudioEncoderConfigurations' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetAudioEncoderConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioEncoderConfigurations *trt__GetAudioEncoderConfigurations);
+     /** Web service asynchronous operation 'soap_recv___trt__GetAudioEncoderConfigurations' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetAudioEncoderConfigurations(struct soap *soap, struct _trt__GetAudioEncoderConfigurationsResponse *trt__GetAudioEncoderConfigurationsResponse);
+ 
+     /** Web service synchronous operation 'soap_call___trt__GetAudioSourceConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetAudioSourceConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioSourceConfiguration *trt__GetAudioSourceConfiguration, struct _trt__GetAudioSourceConfigurationResponse *trt__GetAudioSourceConfigurationResponse);
+     /** Web service asynchronous operation 'soap_send___trt__GetAudioSourceConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetAudioSourceConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioSourceConfiguration *trt__GetAudioSourceConfiguration);
+     /** Web service asynchronous operation 'soap_recv___trt__GetAudioSourceConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetAudioSourceConfiguration(struct soap *soap, struct _trt__GetAudioSourceConfigurationResponse *trt__GetAudioSourceConfigurationResponse);
+     
+     /** Web service synchronous operation 'soap_call___trt__GetAudioEncoderConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetAudioEncoderConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioEncoderConfiguration *trt__GetAudioEncoderConfiguration, struct _trt__GetAudioEncoderConfigurationResponse *trt__GetAudioEncoderConfigurationResponse);
+     /** Web service asynchronous operation 'soap_send___trt__GetAudioEncoderConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetAudioEncoderConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioEncoderConfiguration *trt__GetAudioEncoderConfiguration);
+     /** Web service asynchronous operation 'soap_recv___trt__GetAudioEncoderConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetAudioEncoderConfiguration(struct soap *soap, struct _trt__GetAudioEncoderConfigurationResponse *trt__GetAudioEncoderConfigurationResponse);
+     
+ 
+     /** Web service synchronous operation 'soap_call___trt__GetAudioSourceConfigurationOptions' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetAudioSourceConfigurationOptions(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioSourceConfigurationOptions *trt__GetAudioSourceConfigurationOptions, struct _trt__GetAudioSourceConfigurationOptionsResponse *trt__GetAudioSourceConfigurationOptionsResponse);
+     /** Web service asynchronous operation 'soap_send___trt__GetAudioSourceConfigurationOptions' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetAudioSourceConfigurationOptions(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioSourceConfigurationOptions *trt__GetAudioSourceConfigurationOptions);
+     /** Web service asynchronous operation 'soap_recv___trt__GetAudioSourceConfigurationOptions' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetAudioSourceConfigurationOptions(struct soap *soap, struct _trt__GetAudioSourceConfigurationOptionsResponse *trt__GetAudioSourceConfigurationOptionsResponse);
+     
+     /** Web service synchronous operation 'soap_call___trt__GetAudioEncoderConfigurationOptions' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioEncoderConfigurationOptions *trt__GetAudioEncoderConfigurationOptions, struct _trt__GetAudioEncoderConfigurationOptionsResponse *trt__GetAudioEncoderConfigurationOptionsResponse);
+     /** Web service asynchronous operation 'soap_send___trt__GetAudioEncoderConfigurationOptions' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioEncoderConfigurationOptions *trt__GetAudioEncoderConfigurationOptions);
+     /** Web service asynchronous operation 'soap_recv___trt__GetAudioEncoderConfigurationOptions' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, struct _trt__GetAudioEncoderConfigurationOptionsResponse *trt__GetAudioEncoderConfigurationOptionsResponse);
+     
+ 
+     /** Web service operation '__trt__GetAudioSources' implementation, should return SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioSources(struct soap*, struct _trt__GetAudioSources *trt__GetAudioSources, struct _trt__GetAudioSourcesResponse *trt__GetAudioSourcesResponse);
+ 
+     /** Web service operation '__trt__GetAudioSourceConfigurations' implementation, should return SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioSourceConfigurations(struct soap*, struct _trt__GetAudioSourceConfigurations *trt__GetAudioSourceConfigurations, struct _trt__GetAudioSourceConfigurationsResponse *trt__GetAudioSourceConfigurationsResponse);
+     /** Web service operation '__trt__GetAudioEncoderConfigurations' implementation, should return SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioEncoderConfigurations(struct soap*, struct _trt__GetAudioEncoderConfigurations *trt__GetAudioEncoderConfigurations, struct _trt__GetAudioEncoderConfigurationsResponse *trt__GetAudioEncoderConfigurationsResponse);
+ 
+     /** Web service operation '__trt__GetAudioSourceConfiguration' implementation, should return SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioSourceConfiguration(struct soap*, struct _trt__GetAudioSourceConfiguration *trt__GetAudioSourceConfiguration, struct _trt__GetAudioSourceConfigurationResponse *trt__GetAudioSourceConfigurationResponse);
+     /** Web service operation '__trt__GetAudioEncoderConfiguration' implementation, should return SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioEncoderConfiguration(struct soap*, struct _trt__GetAudioEncoderConfiguration *trt__GetAudioEncoderConfiguration, struct _trt__GetAudioEncoderConfigurationResponse *trt__GetAudioEncoderConfigurationResponse);
+ 
+     /** Web service operation '__trt__GetAudioSourceConfigurationOptions' implementation, should return SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioSourceConfigurationOptions(struct soap*, struct _trt__GetAudioSourceConfigurationOptions *trt__GetAudioSourceConfigurationOptions, struct _trt__GetAudioSourceConfigurationOptionsResponse *trt__GetAudioSourceConfigurationOptionsResponse);
+     /** Web service operation '__trt__GetAudioEncoderConfigurationOptions' implementation, should return SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioEncoderConfigurationOptions(struct soap*, struct _trt__GetAudioEncoderConfigurationOptions *trt__GetAudioEncoderConfigurationOptions, struct _trt__GetAudioEncoderConfigurationOptionsResponse *trt__GetAudioEncoderConfigurationOptionsResponse);
+ 
     /** Web service synchronous operation 'soap_call___trt__AddVideoEncoderConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__AddVideoEncoderConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__AddVideoEncoderConfiguration *trt__AddVideoEncoderConfiguration, struct _trt__AddVideoEncoderConfigurationResponse *trt__AddVideoEncoderConfigurationResponse);
     /** Web service asynchronous operation 'soap_send___trt__AddVideoEncoderConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
@@ -20514,6 +22909,20 @@ typedef char *tmd__DelayTimes;
     /** Web service asynchronous operation 'soap_recv___trt__RemoveVideoSourceConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__RemoveVideoSourceConfiguration(struct soap *soap, struct _trt__RemoveVideoSourceConfigurationResponse *trt__RemoveVideoSourceConfigurationResponse);
     
+    /** Web service synchronous operation 'soap_call___trt__RemoveAudioEncoderConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__RemoveAudioEncoderConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__RemoveAudioEncoderConfiguration *trt__RemoveAudioEncoderConfiguration, struct _trt__RemoveAudioEncoderConfigurationResponse *trt__RemoveAudioEncoderConfigurationResponse);
+    /** Web service asynchronous operation 'soap_send___trt__RemoveAudioEncoderConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__RemoveAudioEncoderConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__RemoveAudioEncoderConfiguration *trt__RemoveAudioEncoderConfiguration);
+    /** Web service asynchronous operation 'soap_recv___trt__RemoveAudioEncoderConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__RemoveAudioEncoderConfiguration(struct soap *soap, struct _trt__RemoveAudioEncoderConfigurationResponse *trt__RemoveAudioEncoderConfigurationResponse);
+    
+    /** Web service synchronous operation 'soap_call___trt__RemoveAudioSourceConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__RemoveAudioSourceConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__RemoveAudioSourceConfiguration *trt__RemoveAudioSourceConfiguration, struct _trt__RemoveAudioSourceConfigurationResponse *trt__RemoveAudioSourceConfigurationResponse);
+    /** Web service asynchronous operation 'soap_send___trt__RemoveAudioSourceConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__RemoveAudioSourceConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__RemoveAudioSourceConfiguration *trt__RemoveAudioSourceConfiguration);
+    /** Web service asynchronous operation 'soap_recv___trt__RemoveAudioSourceConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__RemoveAudioSourceConfiguration(struct soap *soap, struct _trt__RemoveAudioSourceConfigurationResponse *trt__RemoveAudioSourceConfigurationResponse);
+
     /** Web service synchronous operation 'soap_call___trt__DeleteProfile' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__DeleteProfile(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__DeleteProfile *trt__DeleteProfile, struct _trt__DeleteProfileResponse *trt__DeleteProfileResponse);
     /** Web service asynchronous operation 'soap_send___trt__DeleteProfile' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
@@ -20590,6 +22999,20 @@ typedef char *tmd__DelayTimes;
     SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__SetVideoEncoderConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__SetVideoEncoderConfiguration *trt__SetVideoEncoderConfiguration);
     /** Web service asynchronous operation 'soap_recv___trt__SetVideoEncoderConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__SetVideoEncoderConfiguration(struct soap *soap, struct _trt__SetVideoEncoderConfigurationResponse *trt__SetVideoEncoderConfigurationResponse);
+    
+    /** Web service synchronous operation 'soap_call___trt__SetAudioSourceConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__SetAudioSourceConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__SetAudioSourceConfiguration *trt__SetAudioSourceConfiguration, struct _trt__SetAudioSourceConfigurationResponse *trt__SetAudioSourceConfigurationResponse);
+    /** Web service asynchronous operation 'soap_send___trt__SetAudioSourceConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__SetAudioSourceConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__SetAudioSourceConfiguration *trt__SetAudioSourceConfiguration);
+    /** Web service asynchronous operation 'soap_recv___trt__SetAudioSourceConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__SetAudioSourceConfiguration(struct soap *soap, struct _trt__SetAudioSourceConfigurationResponse *trt__SetAudioSourceConfigurationResponse);
+
+    /** Web service synchronous operation 'soap_call___trt__SetAudioEncoderConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__SetAudioEncoderConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__SetAudioEncoderConfiguration *trt__SetAudioEncoderConfiguration, struct _trt__SetAudioEncoderConfigurationResponse *trt__SetAudioEncoderConfigurationResponse);
+    /** Web service asynchronous operation 'soap_send___trt__SetAudioEncoderConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__SetAudioEncoderConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__SetAudioEncoderConfiguration *trt__SetAudioEncoderConfiguration);
+    /** Web service asynchronous operation 'soap_recv___trt__SetAudioEncoderConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__SetAudioEncoderConfiguration(struct soap *soap, struct _trt__SetAudioEncoderConfigurationResponse *trt__SetAudioEncoderConfigurationResponse);
     
     /** Web service synchronous operation 'soap_call___trt__GetVideoSourceConfigurationOptions' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetVideoSourceConfigurationOptions(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetVideoSourceConfigurationOptions *trt__GetVideoSourceConfigurationOptions, struct _trt__GetVideoSourceConfigurationOptionsResponse *trt__GetVideoSourceConfigurationOptionsResponse);
@@ -20681,6 +23104,43 @@ typedef char *tmd__DelayTimes;
     SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__DeleteOSD(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__DeleteOSD *trt__DeleteOSD);
     /** Web service asynchronous operation 'soap_recv___trt__DeleteOSD' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__DeleteOSD(struct soap *soap, struct _trt__DeleteOSDResponse *trt__DeleteOSDResponse);
+
+    /** Web service synchronous operation 'soap_call___trt__AddMetadataConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__AddMetadataConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__AddMetadataConfiguration *trt__AddMetadataConfiguration, struct _trt__AddMetadataConfigurationResponse *trt__AddMetadataConfigurationResponse);
+    /** Web service asynchronous operation 'soap_send___trt__AddMetadataConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__AddMetadataConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__AddMetadataConfiguration *trt__AddMetadataConfiguration);
+    /** Web service asynchronous operation 'soap_recv___trt__AddMetadataConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__AddMetadataConfiguration(struct soap *soap, struct _trt__AddMetadataConfigurationResponse *trt__AddMetadataConfigurationResponse);
+    
+
+    /** Web service synchronous operation 'soap_call___trt__AddAudioOutputConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__AddAudioOutputConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__AddAudioOutputConfiguration *trt__AddAudioOutputConfiguration, struct _trt__AddAudioOutputConfigurationResponse *trt__AddAudioOutputConfigurationResponse);
+    /** Web service asynchronous operation 'soap_send___trt__AddAudioOutputConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__AddAudioOutputConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__AddAudioOutputConfiguration *trt__AddAudioOutputConfiguration);
+    /** Web service asynchronous operation 'soap_recv___trt__AddAudioOutputConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__AddAudioOutputConfiguration(struct soap *soap, struct _trt__AddAudioOutputConfigurationResponse *trt__AddAudioOutputConfigurationResponse);
+    
+    /** Web service synchronous operation 'soap_call___trt__AddAudioDecoderConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__AddAudioDecoderConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__AddAudioDecoderConfiguration *trt__AddAudioDecoderConfiguration, struct _trt__AddAudioDecoderConfigurationResponse *trt__AddAudioDecoderConfigurationResponse);
+    /** Web service asynchronous operation 'soap_send___trt__AddAudioDecoderConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__AddAudioDecoderConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__AddAudioDecoderConfiguration *trt__AddAudioDecoderConfiguration);
+    /** Web service asynchronous operation 'soap_recv___trt__AddAudioDecoderConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__AddAudioDecoderConfiguration(struct soap *soap, struct _trt__AddAudioDecoderConfigurationResponse *trt__AddAudioDecoderConfigurationResponse);
+    
+    /** Web service synchronous operation 'soap_call___trt__RemoveAudioOutputConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__RemoveAudioOutputConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__RemoveAudioOutputConfiguration *trt__RemoveAudioOutputConfiguration, struct _trt__RemoveAudioOutputConfigurationResponse *trt__RemoveAudioOutputConfigurationResponse);
+    /** Web service asynchronous operation 'soap_send___trt__RemoveAudioOutputConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__RemoveAudioOutputConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__RemoveAudioOutputConfiguration *trt__RemoveAudioOutputConfiguration);
+    /** Web service asynchronous operation 'soap_recv___trt__RemoveAudioOutputConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__RemoveAudioOutputConfiguration(struct soap *soap, struct _trt__RemoveAudioOutputConfigurationResponse *trt__RemoveAudioOutputConfigurationResponse);
+    
+    /** Web service synchronous operation 'soap_call___trt__RemoveAudioDecoderConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__RemoveAudioDecoderConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__RemoveAudioDecoderConfiguration *trt__RemoveAudioDecoderConfiguration, struct _trt__RemoveAudioDecoderConfigurationResponse *trt__RemoveAudioDecoderConfigurationResponse);
+    /** Web service asynchronous operation 'soap_send___trt__RemoveAudioDecoderConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__RemoveAudioDecoderConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__RemoveAudioDecoderConfiguration *trt__RemoveAudioDecoderConfiguration);
+    /** Web service asynchronous operation 'soap_recv___trt__RemoveAudioDecoderConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__RemoveAudioDecoderConfiguration(struct soap *soap, struct _trt__RemoveAudioDecoderConfigurationResponse *trt__RemoveAudioDecoderConfigurationResponse);
+    
 
 /******************************************************************************\
  *                                                                            *
@@ -20806,10 +23266,18 @@ typedef char *tmd__DelayTimes;
     SOAP_FMAC5 int SOAP_FMAC6 __trt__AddVideoEncoderConfiguration(struct soap*, struct _trt__AddVideoEncoderConfiguration *trt__AddVideoEncoderConfiguration, struct _trt__AddVideoEncoderConfigurationResponse *trt__AddVideoEncoderConfigurationResponse);
     /** Web service operation '__trt__AddVideoSourceConfiguration' implementation, should return SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 __trt__AddVideoSourceConfiguration(struct soap*, struct _trt__AddVideoSourceConfiguration *trt__AddVideoSourceConfiguration, struct _trt__AddVideoSourceConfigurationResponse *trt__AddVideoSourceConfigurationResponse);
+    /** Web service operation '__trt__AddAudioEncoderConfiguration' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__AddAudioEncoderConfiguration(struct soap*, struct _trt__AddAudioEncoderConfiguration *trt__AddAudioEncoderConfiguration, struct _trt__AddAudioEncoderConfigurationResponse *trt__AddAudioEncoderConfigurationResponse);
+    /** Web service operation '__trt__AddAudioSourceConfiguration' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__AddAudioSourceConfiguration(struct soap*, struct _trt__AddAudioSourceConfiguration *trt__AddAudioSourceConfiguration, struct _trt__AddAudioSourceConfigurationResponse *trt__AddAudioSourceConfigurationResponse);
     /** Web service operation '__trt__RemoveVideoEncoderConfiguration' implementation, should return SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 __trt__RemoveVideoEncoderConfiguration(struct soap*, struct _trt__RemoveVideoEncoderConfiguration *trt__RemoveVideoEncoderConfiguration, struct _trt__RemoveVideoEncoderConfigurationResponse *trt__RemoveVideoEncoderConfigurationResponse);
     /** Web service operation '__trt__RemoveVideoSourceConfiguration' implementation, should return SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 __trt__RemoveVideoSourceConfiguration(struct soap*, struct _trt__RemoveVideoSourceConfiguration *trt__RemoveVideoSourceConfiguration, struct _trt__RemoveVideoSourceConfigurationResponse *trt__RemoveVideoSourceConfigurationResponse);
+    /** Web service operation '__trt__RemoveAudioEncoderConfiguration' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__RemoveAudioEncoderConfiguration(struct soap*, struct _trt__RemoveAudioEncoderConfiguration *trt__RemoveAudioEncoderConfiguration, struct _trt__RemoveAudioEncoderConfigurationResponse *trt__RemoveAudioEncoderConfigurationResponse);
+    /** Web service operation '__trt__RemoveAudioSourceConfiguration' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__RemoveAudioSourceConfiguration(struct soap*, struct _trt__RemoveAudioSourceConfiguration *trt__RemoveAudioSourceConfiguration, struct _trt__RemoveAudioSourceConfigurationResponse *trt__RemoveAudioSourceConfigurationResponse);
     /** Web service operation '__trt__DeleteProfile' implementation, should return SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 __trt__DeleteProfile(struct soap*, struct _trt__DeleteProfile *trt__DeleteProfile, struct _trt__DeleteProfileResponse *trt__DeleteProfileResponse);
     /** Web service operation '__trt__GetVideoSourceConfigurations' implementation, should return SOAP_OK or error code */
@@ -20832,6 +23300,11 @@ typedef char *tmd__DelayTimes;
     SOAP_FMAC5 int SOAP_FMAC6 __trt__SetVideoSourceConfiguration(struct soap*, struct _trt__SetVideoSourceConfiguration *trt__SetVideoSourceConfiguration, struct _trt__SetVideoSourceConfigurationResponse *trt__SetVideoSourceConfigurationResponse);
     /** Web service operation '__trt__SetVideoEncoderConfiguration' implementation, should return SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 __trt__SetVideoEncoderConfiguration(struct soap*, struct _trt__SetVideoEncoderConfiguration *trt__SetVideoEncoderConfiguration, struct _trt__SetVideoEncoderConfigurationResponse *trt__SetVideoEncoderConfigurationResponse);
+    /** Web service operation '__trt__SetAudioSourceConfiguration' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__SetAudioSourceConfiguration(struct soap*, struct _trt__SetAudioSourceConfiguration *trt__SetAudioSourceConfiguration, struct _trt__SetAudioSourceConfigurationResponse *trt__SetAudioSourceConfigurationResponse);
+    /** Web service operation '__trt__SetAudioEncoderConfiguration' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__SetAudioEncoderConfiguration(struct soap*, struct _trt__SetAudioEncoderConfiguration *trt__SetAudioEncoderConfiguration, struct _trt__SetAudioEncoderConfigurationResponse *trt__SetAudioEncoderConfigurationResponse);
+   
     /** Web service operation '__trt__GetVideoSourceConfigurationOptions' implementation, should return SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 __trt__GetVideoSourceConfigurationOptions(struct soap*, struct _trt__GetVideoSourceConfigurationOptions *trt__GetVideoSourceConfigurationOptions, struct _trt__GetVideoSourceConfigurationOptionsResponse *trt__GetVideoSourceConfigurationOptionsResponse);
     /** Web service operation '__trt__GetVideoEncoderConfigurationOptions' implementation, should return SOAP_OK or error code */
@@ -20861,6 +23334,159 @@ typedef char *tmd__DelayTimes;
 
     /** Web service operation '__tmd__GetRelayOutputs' implementation, should return SOAP_OK or error code */
     SOAP_FMAC5 int SOAP_FMAC6 __tmd__GetRelayOutputs(struct soap*, struct _tds__GetRelayOutputs *tds__GetRelayOutputs, struct _tds__GetRelayOutputsResponse *tds__GetRelayOutputsResponse);
+
+    /** Web service synchronous operation 'soap_call___trt__GetAudioOutputs' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetAudioOutputs(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioOutputs *trt__GetAudioOutputs, struct _trt__GetAudioOutputsResponse *trt__GetAudioOutputsResponse);
+    /** Web service asynchronous operation 'soap_send___trt__GetAudioOutputs' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetAudioOutputs(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioOutputs *trt__GetAudioOutputs);
+    /** Web service asynchronous operation 'soap_recv___trt__GetAudioOutputs' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetAudioOutputs(struct soap *soap, struct _trt__GetAudioOutputsResponse *trt__GetAudioOutputsResponse);
+    /** Web service synchronous operation 'soap_call___trt__GetMetadataConfigurations' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetMetadataConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetMetadataConfigurations *trt__GetMetadataConfigurations, struct _trt__GetMetadataConfigurationsResponse *trt__GetMetadataConfigurationsResponse);
+    /** Web service asynchronous operation 'soap_send___trt__GetMetadataConfigurations' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetMetadataConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetMetadataConfigurations *trt__GetMetadataConfigurations);
+    /** Web service asynchronous operation 'soap_recv___trt__GetMetadataConfigurations' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetMetadataConfigurations(struct soap *soap, struct _trt__GetMetadataConfigurationsResponse *trt__GetMetadataConfigurationsResponse);
+    
+    /** Web service synchronous operation 'soap_call___trt__GetAudioOutputConfigurations' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetAudioOutputConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioOutputConfigurations *trt__GetAudioOutputConfigurations, struct _trt__GetAudioOutputConfigurationsResponse *trt__GetAudioOutputConfigurationsResponse);
+    /** Web service asynchronous operation 'soap_send___trt__GetAudioOutputConfigurations' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetAudioOutputConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioOutputConfigurations *trt__GetAudioOutputConfigurations);
+    /** Web service asynchronous operation 'soap_recv___trt__GetAudioOutputConfigurations' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetAudioOutputConfigurations(struct soap *soap, struct _trt__GetAudioOutputConfigurationsResponse *trt__GetAudioOutputConfigurationsResponse);
+    
+    /** Web service synchronous operation 'soap_call___trt__GetAudioDecoderConfigurations' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetAudioDecoderConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioDecoderConfigurations *trt__GetAudioDecoderConfigurations, struct _trt__GetAudioDecoderConfigurationsResponse *trt__GetAudioDecoderConfigurationsResponse);
+    /** Web service asynchronous operation 'soap_send___trt__GetAudioDecoderConfigurations' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetAudioDecoderConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioDecoderConfigurations *trt__GetAudioDecoderConfigurations);
+    /** Web service asynchronous operation 'soap_recv___trt__GetAudioDecoderConfigurations' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetAudioDecoderConfigurations(struct soap *soap, struct _trt__GetAudioDecoderConfigurationsResponse *trt__GetAudioDecoderConfigurationsResponse);
+    
+    /** Web service synchronous operation 'soap_call___trt__GetMetadataConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetMetadataConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetMetadataConfiguration *trt__GetMetadataConfiguration, struct _trt__GetMetadataConfigurationResponse *trt__GetMetadataConfigurationResponse);
+    /** Web service asynchronous operation 'soap_send___trt__GetMetadataConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetMetadataConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetMetadataConfiguration *trt__GetMetadataConfiguration);
+    /** Web service asynchronous operation 'soap_recv___trt__GetMetadataConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetMetadataConfiguration(struct soap *soap, struct _trt__GetMetadataConfigurationResponse *trt__GetMetadataConfigurationResponse);
+    
+    /** Web service synchronous operation 'soap_call___trt__GetAudioOutputConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetAudioOutputConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioOutputConfiguration *trt__GetAudioOutputConfiguration, struct _trt__GetAudioOutputConfigurationResponse *trt__GetAudioOutputConfigurationResponse);
+    /** Web service asynchronous operation 'soap_send___trt__GetAudioOutputConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetAudioOutputConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioOutputConfiguration *trt__GetAudioOutputConfiguration);
+    /** Web service asynchronous operation 'soap_recv___trt__GetAudioOutputConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetAudioOutputConfiguration(struct soap *soap, struct _trt__GetAudioOutputConfigurationResponse *trt__GetAudioOutputConfigurationResponse);
+    
+    /** Web service synchronous operation 'soap_call___trt__GetAudioDecoderConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetAudioDecoderConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioDecoderConfiguration *trt__GetAudioDecoderConfiguration, struct _trt__GetAudioDecoderConfigurationResponse *trt__GetAudioDecoderConfigurationResponse);
+    /** Web service asynchronous operation 'soap_send___trt__GetAudioDecoderConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetAudioDecoderConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioDecoderConfiguration *trt__GetAudioDecoderConfiguration);
+    /** Web service asynchronous operation 'soap_recv___trt__GetAudioDecoderConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetAudioDecoderConfiguration(struct soap *soap, struct _trt__GetAudioDecoderConfigurationResponse *trt__GetAudioDecoderConfigurationResponse);
+     /** Web service synchronous operation 'soap_call___trt__GetCompatibleAudioOutputConfigurations' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetCompatibleAudioOutputConfigurations *trt__GetCompatibleAudioOutputConfigurations, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *trt__GetCompatibleAudioOutputConfigurationsResponse);
+    /** Web service asynchronous operation 'soap_send___trt__GetCompatibleAudioOutputConfigurations' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetCompatibleAudioOutputConfigurations *trt__GetCompatibleAudioOutputConfigurations);
+    /** Web service asynchronous operation 'soap_recv___trt__GetCompatibleAudioOutputConfigurations' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *trt__GetCompatibleAudioOutputConfigurationsResponse);
+    
+    /** Web service synchronous operation 'soap_call___trt__GetCompatibleAudioDecoderConfigurations' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetCompatibleAudioDecoderConfigurations *trt__GetCompatibleAudioDecoderConfigurations, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *trt__GetCompatibleAudioDecoderConfigurationsResponse);
+    /** Web service asynchronous operation 'soap_send___trt__GetCompatibleAudioDecoderConfigurations' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetCompatibleAudioDecoderConfigurations *trt__GetCompatibleAudioDecoderConfigurations);
+    /** Web service asynchronous operation 'soap_recv___trt__GetCompatibleAudioDecoderConfigurations' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *trt__GetCompatibleAudioDecoderConfigurationsResponse);
+    /** Web service synchronous operation 'soap_call___trt__GetCompatibleAudioEncoderConfigurations' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+     SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetCompatibleAudioEncoderConfigurations *trt__GetCompatibleAudioEncoderConfigurations, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *trt__GetCompatibleAudioEncoderConfigurationsResponse);
+    /** Web service asynchronous operation 'soap_send___trt__GetCompatibleAudioEncoderConfigurations' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetCompatibleAudioEncoderConfigurations *trt__GetCompatibleAudioEncoderConfigurations);
+    /** Web service asynchronous operation 'soap_recv___trt__GetCompatibleAudioEncoderConfigurations' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *trt__GetCompatibleAudioEncoderConfigurationsResponse);
+        
+    /** Web service synchronous operation 'soap_call___trt__GetCompatibleAudioSourceConfigurations' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetCompatibleAudioSourceConfigurations *trt__GetCompatibleAudioSourceConfigurations, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *trt__GetCompatibleAudioSourceConfigurationsResponse);
+    /** Web service asynchronous operation 'soap_send___trt__GetCompatibleAudioSourceConfigurations' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetCompatibleAudioSourceConfigurations *trt__GetCompatibleAudioSourceConfigurations);
+    /** Web service asynchronous operation 'soap_recv___trt__GetCompatibleAudioSourceConfigurations' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *trt__GetCompatibleAudioSourceConfigurationsResponse);
+    
+    /** Web service synchronous operation 'soap_call___trt__SetAudioOutputConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__SetAudioOutputConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__SetAudioOutputConfiguration *trt__SetAudioOutputConfiguration, struct _trt__SetAudioOutputConfigurationResponse *trt__SetAudioOutputConfigurationResponse);
+    /** Web service asynchronous operation 'soap_send___trt__SetAudioOutputConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__SetAudioOutputConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__SetAudioOutputConfiguration *trt__SetAudioOutputConfiguration);
+    /** Web service asynchronous operation 'soap_recv___trt__SetAudioOutputConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__SetAudioOutputConfiguration(struct soap *soap, struct _trt__SetAudioOutputConfigurationResponse *trt__SetAudioOutputConfigurationResponse);
+    
+    /** Web service synchronous operation 'soap_call___trt__SetAudioDecoderConfiguration' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__SetAudioDecoderConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__SetAudioDecoderConfiguration *trt__SetAudioDecoderConfiguration, struct _trt__SetAudioDecoderConfigurationResponse *trt__SetAudioDecoderConfigurationResponse);
+    /** Web service asynchronous operation 'soap_send___trt__SetAudioDecoderConfiguration' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__SetAudioDecoderConfiguration(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__SetAudioDecoderConfiguration *trt__SetAudioDecoderConfiguration);
+    /** Web service asynchronous operation 'soap_recv___trt__SetAudioDecoderConfiguration' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__SetAudioDecoderConfiguration(struct soap *soap, struct _trt__SetAudioDecoderConfigurationResponse *trt__SetAudioDecoderConfigurationResponse);
+    
+    /** Web service synchronous operation 'soap_call___trt__GetMetadataConfigurationOptions' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetMetadataConfigurationOptions(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetMetadataConfigurationOptions *trt__GetMetadataConfigurationOptions, struct _trt__GetMetadataConfigurationOptionsResponse *trt__GetMetadataConfigurationOptionsResponse);
+    /** Web service asynchronous operation 'soap_send___trt__GetMetadataConfigurationOptions' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetMetadataConfigurationOptions(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetMetadataConfigurationOptions *trt__GetMetadataConfigurationOptions);
+    /** Web service asynchronous operation 'soap_recv___trt__GetMetadataConfigurationOptions' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetMetadataConfigurationOptions(struct soap *soap, struct _trt__GetMetadataConfigurationOptionsResponse *trt__GetMetadataConfigurationOptionsResponse);
+    
+    /** Web service synchronous operation 'soap_call___trt__GetAudioOutputConfigurationOptions' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetAudioOutputConfigurationOptions(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioOutputConfigurationOptions *trt__GetAudioOutputConfigurationOptions, struct _trt__GetAudioOutputConfigurationOptionsResponse *trt__GetAudioOutputConfigurationOptionsResponse);
+    /** Web service asynchronous operation 'soap_send___trt__GetAudioOutputConfigurationOptions' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetAudioOutputConfigurationOptions(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioOutputConfigurationOptions *trt__GetAudioOutputConfigurationOptions);
+    /** Web service asynchronous operation 'soap_recv___trt__GetAudioOutputConfigurationOptions' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetAudioOutputConfigurationOptions(struct soap *soap, struct _trt__GetAudioOutputConfigurationOptionsResponse *trt__GetAudioOutputConfigurationOptionsResponse);
+    
+    /** Web service synchronous operation 'soap_call___trt__GetAudioDecoderConfigurationOptions' to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_call___trt__GetAudioDecoderConfigurationOptions(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioDecoderConfigurationOptions *trt__GetAudioDecoderConfigurationOptions, struct _trt__GetAudioDecoderConfigurationOptionsResponse *trt__GetAudioDecoderConfigurationOptionsResponse);
+    /** Web service asynchronous operation 'soap_send___trt__GetAudioDecoderConfigurationOptions' to send a request message to the specified endpoint and SOAP Action header, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_send___trt__GetAudioDecoderConfigurationOptions(struct soap *soap, const char *soap_endpoint, const char *soap_action, struct _trt__GetAudioDecoderConfigurationOptions *trt__GetAudioDecoderConfigurationOptions);
+    /** Web service asynchronous operation 'soap_recv___trt__GetAudioDecoderConfigurationOptions' to receive a response message from the connected endpoint, returns SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 soap_recv___trt__GetAudioDecoderConfigurationOptions(struct soap *soap, struct _trt__GetAudioDecoderConfigurationOptionsResponse *trt__GetAudioDecoderConfigurationOptionsResponse);
+    /** Web service operation '__trt__GetAudioOutputs' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioOutputs(struct soap*, struct _trt__GetAudioOutputs *trt__GetAudioOutputs, struct _trt__GetAudioOutputsResponse *trt__GetAudioOutputsResponse);
+    
+    /** Web service operation '__trt__GetMetadataConfigurations' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__GetMetadataConfigurations(struct soap*, struct _trt__GetMetadataConfigurations *trt__GetMetadataConfigurations, struct _trt__GetMetadataConfigurationsResponse *trt__GetMetadataConfigurationsResponse);
+    /** Web service operation '__trt__GetMetadataConfiguration' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__GetMetadataConfiguration(struct soap*, struct _trt__GetMetadataConfiguration *trt__GetMetadataConfiguration, struct _trt__GetMetadataConfigurationResponse *trt__GetMetadataConfigurationResponse);
+    /** Web service operation '__trt__GetMetadataConfigurationOptions' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__GetMetadataConfigurationOptions(struct soap*, struct _trt__GetMetadataConfigurationOptions *trt__GetMetadataConfigurationOptions, struct _trt__GetMetadataConfigurationOptionsResponse *trt__GetMetadataConfigurationOptionsResponse);
+
+    /** Web service operation '__trt__GetAudioOutputConfigurations' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioOutputConfigurations(struct soap*, struct _trt__GetAudioOutputConfigurations *trt__GetAudioOutputConfigurations, struct _trt__GetAudioOutputConfigurationsResponse *trt__GetAudioOutputConfigurationsResponse);
+    /** Web service operation '__trt__GetAudioDecoderConfigurations' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioDecoderConfigurations(struct soap*, struct _trt__GetAudioDecoderConfigurations *trt__GetAudioDecoderConfigurations, struct _trt__GetAudioDecoderConfigurationsResponse *trt__GetAudioDecoderConfigurationsResponse);
+    
+    /** Web service operation '__trt__GetAudioOutputConfiguration' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioOutputConfiguration(struct soap*, struct _trt__GetAudioOutputConfiguration *trt__GetAudioOutputConfiguration, struct _trt__GetAudioOutputConfigurationResponse *trt__GetAudioOutputConfigurationResponse);
+    /** Web service operation '__trt__GetAudioDecoderConfiguration' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioDecoderConfiguration(struct soap*, struct _trt__GetAudioDecoderConfiguration *trt__GetAudioDecoderConfiguration, struct _trt__GetAudioDecoderConfigurationResponse *trt__GetAudioDecoderConfigurationResponse);
+     
+    /** Web service operation '__trt__GetCompatibleAudioOutputConfigurations' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__GetCompatibleAudioOutputConfigurations(struct soap*, struct _trt__GetCompatibleAudioOutputConfigurations *trt__GetCompatibleAudioOutputConfigurations, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *trt__GetCompatibleAudioOutputConfigurationsResponse);
+    /** Web service operation '__trt__GetCompatibleAudioDecoderConfigurations' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__GetCompatibleAudioDecoderConfigurations(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurations *trt__GetCompatibleAudioDecoderConfigurations, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *trt__GetCompatibleAudioDecoderConfigurationsResponse);
+    /** Web service operation '__trt__SetAudioOutputConfiguration' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__SetAudioOutputConfiguration(struct soap*, struct _trt__SetAudioOutputConfiguration *trt__SetAudioOutputConfiguration, struct _trt__SetAudioOutputConfigurationResponse *trt__SetAudioOutputConfigurationResponse);
+    /** Web service operation '__trt__SetAudioDecoderConfiguration' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__SetAudioDecoderConfiguration(struct soap*, struct _trt__SetAudioDecoderConfiguration *trt__SetAudioDecoderConfiguration, struct _trt__SetAudioDecoderConfigurationResponse *trt__SetAudioDecoderConfigurationResponse);
+    /** Web service operation '__trt__GetAudioOutputConfigurationOptions' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioOutputConfigurationOptions(struct soap*, struct _trt__GetAudioOutputConfigurationOptions *trt__GetAudioOutputConfigurationOptions, struct _trt__GetAudioOutputConfigurationOptionsResponse *trt__GetAudioOutputConfigurationOptionsResponse);
+    /** Web service operation '__trt__GetAudioDecoderConfigurationOptions' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioDecoderConfigurationOptions(struct soap*, struct _trt__GetAudioDecoderConfigurationOptions *trt__GetAudioDecoderConfigurationOptions, struct _trt__GetAudioDecoderConfigurationOptionsResponse *trt__GetAudioDecoderConfigurationOptionsResponse);
+    /** Web service operation '__trt__AddMetadataConfiguration' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__AddMetadataConfiguration(struct soap*, struct _trt__AddMetadataConfiguration *trt__AddMetadataConfiguration, struct _trt__AddMetadataConfigurationResponse *trt__AddMetadataConfigurationResponse);
+    
+     /** Web service operation '__trt__AddAudioOutputConfiguration' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__AddAudioOutputConfiguration(struct soap*, struct _trt__AddAudioOutputConfiguration *trt__AddAudioOutputConfiguration, struct _trt__AddAudioOutputConfigurationResponse *trt__AddAudioOutputConfigurationResponse);
+    /** Web service operation '__trt__AddAudioDecoderConfiguration' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__AddAudioDecoderConfiguration(struct soap*, struct _trt__AddAudioDecoderConfiguration *trt__AddAudioDecoderConfiguration, struct _trt__AddAudioDecoderConfigurationResponse *trt__AddAudioDecoderConfigurationResponse);
+
+    /** Web service operation '__trt__RemoveAudioOutputConfiguration' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__RemoveAudioOutputConfiguration(struct soap*, struct _trt__RemoveAudioOutputConfiguration *trt__RemoveAudioOutputConfiguration, struct _trt__RemoveAudioOutputConfigurationResponse *trt__RemoveAudioOutputConfigurationResponse);
+    /** Web service operation '__trt__RemoveAudioDecoderConfiguration' implementation, should return SOAP_OK or error code */
+    SOAP_FMAC5 int SOAP_FMAC6 __trt__RemoveAudioDecoderConfiguration(struct soap*, struct _trt__RemoveAudioDecoderConfiguration *trt__RemoveAudioDecoderConfiguration, struct _trt__RemoveAudioDecoderConfigurationResponse *trt__RemoveAudioDecoderConfigurationResponse);
 
 /******************************************************************************\
  *                                                                            *
@@ -20978,6 +23604,8 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___timg__GetOptions(struct soap*);
 
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___timg__GetPresets(struct soap*);
 
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetServiceCapabilities(struct soap*);
+
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetVideoSources(struct soap*);
 
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__CreateProfile(struct soap*);
@@ -20990,9 +23618,21 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__AddVideoEncoderConfiguration(struct 
 
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__AddVideoSourceConfiguration(struct soap*);
 
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__AddAudioEncoderConfiguration(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__AddAudioSourceConfiguration(struct soap*);
+
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__RemoveVideoEncoderConfiguration(struct soap*);
 
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__RemoveVideoSourceConfiguration(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__RemoveAudioEncoderConfiguration(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__RemoveAudioSourceConfiguration(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetCompatibleAudioEncoderConfigurations(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetCompatibleAudioSourceConfigurations(struct soap*);
 
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__DeleteProfile(struct soap*);
 
@@ -21015,6 +23655,10 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetMetadataConfiguration(struct soap
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__SetVideoSourceConfiguration(struct soap*);
 
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__SetVideoEncoderConfiguration(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__SetAudioSourceConfiguration(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__SetAudioEncoderConfiguration(struct soap*);
 
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetVideoSourceConfigurationOptions(struct soap*);
 
@@ -21051,6 +23695,54 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tds__SetRelayOutputState(struct soap*);
 SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tmd__GetRelayOutputs(struct soap*);
 
 SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__RelayOutputSettings(struct soap*, struct tt__RelayOutputSettings *const*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetAudioOutputs(struct soap*);
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetMetadataConfigurations(struct soap*);
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetMetadataConfiguration(struct soap*);
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetMetadataConfigurationOptions(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetAudioOutputConfigurations(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetAudioDecoderConfigurations(struct soap*);
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetAudioOutputConfiguration(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetAudioDecoderConfiguration(struct soap*);
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetCompatibleAudioOutputConfigurations(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetCompatibleAudioDecoderConfigurations(struct soap*);
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__SetAudioOutputConfiguration(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__SetAudioDecoderConfiguration(struct soap*);
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetAudioOutputConfigurationOptions(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetAudioDecoderConfigurationOptions(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__AddMetadataConfiguration(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__AddAudioOutputConfiguration(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__AddAudioDecoderConfiguration(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__RemoveAudioOutputConfiguration(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__RemoveAudioDecoderConfiguration(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetAudioSources(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetAudioOutputs(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetAudioSourceConfigurations(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetAudioEncoderConfigurations(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetAudioSourceConfiguration(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetAudioEncoderConfiguration(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetAudioSourceConfigurationOptions(struct soap*);
+
+SOAP_FMAC5 int SOAP_FMAC6 soap_serve___trt__GetAudioEncoderConfigurationOptions(struct soap*);
+
 
 #endif
 

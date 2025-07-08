@@ -13,7 +13,7 @@
  #endif
 
  int udpOpen(uint16_t port, struct sockaddr *s_addr, int16_t *fd);
- int udpConnect(unsigned short to_port, struct sockaddr *s_addr, int addr, int16_t *fd);
+ int udpConnect(struct sockaddr *s_addr, int16_t *fd);
  int udpClose(int16_t fd);
  /**
  * @brief 创建并初始化一个TCP监听套接字

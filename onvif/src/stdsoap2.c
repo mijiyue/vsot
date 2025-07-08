@@ -51,7 +51,6 @@ compiling, linking, and/or using OpenSSL is allowed.
 A commercial use license is available from Genivia, Inc., contact@genivia.com
 --------------------------------------------------------------------------------
 */
-
 #define GSOAP_LIB_VERSION 208100
 
 #ifdef AS400
@@ -3794,7 +3793,10 @@ soap_match_tag(struct soap *soap, const char *tag1, const char *tag2)
         {
           DBGLOG(TEST, SOAP_MESSAGE(fdebug, "Tags '%s' and '%s' match but namespaces differ\n", tag1, tag2));
           if (err == SOAP_NAMESPACE)
+          {
             return SOAP_TAG_MISMATCH;
+          }
+            
           return err;
         }
       }
@@ -3802,7 +3804,9 @@ soap_match_tag(struct soap *soap, const char *tag1, const char *tag2)
     else if (!t[1])
     {
       if ((soap->mode & SOAP_XML_IGNORENS) || soap_match_namespace(soap, tag1, tag2, 0, t - tag2))
+      {
         return SOAP_TAG_MISMATCH;
+      }
     }
     else if (SOAP_STRCMP(tag1, t + 1))
     {
@@ -3815,7 +3819,9 @@ soap_match_tag(struct soap *soap, const char *tag1, const char *tag2)
       {
         DBGLOG(TEST, SOAP_MESSAGE(fdebug, "Tags '%s' and '%s' match but namespaces differ\n", tag1, tag2));
         if (err == SOAP_NAMESPACE)
+        {
           return SOAP_TAG_MISMATCH;
+        }
         return err;
       }
     }
@@ -3825,7 +3831,10 @@ soap_match_tag(struct soap *soap, const char *tag1, const char *tag2)
   if (s)
   {
     if (!(soap->mode & SOAP_XML_IGNORENS) || SOAP_STRCMP(s + 1, tag2)) /* always fails (except when ignoring ns) */
+    {
       return SOAP_TAG_MISMATCH;
+    }
+      
   }
   else if (SOAP_STRCMP(tag1, tag2)
 #ifndef WITH_NOEMPTYNAMESPACES
