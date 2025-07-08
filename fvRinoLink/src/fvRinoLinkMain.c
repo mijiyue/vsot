@@ -119,6 +119,8 @@ STATIC status_t fvRinoLinkSipRegChangeProcess(mqttSipRegisterType_e type)
     int32_t getReason = REGISTER_403;
     int32_t setState = REGISTER_FAILED;
     int32_t setReason = REGISTER_403;
+    char itemValue[16] = {0};
+    char itemName[NAME_LEN_MAX] = {0};
 
     gRegisterStatus = type;
     if(MQTT_SIP_REGISTER == type)
@@ -148,18 +150,27 @@ STATIC status_t fvRinoLinkSipRegChangeProcess(mqttSipRegisterType_e type)
         }
         
     }
-    pmGetRegisterStatebyProtocol(SIP_PROTOCOL,1,&getState,&getReason);
-    if(getState != setState)
+    snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_ENABLE_REG);
+    configItemValueGet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, itemValue);
+    if(0 == strcmp(itemValue,"1"))
     {
-        pmRecvLineRegisterStateProcess(SIP_PROTOCOL,1,setState,setReason);
-        if(REGISTER_SUCESS == setState)
+        pmGetRegisterStatebyProtocol(SIP_PROTOCOL,1,&getState,&getReason);
+        if(getState != setState)
         {
-            fvRinoLinkSipAdapterConfigSet(setState);
+            pmRecvLineRegisterStateProcess(SIP_PROTOCOL,1,setState,setReason);
+            if(REGISTER_SUCESS == setState)
+            {
+                fvRinoLinkSipAdapterConfigSet(setState);
+            }
+            else
+            {
+                fvRinoLinkSipAdapterConfigSet(setState);
+            }
         }
-        else
-        {
-            fvRinoLinkSipAdapterConfigSet(setState);
-        }
+    }
+    else
+    {
+
     }
     return OK;
 }

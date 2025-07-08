@@ -18,7 +18,6 @@
 #include "uMem.h"
 #include "vSotConfigItem.h"
 #include "uString.h"
-#include "lb.h"
 #include "fvRinoLinkMain.h"
 #include "pmProtocol.h"
 #include "dsskeyApi.h"
@@ -149,6 +148,8 @@ STATIC status_t mqttSipRegChangeProcess(mqttSipRegisterType_e type)
 	int32_t getReason = REGISTER_403;
 	int32_t setState = REGISTER_FAILED;
 	int32_t setReason = REGISTER_403;
+    char itemValue[MQTT_BUFFER_SIZE_16] = {0};
+    char itemName[NAME_LEN_MAX] = {0};
 
 	if(MQTT_SIP_REGISTER == type)
 	{
@@ -177,19 +178,28 @@ STATIC status_t mqttSipRegChangeProcess(mqttSipRegisterType_e type)
         }
 		
 	}
-	pmGetRegisterStatebyProtocol(SIP_PROTOCOL,1,&getState,&getReason);
-	if(getState != setState)
-	{
-		pmRecvLineRegisterStateProcess(SIP_PROTOCOL,1,setState,setReason);
-        if(REGISTER_SUCESS == setState)
-		{
-			mqttSipAdapterConfigSet(setState);
-		}
-		else
-		{
-			mqttSipAdapterConfigSet(setState);
-		}
-	}
+    snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_ENABLE_REG);
+    configItemValueGet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, itemValue);
+    if(0 == strcmp(itemValue,"1"))
+    {
+        pmGetRegisterStatebyProtocol(SIP_PROTOCOL,1,&getState,&getReason);
+        if(getState != setState)
+        {
+            pmRecvLineRegisterStateProcess(SIP_PROTOCOL,1,setState,setReason);
+            if(REGISTER_SUCESS == setState)
+            {
+                mqttSipAdapterConfigSet(setState);
+            }
+            else
+            {
+                mqttSipAdapterConfigSet(setState);
+            }
+        }
+    }
+    else
+    {
+        //do nothing
+    }
     return OK;
 }
 
@@ -1763,12 +1773,11 @@ status_t mqttSaveEgsFacePic(char *faceData,int32_t faceDataLen,char *picturePath
     return ret;
 }
 
-status_t mqttClientMoudleInit(int32_t listenPort)
+status_t mqttClientMoudleInit()
 {
     lbMqttCB_t cbs = {0};
 
     mqttConfigInit();
-    lbInit(listenPort);
     cbs.mqttLinkCheck = mqttSipLinkCheck;
     cbs.mqttSend = mqttSipMessageSend;
     lbMqttCallBackRegister(&cbs);
@@ -1783,7 +1792,6 @@ status_t mqttClientMoudleInit(int32_t listenPort)
 status_t mqttClientMoudleUninit()
 {
     mqttStop();
-    lbUnInit();
     mqttConfigUnInit();
     uEventClear(PFM_EVENT_NEW_CALL_LOG, (EVENTPROCESS)mqttClientCallLogAddCb, NULL);
     logInfo(mqttMainLogName, "mqtt uninit finished.");

@@ -383,7 +383,7 @@ status_t mqttClientAlarmZoneChangeSend(int32_t mode);
 * @param 
 * @return OK or ERROR
 */
-status_t mqttClientMoudleInit(int32_t listenPort);
+status_t mqttClientMoudleInit();
 
 /**
 * @brief 模块反初始化
