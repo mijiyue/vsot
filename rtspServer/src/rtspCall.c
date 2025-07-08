@@ -36,6 +36,7 @@ status_t rtspStartRing(int32_t callId, int32_t ringCode, cJSON *media)
 }
 uint16_t rtspGetLocalRtpPort(cJSON* media)
 {
+
     int32_t pos = 0;
     int32_t streamSize = 0;
     uint16_t sendRtpPort = 0;
@@ -47,12 +48,13 @@ uint16_t rtspGetLocalRtpPort(cJSON* media)
     {
         return 0;
     }
-    
+#ifdef RTSP_AUDIO_BACKCHANNEL_USE_PA  
     streamSize = paMediaJsonGetStreamSize(media);
     paMediaJsonGetRtpValue(media, 0, sendAddrType, sizeof(sendAddrType), sendAddr, sizeof(sendAddr), &sendRtpPort, &sendRtcpPort);
     logDebug(rtspCallLogTag, "%s: sendAddr = %s, sendRtpPort = %d", __FUNCTION__, sendAddr, sendRtpPort);
-
+#endif
     return sendRtpPort;
+
 }
 status_t rtspAnswerCall(int32_t callId, cJSON* media)
 {
@@ -74,6 +76,7 @@ status_t rtspAnswerCall(int32_t callId, cJSON* media)
 }
 static void rtspAudioBackProtocolRegister()
 {
+#ifdef RTSP_AUDIO_BACKCHANNEL_USE_PA
 	status_t ret = ERROR;
 
     paProtocolFuncSet_t rtspFunc;
@@ -84,6 +87,7 @@ static void rtspAudioBackProtocolRegister()
 
     ret = paRegisterProtocol(PA_PROTOCOL_ONVIF, NULL, 1, 0, rtspFunc);
     paSetLineRegisterState(PA_PROTOCOL_ONVIF, 0, REGISTER_UNREGISTER, REGISTER_UNAPPLIED);
+#endif
 
 }
 int32_t rtspAudioBackCallIdGet()
