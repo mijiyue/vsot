@@ -557,7 +557,7 @@ status_t imSecurityOutputTriggerByInputProcess(bool_t inputTrigger, char *inputS
                 if (TRUE==inputTrigger)
                 {
 
-                    if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_INPUT))
+                    if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_INPUT))
                     {
                         openResult = RELAY_OPEN_FAILED;
                         reason = RELAY_REASON_INTERLOCK_RULE_ERROR;
@@ -829,7 +829,7 @@ bool_t imSecurityOutputTriggerByDtmfProcess(char *dtmfBuf)
             if (TRUE==outputConfigCheckOutputDtmfCode(i, dtmfBuf))
             {
                 dtmfMatch = TRUE;
-                if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_DTMF))
+                if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_DTMF))
                 {
                     openResult = RELAY_OPEN_FAILED;
                     reason = RELAY_REASON_INTERLOCK_RULE_ERROR;
@@ -907,7 +907,7 @@ status_t imSecurityOutputTriggerByOnvifProcess(imSecurityOnvifEvent_t event)
     else
     {
         /*active : 0*/
-        if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_ONVIF))
+        if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(event.relayIndex-1, OUTPUT_TRIGGER_BY_ONVIF))
         {
             openResult = RELAY_OPEN_FAILED;
             reason = RELAY_REASON_INTERLOCK_RULE_ERROR;
@@ -1074,7 +1074,7 @@ status_t imSecurityOutputTriggerByCallProcess(int32_t chan, cfmCallState_e state
         {
             if (TRUE == imSecurityOutputCallStateTriggerCheck(chan, i, state))
             {
-                if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_CALL))
+                if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_CALL))
                 {
                     openResult = RELAY_OPEN_FAILED;
                     reason = RELAY_REASON_INTERLOCK_RULE_ERROR;
