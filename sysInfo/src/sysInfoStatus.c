@@ -453,6 +453,8 @@ status_t sysInfoUpdateRebootInfo(vcoreRebootType_e type)
         return ERROR;
     }
     
+    //此处需要同步一下，防止重启后，重启信息没有写入flash，导致未更新
+    vSystem("sync");
     return OK;
 }
 
@@ -692,6 +694,79 @@ void sysInfoSnGetCbRegister(sysInfoSnGetCb cb)
 	gSnGetCb = cb;
 }
 
+status_t sysInfoDemsgGetProcess(char* pathName) 
+{
+    unsigned long total = 0, memfree = 0;
+    unsigned long max_log_size = 0;
+    unsigned long total_bytes = 0;
+    unsigned long skip_bytes = 0;
+    unsigned long chunk = 0;
+    unsigned long read_cnt = 0;
+    FILE *dmesgpipe = NULL;
+    FILE *size_pipe = NULL;
+    FILE *output_file = NULL;
+    char read_buf[4096]; 
+
+    // 1. 计算最大日志大小（userdata的10%，最小1KB）
+    sysInfoRomInfoGet(&total, &memfree, SYS_ROM_DIR_USER);
+    max_log_size = (memfree > 1) ? (memfree * 0.1) * 1024 : 1024;
+
+    // 2. 获取dmesg总字节数（避免申请内存）
+    size_pipe = popen("dmesg | wc -c", "r");
+    if (size_pipe) 
+    {
+        if (fscanf(size_pipe, "%lu", &total_bytes) != 1) 
+        {
+            total_bytes = 0;
+        }
+    }
+    pclose(size_pipe);
+
+    // 3. 计算需跳过的字节数
+    skip_bytes = (total_bytes > max_log_size) ? total_bytes - max_log_size : 0;
+
+    // 4. 打开dmesg输出流
+    dmesgpipe = popen("dmesg", "r");
+    if (!dmesgpipe) 
+    {
+        vSotError(sysInfoStatusLogName, "popen(dmesg)失败");
+        return ERROR;
+    }
+
+    // 5. 创建输出文件
+    output_file = fopen(pathName, "w");
+    if (!output_file) 
+    {
+        vSotError(sysInfoStatusLogName, "文件创建失败: %s", pathName);
+        pclose(dmesgpipe);
+        return ERROR;
+    }
+
+    // 6. 流式处理：跳过旧日志 + 写入新日志
+    // === 阶段1：跳过超限字节 ===
+    while (skip_bytes > 0) 
+    {
+        chunk = (skip_bytes > sizeof(read_buf)) ? sizeof(read_buf) : skip_bytes;
+        read_cnt = fread(read_buf, 1, chunk, dmesgpipe);
+
+        skip_bytes -= read_cnt;
+    }
+
+    // === 阶段2：写入剩余日志 ===
+    while (0 != (read_cnt = fread(read_buf, 1, sizeof(read_buf), dmesgpipe))) 
+    {
+        fwrite(read_buf, 1, read_cnt, output_file);
+    }
+
+    // 7. 资源清理
+    pclose(dmesgpipe);
+    fclose(output_file);
+
+    vSotDebug(sysInfoStatusLogName, "日志导出成功: %s", pathName);
+    return OK;
+}
+
+/*使用的同步不关闭机制，不可传输过大的数据，会导致阻塞*/
 status_t webExportFileProcess(int32_t sock, appExportFileType_e fileType)
 {
     char cmd[FILE_PATH_LEN_MAX] = {'\0'};
@@ -704,144 +779,230 @@ status_t webExportFileProcess(int32_t sock, appExportFileType_e fileType)
     char fileBuffer[EXPORT_FILE_MAX_FD_READ_SIZE] = {'\0'};
     int64_t readLen = 0;
     int64_t totalLen = 0;
+    int32_t ret = 0;
+    time_t tloc;
+    struct tm tm;
     status_t status = OK;
 
     if (sock <= 0)
     {
-        printf(" %s socket error",__FUNCTION__);
+        vSotDebug(sysInfoStatusLogName,"socket error");
         return ERROR;
     }
-    sIoctl(SDEV_EXPORT_INFO_NAME, "export_info", STORAGE_IOCTL_FILE_FULL_PATH_GET, tarPath);
-    if(0 == access(tarPath,F_OK))
-    {
-        memset(cmd, 0, sizeof(cmd));
-        snprintf(cmd, sizeof(cmd), "rm -rf %s",tarPath);
-        vSystem(cmd);
-        memset(cmd, 0, sizeof(cmd));
-        snprintf(cmd, sizeof(cmd), "mkdir %s",tarPath);
-        vSystem(cmd);
-    }
-    else
-    {
-        memset(cmd, 0, sizeof(cmd));
-        snprintf(cmd, sizeof(cmd), "mkdir %s",tarPath);
-        vSystem(cmd);
-    }
-    memset(filePath, 0, sizeof(filePath));
-    sIoctl(SDEV_ETC_USER_SYSLOG_NAME, "*", STORAGE_IOCTL_FILE_PATH_GET, filePath);
-    if(0 == access(filePath,F_OK))
-    {
-        memset(tmpPath, 0, sizeof(tmpPath));
-        snprintf(tmpPath,sizeof(tmpPath), "%s/syslog.tar.gz", tarPath);
-        memset(cmd, 0, sizeof(cmd));
-        snprintf(cmd, sizeof(cmd), "tar -czf %s -C %s .", tmpPath, filePath);
-        vSystem(cmd);
-    }
 
-    memset(filePath, 0, sizeof(filePath));
-    sIoctl(SDEV_VAR_KERNEL_LOG_NAME, WEB_KERNEL_LOG_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
-    if(0 == access(filePath,F_OK))
-    {
-        memset(cmd, 0, sizeof(cmd));
-        snprintf(cmd,sizeof(cmd), "cp %s %s",filePath,tarPath);
-        vSystem(cmd);
-    }
+    vSotDebug(sysInfoStatusLogName,"file type = %d",fileType);
 
-    memset(filePath, 0, sizeof(filePath));
-    sIoctl(SDEV_ETC_USR_SYS_REBOOT_LOG_NAME, WEB_SYS_REBOOT_LOG_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
-    if(0 == access(filePath,F_OK))
+    if (APP_EXPORT_DEBUGINFO == fileType)
     {
-        memset(cmd, 0, sizeof(cmd));
-        snprintf(cmd,sizeof(cmd), "cp %s %s",filePath, tarPath);
-        vSystem(cmd);
-    }
-
-    snprintf(tarCfgPath,sizeof(tarCfgPath), "%s/cfg",tarPath);
-    if(0 == access(tarCfgPath,F_OK))
-    {
-        memset(cmd, 0, sizeof(cmd));
-        snprintf(cmd, sizeof(cmd), "rm -rf %s",tarCfgPath);
-        vSystem(cmd);
-        memset(cmd, 0, sizeof(cmd));
-        snprintf(cmd, sizeof(cmd), "mkdir %s",tarCfgPath);
-        vSystem(cmd);
-    }
-    else
-    {
-        memset(cmd, 0, sizeof(cmd));
-        snprintf(cmd, sizeof(cmd), "mkdir %s",tarCfgPath);
-        vSystem(cmd);
-    }
-    memset(filePath, 0, sizeof(filePath));
-    sIoctl(SDEV_CFG_NAME, WEB_DEFAULT_CONFIG_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
-    memset(cmd, 0, sizeof(cmd));
-    snprintf(cmd,sizeof(cmd), "cp %s %s",filePath,tarCfgPath);
-    vSystem(cmd);
-
-    memset(filePath, 0, sizeof(filePath));
-    sIoctl(SDEV_USR_VDSP_INFO_NAME, "*", STORAGE_IOCTL_FILE_PATH_GET, filePath);
-    if(0 == access(filePath,F_OK))
-    {
-        memset(tmpPath, 0, sizeof(tmpPath));
-        snprintf(tmpPath, sizeof(tmpPath), "%s/vdsp.tar.gz", tarPath);
-        memset(cmd, 0, sizeof(cmd));
-        snprintf(cmd,sizeof(cmd), "tar -czf %s -C %s .", tmpPath, filePath);
-        vSystem(cmd);
-    }
-
-    memset(filePath, 0, sizeof(filePath));
-    sIoctl(SDEV_BREAKPAD_FILE_NAME, "*", STORAGE_IOCTL_FILE_PATH_GET, filePath);
-    if(0 == access(filePath,F_OK))
-    {
-        memset(tmpPath, 0, sizeof(tmpPath));
-        snprintf(tmpPath, sizeof(tmpPath), "%s/breakpad.tar.gz", tarPath);
-        memset(cmd, 0, sizeof(cmd));
-        snprintf(cmd,sizeof(cmd), "tar -czf %s -C %s .", tmpPath, filePath);
-        vSystem(cmd);
-    }
-    
-    memset(filePath, 0, sizeof(filePath));
-    sIoctl(SDEV_EXPORT_INFO_NAME, "", STORAGE_IOCTL_FILE_PATH_GET, filePath);
-
-    memset(tmpPath, 0, sizeof(tmpPath));
-    snprintf(tmpPath, sizeof(tmpPath), "%s/Export_Debug_Info.tar.gz", filePath);
-    memset(cmd, 0, sizeof(cmd));
-    snprintf(cmd, sizeof(cmd), "tar -czf %s -C %s .", tmpPath, tarPath);
-    vSystem(cmd);
-    
-    memset(extra, 0, sizeof(extra));
-    snprintf(extra, sizeof(extra), "Content-Disposition: attachment; filename=Export_Debug_Info.tar.gz");
-    appSendHttpHeaderData(sock, NULL, "application/octet-stream", NULL, extra);
-    fdLocal = open(tmpPath, O_RDONLY);
-    if (fdLocal < 0)
-    {
-        printf("%s: open localFile '%s' error.", __FUNCTION__, tmpPath);
-        goto finish;
-    }
-    
-    while (1)
-    {
-        memset(fileBuffer, 0, EXPORT_FILE_MAX_FD_READ_SIZE);
-        readLen = read(fdLocal, fileBuffer, EXPORT_FILE_MAX_FD_READ_SIZE);
-        if (readLen == 0)
+        sIoctl(SDEV_EXPORT_INFO_NAME, "export_info", STORAGE_IOCTL_FILE_FULL_PATH_GET, tarPath);
+        if(0 == access(tarPath,F_OK))
         {
-            break;
+            memset(cmd, 0, sizeof(cmd));
+            snprintf(cmd, sizeof(cmd), "rm -rf %s",tarPath);
+            vSystem(cmd);
+            memset(cmd, 0, sizeof(cmd));
+            snprintf(cmd, sizeof(cmd), "mkdir %s",tarPath);
+            vSystem(cmd);
         }
-        if (readLen < 0)
+        else
         {
+            memset(cmd, 0, sizeof(cmd));
+            snprintf(cmd, sizeof(cmd), "mkdir %s",tarPath);
+            vSystem(cmd);
+        }
+
+        /*kernel log*/
+        memset(filePath, 0, sizeof(filePath));
+        sIoctl(SDEV_VAR_KERNEL_LOG_NAME, WEB_KERNEL_LOG_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
+        if(0 == access(filePath,F_OK))
+        {
+            memset(cmd, 0, sizeof(cmd));
+            snprintf(cmd,sizeof(cmd), "cp %s %s",filePath,tarPath);
+            vSystem(cmd);
+        }
+        else
+        {
+            memset(filePath, 0, sizeof(filePath));
+            sIoctl(SDEV_ETC_USER_SYSLOG_NAME, SDEV_DEMSG_LOG_FILE_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
+            if(0 == access(filePath,F_OK))
+            {
+                memset(cmd, 0, sizeof(cmd));
+                snprintf(cmd,sizeof(cmd), "rm -rf %s",filePath);
+                vSystem(cmd);
+            }
+            sysInfoDemsgGetProcess(filePath);
+        }
+
+        /*syslog打包*/
+        memset(filePath, 0, sizeof(filePath));
+        sIoctl(SDEV_ETC_USER_SYSLOG_NAME, "*", STORAGE_IOCTL_FILE_PATH_GET, filePath);
+        if(0 == access(filePath,F_OK))
+        {
+            memset(tmpPath, 0, sizeof(tmpPath));
+            snprintf(tmpPath,sizeof(tmpPath), "%s/syslog.tar.gz", tarPath);
+            memset(cmd, 0, sizeof(cmd));
+            snprintf(cmd, sizeof(cmd), "tar -czf %s -C %s .", tmpPath, filePath);
+            vSystem(cmd);
+        }
+
+        /*记录重启的文件*/
+        memset(filePath, 0, sizeof(filePath));
+        sIoctl(SDEV_ETC_USR_SYS_REBOOT_LOG_NAME, WEB_SYS_REBOOT_LOG_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
+        if(0 == access(filePath,F_OK))
+        {
+            memset(cmd, 0, sizeof(cmd));
+            snprintf(cmd,sizeof(cmd), "cp %s %s",filePath, tarPath);
+            vSystem(cmd);
+        }
+
+        /*cfg 文件*/
+        snprintf(tarCfgPath,sizeof(tarCfgPath), "%s/cfg",tarPath);
+        if(0 == access(tarCfgPath,F_OK))
+        {
+            memset(cmd, 0, sizeof(cmd));
+            snprintf(cmd, sizeof(cmd), "rm -rf %s",tarCfgPath);
+            vSystem(cmd);
+            memset(cmd, 0, sizeof(cmd));
+            snprintf(cmd, sizeof(cmd), "mkdir %s",tarCfgPath);
+            vSystem(cmd);
+        }
+        else
+        {
+            memset(cmd, 0, sizeof(cmd));
+            snprintf(cmd, sizeof(cmd), "mkdir %s",tarCfgPath);
+            vSystem(cmd);
+        }
+        memset(filePath, 0, sizeof(filePath));
+        sIoctl(SDEV_CFG_NAME, WEB_DEFAULT_CONFIG_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
+        memset(cmd, 0, sizeof(cmd));
+        snprintf(cmd,sizeof(cmd), "cp %s %s",filePath,tarCfgPath);
+        vSystem(cmd);
+
+        /*wlan log*/
+        memset(filePath, 0, sizeof(filePath));
+        sIoctl(SDEV_WLAN_LOG_FILE_PATH, SDEV_WLAN_LOG_FILE_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
+        if(0 == access(filePath,F_OK))
+        {
+            memset(cmd, 0, sizeof(cmd));
+            snprintf(cmd,sizeof(cmd), "cp %s %s",filePath,tarCfgPath);
+            vSystem(cmd);
+        }
+
+        /*vdsp 配置文件*/
+        memset(filePath, 0, sizeof(filePath));
+        sIoctl(SDEV_USR_VDSP_INFO_NAME, "*", STORAGE_IOCTL_FILE_PATH_GET, filePath);
+        if(0 == access(filePath,F_OK))
+        {
+            memset(tmpPath, 0, sizeof(tmpPath));
+            snprintf(tmpPath, sizeof(tmpPath), "%s/vdsp.tar.gz", tarPath);
+            memset(cmd, 0, sizeof(cmd));
+            snprintf(cmd,sizeof(cmd), "tar -czf %s -C %s .", tmpPath, filePath);
+            vSystem(cmd);
+        }
+
+        /*breakpad 死机文件*/
+        memset(filePath, 0, sizeof(filePath));
+        sIoctl(SDEV_BREAKPAD_FILE_NAME, "*", STORAGE_IOCTL_FILE_PATH_GET, filePath);
+        if(0 == access(filePath,F_OK))
+        {
+            memset(tmpPath, 0, sizeof(tmpPath));
+            snprintf(tmpPath, sizeof(tmpPath), "%s/breakpad.tar.gz", tarPath);
+            memset(cmd, 0, sizeof(cmd));
+            snprintf(cmd,sizeof(cmd), "tar -czf %s -C %s .", tmpPath, filePath);
+            vSystem(cmd);
+        }
+        
+        /*文件打包*/
+        memset(filePath, 0, sizeof(filePath));
+        sIoctl(SDEV_EXPORT_INFO_NAME, "", STORAGE_IOCTL_FILE_PATH_GET, filePath);
+        memset(tmpPath, 0, sizeof(tmpPath));
+        snprintf(tmpPath, sizeof(tmpPath), "%s/Export_Debug_Info.tar.gz", filePath);
+        memset(cmd, 0, sizeof(cmd));
+        snprintf(cmd, sizeof(cmd), "tar -czf %s -C %s .", tmpPath, tarPath);
+        vSystem(cmd);
+        
+        memset(extra, 0, sizeof(extra));
+        snprintf(extra, sizeof(extra), "Content-Disposition: attachment; filename=Export_Debug_Info.tar.gz");
+        appSendHttpHeaderData(sock, NULL, "application/octet-stream", NULL, extra);
+        fdLocal = open(tmpPath, O_RDONLY);
+        if (fdLocal < 0)
+        {
+            vSotError(sysInfoStatusLogName, "open localFile '%s' error.", tmpPath);
             goto finish;
         }
-        totalLen += readLen;
-        appSendHttpBodyData(sock, fileBuffer, readLen);
+        
+        while (1)
+        {
+            memset(fileBuffer, 0, EXPORT_FILE_MAX_FD_READ_SIZE);
+            readLen = read(fdLocal, fileBuffer, EXPORT_FILE_MAX_FD_READ_SIZE);
+            if (readLen == 0)
+            {
+                break;
+            }
+            if (readLen < 0)
+            {
+                goto finish;
+            }
+            totalLen += readLen;
+            appSendHttpBodyData(sock, fileBuffer, readLen);
+        }
+
+        finish:
+            close(fdLocal);
+            status = appSendHttpBodyData(sock, "0", 0);
+
+            memset(cmd, 0, sizeof(cmd));
+            snprintf(cmd, sizeof(cmd), "rm -rf %s",tmpPath);
+            vSystem(cmd);
     }
+    else if (APP_EXPORT_WLAN_LOG == fileType)
+    {
+        ret = configItemValueGetInteger(CONFIG_MODULE_PROP,"",CONFIG_PROP_SUPPORT_WIFI);
+        if (0 == ret)
+        {
+            vSotError(sysInfoStatusLogName, "wifi is not Support!");
+            return status;
+        }
 
-finish:
-    close(fdLocal);
-    status = appSendHttpBodyData(sock, "0", 0);
+        memset(filePath, 0, sizeof(filePath));
+        sIoctl(SDEV_WLAN_LOG_FILE_PATH, SDEV_WLAN_LOG_FILE_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
+        time(&tloc);
+        localtime_r(&tloc, &tm);
+        strftime(extra, sizeof(extra), "%Y%m%d%H%M%S", &tm);
+        snprintf(tmpPath, sizeof(tmpPath), "Content-Disposition: attachment; filename=%sWlan.log", extra);
+        appSendHttpHeaderData(sock, NULL, "application/octet-stream", NULL, tmpPath);
+        if(0 == access(filePath,F_OK))
+        {
+            fdLocal = open(filePath, O_RDONLY);
+            if (fdLocal < 0)
+            {
+                vSotError(sysInfoStatusLogName, "Failed to open wlan log file\n");
+            }
+            else
+            {
+                while((readLen = read(fdLocal, fileBuffer, sizeof(fileBuffer))) > 0) 
+                {
+                    appSendHttpBodyData(sock, fileBuffer, readLen);
+                }
+            }
+        }
+        else
+        {
+            vSotDebug(sysInfoStatusLogName, "wlan log file not exist!");
+        }
 
-    memset(cmd, 0, sizeof(cmd));
-    snprintf(cmd, sizeof(cmd), "rm -rf %s",tmpPath);
-    vSystem(cmd);
+        close(fdLocal);
+        status = appSendHttpBodyData(sock, "0", strlen("0"));
+
+    }
+    // else if (APP_EXPORT_SBC_LOG == fileType)
+    // {
+
+    // }
+    else
+    {
+        /*do nothing*/
+    }
 
     return status;
 }
