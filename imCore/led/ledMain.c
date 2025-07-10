@@ -30,6 +30,7 @@
 #include "sysInfoApi.h"
 #include "imLedApi.h"
 #include "ledConfig.h"
+#include "dsskeyCommon.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -58,7 +59,10 @@ typedef struct
     bool_t resetPhone; /*恢复出厂提示   */
     bool_t dndStatus;  /*DND状态*/
     bool_t outputStatus;  /*output状态*/
-
+    bool_t cleanMode;  /*清洁模式*/
+    bool_t presence;   /*护士在场*/
+    bool_t trying;     /*trying状态*/
+    bool_t ncsIsTrying; /*ncs trying状态*/
 }imLedEventInfo_t;
 
 /**
@@ -69,6 +73,14 @@ typedef struct
     int32_t chan;           /**< 通话chan */
     cfmCallState_e state;   /**< 通话的状态 */
 }imLedCallInfo_t;
+
+typedef struct
+{
+    dsskeyNcsSubType_e ncsCallState;
+    bool_t ncsIsPresence;
+    bool_t ncsIsCleanMode;
+    bool_t ncsIsTrying;
+}imLedNcsStateInfo_t;
 
 STATIC imLedEventInfo_t gImLedInfo;
 STATIC int32_t gImLedNums = 0;
@@ -127,6 +139,7 @@ STATIC status_t imLedWithCallStateDefault()
     gImLedInfo.hold = FALSE;
     gImLedInfo.inUsing = FALSE;
     gImLedInfo.ring = FALSE;
+    gImLedInfo.trying = FALSE;
 
     return OK;
 }
@@ -143,6 +156,8 @@ STATIC status_t imLedWithCallStateSet(cfmCallState_e state)
         case CALL_STATE_DIALING:
         case CALL_STATE_ALERTING:
         case CALL_STATE_TRYING:
+            gImLedInfo.trying = TRUE;
+            break;
         case CALL_STATE_TRANSFERRING:
         case CALL_STATE_TALKING:
         case CALL_STATE_ENDING:
@@ -280,6 +295,20 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
             return OK;
         }
     }
+    //clean mode
+    if (gImLedInfo.cleanMode)
+    {
+        value = imLedConfigGetCleanModeAction(index);
+        if (value >= DM_LED_CTL_OFF)
+        {
+            val = imLedConfigGetCleanModeColor(index);
+
+            *action = value;
+            *color = val;
+
+            return OK;
+        }
+    }
 
     if(gImLedInfo.outputStatus)
     {
@@ -316,6 +345,37 @@ STATIC status_t imLedGetActionByState(int32_t index, int32_t *action, int32_t *c
         if (value >= DM_LED_CTL_OFF)
         {
             val = imLedConfigGetRegColor(index);
+
+            *action = value;
+            *color = val;
+
+            return OK;
+        }
+    }
+
+    //presence
+    if (gImLedInfo.presence)
+    {
+        value = imLedConfigGetPresenceAction(index);
+
+        if (value >= DM_LED_CTL_OFF)
+        {
+            val = imLedConfigGetPresenceColor(index);
+
+            *action = value;
+            *color = val;
+
+            return OK;
+        }
+    }
+
+    if (gImLedInfo.trying || gImLedInfo.ncsIsTrying)
+    {
+        value = imLedConfigGetTryingAction(index);
+
+        if (value >= DM_LED_CTL_OFF)
+        {
+            val = imLedConfigGetTryingColor(index);
 
             *action = value;
             *color = val;
@@ -829,6 +889,26 @@ STATIC int32_t imLedPfmEventProcessCb(char *eventName, void *handle,int32_t *eve
     return 0;
 }
 
+STATIC int32_t imLedNcsEventProcessCb(char *eventName, void *handle,int32_t *eventParam, size_t  paramSize)
+{
+    imLedNcsStateInfo_t* ncsState = NULL;
+    ncsState = (imLedNcsStateInfo_t*)eventParam;
+
+    if(gImLedInfo.cleanMode != ncsState->ncsIsCleanMode)
+    {
+        gImLedInfo.cleanMode = ncsState->ncsIsCleanMode;
+    }
+    if(gImLedInfo.presence != ncsState->ncsIsPresence)
+    {
+        gImLedInfo.presence = ncsState->ncsIsPresence;
+    }
+    if(gImLedInfo.ncsIsTrying != ncsState->ncsIsTrying)
+    {
+        gImLedInfo.ncsIsTrying = ncsState->ncsIsTrying;
+    }
+
+    imLedStateUpdateNotify(IM_LED_INDEX1, DM_LED_CTL_INVALID, DM_LED_CTL_INVALID);
+}
 status_t imLedSavePowerUpdateNotify(bool_t mode)
 {
     imCoreMsg_t msg;
@@ -1269,12 +1349,14 @@ status_t imLedModuleInit()
     }
 
     gImLedInfo.sipRegFailed = -1;
+    gImLedInfo.ncsIsTrying = FALSE;
     uEventCare(PFM_EVENT_REPORT_NAME, (EVENTPROCESS)imLedPfmEventProcessCb, NULL);
     uEventCare(IM_EVENT_CALL_CHANGED, (EVENTPROCESS)imLedCallStateChangedCb, NULL);
     uEventCare(STORAGE_RESET_EVENT_NAME, (EVENTPROCESS)imLedEventResetPhoneProcess, NULL);
     uEventCare(IM_SECURITY_RECEIVE_CARD_TRIGGER, (EVENTPROCESS)imLedEventReceiveCardProcess, NULL);
     uEventCare(IM_SECURITY_OUTPUT_TRIGGER, (EVENTPROCESS)imLedEventReceiveOutputProcess, NULL);
     uEventCare(CFM_BROADCAST_EVENT_PHONE_MUTE_STATE_CHANGED, (EVENTPROCESS)imLedEventReceiveMuteProcess, NULL);
+    uEventCare("NCS_STATE_CHANGED", (EVENTPROCESS)imLedNcsEventProcessCb, NULL);
     //imLedDsskeyInit();    /*目前没有产品在用 先不处理*/
 
     vSotDebug(imLedLogName, "imLed init finished, num=[%d]!\n", gImLedNums);

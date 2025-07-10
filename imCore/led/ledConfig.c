@@ -52,7 +52,13 @@ typedef struct
     dmLedCtl_e ledDndCtl;        /*开启DND提示*/
     dmLedColor_e ledDndColor;
     dmLedCtl_e ledOutputCtl;        /*输出口提示*/
-    dmLedColor_e ledOutputColor
+    dmLedColor_e ledOutputColor;
+    dmLedCtl_e ledCleanModeCtl;        /*清洁模式下的提示，默认常亮红灯*/
+    dmLedColor_e ledCleanModeColor;
+    dmLedCtl_e ledPresenceCtl;        /*presence模式下的提示，默认常亮绿灯*/
+    dmLedColor_e ledPresenceColor;
+    dmLedCtl_e ledTryingCtl;        /*trying状态的提示，默认常亮红灯*/
+    dmLedColor_e ledTryingColor;
 }imLedConfigData_t;
 
 typedef struct
@@ -99,6 +105,13 @@ STATIC configItem_t imLedConfigTable[] =
     {CONFIG_VSOT_LED_DND_COLOR,     (addr_t)&imLedConfData[0].ledDndColor,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
 	{CONFIG_VSOT_LED_OUTPUT_CTL,    (addr_t)&imLedConfData[0].ledOutputCtl,       CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
     {CONFIG_VSOT_LED_OUTPUT_COLOR,  (addr_t)&imLedConfData[0].ledOutputColor,     CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
+    {CONFIG_VSOT_LED_CLEAN_CTL,     (addr_t)&imLedConfData[0].ledCleanModeCtl,    CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
+    {CONFIG_VSOT_LED_CLEAN_COLOR,   (addr_t)&imLedConfData[0].ledCleanModeColor,  CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
+    {CONFIG_VSOT_LED_PRESENCE_CTL,  (addr_t)&imLedConfData[0].ledPresenceCtl,     CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
+    {CONFIG_VSOT_LED_PRESENCE_COLOR,(addr_t)&imLedConfData[0].ledPresenceColor,   CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
+    {CONFIG_VSOT_LED_TRYING_CTL,    (addr_t)&imLedConfData[0].ledTryingCtl,       CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigCtlErrorCheckCB,      NULL,      0},
+    {CONFIG_VSOT_LED_TRYING_COLOR,  (addr_t)&imLedConfData[0].ledTryingColor,     CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigColorErrorCheckCB,    NULL,      0},
+
 };
 
 
@@ -237,6 +250,12 @@ STATIC void imLedConfigByDefault()
         imLedConfData[i].ledDndColor = DM_LED_COLOR_RED;
         imLedConfData[i].ledOutputCtl = DM_LED_CTL_INVALID;
         imLedConfData[i].ledOutputColor = DM_LED_COLOR_RED;
+        imLedConfData[i].ledCleanModeCtl = DM_LED_CTL_ON;
+        imLedConfData[i].ledCleanModeColor = DM_LED_COLOR_RED;
+        imLedConfData[i].ledPresenceCtl = DM_LED_CTL_ON;
+        imLedConfData[i].ledPresenceColor = DM_LED_COLOR_GREEN;
+        imLedConfData[i].ledTryingCtl = DM_LED_CTL_INVALID;
+        imLedConfData[i].ledTryingColor = DM_LED_COLOR_RED;
     }
 }
 STATIC void imLedConfigGlobalByDefault()
@@ -587,6 +606,66 @@ dmLedColor_e imLedConfigGetDndColor(int32_t index)
     }
 
     return imLedConfData[index].ledDndColor;
+}
+
+dmLedCtl_e imLedConfigGetCleanModeAction(int32_t index)
+{
+    if (index<0 || index>=imLedConfTotal)
+    {
+        return DM_LED_CTL_INVALID;
+    }
+
+    return imLedConfData[index].ledCleanModeCtl;
+}
+
+dmLedColor_e imLedConfigGetCleanModeColor(int32_t index)
+{
+    if (index<0 || index>=imLedConfTotal)
+    {
+        return DM_LED_COLOR_INVALID;
+    }
+
+    return imLedConfData[index].ledCleanModeColor;
+}
+
+dmLedCtl_e imLedConfigGetPresenceAction(int32_t index)
+{
+    if (index<0 || index>=imLedConfTotal)
+    {
+        return DM_LED_CTL_INVALID;
+    }
+
+    return imLedConfData[index].ledPresenceCtl;
+}
+
+dmLedColor_e imLedConfigGetPresenceColor(int32_t index)
+{
+    if (index<0 || index>=imLedConfTotal)
+    {
+        return DM_LED_COLOR_INVALID;
+    }
+
+    return imLedConfData[index].ledPresenceColor;
+}
+
+dmLedCtl_e imLedConfigGetTryingAction(int32_t index)
+{
+    if (index<0 || index>=imLedConfTotal || DM_LED_CTL_INVALID == imLedConfData[index].ledTryingCtl)
+    {
+        return DM_LED_CTL_INVALID;
+    }
+
+    return imLedConfData[index].ledTryingCtl;
+}
+
+dmLedColor_e imLedConfigGetTryingColor(int32_t index)
+{
+    if (index<0 || index>=imLedConfTotal)
+    {
+        return DM_LED_COLOR_INVALID;
+    }
+
+    return imLedConfData[index].ledTryingColor;
 }
 
 

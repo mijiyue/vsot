@@ -230,6 +230,13 @@ extern "C" {
 #define CONFIG_VSOT_LED_BOOT_COLOR     "Boot Color         :"
 #define CONFIG_VSOT_LED_OUTPUT_CTL     "Output Ctl         :"
 #define CONFIG_VSOT_LED_OUTPUT_COLOR   "Output Color       :"
+#define CONFIG_VSOT_LED_CLEAN_CTL      "Clean Mode Ctl     :"
+#define CONFIG_VSOT_LED_CLEAN_COLOR    "Clean Mode Color   :"
+#define CONFIG_VSOT_LED_PRESENCE_CTL   "Presence Ctl       :"
+#define CONFIG_VSOT_LED_PRESENCE_COLOR "Presence Color     :"
+#define CONFIG_VSOT_LED_TRYING_CTL     "Trying Ctl       :"
+#define CONFIG_VSOT_LED_TRYING_COLOR   "Trying Color     :"
+
 
 /*security globle*/
 #define CONFIG_VSOT_SECURITY_MODULE        "<SECURITY CONFIG MODULE>"
