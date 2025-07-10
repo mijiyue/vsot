@@ -11,6 +11,8 @@
 #include "ctiApi.h"
 #include "cfmActionUrlVar.h"
 #include "vSotConfigItem.h"
+#include "configItemDefine.h"
+#include "configApi.h"
 #include "outputApi.h"
 #include "relayLogs.h"
 #include "ulist.h"
@@ -32,7 +34,6 @@
 STATIC char *imCtiActionUrlLogName = "vsot.imCti.actionUrl";
 STATIC ulist_t *gImCtiAlarmPendingEventList = NULL;     /**< 待发送告警事件 */
 STATIC SEM_ID gImCtiAlarmSem = NULL;
-
 
 status_t imUrlVarReplaceProcess(char *url, imCtiActionUrlType_e type ,char *nameBuf)
 {
@@ -611,10 +612,12 @@ void imCtiActionUrlMsgSendByType(imCtiActionUrlType_e type, int32_t outputMode)
     char url[MAX_IMCTI_URL_LEN] = {'\0'};
     char newUrl[MAX_IMCTI_URL_LEN] = {'\0'};
     char temp[NAME_LEN_MAX];
+    int32_t line = 0;
     imCtiActionUrlType_e tempType = type;
     int inputNum = 0;
     int inputIndex = 0;
     int sensorIndex = 0;
+    ctiActionReportType_e reportType = CTI_ACTION_REPORT_URL;
     
     ctiActionUrlCommonEvent_e commonEvent = 0;
 
@@ -692,7 +695,19 @@ void imCtiActionUrlMsgSendByType(imCtiActionUrlType_e type, int32_t outputMode)
         return;
     }
 
-    cfmActionUrlVarParseUrl(url, newUrl, MAX_IMCTI_URL_LEN-1, -1, 0, "", TRUE);
+        reportType = configItemValueGetInteger(CONFIG_MODULE_CTI, "", CONFIG_CTI_ACTION_URL_REPORT_TYPE);
+
+    if (CTI_ACTION_REPORT_SIP_NOTIFY==reportType || CTI_ACTION_REPORT_SIP_INFO==reportType)
+    {
+        line = cfmFirstVaildLineGet();
+        uStrReplaceKey(url, sizeof(url), "\\r\\n", "\r\n");
+        cfmActionUrlVarReplace(url, ' ', newUrl, sizeof(newUrl), -1, line, NULL, FALSE);
+    }
+    else if (CTI_ACTION_REPORT_URL == reportType)
+    {
+        cfmActionUrlVarParseUrl(url, newUrl, MAX_IMCTI_URL_LEN-1, -1, 0, "", TRUE);
+    }
+
     ctiActionUrlWithoutParseMsgSend(newUrl);
 
     vSotDebug(imCtiActionUrlLogName, "action url message send.\n");
