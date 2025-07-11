@@ -7,7 +7,7 @@
 #include <arpa/inet.h>
 #include <netinet/tcp.h>
 
-#include "paApi.h"
+//#include "paApi.h"
 #include "pmProtocol.h"
 #include "mmApi.h"
 #include "rtspCallApi.h"
@@ -16,6 +16,7 @@
 #include "mcastApi.h"
 #include "configItemDefine.h"
 #include "rtspMainApi.h"
+#include "cJSON.h"
 
 STATIC const char *rtspCallLogTag = "vsot.rtspServer.call";
 static rtspRtpPortInfo_t gRtpPortInfo = {0};
