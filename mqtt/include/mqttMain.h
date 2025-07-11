@@ -54,6 +54,8 @@ typedef struct
     char *sipDown;
     char *channelUp;
     char *channelDown;
+    char *frpReq;
+    char *frpAck;
 }mqttFanvilTopicInfo_t;
 
 
@@ -78,6 +80,7 @@ typedef enum
     MQTT_EVENT_CHANNEL_CHANGR,
     MQTT_EVENT_BASE_INFO_CHANGE,
     MQTT_EVENT_ZONE_MODE_CHANGE,
+    MQTT_EVENT_FRP_STATUS_CHANGE,
 }mqttEventType_e;
 
 typedef struct
@@ -132,6 +135,12 @@ typedef struct
     mqttFcmsAlarmMode_e mode;
 }mqttAlarmZoneModeInfo_t;
 
+typedef struct
+{
+    int32_t mode;  //0:关闭, 1:开启 2:已开启
+    char subdomain[MQTT_BUFFER_SIZE_128];
+}mqttFrpInfo_t;
+
 /**
  * @brief mqtt接收事件的参数定义 
  */
@@ -150,6 +159,7 @@ typedef struct
         mqttBaseInfoChangeInfo_t *baseInfo;
         mqttNameChangeInfo_t *nameInfo;
         mqttAlarmZoneModeInfo_t *modeInfo;
+        mqttFrpInfo_t *frpInfo;
     }u;
 }mqttMsgInfo_t;
 

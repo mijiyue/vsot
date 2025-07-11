@@ -653,6 +653,11 @@ STATIC status_t mqttClientAlarmZoneChangeProcess(mqtt_client_t *client, mqttAlar
     return mqttFanvilAlarmZoneChangeSend(client,info);
 }
 
+STATIC status_t mqttClientFrpStatusChangeProcess(mqtt_client_t *client, mqttFrpInfo_t *frpInfo)
+{
+    return mqttFanvilFrpStatusChangeSend(client, frpInfo);
+}
+
 STATIC void mqttTaskCenter()
 {
     mqttServerType_e serverType = mqttConfigServerTypeGet();
@@ -856,6 +861,18 @@ STATIC void mqttTaskCenter()
                     }
                     uFree(msg.u.modeInfo);
                     msg.u.modeInfo = NULL;
+                }
+                continue;
+            case MQTT_EVENT_FRP_STATUS_CHANGE:
+                if (msg.u.frpInfo)
+                {
+                    if (gMqttContext.client)
+                    {
+                        mqttClientFrpStatusChangeProcess(gMqttContext.client, msg.u.frpInfo);
+                    }
+                    
+                    uFree(msg.u.frpInfo);
+                    msg.u.frpInfo = NULL;
                 }
                 continue;
             default:
@@ -1277,6 +1294,55 @@ status_t mqttClientAlarmZoneChangeSend(int32_t mode)
         logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
         return ERROR;
     }
+    return OK;
+}
+
+STATIC int32_t mqttClientFrpEvnetInfoSend(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    mqttMsgInfo_t msg;
+    int32_t ret;
+    int mode = -1;
+    mqttFrpInfo_t *info = NULL;
+    
+
+    if (!gMqttContext.isRunning)
+    {
+        return OK;
+    }
+
+    if(NULL == eventParam)
+    {
+        logError(mqttMainLogName, "%s eventParam is NULL !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    info = (mqttFrpInfo_t *)eventParam;
+    if (NULL == info)
+    {
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(mqttMsgInfo_t));
+    msg.event = MQTT_EVENT_FRP_STATUS_CHANGE;
+    msg.u.frpInfo = (mqttFrpInfo_t *)uMalloc(sizeof(mqttFrpInfo_t));
+    if (!msg.u.frpInfo)
+    {
+        logError(mqttMainLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    
+    msg.u.frpInfo->mode = info->mode;
+    uStrSafeCopy(msg.u.frpInfo->subdomain, sizeof(msg.u.frpInfo->subdomain), info->subdomain);
+    
+    ret = mqttMsgSend(&msg);
+    if (ret != OK)
+    {
+        uFree(msg.u.frpInfo);
+        msg.u.frpInfo = NULL;
+        logError(mqttMainLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    
     return OK;
 }
 
@@ -1709,6 +1775,7 @@ status_t mqttClientMoudleInit(int32_t listenPort)
     uEventCare(PFM_EVENT_NEW_CALL_LOG, (EVENTPROCESS)mqttClientCallLogAddCb, NULL);
     logInfo(mqttMainLogName, "mqtt init finished.");
     uEventCare("MQTT_CLINET_BASE_INFO_EVENT", (EVENTPROCESS)mqttClientBaseInfoEventProcess, NULL);
+    uEventCare("FRP_CLINET_BASE_INFO_EVENT", (EVENTPROCESS)mqttClientFrpEvnetInfoSend, NULL);
 
     return OK;
 }

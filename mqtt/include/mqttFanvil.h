@@ -63,6 +63,9 @@ typedef enum
     MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY,
     MQTT_FV_MSG_TYPE_CALL_SEQUENCE_NOTIFY,
     MQTT_FV_MSG_TYPE_ALARM_ZONE_SET,
+    
+    MQTT_FV_MSG_TYPE_FRP_START,
+    
     MQTT_FV_MSG_TYPE_MAX,
 }mqttFvMsgType_e;
 
@@ -158,7 +161,7 @@ typedef struct
         mqttOtaInfo_t otaInfo;
         mqttAlarmHandleInfo_t alarmInfo;
         /*cfg*/
-
+        char config[PDU_BUFF_LIMITED_SIZE];
         /*diag*/
         mqttDiagInfo_t diagInfo;
 

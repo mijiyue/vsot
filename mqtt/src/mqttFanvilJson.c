@@ -161,6 +161,10 @@
 #define FV_JSON_KEY_ENABLE                  "enable"                //
 #define FV_JSON_KEY_MODE                    "mode"                  //布防模式
 
+#define FV_JSON_KEY_FRP_STATE              "frpState"
+#define FV_JSON_KEY_SUBDOMAIN              "subdomain"
+#define FV_JSON_KEY_CONFIG                 "config"
+
 #define FV_JSON_KEY_DOOR_USERNAME      "doorUsername"
 #define FV_JSON_KEY_DOOR_PASSWORD      "doorPassword"
 
@@ -261,6 +265,8 @@
 
 #define FV_JSON_MSG_TYPE_DEVICE_ARMING_ACT          "device_arming_act"
 #define FV_JSON_MSG_TYPE_DEVICE_ARMING_ACK          "device_arming_ack"
+
+#define FV_JSON_MSG_TYPE_FRP_ENABLE_ACK          "device_frp_enable_ack"
 
 #define MQTT_RTSP_PREFIX	                     "rtsp://"
 
@@ -1172,6 +1178,46 @@ char *fvSipUpMsgCreate(char *sipData,lbSipHeader_t *sipHeader, char *channel)
     msg = cJSON_PrintUnformatted(root);
     
     cJSON_Delete(root);
+    return msg;
+}
+
+char *fvFrpChangeMsgCreate(mqttFrpInfo_t *info)
+{
+    struct timeval time;
+    cJSON *root = NULL;
+    cJSON *data = NULL;
+    char *msg = NULL;
+    char timeStr[64];
+    char mac[16];
+
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    memset(mac, 0, sizeof(mac));
+    nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+
+    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_FRP_ENABLE_ACK);
+    fvCurTimeGet(timeStr, 64);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
+    GET_TIME_TO_STR(time,mac,timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, timeStr);
+
+    data = cJSON_CreateObject();
+    if(data)
+    {
+        cJSON_AddStringToObject(data, FV_JSON_KEY_MAC, mac);
+        cJSON_AddNumberToObject(data, FV_JSON_KEY_FRP_STATE, info->mode);
+        cJSON_AddStringToObject(data, FV_JSON_KEY_SUBDOMAIN, info->subdomain);
+        cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
+    }
+    msg = cJSON_PrintUnformatted(root);
+
+    cJSON_Delete(root);
+
     return msg;
 }
 
@@ -3848,3 +3894,98 @@ funcExit:
     }
     return ret;
 }
+
+status_t fvFrpReqMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
+{
+    cJSON *root, *item, *data;
+    int32_t ret = OK;
+    bool_t checkRes;
+
+    root = cJSON_Parse(src);
+    if(!root)
+    {
+        logWarn(mqttFvJsonLogName, "%s parse error", __FUNCTION__);
+        return ERROR;
+    }
+
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_MSG_ID))
+    {
+        uStrSafeCopy(dst->msgId, sizeof(dst->msgId), item->valuestring);
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get msgId fail ", __FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    checkRes = mqttMsgIdHaveCheck(dst->msgId);
+    if(TRUE == checkRes)
+    {
+        logWarn(mqttFvJsonLogName, "%s mqtt msg id repeat", __FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+    
+    
+    if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_MSG_TYPE))
+    {
+        if (!item->valuestring)
+        {
+            logWarn(mqttFvJsonLogName, "%s msgType value empty ", __FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+        else if(0 == strcasecmp(item->valuestring, "device_frp_enable"))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_FRP_START;
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s msgType fail ", __FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
+        }
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get msgType fail ", __FUNCTION__);
+        ret = ERROR;
+        goto funcExit;
+    }
+
+    if(MQTT_FV_MSG_TYPE_FRP_START == dst->type)
+    {
+        if(data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA))
+        {
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_CONFIG))
+            {                
+                uStrSafeCopy(dst->u.config, sizeof(dst->u.config), item->valuestring);
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get config fail ",__FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get data fail ", __FUNCTION__);
+            ret = ERROR;
+        }
+    }
+    else
+    {
+        //do nothing
+    }
+    
+funcExit:
+    if(root)
+    {
+        cJSON_Delete(root);
+    }
+    return ret;
+}
+
+
