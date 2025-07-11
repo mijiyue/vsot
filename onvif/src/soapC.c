@@ -21,7 +21,6 @@ A commercial use license is available from Genivia Inc., contact@genivia.com
 
 SOAP_SOURCE_STAMP("@(#) soapC.c ver 2.8.100 2020-04-10 08:42:18 GMT")
 
-
 #ifndef WITH_NOGLOBAL
 
 SOAP_FMAC3 int SOAP_FMAC4 soap_getheader(struct soap *soap)
@@ -355,12 +354,20 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_timg__ImagingPreset(soap, tag, NULL, "timg:ImagingPreset");
 	case SOAP_TYPE_tt__OSDConfiguration:
 		return soap_in_tt__OSDConfiguration(soap, tag, NULL, "tt:OSDConfiguration");
+	case SOAP_TYPE_tt__AudioOutput:
+		return soap_in_tt__AudioOutput(soap, tag, NULL, "tt:AudioOutput");
 	case SOAP_TYPE_tt__VideoSource:
 		return soap_in_tt__VideoSource(soap, tag, NULL, "tt:VideoSource");
 	case SOAP_TYPE_trt__VideoSourceModeExtension:
 		return soap_in_trt__VideoSourceModeExtension(soap, tag, NULL, "trt:VideoSourceModeExtension");
 	case SOAP_TYPE_trt__VideoSourceMode:
 		return soap_in_trt__VideoSourceMode(soap, tag, NULL, "trt:VideoSourceMode");
+	case SOAP_TYPE_trt__StreamingCapabilities:
+		return soap_in_trt__StreamingCapabilities(soap, tag, NULL, "trt:StreamingCapabilities");
+	case SOAP_TYPE_trt__ProfileCapabilities:
+		return soap_in_trt__ProfileCapabilities(soap, tag, NULL, "trt:ProfileCapabilities");
+	case SOAP_TYPE_trt__Capabilities:
+		return soap_in_trt__Capabilities(soap, tag, NULL, "trt:Capabilities");
 	case SOAP_TYPE_wstop__QueryExpressionType:
 		return soap_in_wstop__QueryExpressionType(soap, tag, NULL, "wstop:QueryExpressionType");
 	case SOAP_TYPE_wstop__ExtensibleDocumented:
@@ -727,6 +734,16 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_tt__IPAddress(soap, tag, NULL, "tt:IPAddress");
 	case SOAP_TYPE_tt__MulticastConfiguration:
 		return soap_in_tt__MulticastConfiguration(soap, tag, NULL, "tt:MulticastConfiguration");
+	case SOAP_TYPE_tt__G726DecOptions:
+		return soap_in_tt__G726DecOptions(soap, tag, NULL, "tt:G726DecOptions");
+	case SOAP_TYPE_tt__G711DecOptions:
+		return soap_in_tt__G711DecOptions(soap, tag, NULL, "tt:G711DecOptions");
+	case SOAP_TYPE_tt__AACDecOptions:
+		return soap_in_tt__AACDecOptions(soap, tag, NULL, "tt:AACDecOptions");
+	case SOAP_TYPE_tt__AudioDecoderConfigurationOptions:
+		return soap_in_tt__AudioDecoderConfigurationOptions(soap, tag, NULL, "tt:AudioDecoderConfigurationOptions");
+	case SOAP_TYPE_tt__AudioOutputConfigurationOptions:
+		return soap_in_tt__AudioOutputConfigurationOptions(soap, tag, NULL, "tt:AudioOutputConfigurationOptions");
 	case SOAP_TYPE_tt__PTZStatusFilterOptionsExtension:
 		return soap_in_tt__PTZStatusFilterOptionsExtension(soap, tag, NULL, "tt:PTZStatusFilterOptionsExtension");
 	case SOAP_TYPE_tt__MetadataConfigurationOptionsExtension2:
@@ -745,6 +762,10 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_tt__PTZFilter(soap, tag, NULL, "tt:PTZFilter");
 	case SOAP_TYPE_tt__MetadataConfigurationExtension:
 		return soap_in_tt__MetadataConfigurationExtension(soap, tag, NULL, "tt:MetadataConfigurationExtension");
+	case SOAP_TYPE_tt__AudioEncoderConfigurationOptions:
+		return soap_in_tt__AudioEncoderConfigurationOptions(soap, tag, NULL, "tt:AudioEncoderConfigurationOptions");
+	case SOAP_TYPE_tt__AudioSourceConfigurationOptions:
+		return soap_in_tt__AudioSourceConfigurationOptions(soap, tag, NULL, "tt:AudioSourceConfigurationOptions");
 	case SOAP_TYPE_tt__VideoEncoderOptionsExtension2:
 		return soap_in_tt__VideoEncoderOptionsExtension2(soap, tag, NULL, "tt:VideoEncoderOptionsExtension2");
 	case SOAP_TYPE_tt__H264Options2:
@@ -1135,10 +1156,30 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_PointerTo_trt__GetStreamUriResponse(soap, tag, NULL, "trt:GetStreamUriResponse");
 	case SOAP_TYPE_PointerTo_trt__GetStreamUri:
 		return soap_in_PointerTo_trt__GetStreamUri(soap, tag, NULL, "trt:GetStreamUri");
+	case SOAP_TYPE_PointerTo_trt__GetGuaranteedNumberOfVideoEncoderInstancesResponse:
+		return soap_in_PointerTo_trt__GetGuaranteedNumberOfVideoEncoderInstancesResponse(soap, tag, NULL, "trt:GetGuaranteedNumberOfVideoEncoderInstancesResponse");
+	case SOAP_TYPE_PointerTo_trt__GetGuaranteedNumberOfVideoEncoderInstances:
+		return soap_in_PointerTo_trt__GetGuaranteedNumberOfVideoEncoderInstances(soap, tag, NULL, "trt:GetGuaranteedNumberOfVideoEncoderInstances");
+	case SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse:
+		return soap_in_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse(soap, tag, NULL, "trt:GetAudioDecoderConfigurationOptionsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationOptions:
+		return soap_in_PointerTo_trt__GetAudioDecoderConfigurationOptions(soap, tag, NULL, "trt:GetAudioDecoderConfigurationOptions");
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse:
+		return soap_in_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(soap, tag, NULL, "trt:GetAudioOutputConfigurationOptionsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationOptions:
+		return soap_in_PointerTo_trt__GetAudioOutputConfigurationOptions(soap, tag, NULL, "trt:GetAudioOutputConfigurationOptions");
 	case SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationOptionsResponse:
 		return soap_in_PointerTo_trt__GetMetadataConfigurationOptionsResponse(soap, tag, NULL, "trt:GetMetadataConfigurationOptionsResponse");
 	case SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationOptions:
 		return soap_in_PointerTo_trt__GetMetadataConfigurationOptions(soap, tag, NULL, "trt:GetMetadataConfigurationOptions");
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse:
+		return soap_in_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse(soap, tag, NULL, "trt:GetAudioEncoderConfigurationOptionsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationOptions:
+		return soap_in_PointerTo_trt__GetAudioEncoderConfigurationOptions(soap, tag, NULL, "trt:GetAudioEncoderConfigurationOptions");
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse:
+		return soap_in_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse(soap, tag, NULL, "trt:GetAudioSourceConfigurationOptionsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationOptions:
+		return soap_in_PointerTo_trt__GetAudioSourceConfigurationOptions(soap, tag, NULL, "trt:GetAudioSourceConfigurationOptions");
 	case SOAP_TYPE_PointerTo_trt__GetVideoEncoderConfigurationOptionsResponse:
 		return soap_in_PointerTo_trt__GetVideoEncoderConfigurationOptionsResponse(soap, tag, NULL, "trt:GetVideoEncoderConfigurationOptionsResponse");
 	case SOAP_TYPE_PointerTo_trt__GetVideoEncoderConfigurationOptions:
@@ -1147,6 +1188,22 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_PointerTo_trt__GetVideoSourceConfigurationOptionsResponse(soap, tag, NULL, "trt:GetVideoSourceConfigurationOptionsResponse");
 	case SOAP_TYPE_PointerTo_trt__GetVideoSourceConfigurationOptions:
 		return soap_in_PointerTo_trt__GetVideoSourceConfigurationOptions(soap, tag, NULL, "trt:GetVideoSourceConfigurationOptions");
+	case SOAP_TYPE_PointerTo_trt__SetAudioDecoderConfigurationResponse:
+		return soap_in_PointerTo_trt__SetAudioDecoderConfigurationResponse(soap, tag, NULL, "trt:SetAudioDecoderConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__SetAudioDecoderConfiguration:
+		return soap_in_PointerTo_trt__SetAudioDecoderConfiguration(soap, tag, NULL, "trt:SetAudioDecoderConfiguration");
+	case SOAP_TYPE_PointerTo_trt__SetAudioOutputConfigurationResponse:
+		return soap_in_PointerTo_trt__SetAudioOutputConfigurationResponse(soap, tag, NULL, "trt:SetAudioOutputConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__SetAudioOutputConfiguration:
+		return soap_in_PointerTo_trt__SetAudioOutputConfiguration(soap, tag, NULL, "trt:SetAudioOutputConfiguration");
+	case SOAP_TYPE_PointerTo_trt__SetAudioEncoderConfigurationResponse:
+		return soap_in_PointerTo_trt__SetAudioEncoderConfigurationResponse(soap, tag, NULL, "trt:SetAudioEncoderConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__SetAudioEncoderConfiguration:
+		return soap_in_PointerTo_trt__SetAudioEncoderConfiguration(soap, tag, NULL, "trt:SetAudioEncoderConfiguration");
+	case SOAP_TYPE_PointerTo_trt__SetAudioSourceConfigurationResponse:
+		return soap_in_PointerTo_trt__SetAudioSourceConfigurationResponse(soap, tag, NULL, "trt:SetAudioSourceConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__SetAudioSourceConfiguration:
+		return soap_in_PointerTo_trt__SetAudioSourceConfiguration(soap, tag, NULL, "trt:SetAudioSourceConfiguration");
 	case SOAP_TYPE_PointerTo_trt__SetVideoEncoderConfigurationResponse:
 		return soap_in_PointerTo_trt__SetVideoEncoderConfigurationResponse(soap, tag, NULL, "trt:SetVideoEncoderConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__SetVideoEncoderConfiguration:
@@ -1155,6 +1212,30 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_PointerTo_trt__SetVideoSourceConfigurationResponse(soap, tag, NULL, "trt:SetVideoSourceConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__SetVideoSourceConfiguration:
 		return soap_in_PointerTo_trt__SetVideoSourceConfiguration(soap, tag, NULL, "trt:SetVideoSourceConfiguration");
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse:
+		return soap_in_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, tag, NULL, "trt:GetCompatibleAudioDecoderConfigurationsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurations:
+		return soap_in_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(soap, tag, NULL, "trt:GetCompatibleAudioDecoderConfigurations");
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse:
+		return soap_in_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse(soap, tag, NULL, "trt:GetCompatibleAudioOutputConfigurationsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioOutputConfigurations:
+		return soap_in_PointerTo_trt__GetCompatibleAudioOutputConfigurations(soap, tag, NULL, "trt:GetCompatibleAudioOutputConfigurations");
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse:
+		return soap_in_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse(soap, tag, NULL, "trt:GetCompatibleAudioSourceConfigurationsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioSourceConfigurations:
+		return soap_in_PointerTo_trt__GetCompatibleAudioSourceConfigurations(soap, tag, NULL, "trt:GetCompatibleAudioSourceConfigurations");
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse:
+		return soap_in_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, tag, NULL, "trt:GetCompatibleAudioEncoderConfigurationsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioEncoderConfigurations:
+		return soap_in_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(soap, tag, NULL, "trt:GetCompatibleAudioEncoderConfigurations");
+	case SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationResponse:
+		return soap_in_PointerTo_trt__GetAudioDecoderConfigurationResponse(soap, tag, NULL, "trt:GetAudioDecoderConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfiguration:
+		return soap_in_PointerTo_trt__GetAudioDecoderConfiguration(soap, tag, NULL, "trt:GetAudioDecoderConfiguration");
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationResponse:
+		return soap_in_PointerTo_trt__GetAudioOutputConfigurationResponse(soap, tag, NULL, "trt:GetAudioOutputConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputConfiguration:
+		return soap_in_PointerTo_trt__GetAudioOutputConfiguration(soap, tag, NULL, "trt:GetAudioOutputConfiguration");
 	case SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationResponse:
 		return soap_in_PointerTo_trt__GetMetadataConfigurationResponse(soap, tag, NULL, "trt:GetMetadataConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__GetMetadataConfiguration:
@@ -1163,6 +1244,14 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_PointerTo_trt__GetVideoAnalyticsConfigurationResponse(soap, tag, NULL, "trt:GetVideoAnalyticsConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__GetVideoAnalyticsConfiguration:
 		return soap_in_PointerTo_trt__GetVideoAnalyticsConfiguration(soap, tag, NULL, "trt:GetVideoAnalyticsConfiguration");
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationResponse:
+		return soap_in_PointerTo_trt__GetAudioEncoderConfigurationResponse(soap, tag, NULL, "trt:GetAudioEncoderConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfiguration:
+		return soap_in_PointerTo_trt__GetAudioEncoderConfiguration(soap, tag, NULL, "trt:GetAudioEncoderConfiguration");
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationResponse:
+		return soap_in_PointerTo_trt__GetAudioSourceConfigurationResponse(soap, tag, NULL, "trt:GetAudioSourceConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfiguration:
+		return soap_in_PointerTo_trt__GetAudioSourceConfiguration(soap, tag, NULL, "trt:GetAudioSourceConfiguration");
 	case SOAP_TYPE_PointerTo_trt__GetVideoEncoderConfigurationResponse:
 		return soap_in_PointerTo_trt__GetVideoEncoderConfigurationResponse(soap, tag, NULL, "trt:GetVideoEncoderConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__GetVideoEncoderConfiguration:
@@ -1171,6 +1260,14 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_PointerTo_trt__GetVideoSourceConfigurationResponse(soap, tag, NULL, "trt:GetVideoSourceConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__GetVideoSourceConfiguration:
 		return soap_in_PointerTo_trt__GetVideoSourceConfiguration(soap, tag, NULL, "trt:GetVideoSourceConfiguration");
+	case SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationsResponse:
+		return soap_in_PointerTo_trt__GetAudioDecoderConfigurationsResponse(soap, tag, NULL, "trt:GetAudioDecoderConfigurationsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurations:
+		return soap_in_PointerTo_trt__GetAudioDecoderConfigurations(soap, tag, NULL, "trt:GetAudioDecoderConfigurations");
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationsResponse:
+		return soap_in_PointerTo_trt__GetAudioOutputConfigurationsResponse(soap, tag, NULL, "trt:GetAudioOutputConfigurationsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurations:
+		return soap_in_PointerTo_trt__GetAudioOutputConfigurations(soap, tag, NULL, "trt:GetAudioOutputConfigurations");
 	case SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationsResponse:
 		return soap_in_PointerTo_trt__GetMetadataConfigurationsResponse(soap, tag, NULL, "trt:GetMetadataConfigurationsResponse");
 	case SOAP_TYPE_PointerTo_trt__GetMetadataConfigurations:
@@ -1179,6 +1276,14 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_PointerTo_trt__GetVideoAnalyticsConfigurationsResponse(soap, tag, NULL, "trt:GetVideoAnalyticsConfigurationsResponse");
 	case SOAP_TYPE_PointerTo_trt__GetVideoAnalyticsConfigurations:
 		return soap_in_PointerTo_trt__GetVideoAnalyticsConfigurations(soap, tag, NULL, "trt:GetVideoAnalyticsConfigurations");
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationsResponse:
+		return soap_in_PointerTo_trt__GetAudioEncoderConfigurationsResponse(soap, tag, NULL, "trt:GetAudioEncoderConfigurationsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurations:
+		return soap_in_PointerTo_trt__GetAudioEncoderConfigurations(soap, tag, NULL, "trt:GetAudioEncoderConfigurations");
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationsResponse:
+		return soap_in_PointerTo_trt__GetAudioSourceConfigurationsResponse(soap, tag, NULL, "trt:GetAudioSourceConfigurationsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurations:
+		return soap_in_PointerTo_trt__GetAudioSourceConfigurations(soap, tag, NULL, "trt:GetAudioSourceConfigurations");
 	case SOAP_TYPE_PointerTo_trt__GetVideoEncoderConfigurationsResponse:
 		return soap_in_PointerTo_trt__GetVideoEncoderConfigurationsResponse(soap, tag, NULL, "trt:GetVideoEncoderConfigurationsResponse");
 	case SOAP_TYPE_PointerTo_trt__GetVideoEncoderConfigurations:
@@ -1191,6 +1296,14 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_PointerTo_trt__DeleteProfileResponse(soap, tag, NULL, "trt:DeleteProfileResponse");
 	case SOAP_TYPE_PointerTo_trt__DeleteProfile:
 		return soap_in_PointerTo_trt__DeleteProfile(soap, tag, NULL, "trt:DeleteProfile");
+	case SOAP_TYPE_PointerTo_trt__RemoveAudioDecoderConfigurationResponse:
+		return soap_in_PointerTo_trt__RemoveAudioDecoderConfigurationResponse(soap, tag, NULL, "trt:RemoveAudioDecoderConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__RemoveAudioDecoderConfiguration:
+		return soap_in_PointerTo_trt__RemoveAudioDecoderConfiguration(soap, tag, NULL, "trt:RemoveAudioDecoderConfiguration");
+	case SOAP_TYPE_PointerTo_trt__RemoveAudioOutputConfigurationResponse:
+		return soap_in_PointerTo_trt__RemoveAudioOutputConfigurationResponse(soap, tag, NULL, "trt:RemoveAudioOutputConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__RemoveAudioOutputConfiguration:
+		return soap_in_PointerTo_trt__RemoveAudioOutputConfiguration(soap, tag, NULL, "trt:RemoveAudioOutputConfiguration");
 	case SOAP_TYPE_PointerTo_trt__RemoveVideoSourceConfigurationResponse:
 		return soap_in_PointerTo_trt__RemoveVideoSourceConfigurationResponse(soap, tag, NULL, "trt:RemoveVideoSourceConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__RemoveVideoSourceConfiguration:
@@ -1199,6 +1312,18 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_PointerTo_trt__RemoveVideoEncoderConfigurationResponse(soap, tag, NULL, "trt:RemoveVideoEncoderConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__RemoveVideoEncoderConfiguration:
 		return soap_in_PointerTo_trt__RemoveVideoEncoderConfiguration(soap, tag, NULL, "trt:RemoveVideoEncoderConfiguration");
+	case SOAP_TYPE_PointerTo_trt__AddAudioDecoderConfigurationResponse:
+		return soap_in_PointerTo_trt__AddAudioDecoderConfigurationResponse(soap, tag, NULL, "trt:AddAudioDecoderConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__AddAudioDecoderConfiguration:
+		return soap_in_PointerTo_trt__AddAudioDecoderConfiguration(soap, tag, NULL, "trt:AddAudioDecoderConfiguration");
+	case SOAP_TYPE_PointerTo_trt__AddAudioOutputConfigurationResponse:
+		return soap_in_PointerTo_trt__AddAudioOutputConfigurationResponse(soap, tag, NULL, "trt:AddAudioOutputConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__AddAudioOutputConfiguration:
+		return soap_in_PointerTo_trt__AddAudioOutputConfiguration(soap, tag, NULL, "trt:AddAudioOutputConfiguration");
+	case SOAP_TYPE_PointerTo_trt__AddMetadataConfigurationResponse:
+		return soap_in_PointerTo_trt__AddMetadataConfigurationResponse(soap, tag, NULL, "trt:AddMetadataConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__AddMetadataConfiguration:
+		return soap_in_PointerTo_trt__AddMetadataConfiguration(soap, tag, NULL, "trt:AddMetadataConfiguration");
 	case SOAP_TYPE_PointerTo_trt__AddVideoSourceConfigurationResponse:
 		return soap_in_PointerTo_trt__AddVideoSourceConfigurationResponse(soap, tag, NULL, "trt:AddVideoSourceConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__AddVideoSourceConfiguration:
@@ -1219,10 +1344,22 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_PointerTo_trt__CreateProfileResponse(soap, tag, NULL, "trt:CreateProfileResponse");
 	case SOAP_TYPE_PointerTo_trt__CreateProfile:
 		return soap_in_PointerTo_trt__CreateProfile(soap, tag, NULL, "trt:CreateProfile");
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputsResponse:
+		return soap_in_PointerTo_trt__GetAudioOutputsResponse(soap, tag, NULL, "trt:GetAudioOutputsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputs:
+		return soap_in_PointerTo_trt__GetAudioOutputs(soap, tag, NULL, "trt:GetAudioOutputs");
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourcesResponse:
+		return soap_in_PointerTo_trt__GetAudioSourcesResponse(soap, tag, NULL, "trt:GetAudioSourcesResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioSources:
+		return soap_in_PointerTo_trt__GetAudioSources(soap, tag, NULL, "trt:GetAudioSources");
 	case SOAP_TYPE_PointerTo_trt__GetVideoSourcesResponse:
 		return soap_in_PointerTo_trt__GetVideoSourcesResponse(soap, tag, NULL, "trt:GetVideoSourcesResponse");
 	case SOAP_TYPE_PointerTo_trt__GetVideoSources:
 		return soap_in_PointerTo_trt__GetVideoSources(soap, tag, NULL, "trt:GetVideoSources");
+	case SOAP_TYPE_PointerTo_trt__GetServiceCapabilitiesResponse:
+		return soap_in_PointerTo_trt__GetServiceCapabilitiesResponse(soap, tag, NULL, "trt:GetServiceCapabilitiesResponse");
+	case SOAP_TYPE_PointerTo_trt__GetServiceCapabilities:
+		return soap_in_PointerTo_trt__GetServiceCapabilities(soap, tag, NULL, "trt:GetServiceCapabilities");
 	case SOAP_TYPE_PointerTo_timg__GetPresetsResponse:
 		return soap_in_PointerTo_timg__GetPresetsResponse(soap, tag, NULL, "timg:GetPresetsResponse");
 	case SOAP_TYPE_PointerTo_timg__GetPresets:
@@ -1635,18 +1772,32 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_PointerTott__MediaUri(soap, tag, NULL, "tt:MediaUri");
 	case SOAP_TYPE_PointerTott__StreamSetup:
 		return soap_in_PointerTott__StreamSetup(soap, tag, NULL, "tt:StreamSetup");
+	case SOAP_TYPE_PointerTott__AudioOutputConfigurationOptions:
+		return soap_in_PointerTott__AudioOutputConfigurationOptions(soap, tag, NULL, "tt:AudioOutputConfigurationOptions");
 	case SOAP_TYPE_PointerTott__MetadataConfigurationOptions:
 		return soap_in_PointerTott__MetadataConfigurationOptions(soap, tag, NULL, "tt:MetadataConfigurationOptions");
+	case SOAP_TYPE_PointerTott__AudioSourceConfigurationOptions:
+		return soap_in_PointerTott__AudioSourceConfigurationOptions(soap, tag, NULL, "tt:AudioSourceConfigurationOptions");
 	case SOAP_TYPE_PointerTott__VideoEncoderConfigurationOptions:
 		return soap_in_PointerTott__VideoEncoderConfigurationOptions(soap, tag, NULL, "tt:VideoEncoderConfigurationOptions");
 	case SOAP_TYPE_PointerTott__VideoSourceConfigurationOptions:
 		return soap_in_PointerTott__VideoSourceConfigurationOptions(soap, tag, NULL, "tt:VideoSourceConfigurationOptions");
 	case SOAP_TYPE_PointerTott__Profile:
 		return soap_in_PointerTott__Profile(soap, tag, NULL, "tt:Profile");
+	case SOAP_TYPE_PointerTott__AudioOutput:
+		return soap_in_PointerTott__AudioOutput(soap, tag, NULL, "tt:AudioOutput");
+	case SOAP_TYPE_PointerTott__AudioSource:
+		return soap_in_PointerTott__AudioSource(soap, tag, NULL, "tt:AudioSource");
 	case SOAP_TYPE_PointerTott__VideoSource:
 		return soap_in_PointerTott__VideoSource(soap, tag, NULL, "tt:VideoSource");
+	case SOAP_TYPE_PointerTotrt__Capabilities:
+		return soap_in_PointerTotrt__Capabilities(soap, tag, NULL, "trt:Capabilities");
 	case SOAP_TYPE_PointerTotrt__VideoSourceModeExtension:
 		return soap_in_PointerTotrt__VideoSourceModeExtension(soap, tag, NULL, "trt:VideoSourceModeExtension");
+	case SOAP_TYPE_PointerTotrt__StreamingCapabilities:
+		return soap_in_PointerTotrt__StreamingCapabilities(soap, tag, NULL, "trt:StreamingCapabilities");
+	case SOAP_TYPE_PointerTotrt__ProfileCapabilities:
+		return soap_in_PointerTotrt__ProfileCapabilities(soap, tag, NULL, "trt:ProfileCapabilities");
 	case SOAP_TYPE_PointerTowstop__Documentation:
 		return soap_in_PointerTowstop__Documentation(soap, tag, NULL, "wstop:Documentation");
 	case SOAP_TYPE_PointerTo_wsrfbf__BaseFaultType_FaultCause:
@@ -1727,6 +1878,10 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_PointerTott__OSDPosConfigurationExtension(soap, tag, NULL, "tt:OSDPosConfigurationExtension");
 	case SOAP_TYPE_PointerTott__Vector:
 		return soap_in_PointerTott__Vector(soap, tag, NULL, "tt:Vector");
+	case SOAP_TYPE_PointerTott__AudioDecoderConfigurationOptions:
+		return soap_in_PointerTott__AudioDecoderConfigurationOptions(soap, tag, NULL, "tt:AudioDecoderConfigurationOptions");
+	case SOAP_TYPE_PointerTott__AudioEncoderConfigurationOptions:
+		return soap_in_PointerTott__AudioEncoderConfigurationOptions(soap, tag, NULL, "tt:AudioEncoderConfigurationOptions");
 	case SOAP_TYPE_PointerTott__ItemList:
 		return soap_in_PointerTott__ItemList(soap, tag, NULL, "tt:ItemList");
 	case SOAP_TYPE_PointerTott__RuleEngineConfigurationExtension:
@@ -2007,6 +2162,14 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		return soap_in_PointerTott__Dot3Configuration(soap, tag, NULL, "tt:Dot3Configuration");
 	case SOAP_TYPE_PointerTott__Transport:
 		return soap_in_PointerTott__Transport(soap, tag, NULL, "tt:Transport");
+	case SOAP_TYPE_PointerTott__AudioDecoderConfigurationOptionsExtension:
+		return soap_in_PointerTott__AudioDecoderConfigurationOptionsExtension(soap, tag, NULL, "tt:AudioDecoderConfigurationOptionsExtension");
+	case SOAP_TYPE_PointerTott__G726DecOptions:
+		return soap_in_PointerTott__G726DecOptions(soap, tag, NULL, "tt:G726DecOptions");
+	case SOAP_TYPE_PointerTott__G711DecOptions:
+		return soap_in_PointerTott__G711DecOptions(soap, tag, NULL, "tt:G711DecOptions");
+    case SOAP_TYPE_PointerTott__AACDecOptions:
+		return soap_in_PointerTott__AACDecOptions(soap, tag, NULL, "tt:AACDecOptions");
 	case SOAP_TYPE_PointerTott__IPAddress:
 		return soap_in_PointerTott__IPAddress(soap, tag, NULL, "tt:IPAddress");
 	case SOAP_TYPE_PointerTott__PTZStatusFilterOptionsExtension:
@@ -2922,6 +3085,10 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		{	*type = SOAP_TYPE_tt__OSDConfiguration;
 			return soap_in_tt__OSDConfiguration(soap, tag, NULL, NULL);
 		}
+		if (!soap_match_tag(soap, t, "tt:AudioOutput"))
+		{	*type = SOAP_TYPE_tt__AudioOutput;
+			return soap_in_tt__AudioOutput(soap, tag, NULL, NULL);
+		}
 		if (!soap_match_tag(soap, t, "tt:VideoSource"))
 		{	*type = SOAP_TYPE_tt__VideoSource;
 			return soap_in_tt__VideoSource(soap, tag, NULL, NULL);
@@ -2933,6 +3100,18 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		if (!soap_match_tag(soap, t, "trt:VideoSourceMode"))
 		{	*type = SOAP_TYPE_trt__VideoSourceMode;
 			return soap_in_trt__VideoSourceMode(soap, tag, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:StreamingCapabilities"))
+		{	*type = SOAP_TYPE_trt__StreamingCapabilities;
+			return soap_in_trt__StreamingCapabilities(soap, tag, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:ProfileCapabilities"))
+		{	*type = SOAP_TYPE_trt__ProfileCapabilities;
+			return soap_in_trt__ProfileCapabilities(soap, tag, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:Capabilities"))
+		{	*type = SOAP_TYPE_trt__Capabilities;
+			return soap_in_trt__Capabilities(soap, tag, NULL, NULL);
 		}
 		if (!soap_match_tag(soap, t, "wstop:QueryExpressionType"))
 		{	*type = SOAP_TYPE_wstop__QueryExpressionType;
@@ -3658,9 +3837,29 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		{	*type = SOAP_TYPE_tt__StreamSetup;
 			return soap_in_tt__StreamSetup(soap, tag, NULL, NULL);
 		}
+		if (!soap_match_tag(soap, t, "tt:G726DecOptions"))
+		{	*type = SOAP_TYPE_tt__G726DecOptions;
+			return soap_in_tt__G726DecOptions(soap, tag, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "tt:G711DecOptions"))
+		{	*type = SOAP_TYPE_tt__G711DecOptions;
+			return soap_in_tt__G711DecOptions(soap, tag, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "tt:AACDecOptions"))
+		{	*type = SOAP_TYPE_tt__AACDecOptions;
+			return soap_in_tt__AACDecOptions(soap, tag, NULL, NULL);
+		}
 		if (!soap_match_tag(soap, t, "tt:IPAddress"))
 		{	*type = SOAP_TYPE_tt__IPAddress;
 			return soap_in_tt__IPAddress(soap, tag, NULL, NULL);
+		}
+	    if (!soap_match_tag(soap, t, "tt:AudioDecoderConfigurationOptions"))
+		{	*type = SOAP_TYPE_tt__AudioDecoderConfigurationOptions;
+			return soap_in_tt__AudioDecoderConfigurationOptions(soap, tag, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "tt:AudioOutputConfigurationOptions"))
+		{	*type = SOAP_TYPE_tt__AudioOutputConfigurationOptions;
+			return soap_in_tt__AudioOutputConfigurationOptions(soap, tag, NULL, NULL);
 		}
 		if (!soap_match_tag(soap, t, "tt:MulticastConfiguration"))
 		{	*type = SOAP_TYPE_tt__MulticastConfiguration;
@@ -3701,6 +3900,14 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		if (!soap_match_tag(soap, t, "tt:MetadataConfigurationExtension"))
 		{	*type = SOAP_TYPE_tt__MetadataConfigurationExtension;
 			return soap_in_tt__MetadataConfigurationExtension(soap, tag, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "tt:AudioEncoderConfigurationOptions"))
+		{	*type = SOAP_TYPE_tt__AudioEncoderConfigurationOptions;
+			return soap_in_tt__AudioEncoderConfigurationOptions(soap, tag, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "tt:AudioSourceConfigurationOptions"))
+		{	*type = SOAP_TYPE_tt__AudioSourceConfigurationOptions;
+			return soap_in_tt__AudioSourceConfigurationOptions(soap, tag, NULL, NULL);
 		}
 		if (!soap_match_tag(soap, t, "tt:VideoEncoderOptionsExtension2"))
 		{	*type = SOAP_TYPE_tt__VideoEncoderOptionsExtension2;
@@ -5075,6 +5282,22 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		{	*type = SOAP_TYPE__trt__GetStreamUri;
 			return soap_in__trt__GetStreamUri(soap, NULL, NULL, NULL);
 		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioDecoderConfigurationOptionsResponse"))
+		{	*type = SOAP_TYPE__trt__GetAudioDecoderConfigurationOptionsResponse;
+			return soap_in__trt__GetAudioDecoderConfigurationOptionsResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioDecoderConfigurationOptions"))
+		{	*type = SOAP_TYPE__trt__GetAudioDecoderConfigurationOptions;
+			return soap_in__trt__GetAudioDecoderConfigurationOptions(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioOutputConfigurationOptionsResponse"))
+		{	*type = SOAP_TYPE__trt__GetAudioOutputConfigurationOptionsResponse;
+			return soap_in__trt__GetAudioOutputConfigurationOptionsResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioOutputConfigurationOptions"))
+		{	*type = SOAP_TYPE__trt__GetAudioOutputConfigurationOptions;
+			return soap_in__trt__GetAudioOutputConfigurationOptions(soap, NULL, NULL, NULL);
+		}
 		if (!soap_match_tag(soap, t, "trt:GetMetadataConfigurationOptionsResponse"))
 		{	*type = SOAP_TYPE__trt__GetMetadataConfigurationOptionsResponse;
 			return soap_in__trt__GetMetadataConfigurationOptionsResponse(soap, NULL, NULL, NULL);
@@ -5082,6 +5305,22 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		if (!soap_match_tag(soap, t, "trt:GetMetadataConfigurationOptions"))
 		{	*type = SOAP_TYPE__trt__GetMetadataConfigurationOptions;
 			return soap_in__trt__GetMetadataConfigurationOptions(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioEncoderConfigurationOptionsResponse"))
+		{	*type = SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse;
+			return soap_in__trt__GetAudioEncoderConfigurationOptionsResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioEncoderConfigurationOptions"))
+		{	*type = SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions;
+			return soap_in__trt__GetAudioEncoderConfigurationOptions(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioSourceConfigurationOptionsResponse"))
+		{	*type = SOAP_TYPE__trt__GetAudioSourceConfigurationOptionsResponse;
+			return soap_in__trt__GetAudioSourceConfigurationOptionsResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioSourceConfigurationOptions"))
+		{	*type = SOAP_TYPE__trt__GetAudioSourceConfigurationOptions;
+			return soap_in__trt__GetAudioSourceConfigurationOptions(soap, NULL, NULL, NULL);
 		}
 		if (!soap_match_tag(soap, t, "trt:GetVideoEncoderConfigurationOptionsResponse"))
 		{	*type = SOAP_TYPE__trt__GetVideoEncoderConfigurationOptionsResponse;
@@ -5099,6 +5338,22 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		{	*type = SOAP_TYPE__trt__GetVideoSourceConfigurationOptions;
 			return soap_in__trt__GetVideoSourceConfigurationOptions(soap, NULL, NULL, NULL);
 		}
+		if (!soap_match_tag(soap, t, "trt:SetAudioDecoderConfigurationResponse"))
+		{	*type = SOAP_TYPE__trt__SetAudioDecoderConfigurationResponse;
+			return soap_in__trt__SetAudioDecoderConfigurationResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:SetAudioDecoderConfiguration"))
+		{	*type = SOAP_TYPE__trt__SetAudioDecoderConfiguration;
+			return soap_in__trt__SetAudioDecoderConfiguration(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:SetAudioOutputConfigurationResponse"))
+		{	*type = SOAP_TYPE__trt__SetAudioOutputConfigurationResponse;
+			return soap_in__trt__SetAudioOutputConfigurationResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:SetAudioOutputConfiguration"))
+		{	*type = SOAP_TYPE__trt__SetAudioOutputConfiguration;
+			return soap_in__trt__SetAudioOutputConfiguration(soap, NULL, NULL, NULL);
+		}
 		if (!soap_match_tag(soap, t, "trt:SetMetadataConfigurationResponse"))
 		{	*type = SOAP_TYPE__trt__SetMetadataConfigurationResponse;
 			return soap_in__trt__SetMetadataConfigurationResponse(soap, NULL, NULL, NULL);
@@ -5114,6 +5369,22 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		if (!soap_match_tag(soap, t, "trt:SetVideoAnalyticsConfiguration"))
 		{	*type = SOAP_TYPE__trt__SetVideoAnalyticsConfiguration;
 			return soap_in__trt__SetVideoAnalyticsConfiguration(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:SetAudioSourceConfigurationResponse"))
+		{	*type = SOAP_TYPE__trt__SetAudioSourceConfigurationResponse;
+			return soap_in__trt__SetAudioSourceConfigurationResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:SetAudioSourceConfiguration"))
+		{	*type = SOAP_TYPE__trt__SetAudioSourceConfiguration;
+			return soap_in__trt__SetAudioSourceConfiguration(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:SetAudioEncoderConfigurationResponse"))
+		{	*type = SOAP_TYPE__trt__SetAudioEncoderConfigurationResponse;
+			return soap_in__trt__SetAudioEncoderConfigurationResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:SetAudioEncoderConfiguration"))
+		{	*type = SOAP_TYPE__trt__SetAudioEncoderConfiguration;
+			return soap_in__trt__SetAudioEncoderConfiguration(soap, NULL, NULL, NULL);
 		}
 		if (!soap_match_tag(soap, t, "trt:SetVideoSourceConfigurationResponse"))
 		{	*type = SOAP_TYPE__trt__SetVideoSourceConfigurationResponse;
@@ -5131,6 +5402,54 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		{	*type = SOAP_TYPE__trt__SetVideoEncoderConfiguration;
 			return soap_in__trt__SetVideoEncoderConfiguration(soap, NULL, NULL, NULL);
 		}
+		if (!soap_match_tag(soap, t, "trt:GetCompatibleAudioDecoderConfigurationsResponse"))
+		{	*type = SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurationsResponse;
+			return soap_in__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetCompatibleAudioDecoderConfigurations"))
+		{	*type = SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurations;
+			return soap_in__trt__GetCompatibleAudioDecoderConfigurations(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetCompatibleAudioOutputConfigurationsResponse"))
+		{	*type = SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurationsResponse;
+			return soap_in__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetCompatibleAudioOutputConfigurations"))
+		{	*type = SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurations;
+			return soap_in__trt__GetCompatibleAudioOutputConfigurations(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetCompatibleAudioSourceConfigurationsResponse"))
+		{	*type = SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurationsResponse;
+			return soap_in__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetCompatibleAudioSourceConfigurations"))
+		{	*type = SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurations;
+			return soap_in__trt__GetCompatibleAudioSourceConfigurations(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetCompatibleAudioEncoderConfigurationsResponse"))
+		{	*type = SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurationsResponse;
+			return soap_in__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetCompatibleAudioEncoderConfigurations"))
+		{	*type = SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurations;
+			return soap_in__trt__GetCompatibleAudioEncoderConfigurations(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioDecoderConfigurationResponse"))
+		{	*type = SOAP_TYPE__trt__GetAudioDecoderConfigurationResponse;
+			return soap_in__trt__GetAudioDecoderConfigurationResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioDecoderConfiguration"))
+		{	*type = SOAP_TYPE__trt__GetAudioDecoderConfiguration;
+			return soap_in__trt__GetAudioDecoderConfiguration(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioOutputConfigurationResponse"))
+		{	*type = SOAP_TYPE__trt__GetAudioOutputConfigurationResponse;
+			return soap_in__trt__GetAudioOutputConfigurationResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioOutputConfiguration"))
+		{	*type = SOAP_TYPE__trt__GetAudioOutputConfiguration;
+			return soap_in__trt__GetAudioOutputConfiguration(soap, NULL, NULL, NULL);
+		}
 		if (!soap_match_tag(soap, t, "trt:GetMetadataConfigurationResponse"))
 		{	*type = SOAP_TYPE__trt__GetMetadataConfigurationResponse;
 			return soap_in__trt__GetMetadataConfigurationResponse(soap, NULL, NULL, NULL);
@@ -5146,6 +5465,22 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		if (!soap_match_tag(soap, t, "trt:GetVideoAnalyticsConfiguration"))
 		{	*type = SOAP_TYPE__trt__GetVideoAnalyticsConfiguration;
 			return soap_in__trt__GetVideoAnalyticsConfiguration(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioEncoderConfigurationResponse"))
+		{	*type = SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse;
+			return soap_in__trt__GetAudioEncoderConfigurationResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioEncoderConfiguration"))
+		{	*type = SOAP_TYPE__trt__GetAudioEncoderConfiguration;
+			return soap_in__trt__GetAudioEncoderConfiguration(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioSourceConfigurationResponse"))
+		{	*type = SOAP_TYPE__trt__GetAudioSourceConfigurationResponse;
+			return soap_in__trt__GetAudioSourceConfigurationResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioSourceConfiguration"))
+		{	*type = SOAP_TYPE__trt__GetAudioSourceConfiguration;
+			return soap_in__trt__GetAudioSourceConfiguration(soap, NULL, NULL, NULL);
 		}
 		if (!soap_match_tag(soap, t, "trt:GetVideoEncoderConfigurationResponse"))
 		{	*type = SOAP_TYPE__trt__GetVideoEncoderConfigurationResponse;
@@ -5163,6 +5498,22 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		{	*type = SOAP_TYPE__trt__GetVideoSourceConfiguration;
 			return soap_in__trt__GetVideoSourceConfiguration(soap, NULL, NULL, NULL);
 		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioDecoderConfigurationsResponse"))
+		{	*type = SOAP_TYPE__trt__GetAudioDecoderConfigurationsResponse;
+			return soap_in__trt__GetAudioDecoderConfigurationsResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioDecoderConfigurations"))
+		{	*type = SOAP_TYPE__trt__GetAudioDecoderConfigurations;
+			return soap_in__trt__GetAudioDecoderConfigurations(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioOutputConfigurationsResponse"))
+		{	*type = SOAP_TYPE__trt__GetAudioOutputConfigurationsResponse;
+			return soap_in__trt__GetAudioOutputConfigurationsResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioOutputConfigurations"))
+		{	*type = SOAP_TYPE__trt__GetAudioOutputConfigurations;
+			return soap_in__trt__GetAudioOutputConfigurations(soap, NULL, NULL, NULL);
+		}
 		if (!soap_match_tag(soap, t, "trt:GetMetadataConfigurationsResponse"))
 		{	*type = SOAP_TYPE__trt__GetMetadataConfigurationsResponse;
 			return soap_in__trt__GetMetadataConfigurationsResponse(soap, NULL, NULL, NULL);
@@ -5178,6 +5529,22 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		if (!soap_match_tag(soap, t, "trt:GetVideoAnalyticsConfigurations"))
 		{	*type = SOAP_TYPE__trt__GetVideoAnalyticsConfigurations;
 			return soap_in__trt__GetVideoAnalyticsConfigurations(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioSourceConfigurationsResponse"))
+		{	*type = SOAP_TYPE__trt__GetAudioSourceConfigurationsResponse;
+			return soap_in__trt__GetAudioSourceConfigurationsResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioSourceConfigurations"))
+		{	*type = SOAP_TYPE__trt__GetAudioSourceConfigurations;
+			return soap_in__trt__GetAudioSourceConfigurations(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioEncoderConfigurationsResponse"))
+		{	*type = SOAP_TYPE__trt__GetAudioEncoderConfigurationsResponse;
+			return soap_in__trt__GetAudioEncoderConfigurationsResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioEncoderConfigurations"))
+		{	*type = SOAP_TYPE__trt__GetAudioEncoderConfigurations;
+			return soap_in__trt__GetAudioEncoderConfigurations(soap, NULL, NULL, NULL);
 		}
 		if (!soap_match_tag(soap, t, "trt:GetVideoSourceConfigurationsResponse"))
 		{	*type = SOAP_TYPE__trt__GetVideoSourceConfigurationsResponse;
@@ -5202,6 +5569,54 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		if (!soap_match_tag(soap, t, "trt:DeleteProfile"))
 		{	*type = SOAP_TYPE__trt__DeleteProfile;
 			return soap_in__trt__DeleteProfile(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:RemoveAudioDecoderConfigurationResponse"))
+		{	*type = SOAP_TYPE__trt__RemoveAudioDecoderConfigurationResponse;
+			return soap_in__trt__RemoveAudioDecoderConfigurationResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:RemoveAudioDecoderConfiguration"))
+		{	*type = SOAP_TYPE__trt__RemoveAudioDecoderConfiguration;
+			return soap_in__trt__RemoveAudioDecoderConfiguration(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:AddAudioDecoderConfigurationResponse"))
+		{	*type = SOAP_TYPE__trt__AddAudioDecoderConfigurationResponse;
+			return soap_in__trt__AddAudioDecoderConfigurationResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:AddAudioDecoderConfiguration"))
+		{	*type = SOAP_TYPE__trt__AddAudioDecoderConfiguration;
+			return soap_in__trt__AddAudioDecoderConfiguration(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:RemoveAudioOutputConfigurationResponse"))
+		{	*type = SOAP_TYPE__trt__RemoveAudioOutputConfigurationResponse;
+			return soap_in__trt__RemoveAudioOutputConfigurationResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:RemoveAudioOutputConfiguration"))
+		{	*type = SOAP_TYPE__trt__RemoveAudioOutputConfiguration;
+			return soap_in__trt__RemoveAudioOutputConfiguration(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:AddAudioOutputConfigurationResponse"))
+		{	*type = SOAP_TYPE__trt__AddAudioOutputConfigurationResponse;
+			return soap_in__trt__AddAudioOutputConfigurationResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:AddAudioOutputConfiguration"))
+		{	*type = SOAP_TYPE__trt__AddAudioOutputConfiguration;
+			return soap_in__trt__AddAudioOutputConfiguration(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:RemoveMetadataConfigurationResponse"))
+		{	*type = SOAP_TYPE__trt__RemoveMetadataConfigurationResponse;
+			return soap_in__trt__RemoveMetadataConfigurationResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:RemoveMetadataConfiguration"))
+		{	*type = SOAP_TYPE__trt__RemoveMetadataConfiguration;
+			return soap_in__trt__RemoveMetadataConfiguration(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:AddMetadataConfigurationResponse"))
+		{	*type = SOAP_TYPE__trt__AddMetadataConfigurationResponse;
+			return soap_in__trt__AddMetadataConfigurationResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:AddMetadataConfiguration"))
+		{	*type = SOAP_TYPE__trt__AddMetadataConfiguration;
+			return soap_in__trt__AddMetadataConfiguration(soap, NULL, NULL, NULL);
 		}
 		if (!soap_match_tag(soap, t, "trt:RemoveVideoSourceConfigurationResponse"))
 		{	*type = SOAP_TYPE__trt__RemoveVideoSourceConfigurationResponse;
@@ -5259,6 +5674,22 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		{	*type = SOAP_TYPE__trt__CreateProfile;
 			return soap_in__trt__CreateProfile(soap, NULL, NULL, NULL);
 		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioOutputsResponse"))
+		{	*type = SOAP_TYPE__trt__GetAudioOutputsResponse;
+			return soap_in__trt__GetAudioOutputsResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioOutputs"))
+		{	*type = SOAP_TYPE__trt__GetAudioOutputs;
+			return soap_in__trt__GetAudioOutputs(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioSourcesResponse"))
+		{	*type = SOAP_TYPE__trt__GetAudioSourcesResponse;
+			return soap_in__trt__GetAudioSourcesResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetAudioSources"))
+		{	*type = SOAP_TYPE__trt__GetAudioSources;
+			return soap_in__trt__GetAudioSources(soap, NULL, NULL, NULL);
+		}
 		if (!soap_match_tag(soap, t, "trt:GetVideoSourcesResponse"))
 		{	*type = SOAP_TYPE__trt__GetVideoSourcesResponse;
 			return soap_in__trt__GetVideoSourcesResponse(soap, NULL, NULL, NULL);
@@ -5266,6 +5697,14 @@ SOAP_FMAC3 void * SOAP_FMAC4 soap_getelement(struct soap *soap, const char *tag,
 		if (!soap_match_tag(soap, t, "trt:GetVideoSources"))
 		{	*type = SOAP_TYPE__trt__GetVideoSources;
 			return soap_in__trt__GetVideoSources(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetServiceCapabilitiesResponse"))
+		{	*type = SOAP_TYPE__trt__GetServiceCapabilitiesResponse;
+			return soap_in__trt__GetServiceCapabilitiesResponse(soap, NULL, NULL, NULL);
+		}
+		if (!soap_match_tag(soap, t, "trt:GetServiceCapabilities"))
+		{	*type = SOAP_TYPE__trt__GetServiceCapabilities;
+			return soap_in__trt__GetServiceCapabilities(soap, NULL, NULL, NULL);
 		}
 		if (!soap_match_tag(soap, t, "wsrfbf:BaseFaultType-FaultCause"))
 		{	*type = SOAP_TYPE__wsrfbf__BaseFaultType_FaultCause;
@@ -6454,10 +6893,26 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out__trt__GetStreamUriResponse(soap, "trt:GetStreamUriResponse", id, (const struct _trt__GetStreamUriResponse *)ptr, "");
 	case SOAP_TYPE__trt__GetStreamUri:
 		return soap_out__trt__GetStreamUri(soap, "trt:GetStreamUri", id, (const struct _trt__GetStreamUri *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioDecoderConfigurationOptionsResponse:
+		return soap_out__trt__GetAudioDecoderConfigurationOptionsResponse(soap, "trt:GetAudioDecoderConfigurationOptionsResponse", id, (const struct _trt__GetAudioDecoderConfigurationOptionsResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioDecoderConfigurationOptions:
+		return soap_out__trt__GetAudioDecoderConfigurationOptions(soap, "trt:GetAudioDecoderConfigurationOptions", id, (const struct _trt__GetAudioDecoderConfigurationOptions *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioOutputConfigurationOptionsResponse:
+		return soap_out__trt__GetAudioOutputConfigurationOptionsResponse(soap, "trt:GetAudioOutputConfigurationOptionsResponse", id, (const struct _trt__GetAudioOutputConfigurationOptionsResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioOutputConfigurationOptions:
+		return soap_out__trt__GetAudioOutputConfigurationOptions(soap, "trt:GetAudioOutputConfigurationOptions", id, (const struct _trt__GetAudioOutputConfigurationOptions *)ptr, "");
 	case SOAP_TYPE__trt__GetMetadataConfigurationOptionsResponse:
 		return soap_out__trt__GetMetadataConfigurationOptionsResponse(soap, "trt:GetMetadataConfigurationOptionsResponse", id, (const struct _trt__GetMetadataConfigurationOptionsResponse *)ptr, "");
 	case SOAP_TYPE__trt__GetMetadataConfigurationOptions:
 		return soap_out__trt__GetMetadataConfigurationOptions(soap, "trt:GetMetadataConfigurationOptions", id, (const struct _trt__GetMetadataConfigurationOptions *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse:
+		return soap_out__trt__GetAudioEncoderConfigurationOptionsResponse(soap, "trt:GetAudioEncoderConfigurationOptionsResponse", id, (const struct _trt__GetAudioEncoderConfigurationOptionsResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions:
+		return soap_out__trt__GetAudioEncoderConfigurationOptions(soap, "trt:GetAudioEncoderConfigurationOptions", id, (const struct _trt__GetAudioEncoderConfigurationOptions *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioSourceConfigurationOptionsResponse:
+		return soap_out__trt__GetAudioSourceConfigurationOptionsResponse(soap, "trt:GetAudioSourceConfigurationOptionsResponse", id, (const struct _trt__GetAudioSourceConfigurationOptionsResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioSourceConfigurationOptions:
+		return soap_out__trt__GetAudioSourceConfigurationOptions(soap, "trt:GetAudioSourceConfigurationOptions", id, (const struct _trt__GetAudioSourceConfigurationOptions *)ptr, "");
 	case SOAP_TYPE__trt__GetVideoEncoderConfigurationOptionsResponse:
 		return soap_out__trt__GetVideoEncoderConfigurationOptionsResponse(soap, "trt:GetVideoEncoderConfigurationOptionsResponse", id, (const struct _trt__GetVideoEncoderConfigurationOptionsResponse *)ptr, "");
 	case SOAP_TYPE__trt__GetVideoEncoderConfigurationOptions:
@@ -6466,6 +6921,14 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out__trt__GetVideoSourceConfigurationOptionsResponse(soap, "trt:GetVideoSourceConfigurationOptionsResponse", id, (const struct _trt__GetVideoSourceConfigurationOptionsResponse *)ptr, "");
 	case SOAP_TYPE__trt__GetVideoSourceConfigurationOptions:
 		return soap_out__trt__GetVideoSourceConfigurationOptions(soap, "trt:GetVideoSourceConfigurationOptions", id, (const struct _trt__GetVideoSourceConfigurationOptions *)ptr, "");
+	case SOAP_TYPE__trt__SetAudioDecoderConfigurationResponse:
+		return soap_out__trt__SetAudioDecoderConfigurationResponse(soap, "trt:SetAudioDecoderConfigurationResponse", id, (const struct _trt__SetAudioDecoderConfigurationResponse *)ptr, "");
+	case SOAP_TYPE__trt__SetAudioDecoderConfiguration:
+		return soap_out__trt__SetAudioDecoderConfiguration(soap, "trt:SetAudioDecoderConfiguration", id, (const struct _trt__SetAudioDecoderConfiguration *)ptr, "");
+	case SOAP_TYPE__trt__SetAudioOutputConfigurationResponse:
+		return soap_out__trt__SetAudioOutputConfigurationResponse(soap, "trt:SetAudioOutputConfigurationResponse", id, (const struct _trt__SetAudioOutputConfigurationResponse *)ptr, "");
+	case SOAP_TYPE__trt__SetAudioOutputConfiguration:
+		return soap_out__trt__SetAudioOutputConfiguration(soap, "trt:SetAudioOutputConfiguration", id, (const struct _trt__SetAudioOutputConfiguration *)ptr, "");
 	case SOAP_TYPE__trt__SetMetadataConfigurationResponse:
 		return soap_out__trt__SetMetadataConfigurationResponse(soap, "trt:SetMetadataConfigurationResponse", id, (const struct _trt__SetMetadataConfigurationResponse *)ptr, "");
 	case SOAP_TYPE__trt__SetMetadataConfiguration:
@@ -6474,6 +6937,14 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out__trt__SetVideoAnalyticsConfigurationResponse(soap, "trt:SetVideoAnalyticsConfigurationResponse", id, (const struct _trt__SetVideoAnalyticsConfigurationResponse *)ptr, "");
 	case SOAP_TYPE__trt__SetVideoAnalyticsConfiguration:
 		return soap_out__trt__SetVideoAnalyticsConfiguration(soap, "trt:SetVideoAnalyticsConfiguration", id, (const struct _trt__SetVideoAnalyticsConfiguration *)ptr, "");
+	case SOAP_TYPE__trt__SetAudioSourceConfigurationResponse:
+		return soap_out__trt__SetAudioSourceConfigurationResponse(soap, "trt:SetAudioSourceConfigurationResponse", id, (const struct _trt__SetAudioSourceConfigurationResponse *)ptr, "");
+	case SOAP_TYPE__trt__SetAudioSourceConfiguration:
+		return soap_out__trt__SetAudioSourceConfiguration(soap, "trt:SetAudioSourceConfiguration", id, (const struct _trt__SetAudioSourceConfiguration *)ptr, "");
+	case SOAP_TYPE__trt__SetAudioEncoderConfigurationResponse:
+		return soap_out__trt__SetAudioEncoderConfigurationResponse(soap, "trt:SetAudioEncoderConfigurationResponse", id, (const struct _trt__SetAudioEncoderConfigurationResponse *)ptr, "");
+	case SOAP_TYPE__trt__SetAudioEncoderConfiguration:
+		return soap_out__trt__SetAudioEncoderConfiguration(soap, "trt:SetAudioEncoderConfiguration", id, (const struct _trt__SetAudioEncoderConfiguration *)ptr, "");
 	case SOAP_TYPE__trt__SetVideoSourceConfigurationResponse:
 		return soap_out__trt__SetVideoSourceConfigurationResponse(soap, "trt:SetVideoSourceConfigurationResponse", id, (const struct _trt__SetVideoSourceConfigurationResponse *)ptr, "");
 	case SOAP_TYPE__trt__SetVideoSourceConfiguration:
@@ -6482,6 +6953,30 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out__trt__SetVideoEncoderConfigurationResponse(soap, "trt:SetVideoEncoderConfigurationResponse", id, (const struct _trt__SetVideoEncoderConfigurationResponse *)ptr, "");
 	case SOAP_TYPE__trt__SetVideoEncoderConfiguration:
 		return soap_out__trt__SetVideoEncoderConfiguration(soap, "trt:SetVideoEncoderConfiguration", id, (const struct _trt__SetVideoEncoderConfiguration *)ptr, "");
+	case SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurationsResponse:
+		return soap_out__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, "trt:GetCompatibleAudioDecoderConfigurationsResponse", id, (const struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurations:
+		return soap_out__trt__GetCompatibleAudioDecoderConfigurations(soap, "trt:GetCompatibleAudioDecoderConfigurations", id, (const struct _trt__GetCompatibleAudioDecoderConfigurations *)ptr, "");
+	case SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurationsResponse:
+		return soap_out__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, "trt:GetCompatibleAudioOutputConfigurationsResponse", id, (const struct _trt__GetCompatibleAudioOutputConfigurationsResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurations:
+		return soap_out__trt__GetCompatibleAudioOutputConfigurations(soap, "trt:GetCompatibleAudioOutputConfigurations", id, (const struct _trt__GetCompatibleAudioOutputConfigurations *)ptr, "");
+	case SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurationsResponse:
+		return soap_out__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, "trt:GetCompatibleAudioSourceConfigurationsResponse", id, (const struct _trt__GetCompatibleAudioSourceConfigurationsResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurations:
+		return soap_out__trt__GetCompatibleAudioSourceConfigurations(soap, "trt:GetCompatibleAudioSourceConfigurations", id, (const struct _trt__GetCompatibleAudioSourceConfigurations *)ptr, "");
+	case SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurationsResponse:
+		return soap_out__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, "trt:GetCompatibleAudioEncoderConfigurationsResponse", id, (const struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurations:
+		return soap_out__trt__GetCompatibleAudioEncoderConfigurations(soap, "trt:GetCompatibleAudioEncoderConfigurations", id, (const struct _trt__GetCompatibleAudioEncoderConfigurations *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioDecoderConfigurationResponse:
+		return soap_out__trt__GetAudioDecoderConfigurationResponse(soap, "trt:GetAudioDecoderConfigurationResponse", id, (const struct _trt__GetAudioDecoderConfigurationResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioDecoderConfiguration:
+		return soap_out__trt__GetAudioDecoderConfiguration(soap, "trt:GetAudioDecoderConfiguration", id, (const struct _trt__GetAudioDecoderConfiguration *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioOutputConfigurationResponse:
+		return soap_out__trt__GetAudioOutputConfigurationResponse(soap, "trt:GetAudioOutputConfigurationResponse", id, (const struct _trt__GetAudioOutputConfigurationResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioOutputConfiguration:
+		return soap_out__trt__GetAudioOutputConfiguration(soap, "trt:GetAudioOutputConfiguration", id, (const struct _trt__GetAudioOutputConfiguration *)ptr, "");
 	case SOAP_TYPE__trt__GetMetadataConfigurationResponse:
 		return soap_out__trt__GetMetadataConfigurationResponse(soap, "trt:GetMetadataConfigurationResponse", id, (const struct _trt__GetMetadataConfigurationResponse *)ptr, "");
 	case SOAP_TYPE__trt__GetMetadataConfiguration:
@@ -6490,6 +6985,14 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out__trt__GetVideoAnalyticsConfigurationResponse(soap, "trt:GetVideoAnalyticsConfigurationResponse", id, (const struct _trt__GetVideoAnalyticsConfigurationResponse *)ptr, "");
 	case SOAP_TYPE__trt__GetVideoAnalyticsConfiguration:
 		return soap_out__trt__GetVideoAnalyticsConfiguration(soap, "trt:GetVideoAnalyticsConfiguration", id, (const struct _trt__GetVideoAnalyticsConfiguration *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse:
+		return soap_out__trt__GetAudioEncoderConfigurationResponse(soap, "trt:GetAudioEncoderConfigurationResponse", id, (const struct _trt__GetAudioEncoderConfigurationResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioEncoderConfiguration:
+		return soap_out__trt__GetAudioEncoderConfiguration(soap, "trt:GetAudioEncoderConfiguration", id, (const struct _trt__GetAudioEncoderConfiguration *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioSourceConfigurationResponse:
+		return soap_out__trt__GetAudioSourceConfigurationResponse(soap, "trt:GetAudioSourceConfigurationResponse", id, (const struct _trt__GetAudioSourceConfigurationResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioSourceConfiguration:
+		return soap_out__trt__GetAudioSourceConfiguration(soap, "trt:GetAudioSourceConfiguration", id, (const struct _trt__GetAudioSourceConfiguration *)ptr, "");
 	case SOAP_TYPE__trt__GetVideoEncoderConfigurationResponse:
 		return soap_out__trt__GetVideoEncoderConfigurationResponse(soap, "trt:GetVideoEncoderConfigurationResponse", id, (const struct _trt__GetVideoEncoderConfigurationResponse *)ptr, "");
 	case SOAP_TYPE__trt__GetVideoEncoderConfiguration:
@@ -6498,6 +7001,14 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out__trt__GetVideoSourceConfigurationResponse(soap, "trt:GetVideoSourceConfigurationResponse", id, (const struct _trt__GetVideoSourceConfigurationResponse *)ptr, "");
 	case SOAP_TYPE__trt__GetVideoSourceConfiguration:
 		return soap_out__trt__GetVideoSourceConfiguration(soap, "trt:GetVideoSourceConfiguration", id, (const struct _trt__GetVideoSourceConfiguration *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioDecoderConfigurationsResponse:
+		return soap_out__trt__GetAudioDecoderConfigurationsResponse(soap, "trt:GetAudioDecoderConfigurationsResponse", id, (const struct _trt__GetAudioDecoderConfigurationsResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioDecoderConfigurations:
+		return soap_out__trt__GetAudioDecoderConfigurations(soap, "trt:GetAudioDecoderConfigurations", id, (const struct _trt__GetAudioDecoderConfigurations *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioOutputConfigurationsResponse:
+		return soap_out__trt__GetAudioOutputConfigurationsResponse(soap, "trt:GetAudioOutputConfigurationsResponse", id, (const struct _trt__GetAudioOutputConfigurationsResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioOutputConfigurations:
+		return soap_out__trt__GetAudioOutputConfigurations(soap, "trt:GetAudioOutputConfigurations", id, (const struct _trt__GetAudioOutputConfigurations *)ptr, "");
 	case SOAP_TYPE__trt__GetMetadataConfigurationsResponse:
 		return soap_out__trt__GetMetadataConfigurationsResponse(soap, "trt:GetMetadataConfigurationsResponse", id, (const struct _trt__GetMetadataConfigurationsResponse *)ptr, "");
 	case SOAP_TYPE__trt__GetMetadataConfigurations:
@@ -6506,6 +7017,14 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out__trt__GetVideoAnalyticsConfigurationsResponse(soap, "trt:GetVideoAnalyticsConfigurationsResponse", id, (const struct _trt__GetVideoAnalyticsConfigurationsResponse *)ptr, "");
 	case SOAP_TYPE__trt__GetVideoAnalyticsConfigurations:
 		return soap_out__trt__GetVideoAnalyticsConfigurations(soap, "trt:GetVideoAnalyticsConfigurations", id, (const struct _trt__GetVideoAnalyticsConfigurations *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioSourceConfigurationsResponse:
+		return soap_out__trt__GetAudioSourceConfigurationsResponse(soap, "trt:GetAudioSourceConfigurationsResponse", id, (const struct _trt__GetAudioSourceConfigurationsResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioSourceConfigurations:
+		return soap_out__trt__GetAudioSourceConfigurations(soap, "trt:GetAudioSourceConfigurations", id, (const struct _trt__GetAudioSourceConfigurations *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioEncoderConfigurationsResponse:
+		return soap_out__trt__GetAudioEncoderConfigurationsResponse(soap, "trt:GetAudioEncoderConfigurationsResponse", id, (const struct _trt__GetAudioEncoderConfigurationsResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioEncoderConfigurations:
+		return soap_out__trt__GetAudioEncoderConfigurations(soap, "trt:GetAudioEncoderConfigurations", id, (const struct _trt__GetAudioEncoderConfigurations *)ptr, "");
 	case SOAP_TYPE__trt__GetVideoSourceConfigurationsResponse:
 		return soap_out__trt__GetVideoSourceConfigurationsResponse(soap, "trt:GetVideoSourceConfigurationsResponse", id, (const struct _trt__GetVideoSourceConfigurationsResponse *)ptr, "");
 	case SOAP_TYPE__trt__GetVideoSourceConfigurations:
@@ -6518,6 +7037,30 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out__trt__DeleteProfileResponse(soap, "trt:DeleteProfileResponse", id, (const struct _trt__DeleteProfileResponse *)ptr, "");
 	case SOAP_TYPE__trt__DeleteProfile:
 		return soap_out__trt__DeleteProfile(soap, "trt:DeleteProfile", id, (const struct _trt__DeleteProfile *)ptr, "");
+	case SOAP_TYPE__trt__RemoveAudioDecoderConfigurationResponse:
+		return soap_out__trt__RemoveAudioDecoderConfigurationResponse(soap, "trt:RemoveAudioDecoderConfigurationResponse", id, (const struct _trt__RemoveAudioDecoderConfigurationResponse *)ptr, "");
+	case SOAP_TYPE__trt__RemoveAudioDecoderConfiguration:
+		return soap_out__trt__RemoveAudioDecoderConfiguration(soap, "trt:RemoveAudioDecoderConfiguration", id, (const struct _trt__RemoveAudioDecoderConfiguration *)ptr, "");
+	case SOAP_TYPE__trt__AddAudioDecoderConfigurationResponse:
+		return soap_out__trt__AddAudioDecoderConfigurationResponse(soap, "trt:AddAudioDecoderConfigurationResponse", id, (const struct _trt__AddAudioDecoderConfigurationResponse *)ptr, "");
+	case SOAP_TYPE__trt__AddAudioDecoderConfiguration:
+		return soap_out__trt__AddAudioDecoderConfiguration(soap, "trt:AddAudioDecoderConfiguration", id, (const struct _trt__AddAudioDecoderConfiguration *)ptr, "");
+	case SOAP_TYPE__trt__RemoveAudioOutputConfigurationResponse:
+		return soap_out__trt__RemoveAudioOutputConfigurationResponse(soap, "trt:RemoveAudioOutputConfigurationResponse", id, (const struct _trt__RemoveAudioOutputConfigurationResponse *)ptr, "");
+	case SOAP_TYPE__trt__RemoveAudioOutputConfiguration:
+		return soap_out__trt__RemoveAudioOutputConfiguration(soap, "trt:RemoveAudioOutputConfiguration", id, (const struct _trt__RemoveAudioOutputConfiguration *)ptr, "");
+	case SOAP_TYPE__trt__AddAudioOutputConfigurationResponse:
+		return soap_out__trt__AddAudioOutputConfigurationResponse(soap, "trt:AddAudioOutputConfigurationResponse", id, (const struct _trt__AddAudioOutputConfigurationResponse *)ptr, "");
+	case SOAP_TYPE__trt__AddAudioOutputConfiguration:
+		return soap_out__trt__AddAudioOutputConfiguration(soap, "trt:AddAudioOutputConfiguration", id, (const struct _trt__AddAudioOutputConfiguration *)ptr, "");
+	case SOAP_TYPE__trt__RemoveMetadataConfigurationResponse:
+		return soap_out__trt__RemoveMetadataConfigurationResponse(soap, "trt:RemoveMetadataConfigurationResponse", id, (const struct _trt__RemoveMetadataConfigurationResponse *)ptr, "");
+	case SOAP_TYPE__trt__RemoveMetadataConfiguration:
+		return soap_out__trt__RemoveMetadataConfiguration(soap, "trt:RemoveMetadataConfiguration", id, (const struct _trt__RemoveMetadataConfiguration *)ptr, "");
+	case SOAP_TYPE__trt__AddMetadataConfigurationResponse:
+		return soap_out__trt__AddMetadataConfigurationResponse(soap, "trt:AddMetadataConfigurationResponse", id, (const struct _trt__AddMetadataConfigurationResponse *)ptr, "");
+	case SOAP_TYPE__trt__AddMetadataConfiguration:
+		return soap_out__trt__AddMetadataConfiguration(soap, "trt:AddMetadataConfiguration", id, (const struct _trt__AddMetadataConfiguration *)ptr, "");
 	case SOAP_TYPE__trt__RemoveVideoSourceConfigurationResponse:
 		return soap_out__trt__RemoveVideoSourceConfigurationResponse(soap, "trt:RemoveVideoSourceConfigurationResponse", id, (const struct _trt__RemoveVideoSourceConfigurationResponse *)ptr, "");
 	case SOAP_TYPE__trt__RemoveVideoSourceConfiguration:
@@ -6546,16 +7089,38 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out__trt__CreateProfileResponse(soap, "trt:CreateProfileResponse", id, (const struct _trt__CreateProfileResponse *)ptr, "");
 	case SOAP_TYPE__trt__CreateProfile:
 		return soap_out__trt__CreateProfile(soap, "trt:CreateProfile", id, (const struct _trt__CreateProfile *)ptr, "");
+	case SOAP_TYPE_tt__AudioOutput:
+		return soap_out_tt__AudioOutput(soap, tag, id, (const struct tt__AudioOutput *)ptr, "tt:AudioOutput");
+	case SOAP_TYPE__trt__GetAudioOutputsResponse:
+		return soap_out__trt__GetAudioOutputsResponse(soap, "trt:GetAudioOutputsResponse", id, (const struct _trt__GetAudioOutputsResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioOutputs:
+		return soap_out__trt__GetAudioOutputs(soap, "trt:GetAudioOutputs", id, (const struct _trt__GetAudioOutputs *)ptr, "");
+	case SOAP_TYPE_tt__AudioSource:
+		return soap_out_tt__AudioSource(soap, tag, id, (const struct tt__AudioSource *)ptr, "tt:AudioSource");
+	case SOAP_TYPE__trt__GetAudioSourcesResponse:
+		return soap_out__trt__GetAudioSourcesResponse(soap, "trt:GetAudioSourcesResponse", id, (const struct _trt__GetAudioSourcesResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetAudioSources:
+		return soap_out__trt__GetAudioSources(soap, "trt:GetAudioSources", id, (const struct _trt__GetAudioSources *)ptr, "");
 	case SOAP_TYPE_tt__VideoSource:
 		return soap_out_tt__VideoSource(soap, tag, id, (const struct tt__VideoSource *)ptr, "tt:VideoSource");
 	case SOAP_TYPE__trt__GetVideoSourcesResponse:
 		return soap_out__trt__GetVideoSourcesResponse(soap, "trt:GetVideoSourcesResponse", id, (const struct _trt__GetVideoSourcesResponse *)ptr, "");
 	case SOAP_TYPE__trt__GetVideoSources:
 		return soap_out__trt__GetVideoSources(soap, "trt:GetVideoSources", id, (const struct _trt__GetVideoSources *)ptr, "");
+	case SOAP_TYPE__trt__GetServiceCapabilitiesResponse:
+		return soap_out__trt__GetServiceCapabilitiesResponse(soap, "trt:GetServiceCapabilitiesResponse", id, (const struct _trt__GetServiceCapabilitiesResponse *)ptr, "");
+	case SOAP_TYPE__trt__GetServiceCapabilities:
+		return soap_out__trt__GetServiceCapabilities(soap, "trt:GetServiceCapabilities", id, (const struct _trt__GetServiceCapabilities *)ptr, "");
 	case SOAP_TYPE_trt__VideoSourceModeExtension:
 		return soap_out_trt__VideoSourceModeExtension(soap, tag, id, (const struct trt__VideoSourceModeExtension *)ptr, "trt:VideoSourceModeExtension");
 	case SOAP_TYPE_trt__VideoSourceMode:
 		return soap_out_trt__VideoSourceMode(soap, tag, id, (const struct trt__VideoSourceMode *)ptr, "trt:VideoSourceMode");
+	case SOAP_TYPE_trt__StreamingCapabilities:
+		return soap_out_trt__StreamingCapabilities(soap, tag, id, (const struct trt__StreamingCapabilities *)ptr, "trt:StreamingCapabilities");
+	case SOAP_TYPE_trt__ProfileCapabilities:
+		return soap_out_trt__ProfileCapabilities(soap, tag, id, (const struct trt__ProfileCapabilities *)ptr, "trt:ProfileCapabilities");
+	case SOAP_TYPE_trt__Capabilities:
+		return soap_out_trt__Capabilities(soap, tag, id, (const struct trt__Capabilities *)ptr, "trt:Capabilities");
 	case SOAP_TYPE_wstop__QueryExpressionType:
 		return soap_out_wstop__QueryExpressionType(soap, tag, id, (const struct wstop__QueryExpressionType *)ptr, "wstop:QueryExpressionType");
 	case SOAP_TYPE_wstop__ExtensibleDocumented:
@@ -6982,6 +7547,12 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out_tt__IPAddress(soap, tag, id, (const struct tt__IPAddress *)ptr, "tt:IPAddress");
 	case SOAP_TYPE_tt__MulticastConfiguration:
 		return soap_out_tt__MulticastConfiguration(soap, tag, id, (const struct tt__MulticastConfiguration *)ptr, "tt:MulticastConfiguration");
+	case SOAP_TYPE_tt__G726DecOptions:
+		return soap_out_tt__G726DecOptions(soap, tag, id, (const struct tt__G726DecOptions *)ptr, "tt:G726DecOptions");
+	case SOAP_TYPE_tt__G711DecOptions:
+		return soap_out_tt__G711DecOptions(soap, tag, id, (const struct tt__G711DecOptions *)ptr, "tt:G711DecOptions");
+	case SOAP_TYPE_tt__AACDecOptions:
+		return soap_out_tt__AACDecOptions(soap, tag, id, (const struct tt__AACDecOptions *)ptr, "tt:AACDecOptions");
 	case SOAP_TYPE_tt__PTZStatusFilterOptionsExtension:
 		return soap_out_tt__PTZStatusFilterOptionsExtension(soap, tag, id, (const struct tt__PTZStatusFilterOptionsExtension *)ptr, "tt:PTZStatusFilterOptionsExtension");
 	case SOAP_TYPE_tt__MetadataConfigurationOptionsExtension2:
@@ -7002,6 +7573,8 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out_tt__PTZFilter(soap, tag, id, (const struct tt__PTZFilter *)ptr, "tt:PTZFilter");
 	case SOAP_TYPE_tt__MetadataConfigurationExtension:
 		return soap_out_tt__MetadataConfigurationExtension(soap, tag, id, (const struct tt__MetadataConfigurationExtension *)ptr, "tt:MetadataConfigurationExtension");
+	case SOAP_TYPE_tt__AudioSourceConfigurationOptions:
+		return soap_out_tt__AudioSourceConfigurationOptions(soap, tag, id, (const struct tt__AudioSourceConfigurationOptions *)ptr, "tt:AudioSourceConfigurationOptions");
 	case SOAP_TYPE_tt__VideoEncoderOptionsExtension2:
 		return soap_out_tt__VideoEncoderOptionsExtension2(soap, tag, id, (const struct tt__VideoEncoderOptionsExtension2 *)ptr, "tt:VideoEncoderOptionsExtension2");
 	case SOAP_TYPE_tt__H264Options2:
@@ -7596,10 +8169,10 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out_wsse__EncodedString(soap, tag, id, (const struct wsse__EncodedString *)ptr, "wsse:EncodedString");
 	case SOAP_TYPE__wsu__Timestamp:
 		return soap_out__wsu__Timestamp(soap, "wsu:Timestamp", id, (const struct _wsu__Timestamp *)ptr, "");
-	case SOAP_TYPE_PointerTo_trt__DeleteOSDResponse:
-		return soap_out_PointerTo_trt__DeleteOSDResponse(soap, tag, id, (struct _trt__DeleteOSDResponse *const*)ptr, "trt:DeleteOSDResponse");
-	case SOAP_TYPE_PointerTo_trt__DeleteOSD:
-		return soap_out_PointerTo_trt__DeleteOSD(soap, tag, id, (struct _trt__DeleteOSD *const*)ptr, "trt:DeleteOSD");
+	// case SOAP_TYPE_PointerTo_trt__DeleteOSDResponse:
+	// 	return soap_out_PointerTo_trt__DeleteOSDResponse(soap, tag, id, (struct _trt__DeleteOSDResponse *const*)ptr, "trt:DeleteOSDResponse");
+	// case SOAP_TYPE_PointerTo_trt__DeleteOSD:
+	// 	return soap_out_PointerTo_trt__DeleteOSD(soap, tag, id, (struct _trt__DeleteOSD *const*)ptr, "trt:DeleteOSD");
 	case SOAP_TYPE_PointerTo_trt__CreateOSDResponse:
 		return soap_out_PointerTo_trt__CreateOSDResponse(soap, tag, id, (struct _trt__CreateOSDResponse *const*)ptr, "trt:CreateOSDResponse");
 	case SOAP_TYPE_PointerTo_trt__CreateOSD:
@@ -7636,10 +8209,26 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out_PointerTo_trt__GetStreamUriResponse(soap, tag, id, (struct _trt__GetStreamUriResponse *const*)ptr, "trt:GetStreamUriResponse");
 	case SOAP_TYPE_PointerTo_trt__GetStreamUri:
 		return soap_out_PointerTo_trt__GetStreamUri(soap, tag, id, (struct _trt__GetStreamUri *const*)ptr, "trt:GetStreamUri");
+	case SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse:
+		return soap_out_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse(soap, tag, id, (struct _trt__GetAudioDecoderConfigurationOptionsResponse *const*)ptr, "trt:GetAudioDecoderConfigurationOptionsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationOptions:
+		return soap_out_PointerTo_trt__GetAudioDecoderConfigurationOptions(soap, tag, id, (struct _trt__GetAudioDecoderConfigurationOptions *const*)ptr, "trt:GetAudioDecoderConfigurationOptions");
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse:
+		return soap_out_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(soap, tag, id, (struct _trt__GetAudioOutputConfigurationOptionsResponse *const*)ptr, "trt:GetAudioOutputConfigurationOptionsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationOptions:
+		return soap_out_PointerTo_trt__GetAudioOutputConfigurationOptions(soap, tag, id, (struct _trt__GetAudioOutputConfigurationOptions *const*)ptr, "trt:GetAudioOutputConfigurationOptions");
 	case SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationOptionsResponse:
 		return soap_out_PointerTo_trt__GetMetadataConfigurationOptionsResponse(soap, tag, id, (struct _trt__GetMetadataConfigurationOptionsResponse *const*)ptr, "trt:GetMetadataConfigurationOptionsResponse");
 	case SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationOptions:
 		return soap_out_PointerTo_trt__GetMetadataConfigurationOptions(soap, tag, id, (struct _trt__GetMetadataConfigurationOptions *const*)ptr, "trt:GetMetadataConfigurationOptions");
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse:
+		return soap_out_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse(soap, tag, id, (struct _trt__GetAudioEncoderConfigurationOptionsResponse *const*)ptr, "trt:GetAudioEncoderConfigurationOptionsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationOptions:
+		return soap_out_PointerTo_trt__GetAudioEncoderConfigurationOptions(soap, tag, id, (struct _trt__GetAudioEncoderConfigurationOptions *const*)ptr, "trt:GetAudioEncoderConfigurationOptions");
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse:
+		return soap_out_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse(soap, tag, id, (struct _trt__GetAudioSourceConfigurationOptionsResponse *const*)ptr, "trt:GetAudioSourceConfigurationOptionsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationOptions:
+		return soap_out_PointerTo_trt__GetAudioSourceConfigurationOptions(soap, tag, id, (struct _trt__GetAudioSourceConfigurationOptions *const*)ptr, "trt:GetAudioSourceConfigurationOptions");
 	case SOAP_TYPE_PointerTo_trt__GetVideoEncoderConfigurationOptionsResponse:
 		return soap_out_PointerTo_trt__GetVideoEncoderConfigurationOptionsResponse(soap, tag, id, (struct _trt__GetVideoEncoderConfigurationOptionsResponse *const*)ptr, "trt:GetVideoEncoderConfigurationOptionsResponse");
 	case SOAP_TYPE_PointerTo_trt__GetVideoEncoderConfigurationOptions:
@@ -7648,6 +8237,22 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out_PointerTo_trt__GetVideoSourceConfigurationOptionsResponse(soap, tag, id, (struct _trt__GetVideoSourceConfigurationOptionsResponse *const*)ptr, "trt:GetVideoSourceConfigurationOptionsResponse");
 	case SOAP_TYPE_PointerTo_trt__GetVideoSourceConfigurationOptions:
 		return soap_out_PointerTo_trt__GetVideoSourceConfigurationOptions(soap, tag, id, (struct _trt__GetVideoSourceConfigurationOptions *const*)ptr, "trt:GetVideoSourceConfigurationOptions");
+	case SOAP_TYPE_PointerTo_trt__SetAudioDecoderConfigurationResponse:
+		return soap_out_PointerTo_trt__SetAudioDecoderConfigurationResponse(soap, tag, id, (struct _trt__SetAudioDecoderConfigurationResponse *const*)ptr, "trt:SetAudioDecoderConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__SetAudioDecoderConfiguration:
+		return soap_out_PointerTo_trt__SetAudioDecoderConfiguration(soap, tag, id, (struct _trt__SetAudioDecoderConfiguration *const*)ptr, "trt:SetAudioDecoderConfiguration");
+	case SOAP_TYPE_PointerTo_trt__SetAudioOutputConfigurationResponse:
+		return soap_out_PointerTo_trt__SetAudioOutputConfigurationResponse(soap, tag, id, (struct _trt__SetAudioOutputConfigurationResponse *const*)ptr, "trt:SetAudioOutputConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__SetAudioOutputConfiguration:
+		return soap_out_PointerTo_trt__SetAudioOutputConfiguration(soap, tag, id, (struct _trt__SetAudioOutputConfiguration *const*)ptr, "trt:SetAudioOutputConfiguration");
+	case SOAP_TYPE_PointerTo_trt__SetAudioEncoderConfigurationResponse:
+		return soap_out_PointerTo_trt__SetAudioEncoderConfigurationResponse(soap, tag, id, (struct _trt__SetAudioEncoderConfigurationResponse *const*)ptr, "trt:SetAudioEncoderConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__SetAudioEncoderConfiguration:
+		return soap_out_PointerTo_trt__SetAudioEncoderConfiguration(soap, tag, id, (struct _trt__SetAudioEncoderConfiguration *const*)ptr, "trt:SetAudioEncoderConfiguration");
+	case SOAP_TYPE_PointerTo_trt__SetAudioSourceConfigurationResponse:
+		return soap_out_PointerTo_trt__SetAudioSourceConfigurationResponse(soap, tag, id, (struct _trt__SetAudioSourceConfigurationResponse *const*)ptr, "trt:SetAudioSourceConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__SetAudioSourceConfiguration:
+		return soap_out_PointerTo_trt__SetAudioSourceConfiguration(soap, tag, id, (struct _trt__SetAudioSourceConfiguration *const*)ptr, "trt:SetAudioSourceConfiguration");
 	case SOAP_TYPE_PointerTo_trt__SetVideoEncoderConfigurationResponse:
 		return soap_out_PointerTo_trt__SetVideoEncoderConfigurationResponse(soap, tag, id, (struct _trt__SetVideoEncoderConfigurationResponse *const*)ptr, "trt:SetVideoEncoderConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__SetVideoEncoderConfiguration:
@@ -7656,6 +8261,22 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out_PointerTo_trt__SetVideoSourceConfigurationResponse(soap, tag, id, (struct _trt__SetVideoSourceConfigurationResponse *const*)ptr, "trt:SetVideoSourceConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__SetVideoSourceConfiguration:
 		return soap_out_PointerTo_trt__SetVideoSourceConfiguration(soap, tag, id, (struct _trt__SetVideoSourceConfiguration *const*)ptr, "trt:SetVideoSourceConfiguration");
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse:
+		return soap_out_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, tag, id, (struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *const*)ptr, "trt:GetCompatibleAudioDecoderConfigurationsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurations:
+		return soap_out_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(soap, tag, id, (struct _trt__GetCompatibleAudioDecoderConfigurations *const*)ptr, "trt:GetCompatibleAudioDecoderConfigurations");
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse:
+		return soap_out_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse(soap, tag, id, (struct _trt__GetCompatibleAudioOutputConfigurationsResponse *const*)ptr, "trt:GetCompatibleAudioOutputConfigurationsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioOutputConfigurations:
+		return soap_out_PointerTo_trt__GetCompatibleAudioOutputConfigurations(soap, tag, id, (struct _trt__GetCompatibleAudioOutputConfigurations *const*)ptr, "trt:GetCompatibleAudioOutputConfigurations");
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse:
+		return soap_out_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse(soap, tag, id, (struct _trt__GetCompatibleAudioSourceConfigurationsResponse *const*)ptr, "trt:GetCompatibleAudioSourceConfigurationsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioSourceConfigurations:
+		return soap_out_PointerTo_trt__GetCompatibleAudioSourceConfigurations(soap, tag, id, (struct _trt__GetCompatibleAudioSourceConfigurations *const*)ptr, "trt:GetCompatibleAudioSourceConfigurations");
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse:
+		return soap_out_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, tag, id, (struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *const*)ptr, "trt:GetCompatibleAudioEncoderConfigurationsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioEncoderConfigurations:
+		return soap_out_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(soap, tag, id, (struct _trt__GetCompatibleAudioEncoderConfigurations *const*)ptr, "trt:GetCompatibleAudioEncoderConfigurations");
 	case SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationResponse:
 		return soap_out_PointerTo_trt__GetMetadataConfigurationResponse(soap, tag, id, (struct _trt__GetMetadataConfigurationResponse *const*)ptr, "trt:GetMetadataConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__GetMetadataConfiguration:
@@ -7664,6 +8285,14 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out_PointerTo_trt__GetVideoAnalyticsConfigurationResponse(soap, tag, id, (struct _trt__GetVideoAnalyticsConfigurationResponse *const*)ptr, "trt:GetVideoAnalyticsConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__GetVideoAnalyticsConfiguration:
 		return soap_out_PointerTo_trt__GetVideoAnalyticsConfiguration(soap, tag, id, (struct _trt__GetVideoAnalyticsConfiguration *const*)ptr, "trt:GetVideoAnalyticsConfiguration");
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationResponse:
+		return soap_out_PointerTo_trt__GetAudioEncoderConfigurationResponse(soap, tag, id, (struct _trt__GetAudioEncoderConfigurationResponse *const*)ptr, "trt:GetAudioEncoderConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfiguration:
+		return soap_out_PointerTo_trt__GetAudioEncoderConfiguration(soap, tag, id, (struct _trt__GetAudioEncoderConfiguration *const*)ptr, "trt:GetAudioEncoderConfiguration");
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationResponse:
+		return soap_out_PointerTo_trt__GetAudioSourceConfigurationResponse(soap, tag, id, (struct _trt__GetAudioSourceConfigurationResponse *const*)ptr, "trt:GetAudioSourceConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfiguration:
+		return soap_out_PointerTo_trt__GetAudioSourceConfiguration(soap, tag, id, (struct _trt__GetAudioSourceConfiguration *const*)ptr, "trt:GetAudioSourceConfiguration");
 	case SOAP_TYPE_PointerTo_trt__GetVideoEncoderConfigurationResponse:
 		return soap_out_PointerTo_trt__GetVideoEncoderConfigurationResponse(soap, tag, id, (struct _trt__GetVideoEncoderConfigurationResponse *const*)ptr, "trt:GetVideoEncoderConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__GetVideoEncoderConfiguration:
@@ -7672,6 +8301,14 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out_PointerTo_trt__GetVideoSourceConfigurationResponse(soap, tag, id, (struct _trt__GetVideoSourceConfigurationResponse *const*)ptr, "trt:GetVideoSourceConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__GetVideoSourceConfiguration:
 		return soap_out_PointerTo_trt__GetVideoSourceConfiguration(soap, tag, id, (struct _trt__GetVideoSourceConfiguration *const*)ptr, "trt:GetVideoSourceConfiguration");
+	case SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationsResponse:
+		return soap_out_PointerTo_trt__GetAudioDecoderConfigurationsResponse(soap, tag, id, (struct _trt__GetAudioDecoderConfigurationsResponse *const*)ptr, "trt:GetAudioDecoderConfigurationsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurations:
+		return soap_out_PointerTo_trt__GetAudioDecoderConfigurations(soap, tag, id, (struct _trt__GetAudioDecoderConfigurations *const*)ptr, "trt:GetAudioDecoderConfigurations");
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationsResponse:
+		return soap_out_PointerTo_trt__GetAudioOutputConfigurationsResponse(soap, tag, id, (struct _trt__GetAudioOutputConfigurationsResponse *const*)ptr, "trt:GetAudioOutputConfigurationsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurations:
+		return soap_out_PointerTo_trt__GetAudioOutputConfigurations(soap, tag, id, (struct _trt__GetAudioOutputConfigurations *const*)ptr, "trt:GetAudioOutputConfigurations");
 	case SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationsResponse:
 		return soap_out_PointerTo_trt__GetMetadataConfigurationsResponse(soap, tag, id, (struct _trt__GetMetadataConfigurationsResponse *const*)ptr, "trt:GetMetadataConfigurationsResponse");
 	case SOAP_TYPE_PointerTo_trt__GetMetadataConfigurations:
@@ -7680,6 +8317,14 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out_PointerTo_trt__GetVideoAnalyticsConfigurationsResponse(soap, tag, id, (struct _trt__GetVideoAnalyticsConfigurationsResponse *const*)ptr, "trt:GetVideoAnalyticsConfigurationsResponse");
 	case SOAP_TYPE_PointerTo_trt__GetVideoAnalyticsConfigurations:
 		return soap_out_PointerTo_trt__GetVideoAnalyticsConfigurations(soap, tag, id, (struct _trt__GetVideoAnalyticsConfigurations *const*)ptr, "trt:GetVideoAnalyticsConfigurations");
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationsResponse:
+		return soap_out_PointerTo_trt__GetAudioEncoderConfigurationsResponse(soap, tag, id, (struct _trt__GetAudioEncoderConfigurationsResponse *const*)ptr, "trt:GetAudioEncoderConfigurationsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurations:
+		return soap_out_PointerTo_trt__GetAudioEncoderConfigurations(soap, tag, id, (struct _trt__GetAudioEncoderConfigurations *const*)ptr, "trt:GetAudioEncoderConfigurations");
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationsResponse:
+		return soap_out_PointerTo_trt__GetAudioSourceConfigurationsResponse(soap, tag, id, (struct _trt__GetAudioSourceConfigurationsResponse *const*)ptr, "trt:GetAudioSourceConfigurationsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurations:
+		return soap_out_PointerTo_trt__GetAudioSourceConfigurations(soap, tag, id, (struct _trt__GetAudioSourceConfigurations *const*)ptr, "trt:GetAudioSourceConfigurations");
 	case SOAP_TYPE_PointerTo_trt__GetVideoEncoderConfigurationsResponse:
 		return soap_out_PointerTo_trt__GetVideoEncoderConfigurationsResponse(soap, tag, id, (struct _trt__GetVideoEncoderConfigurationsResponse *const*)ptr, "trt:GetVideoEncoderConfigurationsResponse");
 	case SOAP_TYPE_PointerTo_trt__GetVideoEncoderConfigurations:
@@ -7692,6 +8337,14 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out_PointerTo_trt__DeleteProfileResponse(soap, tag, id, (struct _trt__DeleteProfileResponse *const*)ptr, "trt:DeleteProfileResponse");
 	case SOAP_TYPE_PointerTo_trt__DeleteProfile:
 		return soap_out_PointerTo_trt__DeleteProfile(soap, tag, id, (struct _trt__DeleteProfile *const*)ptr, "trt:DeleteProfile");
+	case SOAP_TYPE_PointerTo_trt__RemoveAudioDecoderConfigurationResponse:
+		return soap_out_PointerTo_trt__RemoveAudioDecoderConfigurationResponse(soap, tag, id, (struct _trt__RemoveAudioDecoderConfigurationResponse *const*)ptr, "trt:RemoveAudioDecoderConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__RemoveAudioDecoderConfiguration:
+		return soap_out_PointerTo_trt__RemoveAudioDecoderConfiguration(soap, tag, id, (struct _trt__RemoveAudioDecoderConfiguration *const*)ptr, "trt:RemoveAudioDecoderConfiguration");
+	case SOAP_TYPE_PointerTo_trt__RemoveAudioOutputConfigurationResponse:
+		return soap_out_PointerTo_trt__RemoveAudioOutputConfigurationResponse(soap, tag, id, (struct _trt__RemoveAudioOutputConfigurationResponse *const*)ptr, "trt:RemoveAudioOutputConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__RemoveAudioOutputConfiguration:
+		return soap_out_PointerTo_trt__RemoveAudioOutputConfiguration(soap, tag, id, (struct _trt__RemoveAudioOutputConfiguration *const*)ptr, "trt:RemoveAudioOutputConfiguration");
 	case SOAP_TYPE_PointerTo_trt__RemoveVideoSourceConfigurationResponse:
 		return soap_out_PointerTo_trt__RemoveVideoSourceConfigurationResponse(soap, tag, id, (struct _trt__RemoveVideoSourceConfigurationResponse *const*)ptr, "trt:RemoveVideoSourceConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__RemoveVideoSourceConfiguration:
@@ -7700,6 +8353,18 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out_PointerTo_trt__RemoveVideoEncoderConfigurationResponse(soap, tag, id, (struct _trt__RemoveVideoEncoderConfigurationResponse *const*)ptr, "trt:RemoveVideoEncoderConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__RemoveVideoEncoderConfiguration:
 		return soap_out_PointerTo_trt__RemoveVideoEncoderConfiguration(soap, tag, id, (struct _trt__RemoveVideoEncoderConfiguration *const*)ptr, "trt:RemoveVideoEncoderConfiguration");
+	case SOAP_TYPE_PointerTo_trt__AddAudioDecoderConfigurationResponse:
+		return soap_out_PointerTo_trt__AddAudioDecoderConfigurationResponse(soap, tag, id, (struct _trt__AddAudioDecoderConfigurationResponse *const*)ptr, "trt:AddAudioDecoderConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__AddAudioDecoderConfiguration:
+		return soap_out_PointerTo_trt__AddAudioDecoderConfiguration(soap, tag, id, (struct _trt__AddAudioDecoderConfiguration *const*)ptr, "trt:AddAudioDecoderConfiguration");
+	case SOAP_TYPE_PointerTo_trt__AddAudioOutputConfigurationResponse:
+		return soap_out_PointerTo_trt__AddAudioOutputConfigurationResponse(soap, tag, id, (struct _trt__AddAudioOutputConfigurationResponse *const*)ptr, "trt:AddAudioOutputConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__AddAudioOutputConfiguration:
+		return soap_out_PointerTo_trt__AddAudioOutputConfiguration(soap, tag, id, (struct _trt__AddAudioOutputConfiguration *const*)ptr, "trt:AddAudioOutputConfiguration");
+	case SOAP_TYPE_PointerTo_trt__AddMetadataConfigurationResponse:
+		return soap_out_PointerTo_trt__AddMetadataConfigurationResponse(soap, tag, id, (struct _trt__AddMetadataConfigurationResponse *const*)ptr, "trt:AddMetadataConfigurationResponse");
+	case SOAP_TYPE_PointerTo_trt__AddMetadataConfiguration:
+		return soap_out_PointerTo_trt__AddMetadataConfiguration(soap, tag, id, (struct _trt__AddMetadataConfiguration *const*)ptr, "trt:AddMetadataConfiguration");
 	case SOAP_TYPE_PointerTo_trt__AddVideoSourceConfigurationResponse:
 		return soap_out_PointerTo_trt__AddVideoSourceConfigurationResponse(soap, tag, id, (struct _trt__AddVideoSourceConfigurationResponse *const*)ptr, "trt:AddVideoSourceConfigurationResponse");
 	case SOAP_TYPE_PointerTo_trt__AddVideoSourceConfiguration:
@@ -7720,10 +8385,22 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out_PointerTo_trt__CreateProfileResponse(soap, tag, id, (struct _trt__CreateProfileResponse *const*)ptr, "trt:CreateProfileResponse");
 	case SOAP_TYPE_PointerTo_trt__CreateProfile:
 		return soap_out_PointerTo_trt__CreateProfile(soap, tag, id, (struct _trt__CreateProfile *const*)ptr, "trt:CreateProfile");
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputsResponse:
+		return soap_out_PointerTo_trt__GetAudioOutputsResponse(soap, tag, id, (struct _trt__GetAudioOutputsResponse *const*)ptr, "trt:GetAudioOutputsResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputs:
+		return soap_out_PointerTo_trt__GetAudioOutputs(soap, tag, id, (struct _trt__GetAudioOutputs *const*)ptr, "trt:GetAudioOutputs");
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourcesResponse:
+		return soap_out_PointerTo_trt__GetAudioSourcesResponse(soap, tag, id, (struct _trt__GetAudioSourcesResponse *const*)ptr, "trt:GetAudioSourcesResponse");
+	case SOAP_TYPE_PointerTo_trt__GetAudioSources:
+		return soap_out_PointerTo_trt__GetAudioSources(soap, tag, id, (struct _trt__GetAudioSources *const*)ptr, "trt:GetAudioSources");
 	case SOAP_TYPE_PointerTo_trt__GetVideoSourcesResponse:
 		return soap_out_PointerTo_trt__GetVideoSourcesResponse(soap, tag, id, (struct _trt__GetVideoSourcesResponse *const*)ptr, "trt:GetVideoSourcesResponse");
 	case SOAP_TYPE_PointerTo_trt__GetVideoSources:
 		return soap_out_PointerTo_trt__GetVideoSources(soap, tag, id, (struct _trt__GetVideoSources *const*)ptr, "trt:GetVideoSources");
+	case SOAP_TYPE_PointerTo_trt__GetServiceCapabilitiesResponse:
+		return soap_out_PointerTo_trt__GetServiceCapabilitiesResponse(soap, tag, id, (struct _trt__GetServiceCapabilitiesResponse *const*)ptr, "trt:GetServiceCapabilitiesResponse");
+	case SOAP_TYPE_PointerTo_trt__GetServiceCapabilities:
+		return soap_out_PointerTo_trt__GetServiceCapabilities(soap, tag, id, (struct _trt__GetServiceCapabilities *const*)ptr, "trt:GetServiceCapabilities");
 	case SOAP_TYPE_PointerTo_timg__GetPresetsResponse:
 		return soap_out_PointerTo_timg__GetPresetsResponse(soap, tag, id, (struct _timg__GetPresetsResponse *const*)ptr, "timg:GetPresetsResponse");
 	case SOAP_TYPE_PointerTo_timg__GetPresets:
@@ -8136,18 +8813,31 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out_PointerTott__MediaUri(soap, tag, id, (struct tt__MediaUri *const*)ptr, "tt:MediaUri");
 	case SOAP_TYPE_PointerTott__StreamSetup:
 		return soap_out_PointerTott__StreamSetup(soap, tag, id, (struct tt__StreamSetup *const*)ptr, "tt:StreamSetup");
+	case SOAP_TYPE_PointerTott__AudioOutputConfigurationOptions:
+		return soap_out_PointerTott__AudioOutputConfigurationOptions(soap, tag, id, (struct tt__AudioOutputConfigurationOptions *const*)ptr, "tt:AudioOutputConfigurationOptions");
 	case SOAP_TYPE_PointerTott__MetadataConfigurationOptions:
 		return soap_out_PointerTott__MetadataConfigurationOptions(soap, tag, id, (struct tt__MetadataConfigurationOptions *const*)ptr, "tt:MetadataConfigurationOptions");
+	case SOAP_TYPE_PointerTott__AudioSourceConfigurationOptions:
+		return soap_out_PointerTott__AudioSourceConfigurationOptions(soap, tag, id, (struct tt__AudioSourceConfigurationOptions *const*)ptr, "tt:AudioSourceConfigurationOptions");
 	case SOAP_TYPE_PointerTott__VideoEncoderConfigurationOptions:
 		return soap_out_PointerTott__VideoEncoderConfigurationOptions(soap, tag, id, (struct tt__VideoEncoderConfigurationOptions *const*)ptr, "tt:VideoEncoderConfigurationOptions");
 	case SOAP_TYPE_PointerTott__VideoSourceConfigurationOptions:
 		return soap_out_PointerTott__VideoSourceConfigurationOptions(soap, tag, id, (struct tt__VideoSourceConfigurationOptions *const*)ptr, "tt:VideoSourceConfigurationOptions");
 	case SOAP_TYPE_PointerTott__Profile:
 		return soap_out_PointerTott__Profile(soap, tag, id, (struct tt__Profile *const*)ptr, "tt:Profile");
+	case SOAP_TYPE_PointerTott__AudioOutput:
+		return soap_out_PointerTott__AudioOutput(soap, tag, id, (struct tt__AudioOutput *const*)ptr, "tt:AudioOutput");
+	case SOAP_TYPE_PointerTott__AudioSource:
+		return soap_out_PointerTott__AudioSource(soap, tag, id, (struct tt__AudioSource *const*)ptr, "tt:AudioSource");
 	case SOAP_TYPE_PointerTott__VideoSource:
 		return soap_out_PointerTott__VideoSource(soap, tag, id, (struct tt__VideoSource *const*)ptr, "tt:VideoSource");
+	case SOAP_TYPE_PointerTotrt__Capabilities:
 	case SOAP_TYPE_PointerTotrt__VideoSourceModeExtension:
 		return soap_out_PointerTotrt__VideoSourceModeExtension(soap, tag, id, (struct trt__VideoSourceModeExtension *const*)ptr, "trt:VideoSourceModeExtension");
+	case SOAP_TYPE_PointerTotrt__StreamingCapabilities:
+		return soap_out_PointerTotrt__StreamingCapabilities(soap, tag, id, (struct trt__StreamingCapabilities *const*)ptr, "trt:StreamingCapabilities");
+	case SOAP_TYPE_PointerTotrt__ProfileCapabilities:
+		return soap_out_PointerTotrt__ProfileCapabilities(soap, tag, id, (struct trt__ProfileCapabilities *const*)ptr, "trt:ProfileCapabilities");
 	case SOAP_TYPE_PointerTowstop__Documentation:
 		return soap_out_PointerTowstop__Documentation(soap, tag, id, (struct wstop__Documentation *const*)ptr, "wstop:Documentation");
 	case SOAP_TYPE_PointerTo_wsrfbf__BaseFaultType_FaultCause:
@@ -8508,6 +9198,12 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_putelement(struct soap *soap, const void *ptr, co
 		return soap_out_PointerTott__Dot3Configuration(soap, tag, id, (struct tt__Dot3Configuration *const*)ptr, "tt:Dot3Configuration");
 	case SOAP_TYPE_PointerTott__Transport:
 		return soap_out_PointerTott__Transport(soap, tag, id, (struct tt__Transport *const*)ptr, "tt:Transport");
+	case SOAP_TYPE_PointerTott__G726DecOptions:
+		return soap_out_PointerTott__G726DecOptions(soap, tag, id, (struct tt__G726DecOptions *const*)ptr, "tt:G726DecOptions");
+	case SOAP_TYPE_PointerTott__G711DecOptions:
+		return soap_out_PointerTott__G711DecOptions(soap, tag, id, (struct tt__G711DecOptions *const*)ptr, "tt:G711DecOptions");
+	case SOAP_TYPE_PointerTott__AACDecOptions:
+		return soap_out_PointerTott__AACDecOptions(soap, tag, id, (struct tt__AACDecOptions *const*)ptr, "tt:AACDecOptions");
 	case SOAP_TYPE_PointerTott__IPAddress:
 		return soap_out_PointerTott__IPAddress(soap, tag, id, (struct tt__IPAddress *const*)ptr, "tt:IPAddress");
 	case SOAP_TYPE_PointerTott__PTZStatusFilterOptionsExtension:
@@ -9047,8 +9743,20 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE___trt__GetStreamUri:
 		soap_serialize___trt__GetStreamUri(soap, (const struct __trt__GetStreamUri *)ptr);
 		break;
+	case SOAP_TYPE___trt__GetAudioDecoderConfigurationOptions:
+		soap_serialize___trt__GetAudioDecoderConfigurationOptions(soap, (const struct __trt__GetAudioDecoderConfigurationOptions *)ptr);
+		break;
+	case SOAP_TYPE___trt__GetAudioOutputConfigurationOptions:
+		soap_serialize___trt__GetAudioOutputConfigurationOptions(soap, (const struct __trt__GetAudioOutputConfigurationOptions *)ptr);
+		break;
 	case SOAP_TYPE___trt__GetMetadataConfigurationOptions:
 		soap_serialize___trt__GetMetadataConfigurationOptions(soap, (const struct __trt__GetMetadataConfigurationOptions *)ptr);
+		break;
+	case SOAP_TYPE___trt__GetAudioEncoderConfigurationOptions:
+		soap_serialize___trt__GetAudioEncoderConfigurationOptions(soap, (const struct __trt__GetAudioEncoderConfigurationOptions *)ptr);
+		break;
+	case SOAP_TYPE___trt__GetAudioSourceConfigurationOptions:
+		soap_serialize___trt__GetAudioSourceConfigurationOptions(soap, (const struct __trt__GetAudioSourceConfigurationOptions *)ptr);
 		break;
 	case SOAP_TYPE___trt__GetVideoEncoderConfigurationOptions:
 		soap_serialize___trt__GetVideoEncoderConfigurationOptions(soap, (const struct __trt__GetVideoEncoderConfigurationOptions *)ptr);
@@ -9056,11 +9764,41 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE___trt__GetVideoSourceConfigurationOptions:
 		soap_serialize___trt__GetVideoSourceConfigurationOptions(soap, (const struct __trt__GetVideoSourceConfigurationOptions *)ptr);
 		break;
+	case SOAP_TYPE___trt__SetAudioDecoderConfiguration:
+		soap_serialize___trt__SetAudioDecoderConfiguration(soap, (const struct __trt__SetAudioDecoderConfiguration *)ptr);
+		break;
+	case SOAP_TYPE___trt__SetAudioOutputConfiguration:
+		soap_serialize___trt__SetAudioOutputConfiguration(soap, (const struct __trt__SetAudioOutputConfiguration *)ptr);
+		break;
+	case SOAP_TYPE___trt__SetAudioEncoderConfiguration:
+		soap_serialize___trt__SetAudioEncoderConfiguration(soap, (const struct __trt__SetAudioEncoderConfiguration *)ptr);
+		break;
+	case SOAP_TYPE___trt__SetAudioSourceConfiguration:
+		soap_serialize___trt__SetAudioSourceConfiguration(soap, (const struct __trt__SetAudioSourceConfiguration *)ptr);
+		break;
 	case SOAP_TYPE___trt__SetVideoEncoderConfiguration:
 		soap_serialize___trt__SetVideoEncoderConfiguration(soap, (const struct __trt__SetVideoEncoderConfiguration *)ptr);
 		break;
 	case SOAP_TYPE___trt__SetVideoSourceConfiguration:
 		soap_serialize___trt__SetVideoSourceConfiguration(soap, (const struct __trt__SetVideoSourceConfiguration *)ptr);
+		break;
+	case SOAP_TYPE___trt__GetCompatibleAudioDecoderConfigurations:
+		soap_serialize___trt__GetCompatibleAudioDecoderConfigurations(soap, (const struct __trt__GetCompatibleAudioDecoderConfigurations *)ptr);
+		break;
+	case SOAP_TYPE___trt__GetCompatibleAudioOutputConfigurations:
+		soap_serialize___trt__GetCompatibleAudioOutputConfigurations(soap, (const struct __trt__GetCompatibleAudioOutputConfigurations *)ptr);
+		break;
+	case SOAP_TYPE___trt__GetCompatibleAudioSourceConfigurations:
+		soap_serialize___trt__GetCompatibleAudioSourceConfigurations(soap, (const struct __trt__GetCompatibleAudioSourceConfigurations *)ptr);
+		break;
+	case SOAP_TYPE___trt__GetCompatibleAudioEncoderConfigurations:
+		soap_serialize___trt__GetCompatibleAudioEncoderConfigurations(soap, (const struct __trt__GetCompatibleAudioEncoderConfigurations *)ptr);
+		break;
+	case SOAP_TYPE___trt__GetAudioDecoderConfiguration:
+		soap_serialize___trt__GetAudioDecoderConfiguration(soap, (const struct __trt__GetAudioDecoderConfiguration *)ptr);
+		break;
+	case SOAP_TYPE___trt__GetAudioOutputConfiguration:
+		soap_serialize___trt__GetAudioOutputConfiguration(soap, (const struct __trt__GetAudioOutputConfiguration *)ptr);
 		break;
 	case SOAP_TYPE___trt__GetMetadataConfiguration:
 		soap_serialize___trt__GetMetadataConfiguration(soap, (const struct __trt__GetMetadataConfiguration *)ptr);
@@ -9068,17 +9806,35 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE___trt__GetVideoAnalyticsConfiguration:
 		soap_serialize___trt__GetVideoAnalyticsConfiguration(soap, (const struct __trt__GetVideoAnalyticsConfiguration *)ptr);
 		break;
+	case SOAP_TYPE___trt__GetAudioEncoderConfiguration:
+		soap_serialize___trt__GetAudioEncoderConfiguration(soap, (const struct __trt__GetAudioEncoderConfiguration *)ptr);
+		break;
+	case SOAP_TYPE___trt__GetAudioSourceConfiguration:
+		soap_serialize___trt__GetAudioSourceConfiguration(soap, (const struct __trt__GetAudioSourceConfiguration *)ptr);
+		break;
 	case SOAP_TYPE___trt__GetVideoEncoderConfiguration:
 		soap_serialize___trt__GetVideoEncoderConfiguration(soap, (const struct __trt__GetVideoEncoderConfiguration *)ptr);
 		break;
 	case SOAP_TYPE___trt__GetVideoSourceConfiguration:
 		soap_serialize___trt__GetVideoSourceConfiguration(soap, (const struct __trt__GetVideoSourceConfiguration *)ptr);
 		break;
+	case SOAP_TYPE___trt__GetAudioDecoderConfigurations:
+		soap_serialize___trt__GetAudioDecoderConfigurations(soap, (const struct __trt__GetAudioDecoderConfigurations *)ptr);
+		break;
+	case SOAP_TYPE___trt__GetAudioOutputConfigurations:
+		soap_serialize___trt__GetAudioOutputConfigurations(soap, (const struct __trt__GetAudioOutputConfigurations *)ptr);
+		break;
 	case SOAP_TYPE___trt__GetMetadataConfigurations:
 		soap_serialize___trt__GetMetadataConfigurations(soap, (const struct __trt__GetMetadataConfigurations *)ptr);
 		break;
 	case SOAP_TYPE___trt__GetVideoAnalyticsConfigurations:
 		soap_serialize___trt__GetVideoAnalyticsConfigurations(soap, (const struct __trt__GetVideoAnalyticsConfigurations *)ptr);
+		break;
+	case SOAP_TYPE___trt__GetAudioEncoderConfigurations:
+		soap_serialize___trt__GetAudioEncoderConfigurations(soap, (const struct __trt__GetAudioEncoderConfigurations *)ptr);
+		break;
+	case SOAP_TYPE___trt__GetAudioSourceConfigurations:
+		soap_serialize___trt__GetAudioSourceConfigurations(soap, (const struct __trt__GetAudioSourceConfigurations *)ptr);
 		break;
 	case SOAP_TYPE___trt__GetVideoEncoderConfigurations:
 		soap_serialize___trt__GetVideoEncoderConfigurations(soap, (const struct __trt__GetVideoEncoderConfigurations *)ptr);
@@ -9089,11 +9845,26 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE___trt__DeleteProfile:
 		soap_serialize___trt__DeleteProfile(soap, (const struct __trt__DeleteProfile *)ptr);
 		break;
+	case SOAP_TYPE___trt__RemoveAudioDecoderConfiguration:
+		soap_serialize___trt__RemoveAudioDecoderConfiguration(soap, (const struct __trt__RemoveAudioDecoderConfiguration *)ptr);
+		break;
+	case SOAP_TYPE___trt__RemoveAudioOutputConfiguration:
+		soap_serialize___trt__RemoveAudioOutputConfiguration(soap, (const struct __trt__RemoveAudioOutputConfiguration *)ptr);
+		break;
 	case SOAP_TYPE___trt__RemoveVideoSourceConfiguration:
 		soap_serialize___trt__RemoveVideoSourceConfiguration(soap, (const struct __trt__RemoveVideoSourceConfiguration *)ptr);
 		break;
 	case SOAP_TYPE___trt__RemoveVideoEncoderConfiguration:
 		soap_serialize___trt__RemoveVideoEncoderConfiguration(soap, (const struct __trt__RemoveVideoEncoderConfiguration *)ptr);
+		break;
+	case SOAP_TYPE___trt__AddAudioDecoderConfiguration:
+		soap_serialize___trt__AddAudioDecoderConfiguration(soap, (const struct __trt__AddAudioDecoderConfiguration *)ptr);
+		break;
+	case SOAP_TYPE___trt__AddAudioOutputConfiguration:
+		soap_serialize___trt__AddAudioOutputConfiguration(soap, (const struct __trt__AddAudioOutputConfiguration *)ptr);
+		break;
+	case SOAP_TYPE___trt__AddMetadataConfiguration:
+		soap_serialize___trt__AddMetadataConfiguration(soap, (const struct __trt__AddMetadataConfiguration *)ptr);
 		break;
 	case SOAP_TYPE___trt__AddVideoSourceConfiguration:
 		soap_serialize___trt__AddVideoSourceConfiguration(soap, (const struct __trt__AddVideoSourceConfiguration *)ptr);
@@ -9110,8 +9881,17 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE___trt__CreateProfile:
 		soap_serialize___trt__CreateProfile(soap, (const struct __trt__CreateProfile *)ptr);
 		break;
+	case SOAP_TYPE___trt__GetAudioOutputs:
+		soap_serialize___trt__GetAudioOutputs(soap, (const struct __trt__GetAudioOutputs *)ptr);
+		break;
+	case SOAP_TYPE___trt__GetAudioSources:
+		soap_serialize___trt__GetAudioSources(soap, (const struct __trt__GetAudioSources *)ptr);
+		break;
 	case SOAP_TYPE___trt__GetVideoSources:
 		soap_serialize___trt__GetVideoSources(soap, (const struct __trt__GetVideoSources *)ptr);
+		break;
+	case SOAP_TYPE___trt__GetServiceCapabilities:
+		soap_serialize___trt__GetServiceCapabilities(soap, (const struct __trt__GetServiceCapabilities *)ptr);
 		break;
 	case SOAP_TYPE___timg__GetPresets:
 		soap_serialize___timg__GetPresets(soap, (const struct __timg__GetPresets *)ptr);
@@ -9668,11 +10448,35 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE__trt__GetStreamUri:
 		soap_serialize__trt__GetStreamUri(soap, (const struct _trt__GetStreamUri *)ptr);
 		break;
+	case SOAP_TYPE__trt__GetAudioDecoderConfigurationOptionsResponse:
+		soap_serialize__trt__GetAudioDecoderConfigurationOptionsResponse(soap, (const struct _trt__GetAudioDecoderConfigurationOptionsResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioDecoderConfigurationOptions:
+		soap_serialize__trt__GetAudioDecoderConfigurationOptions(soap, (const struct _trt__GetAudioDecoderConfigurationOptions *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioOutputConfigurationOptionsResponse:
+		soap_serialize__trt__GetAudioOutputConfigurationOptionsResponse(soap, (const struct _trt__GetAudioOutputConfigurationOptionsResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioOutputConfigurationOptions:
+		soap_serialize__trt__GetAudioOutputConfigurationOptions(soap, (const struct _trt__GetAudioOutputConfigurationOptions *)ptr);
+		break;
 	case SOAP_TYPE__trt__GetMetadataConfigurationOptionsResponse:
 		soap_serialize__trt__GetMetadataConfigurationOptionsResponse(soap, (const struct _trt__GetMetadataConfigurationOptionsResponse *)ptr);
 		break;
 	case SOAP_TYPE__trt__GetMetadataConfigurationOptions:
 		soap_serialize__trt__GetMetadataConfigurationOptions(soap, (const struct _trt__GetMetadataConfigurationOptions *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse:
+		soap_serialize__trt__GetAudioEncoderConfigurationOptionsResponse(soap, (const struct _trt__GetAudioEncoderConfigurationOptionsResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions:
+		soap_serialize__trt__GetAudioEncoderConfigurationOptions(soap, (const struct _trt__GetAudioEncoderConfigurationOptions *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioSourceConfigurationOptionsResponse:
+		soap_serialize__trt__GetAudioSourceConfigurationOptionsResponse(soap, (const struct _trt__GetAudioSourceConfigurationOptionsResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioSourceConfigurationOptions:
+		soap_serialize__trt__GetAudioSourceConfigurationOptions(soap, (const struct _trt__GetAudioSourceConfigurationOptions *)ptr);
 		break;
 	case SOAP_TYPE__trt__GetVideoEncoderConfigurationOptionsResponse:
 		soap_serialize__trt__GetVideoEncoderConfigurationOptionsResponse(soap, (const struct _trt__GetVideoEncoderConfigurationOptionsResponse *)ptr);
@@ -9686,6 +10490,18 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE__trt__GetVideoSourceConfigurationOptions:
 		soap_serialize__trt__GetVideoSourceConfigurationOptions(soap, (const struct _trt__GetVideoSourceConfigurationOptions *)ptr);
 		break;
+	case SOAP_TYPE__trt__SetAudioDecoderConfigurationResponse:
+		soap_serialize__trt__SetAudioDecoderConfigurationResponse(soap, (const struct _trt__SetAudioDecoderConfigurationResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__SetAudioDecoderConfiguration:
+		soap_serialize__trt__SetAudioDecoderConfiguration(soap, (const struct _trt__SetAudioDecoderConfiguration *)ptr);
+		break;
+	case SOAP_TYPE__trt__SetAudioOutputConfigurationResponse:
+		soap_serialize__trt__SetAudioOutputConfigurationResponse(soap, (const struct _trt__SetAudioOutputConfigurationResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__SetAudioOutputConfiguration:
+		soap_serialize__trt__SetAudioOutputConfiguration(soap, (const struct _trt__SetAudioOutputConfiguration *)ptr);
+		break;
 	case SOAP_TYPE__trt__SetMetadataConfigurationResponse:
 		soap_serialize__trt__SetMetadataConfigurationResponse(soap, (const struct _trt__SetMetadataConfigurationResponse *)ptr);
 		break;
@@ -9697,6 +10513,18 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 		break;
 	case SOAP_TYPE__trt__SetVideoAnalyticsConfiguration:
 		soap_serialize__trt__SetVideoAnalyticsConfiguration(soap, (const struct _trt__SetVideoAnalyticsConfiguration *)ptr);
+		break;
+	case SOAP_TYPE__trt__SetAudioSourceConfigurationResponse:
+		soap_serialize__trt__SetAudioSourceConfigurationResponse(soap, (const struct _trt__SetAudioSourceConfigurationResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__SetAudioSourceConfiguration:
+		soap_serialize__trt__SetAudioSourceConfiguration(soap, (const struct _trt__SetAudioSourceConfiguration *)ptr);
+		break;
+	case SOAP_TYPE__trt__SetAudioEncoderConfigurationResponse:
+		soap_serialize__trt__SetAudioEncoderConfigurationResponse(soap, (const struct _trt__SetAudioEncoderConfigurationResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__SetAudioEncoderConfiguration:
+		soap_serialize__trt__SetAudioEncoderConfiguration(soap, (const struct _trt__SetAudioEncoderConfiguration *)ptr);
 		break;
 	case SOAP_TYPE__trt__SetVideoSourceConfigurationResponse:
 		soap_serialize__trt__SetVideoSourceConfigurationResponse(soap, (const struct _trt__SetVideoSourceConfigurationResponse *)ptr);
@@ -9710,6 +10538,42 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE__trt__SetVideoEncoderConfiguration:
 		soap_serialize__trt__SetVideoEncoderConfiguration(soap, (const struct _trt__SetVideoEncoderConfiguration *)ptr);
 		break;
+	case SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurationsResponse:
+		soap_serialize__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, (const struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurations:
+		soap_serialize__trt__GetCompatibleAudioDecoderConfigurations(soap, (const struct _trt__GetCompatibleAudioDecoderConfigurations *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurationsResponse:
+		soap_serialize__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, (const struct _trt__GetCompatibleAudioOutputConfigurationsResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurations:
+		soap_serialize__trt__GetCompatibleAudioOutputConfigurations(soap, (const struct _trt__GetCompatibleAudioOutputConfigurations *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurationsResponse:
+		soap_serialize__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, (const struct _trt__GetCompatibleAudioSourceConfigurationsResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurations:
+		soap_serialize__trt__GetCompatibleAudioSourceConfigurations(soap, (const struct _trt__GetCompatibleAudioSourceConfigurations *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurationsResponse:
+		soap_serialize__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, (const struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurations:
+		soap_serialize__trt__GetCompatibleAudioEncoderConfigurations(soap, (const struct _trt__GetCompatibleAudioEncoderConfigurations *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioDecoderConfigurationResponse:
+		soap_serialize__trt__GetAudioDecoderConfigurationResponse(soap, (const struct _trt__GetAudioDecoderConfigurationResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioDecoderConfiguration:
+		soap_serialize__trt__GetAudioDecoderConfiguration(soap, (const struct _trt__GetAudioDecoderConfiguration *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioOutputConfigurationResponse:
+		soap_serialize__trt__GetAudioOutputConfigurationResponse(soap, (const struct _trt__GetAudioOutputConfigurationResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioOutputConfiguration:
+		soap_serialize__trt__GetAudioOutputConfiguration(soap, (const struct _trt__GetAudioOutputConfiguration *)ptr);
+		break;
 	case SOAP_TYPE__trt__GetMetadataConfigurationResponse:
 		soap_serialize__trt__GetMetadataConfigurationResponse(soap, (const struct _trt__GetMetadataConfigurationResponse *)ptr);
 		break;
@@ -9721,6 +10585,18 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 		break;
 	case SOAP_TYPE__trt__GetVideoAnalyticsConfiguration:
 		soap_serialize__trt__GetVideoAnalyticsConfiguration(soap, (const struct _trt__GetVideoAnalyticsConfiguration *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse:
+		soap_serialize__trt__GetAudioEncoderConfigurationResponse(soap, (const struct _trt__GetAudioEncoderConfigurationResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioEncoderConfiguration:
+		soap_serialize__trt__GetAudioEncoderConfiguration(soap, (const struct _trt__GetAudioEncoderConfiguration *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioSourceConfigurationResponse:
+		soap_serialize__trt__GetAudioSourceConfigurationResponse(soap, (const struct _trt__GetAudioSourceConfigurationResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioSourceConfiguration:
+		soap_serialize__trt__GetAudioSourceConfiguration(soap, (const struct _trt__GetAudioSourceConfiguration *)ptr);
 		break;
 	case SOAP_TYPE__trt__GetVideoEncoderConfigurationResponse:
 		soap_serialize__trt__GetVideoEncoderConfigurationResponse(soap, (const struct _trt__GetVideoEncoderConfigurationResponse *)ptr);
@@ -9734,6 +10610,18 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE__trt__GetVideoSourceConfiguration:
 		soap_serialize__trt__GetVideoSourceConfiguration(soap, (const struct _trt__GetVideoSourceConfiguration *)ptr);
 		break;
+	case SOAP_TYPE__trt__GetAudioDecoderConfigurationsResponse:
+		soap_serialize__trt__GetAudioDecoderConfigurationsResponse(soap, (const struct _trt__GetAudioDecoderConfigurationsResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioDecoderConfigurations:
+		soap_serialize__trt__GetAudioDecoderConfigurations(soap, (const struct _trt__GetAudioDecoderConfigurations *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioOutputConfigurationsResponse:
+		soap_serialize__trt__GetAudioOutputConfigurationsResponse(soap, (const struct _trt__GetAudioOutputConfigurationsResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioOutputConfigurations:
+		soap_serialize__trt__GetAudioOutputConfigurations(soap, (const struct _trt__GetAudioOutputConfigurations *)ptr);
+		break;
 	case SOAP_TYPE__trt__GetMetadataConfigurationsResponse:
 		soap_serialize__trt__GetMetadataConfigurationsResponse(soap, (const struct _trt__GetMetadataConfigurationsResponse *)ptr);
 		break;
@@ -9745,6 +10633,18 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 		break;
 	case SOAP_TYPE__trt__GetVideoAnalyticsConfigurations:
 		soap_serialize__trt__GetVideoAnalyticsConfigurations(soap, (const struct _trt__GetVideoAnalyticsConfigurations *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioSourceConfigurationsResponse:
+		soap_serialize__trt__GetAudioSourceConfigurationsResponse(soap, (const struct _trt__GetAudioSourceConfigurationsResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioSourceConfigurations:
+		soap_serialize__trt__GetAudioSourceConfigurations(soap, (const struct _trt__GetAudioSourceConfigurations *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioEncoderConfigurationsResponse:
+		soap_serialize__trt__GetAudioEncoderConfigurationsResponse(soap, (const struct _trt__GetAudioEncoderConfigurationsResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioEncoderConfigurations:
+		soap_serialize__trt__GetAudioEncoderConfigurations(soap, (const struct _trt__GetAudioEncoderConfigurations *)ptr);
 		break;
 	case SOAP_TYPE__trt__GetVideoSourceConfigurationsResponse:
 		soap_serialize__trt__GetVideoSourceConfigurationsResponse(soap, (const struct _trt__GetVideoSourceConfigurationsResponse *)ptr);
@@ -9763,6 +10663,42 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 		break;
 	case SOAP_TYPE__trt__DeleteProfile:
 		soap_serialize__trt__DeleteProfile(soap, (const struct _trt__DeleteProfile *)ptr);
+		break;
+	case SOAP_TYPE__trt__RemoveAudioDecoderConfigurationResponse:
+		soap_serialize__trt__RemoveAudioDecoderConfigurationResponse(soap, (const struct _trt__RemoveAudioDecoderConfigurationResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__RemoveAudioDecoderConfiguration:
+		soap_serialize__trt__RemoveAudioDecoderConfiguration(soap, (const struct _trt__RemoveAudioDecoderConfiguration *)ptr);
+		break;
+	case SOAP_TYPE__trt__AddAudioDecoderConfigurationResponse:
+		soap_serialize__trt__AddAudioDecoderConfigurationResponse(soap, (const struct _trt__AddAudioDecoderConfigurationResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__AddAudioDecoderConfiguration:
+		soap_serialize__trt__AddAudioDecoderConfiguration(soap, (const struct _trt__AddAudioDecoderConfiguration *)ptr);
+		break;
+	case SOAP_TYPE__trt__RemoveAudioOutputConfigurationResponse:
+		soap_serialize__trt__RemoveAudioOutputConfigurationResponse(soap, (const struct _trt__RemoveAudioOutputConfigurationResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__RemoveAudioOutputConfiguration:
+		soap_serialize__trt__RemoveAudioOutputConfiguration(soap, (const struct _trt__RemoveAudioOutputConfiguration *)ptr);
+		break;
+	case SOAP_TYPE__trt__AddAudioOutputConfigurationResponse:
+		soap_serialize__trt__AddAudioOutputConfigurationResponse(soap, (const struct _trt__AddAudioOutputConfigurationResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__AddAudioOutputConfiguration:
+		soap_serialize__trt__AddAudioOutputConfiguration(soap, (const struct _trt__AddAudioOutputConfiguration *)ptr);
+		break;
+	case SOAP_TYPE__trt__RemoveMetadataConfigurationResponse:
+		soap_serialize__trt__RemoveMetadataConfigurationResponse(soap, (const struct _trt__RemoveMetadataConfigurationResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__RemoveMetadataConfiguration:
+		soap_serialize__trt__RemoveMetadataConfiguration(soap, (const struct _trt__RemoveMetadataConfiguration *)ptr);
+		break;
+	case SOAP_TYPE__trt__AddMetadataConfigurationResponse:
+		soap_serialize__trt__AddMetadataConfigurationResponse(soap, (const struct _trt__AddMetadataConfigurationResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__AddMetadataConfiguration:
+		soap_serialize__trt__AddMetadataConfiguration(soap, (const struct _trt__AddMetadataConfiguration *)ptr);
 		break;
 	case SOAP_TYPE__trt__RemoveVideoSourceConfigurationResponse:
 		soap_serialize__trt__RemoveVideoSourceConfigurationResponse(soap, (const struct _trt__RemoveVideoSourceConfigurationResponse *)ptr);
@@ -9806,6 +10742,24 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE__trt__CreateProfile:
 		soap_serialize__trt__CreateProfile(soap, (const struct _trt__CreateProfile *)ptr);
 		break;
+	case SOAP_TYPE_tt__AudioOutput:
+		soap_serialize_tt__AudioOutput(soap, (const struct tt__AudioOutput *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioOutputsResponse:
+		soap_serialize__trt__GetAudioOutputsResponse(soap, (const struct _trt__GetAudioOutputsResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioOutputs:
+		soap_serialize__trt__GetAudioOutputs(soap, (const struct _trt__GetAudioOutputs *)ptr);
+		break;
+	case SOAP_TYPE_tt__AudioSource:
+		soap_serialize_tt__AudioSource(soap, (const struct tt__AudioSource *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioSourcesResponse:
+		soap_serialize__trt__GetAudioSourcesResponse(soap, (const struct _trt__GetAudioSourcesResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetAudioSources:
+		soap_serialize__trt__GetAudioSources(soap, (const struct _trt__GetAudioSources *)ptr);
+		break;
 	case SOAP_TYPE_tt__VideoSource:
 		soap_serialize_tt__VideoSource(soap, (const struct tt__VideoSource *)ptr);
 		break;
@@ -9815,11 +10769,26 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE__trt__GetVideoSources:
 		soap_serialize__trt__GetVideoSources(soap, (const struct _trt__GetVideoSources *)ptr);
 		break;
+	case SOAP_TYPE__trt__GetServiceCapabilitiesResponse:
+		soap_serialize__trt__GetServiceCapabilitiesResponse(soap, (const struct _trt__GetServiceCapabilitiesResponse *)ptr);
+		break;
+	case SOAP_TYPE__trt__GetServiceCapabilities:
+		soap_serialize__trt__GetServiceCapabilities(soap, (const struct _trt__GetServiceCapabilities *)ptr);
+		break;
 	case SOAP_TYPE_trt__VideoSourceModeExtension:
 		soap_serialize_trt__VideoSourceModeExtension(soap, (const struct trt__VideoSourceModeExtension *)ptr);
 		break;
 	case SOAP_TYPE_trt__VideoSourceMode:
 		soap_serialize_trt__VideoSourceMode(soap, (const struct trt__VideoSourceMode *)ptr);
+		break;
+	case SOAP_TYPE_trt__StreamingCapabilities:
+		soap_serialize_trt__StreamingCapabilities(soap, (const struct trt__StreamingCapabilities *)ptr);
+		break;
+	case SOAP_TYPE_trt__ProfileCapabilities:
+		soap_serialize_trt__ProfileCapabilities(soap, (const struct trt__ProfileCapabilities *)ptr);
+		break;
+	case SOAP_TYPE_trt__Capabilities:
+		soap_serialize_trt__Capabilities(soap, (const struct trt__Capabilities *)ptr);
 		break;
 	case SOAP_TYPE_wstop__QueryExpressionType:
 		soap_serialize_wstop__QueryExpressionType(soap, (const struct wstop__QueryExpressionType *)ptr);
@@ -10459,6 +11428,24 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 		break;
 	case SOAP_TYPE_tt__MulticastConfiguration:
 		soap_serialize_tt__MulticastConfiguration(soap, (const struct tt__MulticastConfiguration *)ptr);
+		break;
+	case SOAP_TYPE_tt__AudioDecoderConfigurationOptionsExtension:
+		soap_serialize_tt__AudioDecoderConfigurationOptionsExtension(soap, (const struct tt__AudioDecoderConfigurationOptionsExtension *)ptr);
+		break;
+	case SOAP_TYPE_tt__G726DecOptions:
+		soap_serialize_tt__G726DecOptions(soap, (const struct tt__G726DecOptions *)ptr);
+		break;
+	case SOAP_TYPE_tt__G711DecOptions:
+		soap_serialize_tt__G711DecOptions(soap, (const struct tt__G711DecOptions *)ptr);
+		break;
+	case SOAP_TYPE_tt__AACDecOptions:
+		soap_serialize_tt__AACDecOptions(soap, (const struct tt__AACDecOptions *)ptr);
+		break;
+	case SOAP_TYPE_tt__AudioDecoderConfigurationOptions:
+		soap_serialize_tt__AudioDecoderConfigurationOptions(soap, (const struct tt__AudioDecoderConfigurationOptions *)ptr);
+		break;
+	case SOAP_TYPE_tt__AudioOutputConfigurationOptions:
+		soap_serialize_tt__AudioOutputConfigurationOptions(soap, (const struct tt__AudioOutputConfigurationOptions *)ptr);
 		break;
 	case SOAP_TYPE_tt__PTZStatusFilterOptionsExtension:
 		soap_serialize_tt__PTZStatusFilterOptionsExtension(soap, (const struct tt__PTZStatusFilterOptionsExtension *)ptr);
@@ -11488,11 +12475,35 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE_PointerTo_trt__GetStreamUri:
 		soap_serialize_PointerTo_trt__GetStreamUri(soap, (struct _trt__GetStreamUri *const*)ptr);
 		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse:
+		soap_serialize_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse(soap, (struct _trt__GetAudioDecoderConfigurationOptionsResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationOptions:
+		soap_serialize_PointerTo_trt__GetAudioDecoderConfigurationOptions(soap, (struct _trt__GetAudioDecoderConfigurationOptions *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse:
+		soap_serialize_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(soap, (struct _trt__GetAudioOutputConfigurationOptionsResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationOptions:
+		soap_serialize_PointerTo_trt__GetAudioOutputConfigurationOptions(soap, (struct _trt__GetAudioOutputConfigurationOptions *const*)ptr);
+		break;
 	case SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationOptionsResponse:
 		soap_serialize_PointerTo_trt__GetMetadataConfigurationOptionsResponse(soap, (struct _trt__GetMetadataConfigurationOptionsResponse *const*)ptr);
 		break;
 	case SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationOptions:
 		soap_serialize_PointerTo_trt__GetMetadataConfigurationOptions(soap, (struct _trt__GetMetadataConfigurationOptions *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse:
+		soap_serialize_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse(soap, (struct _trt__GetAudioEncoderConfigurationOptionsResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationOptions:
+		soap_serialize_PointerTo_trt__GetAudioEncoderConfigurationOptions(soap, (struct _trt__GetAudioEncoderConfigurationOptions *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse:
+		soap_serialize_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse(soap, (struct _trt__GetAudioSourceConfigurationOptionsResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationOptions:
+		soap_serialize_PointerTo_trt__GetAudioSourceConfigurationOptions(soap, (struct _trt__GetAudioSourceConfigurationOptions *const*)ptr);
 		break;
 	case SOAP_TYPE_PointerTo_trt__GetVideoEncoderConfigurationOptionsResponse:
 		soap_serialize_PointerTo_trt__GetVideoEncoderConfigurationOptionsResponse(soap, (struct _trt__GetVideoEncoderConfigurationOptionsResponse *const*)ptr);
@@ -11506,6 +12517,30 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE_PointerTo_trt__GetVideoSourceConfigurationOptions:
 		soap_serialize_PointerTo_trt__GetVideoSourceConfigurationOptions(soap, (struct _trt__GetVideoSourceConfigurationOptions *const*)ptr);
 		break;
+	case SOAP_TYPE_PointerTo_trt__SetAudioDecoderConfigurationResponse:
+		soap_serialize_PointerTo_trt__SetAudioDecoderConfigurationResponse(soap, (struct _trt__SetAudioDecoderConfigurationResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__SetAudioDecoderConfiguration:
+		soap_serialize_PointerTo_trt__SetAudioDecoderConfiguration(soap, (struct _trt__SetAudioDecoderConfiguration *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__SetAudioOutputConfigurationResponse:
+		soap_serialize_PointerTo_trt__SetAudioOutputConfigurationResponse(soap, (struct _trt__SetAudioOutputConfigurationResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__SetAudioOutputConfiguration:
+		soap_serialize_PointerTo_trt__SetAudioOutputConfiguration(soap, (struct _trt__SetAudioOutputConfiguration *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__SetAudioEncoderConfigurationResponse:
+		soap_serialize_PointerTo_trt__SetAudioEncoderConfigurationResponse(soap, (struct _trt__SetAudioEncoderConfigurationResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__SetAudioEncoderConfiguration:
+		soap_serialize_PointerTo_trt__SetAudioEncoderConfiguration(soap, (struct _trt__SetAudioEncoderConfiguration *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__SetAudioSourceConfigurationResponse:
+		soap_serialize_PointerTo_trt__SetAudioSourceConfigurationResponse(soap, (struct _trt__SetAudioSourceConfigurationResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__SetAudioSourceConfiguration:
+		soap_serialize_PointerTo_trt__SetAudioSourceConfiguration(soap, (struct _trt__SetAudioSourceConfiguration *const*)ptr);
+		break;
 	case SOAP_TYPE_PointerTo_trt__SetVideoEncoderConfigurationResponse:
 		soap_serialize_PointerTo_trt__SetVideoEncoderConfigurationResponse(soap, (struct _trt__SetVideoEncoderConfigurationResponse *const*)ptr);
 		break;
@@ -11517,6 +12552,30 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 		break;
 	case SOAP_TYPE_PointerTo_trt__SetVideoSourceConfiguration:
 		soap_serialize_PointerTo_trt__SetVideoSourceConfiguration(soap, (struct _trt__SetVideoSourceConfiguration *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse:
+		soap_serialize_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, (struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurations:
+		soap_serialize_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(soap, (struct _trt__GetCompatibleAudioDecoderConfigurations *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse:
+		soap_serialize_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse(soap, (struct _trt__GetCompatibleAudioOutputConfigurationsResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioOutputConfigurations:
+		soap_serialize_PointerTo_trt__GetCompatibleAudioOutputConfigurations(soap, (struct _trt__GetCompatibleAudioOutputConfigurations *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse:
+		soap_serialize_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse(soap, (struct _trt__GetCompatibleAudioSourceConfigurationsResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioSourceConfigurations:
+		soap_serialize_PointerTo_trt__GetCompatibleAudioSourceConfigurations(soap, (struct _trt__GetCompatibleAudioSourceConfigurations *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse:
+		soap_serialize_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, (struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetCompatibleAudioEncoderConfigurations:
+		soap_serialize_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(soap, (struct _trt__GetCompatibleAudioEncoderConfigurations *const*)ptr);
 		break;
 	case SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationResponse:
 		soap_serialize_PointerTo_trt__GetMetadataConfigurationResponse(soap, (struct _trt__GetMetadataConfigurationResponse *const*)ptr);
@@ -11530,6 +12589,18 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE_PointerTo_trt__GetVideoAnalyticsConfiguration:
 		soap_serialize_PointerTo_trt__GetVideoAnalyticsConfiguration(soap, (struct _trt__GetVideoAnalyticsConfiguration *const*)ptr);
 		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationResponse:
+		soap_serialize_PointerTo_trt__GetAudioEncoderConfigurationResponse(soap, (struct _trt__GetAudioEncoderConfigurationResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfiguration:
+		soap_serialize_PointerTo_trt__GetAudioEncoderConfiguration(soap, (struct _trt__GetAudioEncoderConfiguration *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationResponse:
+		soap_serialize_PointerTo_trt__GetAudioSourceConfigurationResponse(soap, (struct _trt__GetAudioSourceConfigurationResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfiguration:
+		soap_serialize_PointerTo_trt__GetAudioSourceConfiguration(soap, (struct _trt__GetAudioSourceConfiguration *const*)ptr);
+		break;
 	case SOAP_TYPE_PointerTo_trt__GetVideoEncoderConfigurationResponse:
 		soap_serialize_PointerTo_trt__GetVideoEncoderConfigurationResponse(soap, (struct _trt__GetVideoEncoderConfigurationResponse *const*)ptr);
 		break;
@@ -11542,6 +12613,18 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE_PointerTo_trt__GetVideoSourceConfiguration:
 		soap_serialize_PointerTo_trt__GetVideoSourceConfiguration(soap, (struct _trt__GetVideoSourceConfiguration *const*)ptr);
 		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationsResponse:
+		soap_serialize_PointerTo_trt__GetAudioDecoderConfigurationsResponse(soap, (struct _trt__GetAudioDecoderConfigurationsResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurations:
+		soap_serialize_PointerTo_trt__GetAudioDecoderConfigurations(soap, (struct _trt__GetAudioDecoderConfigurations *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationsResponse:
+		soap_serialize_PointerTo_trt__GetAudioOutputConfigurationsResponse(soap, (struct _trt__GetAudioOutputConfigurationsResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurations:
+		soap_serialize_PointerTo_trt__GetAudioOutputConfigurations(soap, (struct _trt__GetAudioOutputConfigurations *const*)ptr);
+		break;
 	case SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationsResponse:
 		soap_serialize_PointerTo_trt__GetMetadataConfigurationsResponse(soap, (struct _trt__GetMetadataConfigurationsResponse *const*)ptr);
 		break;
@@ -11553,6 +12636,18 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 		break;
 	case SOAP_TYPE_PointerTo_trt__GetVideoAnalyticsConfigurations:
 		soap_serialize_PointerTo_trt__GetVideoAnalyticsConfigurations(soap, (struct _trt__GetVideoAnalyticsConfigurations *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationsResponse:
+		soap_serialize_PointerTo_trt__GetAudioEncoderConfigurationsResponse(soap, (struct _trt__GetAudioEncoderConfigurationsResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurations:
+		soap_serialize_PointerTo_trt__GetAudioEncoderConfigurations(soap, (struct _trt__GetAudioEncoderConfigurations *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationsResponse:
+		soap_serialize_PointerTo_trt__GetAudioSourceConfigurationsResponse(soap, (struct _trt__GetAudioSourceConfigurationsResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurations:
+		soap_serialize_PointerTo_trt__GetAudioSourceConfigurations(soap, (struct _trt__GetAudioSourceConfigurations *const*)ptr);
 		break;
 	case SOAP_TYPE_PointerTo_trt__GetVideoEncoderConfigurationsResponse:
 		soap_serialize_PointerTo_trt__GetVideoEncoderConfigurationsResponse(soap, (struct _trt__GetVideoEncoderConfigurationsResponse *const*)ptr);
@@ -11572,6 +12667,18 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE_PointerTo_trt__DeleteProfile:
 		soap_serialize_PointerTo_trt__DeleteProfile(soap, (struct _trt__DeleteProfile *const*)ptr);
 		break;
+	case SOAP_TYPE_PointerTo_trt__RemoveAudioDecoderConfigurationResponse:
+		soap_serialize_PointerTo_trt__RemoveAudioDecoderConfigurationResponse(soap, (struct _trt__RemoveAudioDecoderConfigurationResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__RemoveAudioDecoderConfiguration:
+		soap_serialize_PointerTo_trt__RemoveAudioDecoderConfiguration(soap, (struct _trt__RemoveAudioDecoderConfiguration *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__RemoveAudioOutputConfigurationResponse:
+		soap_serialize_PointerTo_trt__RemoveAudioOutputConfigurationResponse(soap, (struct _trt__RemoveAudioOutputConfigurationResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__RemoveAudioOutputConfiguration:
+		soap_serialize_PointerTo_trt__RemoveAudioOutputConfiguration(soap, (struct _trt__RemoveAudioOutputConfiguration *const*)ptr);
+		break;
 	case SOAP_TYPE_PointerTo_trt__RemoveVideoSourceConfigurationResponse:
 		soap_serialize_PointerTo_trt__RemoveVideoSourceConfigurationResponse(soap, (struct _trt__RemoveVideoSourceConfigurationResponse *const*)ptr);
 		break;
@@ -11583,6 +12690,24 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 		break;
 	case SOAP_TYPE_PointerTo_trt__RemoveVideoEncoderConfiguration:
 		soap_serialize_PointerTo_trt__RemoveVideoEncoderConfiguration(soap, (struct _trt__RemoveVideoEncoderConfiguration *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__AddAudioDecoderConfigurationResponse:
+		soap_serialize_PointerTo_trt__AddAudioDecoderConfigurationResponse(soap, (struct _trt__AddAudioDecoderConfigurationResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__AddAudioDecoderConfiguration:
+		soap_serialize_PointerTo_trt__AddAudioDecoderConfiguration(soap, (struct _trt__AddAudioDecoderConfiguration *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__AddAudioOutputConfigurationResponse:
+		soap_serialize_PointerTo_trt__AddAudioOutputConfigurationResponse(soap, (struct _trt__AddAudioOutputConfigurationResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__AddAudioOutputConfiguration:
+		soap_serialize_PointerTo_trt__AddAudioOutputConfiguration(soap, (struct _trt__AddAudioOutputConfiguration *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__AddMetadataConfigurationResponse:
+		soap_serialize_PointerTo_trt__AddMetadataConfigurationResponse(soap, (struct _trt__AddMetadataConfigurationResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__AddMetadataConfiguration:
+		soap_serialize_PointerTo_trt__AddMetadataConfiguration(soap, (struct _trt__AddMetadataConfiguration *const*)ptr);
 		break;
 	case SOAP_TYPE_PointerTo_trt__AddVideoSourceConfigurationResponse:
 		soap_serialize_PointerTo_trt__AddVideoSourceConfigurationResponse(soap, (struct _trt__AddVideoSourceConfigurationResponse *const*)ptr);
@@ -11614,11 +12739,29 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE_PointerTo_trt__CreateProfile:
 		soap_serialize_PointerTo_trt__CreateProfile(soap, (struct _trt__CreateProfile *const*)ptr);
 		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputsResponse:
+		soap_serialize_PointerTo_trt__GetAudioOutputsResponse(soap, (struct _trt__GetAudioOutputsResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioOutputs:
+		soap_serialize_PointerTo_trt__GetAudioOutputs(soap, (struct _trt__GetAudioOutputs *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioSourcesResponse:
+		soap_serialize_PointerTo_trt__GetAudioSourcesResponse(soap, (struct _trt__GetAudioSourcesResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetAudioSources:
+		soap_serialize_PointerTo_trt__GetAudioSources(soap, (struct _trt__GetAudioSources *const*)ptr);
+		break;
 	case SOAP_TYPE_PointerTo_trt__GetVideoSourcesResponse:
 		soap_serialize_PointerTo_trt__GetVideoSourcesResponse(soap, (struct _trt__GetVideoSourcesResponse *const*)ptr);
 		break;
 	case SOAP_TYPE_PointerTo_trt__GetVideoSources:
 		soap_serialize_PointerTo_trt__GetVideoSources(soap, (struct _trt__GetVideoSources *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetServiceCapabilitiesResponse:
+		soap_serialize_PointerTo_trt__GetServiceCapabilitiesResponse(soap, (struct _trt__GetServiceCapabilitiesResponse *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTo_trt__GetServiceCapabilities:
+		soap_serialize_PointerTo_trt__GetServiceCapabilities(soap, (struct _trt__GetServiceCapabilities *const*)ptr);
 		break;
 	case SOAP_TYPE_PointerTo_timg__GetPresetsResponse:
 		soap_serialize_PointerTo_timg__GetPresetsResponse(soap, (struct _timg__GetPresetsResponse *const*)ptr);
@@ -12229,6 +13372,9 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE_PointerTott__MediaUri:
 		soap_serialize_PointerTott__MediaUri(soap, (struct tt__MediaUri *const*)ptr);
 		break;
+	case SOAP_TYPE_PointerTott__AudioOutputConfigurationOptions:
+		soap_serialize_PointerTott__AudioOutputConfigurationOptions(soap, (struct tt__AudioOutputConfigurationOptions *const*)ptr);
+		break;
 	case SOAP_TYPE_PointerTott__StreamSetup:
 		soap_serialize_PointerTott__StreamSetup(soap, (struct tt__StreamSetup *const*)ptr);
 		break;
@@ -12244,11 +13390,23 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 	case SOAP_TYPE_PointerTott__Profile:
 		soap_serialize_PointerTott__Profile(soap, (struct tt__Profile *const*)ptr);
 		break;
+	case SOAP_TYPE_PointerTott__AudioOutput:
+		soap_serialize_PointerTott__AudioOutput(soap, (struct tt__AudioOutput *const*)ptr);
+		break;
 	case SOAP_TYPE_PointerTott__VideoSource:
 		soap_serialize_PointerTott__VideoSource(soap, (struct tt__VideoSource *const*)ptr);
 		break;
+	case SOAP_TYPE_PointerTotrt__Capabilities:
+		soap_serialize_PointerTotrt__Capabilities(soap, (struct trt__Capabilities *const*)ptr);
+		break;
 	case SOAP_TYPE_PointerTotrt__VideoSourceModeExtension:
 		soap_serialize_PointerTotrt__VideoSourceModeExtension(soap, (struct trt__VideoSourceModeExtension *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTotrt__StreamingCapabilities:
+		soap_serialize_PointerTotrt__StreamingCapabilities(soap, (struct trt__StreamingCapabilities *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTotrt__ProfileCapabilities:
+		soap_serialize_PointerTotrt__ProfileCapabilities(soap, (struct trt__ProfileCapabilities *const*)ptr);
 		break;
 	case SOAP_TYPE_PointerTowstop__Documentation:
 		soap_serialize_PointerTowstop__Documentation(soap, (struct wstop__Documentation *const*)ptr);
@@ -12789,6 +13947,15 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_markelement(struct soap *soap, const void *ptr, 
 		break;
 	case SOAP_TYPE_PointerTott__Transport:
 		soap_serialize_PointerTott__Transport(soap, (struct tt__Transport *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTott__G726DecOptions:
+		soap_serialize_PointerTott__G726DecOptions(soap, (struct tt__G726DecOptions *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTott__G711DecOptions:
+		soap_serialize_PointerTott__G711DecOptions(soap, (struct tt__G711DecOptions *const*)ptr);
+		break;
+	case SOAP_TYPE_PointerTott__AACDecOptions:
+		soap_serialize_PointerTott__AACDecOptions(soap, (struct tt__AACDecOptions *const*)ptr);
 		break;
 	case SOAP_TYPE_PointerTott__IPAddress:
 		soap_serialize_PointerTott__IPAddress(soap, (struct tt__IPAddress *const*)ptr);
@@ -18834,6 +20001,155 @@ SOAP_FMAC3 struct __trt__GetMetadataConfigurationOptions * SOAP_FMAC4 soap_get__
 	return p;
 }
 
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, struct __trt__GetAudioEncoderConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetAudioEncoderConfigurationOptions = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, const struct __trt__GetAudioEncoderConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetAudioEncoderConfigurationOptions(soap, &a->trt__GetAudioEncoderConfigurationOptions);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, const char *tag, int id, const struct __trt__GetAudioEncoderConfigurationOptions *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetAudioEncoderConfigurationOptions(soap, "trt:GetAudioEncoderConfigurationOptions", -1, &a->trt__GetAudioEncoderConfigurationOptions, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_in___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, const char *tag, struct __trt__GetAudioEncoderConfigurationOptions *a, const char *type)
+{
+	size_t soap_flag_trt__GetAudioEncoderConfigurationOptions = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetAudioEncoderConfigurationOptions*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetAudioEncoderConfigurationOptions, sizeof(struct __trt__GetAudioEncoderConfigurationOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetAudioEncoderConfigurationOptions(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetAudioEncoderConfigurationOptions && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetAudioEncoderConfigurationOptions(soap, "trt:GetAudioEncoderConfigurationOptions", &a->trt__GetAudioEncoderConfigurationOptions, ""))
+				{	soap_flag_trt__GetAudioEncoderConfigurationOptions--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_new___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, int n)
+{
+	struct __trt__GetAudioEncoderConfigurationOptions *p;
+	struct __trt__GetAudioEncoderConfigurationOptions *a = (struct __trt__GetAudioEncoderConfigurationOptions*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetAudioEncoderConfigurationOptions));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetAudioEncoderConfigurationOptions(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, const struct __trt__GetAudioEncoderConfigurationOptions *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetAudioEncoderConfigurationOptions(soap, tag ? tag : "-trt:GetAudioEncoderConfigurationOptions", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_get___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, struct __trt__GetAudioEncoderConfigurationOptions *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetAudioEncoderConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioSourceConfigurationOptions(struct soap *soap, struct __trt__GetAudioSourceConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetAudioSourceConfigurationOptions = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioSourceConfigurationOptions(struct soap *soap, const struct __trt__GetAudioSourceConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetAudioSourceConfigurationOptions(soap, &a->trt__GetAudioSourceConfigurationOptions);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioSourceConfigurationOptions(struct soap *soap, const char *tag, int id, const struct __trt__GetAudioSourceConfigurationOptions *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetAudioSourceConfigurationOptions(soap, "trt:GetAudioSourceConfigurationOptions", -1, &a->trt__GetAudioSourceConfigurationOptions, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioSourceConfigurationOptions * SOAP_FMAC4 soap_in___trt__GetAudioSourceConfigurationOptions(struct soap *soap, const char *tag, struct __trt__GetAudioSourceConfigurationOptions *a, const char *type)
+{
+	size_t soap_flag_trt__GetAudioSourceConfigurationOptions = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetAudioSourceConfigurationOptions*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetAudioSourceConfigurationOptions, sizeof(struct __trt__GetAudioSourceConfigurationOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetAudioSourceConfigurationOptions(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetAudioSourceConfigurationOptions && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetAudioSourceConfigurationOptions(soap, "trt:GetAudioSourceConfigurationOptions", &a->trt__GetAudioSourceConfigurationOptions, ""))
+				{	soap_flag_trt__GetAudioSourceConfigurationOptions--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioSourceConfigurationOptions * SOAP_FMAC4 soap_new___trt__GetAudioSourceConfigurationOptions(struct soap *soap, int n)
+{
+	struct __trt__GetAudioSourceConfigurationOptions *p;
+	struct __trt__GetAudioSourceConfigurationOptions *a = (struct __trt__GetAudioSourceConfigurationOptions*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetAudioSourceConfigurationOptions));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetAudioSourceConfigurationOptions(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioSourceConfigurationOptions(struct soap *soap, const struct __trt__GetAudioSourceConfigurationOptions *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetAudioSourceConfigurationOptions(soap, tag ? tag : "-trt:GetAudioSourceConfigurationOptions", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioSourceConfigurationOptions * SOAP_FMAC4 soap_get___trt__GetAudioSourceConfigurationOptions(struct soap *soap, struct __trt__GetAudioSourceConfigurationOptions *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetAudioSourceConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
 SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetVideoEncoderConfigurationOptions(struct soap *soap, struct __trt__GetVideoEncoderConfigurationOptions *a)
 {
 	(void)soap; (void)a; /* appease -Wall -Werror */
@@ -18979,6 +20295,155 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetVideoSourceConfigurationOptions(str
 SOAP_FMAC3 struct __trt__GetVideoSourceConfigurationOptions * SOAP_FMAC4 soap_get___trt__GetVideoSourceConfigurationOptions(struct soap *soap, struct __trt__GetVideoSourceConfigurationOptions *p, const char *tag, const char *type)
 {
 	if ((p = soap_in___trt__GetVideoSourceConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__SetAudioEncoderConfiguration(struct soap *soap, struct __trt__SetAudioEncoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__SetAudioEncoderConfiguration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__SetAudioEncoderConfiguration(struct soap *soap, const struct __trt__SetAudioEncoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__SetAudioEncoderConfiguration(soap, &a->trt__SetAudioEncoderConfiguration);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__SetAudioEncoderConfiguration(struct soap *soap, const char *tag, int id, const struct __trt__SetAudioEncoderConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__SetAudioEncoderConfiguration(soap, "trt:SetAudioEncoderConfiguration", -1, &a->trt__SetAudioEncoderConfiguration, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__SetAudioEncoderConfiguration * SOAP_FMAC4 soap_in___trt__SetAudioEncoderConfiguration(struct soap *soap, const char *tag, struct __trt__SetAudioEncoderConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__SetAudioEncoderConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__SetAudioEncoderConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__SetAudioEncoderConfiguration, sizeof(struct __trt__SetAudioEncoderConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__SetAudioEncoderConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__SetAudioEncoderConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__SetAudioEncoderConfiguration(soap, "trt:SetAudioEncoderConfiguration", &a->trt__SetAudioEncoderConfiguration, ""))
+				{	soap_flag_trt__SetAudioEncoderConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__SetAudioEncoderConfiguration * SOAP_FMAC4 soap_new___trt__SetAudioEncoderConfiguration(struct soap *soap, int n)
+{
+	struct __trt__SetAudioEncoderConfiguration *p;
+	struct __trt__SetAudioEncoderConfiguration *a = (struct __trt__SetAudioEncoderConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__SetAudioEncoderConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default___trt__SetAudioEncoderConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__SetAudioEncoderConfiguration(struct soap *soap, const struct __trt__SetAudioEncoderConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__SetAudioEncoderConfiguration(soap, tag ? tag : "-trt:SetAudioEncoderConfiguration", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__SetAudioEncoderConfiguration * SOAP_FMAC4 soap_get___trt__SetAudioEncoderConfiguration(struct soap *soap, struct __trt__SetAudioEncoderConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__SetAudioEncoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__SetAudioSourceConfiguration(struct soap *soap, struct __trt__SetAudioSourceConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__SetAudioSourceConfiguration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__SetAudioSourceConfiguration(struct soap *soap, const struct __trt__SetAudioSourceConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__SetAudioSourceConfiguration(soap, &a->trt__SetAudioSourceConfiguration);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__SetAudioSourceConfiguration(struct soap *soap, const char *tag, int id, const struct __trt__SetAudioSourceConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__SetAudioSourceConfiguration(soap, "trt:SetAudioSourceConfiguration", -1, &a->trt__SetAudioSourceConfiguration, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__SetAudioSourceConfiguration * SOAP_FMAC4 soap_in___trt__SetAudioSourceConfiguration(struct soap *soap, const char *tag, struct __trt__SetAudioSourceConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__SetAudioSourceConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__SetAudioSourceConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__SetAudioSourceConfiguration, sizeof(struct __trt__SetAudioSourceConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__SetAudioSourceConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__SetAudioSourceConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__SetAudioSourceConfiguration(soap, "trt:SetAudioSourceConfiguration", &a->trt__SetAudioSourceConfiguration, ""))
+				{	soap_flag_trt__SetAudioSourceConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__SetAudioSourceConfiguration * SOAP_FMAC4 soap_new___trt__SetAudioSourceConfiguration(struct soap *soap, int n)
+{
+	struct __trt__SetAudioSourceConfiguration *p;
+	struct __trt__SetAudioSourceConfiguration *a = (struct __trt__SetAudioSourceConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__SetAudioSourceConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default___trt__SetAudioSourceConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__SetAudioSourceConfiguration(struct soap *soap, const struct __trt__SetAudioSourceConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__SetAudioSourceConfiguration(soap, tag ? tag : "-trt:SetAudioSourceConfiguration", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__SetAudioSourceConfiguration * SOAP_FMAC4 soap_get___trt__SetAudioSourceConfiguration(struct soap *soap, struct __trt__SetAudioSourceConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__SetAudioSourceConfiguration(soap, tag, p, type)))
 		if (soap_getindependent(soap))
 			return NULL;
 	return p;
@@ -19284,6 +20749,156 @@ SOAP_FMAC3 struct __trt__GetVideoAnalyticsConfiguration * SOAP_FMAC4 soap_get___
 	return p;
 }
 
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioEncoderConfiguration(struct soap *soap, struct __trt__GetAudioEncoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetAudioEncoderConfiguration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioEncoderConfiguration(struct soap *soap, const struct __trt__GetAudioEncoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetAudioEncoderConfiguration(soap, &a->trt__GetAudioEncoderConfiguration);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioEncoderConfiguration(struct soap *soap, const char *tag, int id, const struct __trt__GetAudioEncoderConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetAudioEncoderConfiguration(soap, "trt:GetAudioEncoderConfiguration", -1, &a->trt__GetAudioEncoderConfiguration, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfiguration * SOAP_FMAC4 soap_in___trt__GetAudioEncoderConfiguration(struct soap *soap, const char *tag, struct __trt__GetAudioEncoderConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__GetAudioEncoderConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetAudioEncoderConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetAudioEncoderConfiguration, sizeof(struct __trt__GetAudioEncoderConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetAudioEncoderConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetAudioEncoderConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetAudioEncoderConfiguration(soap, "trt:GetAudioEncoderConfiguration", &a->trt__GetAudioEncoderConfiguration, ""))
+				{	soap_flag_trt__GetAudioEncoderConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfiguration * SOAP_FMAC4 soap_new___trt__GetAudioEncoderConfiguration(struct soap *soap, int n)
+{
+	struct __trt__GetAudioEncoderConfiguration *p;
+	struct __trt__GetAudioEncoderConfiguration *a = (struct __trt__GetAudioEncoderConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetAudioEncoderConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetAudioEncoderConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioEncoderConfiguration(struct soap *soap, const struct __trt__GetAudioEncoderConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetAudioEncoderConfiguration(soap, tag ? tag : "-trt:GetAudioEncoderConfiguration", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfiguration * SOAP_FMAC4 soap_get___trt__GetAudioEncoderConfiguration(struct soap *soap, struct __trt__GetAudioEncoderConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetAudioEncoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioSourceConfiguration(struct soap *soap, struct __trt__GetAudioSourceConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetAudioSourceConfiguration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioSourceConfiguration(struct soap *soap, const struct __trt__GetAudioSourceConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetAudioSourceConfiguration(soap, &a->trt__GetAudioSourceConfiguration);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioSourceConfiguration(struct soap *soap, const char *tag, int id, const struct __trt__GetAudioSourceConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetAudioSourceConfiguration(soap, "trt:GetAudioSourceConfiguration", -1, &a->trt__GetAudioSourceConfiguration, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioSourceConfiguration * SOAP_FMAC4 soap_in___trt__GetAudioSourceConfiguration(struct soap *soap, const char *tag, struct __trt__GetAudioSourceConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__GetAudioSourceConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetAudioSourceConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetAudioSourceConfiguration, sizeof(struct __trt__GetAudioSourceConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetAudioSourceConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetAudioSourceConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetAudioSourceConfiguration(soap, "trt:GetAudioSourceConfiguration", &a->trt__GetAudioSourceConfiguration, ""))
+				{	soap_flag_trt__GetAudioSourceConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioSourceConfiguration * SOAP_FMAC4 soap_new___trt__GetAudioSourceConfiguration(struct soap *soap, int n)
+{
+	struct __trt__GetAudioSourceConfiguration *p;
+	struct __trt__GetAudioSourceConfiguration *a = (struct __trt__GetAudioSourceConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetAudioSourceConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetAudioSourceConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioSourceConfiguration(struct soap *soap, const struct __trt__GetAudioSourceConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetAudioSourceConfiguration(soap, tag ? tag : "-trt:GetAudioSourceConfiguration", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioSourceConfiguration * SOAP_FMAC4 soap_get___trt__GetAudioSourceConfiguration(struct soap *soap, struct __trt__GetAudioSourceConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetAudioSourceConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
 SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetVideoEncoderConfiguration(struct soap *soap, struct __trt__GetVideoEncoderConfiguration *a)
 {
 	(void)soap; (void)a; /* appease -Wall -Werror */
@@ -19584,6 +21199,155 @@ SOAP_FMAC3 struct __trt__GetVideoAnalyticsConfigurations * SOAP_FMAC4 soap_get__
 	return p;
 }
 
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioEncoderConfigurations(struct soap *soap, struct __trt__GetAudioEncoderConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetAudioEncoderConfigurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioEncoderConfigurations(struct soap *soap, const struct __trt__GetAudioEncoderConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetAudioEncoderConfigurations(soap, &a->trt__GetAudioEncoderConfigurations);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioEncoderConfigurations(struct soap *soap, const char *tag, int id, const struct __trt__GetAudioEncoderConfigurations *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetAudioEncoderConfigurations(soap, "trt:GetAudioEncoderConfigurations", -1, &a->trt__GetAudioEncoderConfigurations, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfigurations * SOAP_FMAC4 soap_in___trt__GetAudioEncoderConfigurations(struct soap *soap, const char *tag, struct __trt__GetAudioEncoderConfigurations *a, const char *type)
+{
+	size_t soap_flag_trt__GetAudioEncoderConfigurations = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetAudioEncoderConfigurations*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetAudioEncoderConfigurations, sizeof(struct __trt__GetAudioEncoderConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetAudioEncoderConfigurations(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetAudioEncoderConfigurations && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetAudioEncoderConfigurations(soap, "trt:GetAudioEncoderConfigurations", &a->trt__GetAudioEncoderConfigurations, ""))
+				{	soap_flag_trt__GetAudioEncoderConfigurations--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfigurations * SOAP_FMAC4 soap_new___trt__GetAudioEncoderConfigurations(struct soap *soap, int n)
+{
+	struct __trt__GetAudioEncoderConfigurations *p;
+	struct __trt__GetAudioEncoderConfigurations *a = (struct __trt__GetAudioEncoderConfigurations*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetAudioEncoderConfigurations));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetAudioEncoderConfigurations(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioEncoderConfigurations(struct soap *soap, const struct __trt__GetAudioEncoderConfigurations *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetAudioEncoderConfigurations(soap, tag ? tag : "-trt:GetAudioEncoderConfigurations", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfigurations * SOAP_FMAC4 soap_get___trt__GetAudioEncoderConfigurations(struct soap *soap, struct __trt__GetAudioEncoderConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetAudioEncoderConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioSourceConfigurations(struct soap *soap, struct __trt__GetAudioSourceConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetAudioSourceConfigurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioSourceConfigurations(struct soap *soap, const struct __trt__GetAudioSourceConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetAudioSourceConfigurations(soap, &a->trt__GetAudioSourceConfigurations);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioSourceConfigurations(struct soap *soap, const char *tag, int id, const struct __trt__GetAudioSourceConfigurations *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetAudioSourceConfigurations(soap, "trt:GetAudioSourceConfigurations", -1, &a->trt__GetAudioSourceConfigurations, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioSourceConfigurations * SOAP_FMAC4 soap_in___trt__GetAudioSourceConfigurations(struct soap *soap, const char *tag, struct __trt__GetAudioSourceConfigurations *a, const char *type)
+{
+	size_t soap_flag_trt__GetAudioSourceConfigurations = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetAudioSourceConfigurations*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetAudioSourceConfigurations, sizeof(struct __trt__GetAudioSourceConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetAudioSourceConfigurations(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetAudioSourceConfigurations && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetAudioSourceConfigurations(soap, "trt:GetAudioSourceConfigurations", &a->trt__GetAudioSourceConfigurations, ""))
+				{	soap_flag_trt__GetAudioSourceConfigurations--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioSourceConfigurations * SOAP_FMAC4 soap_new___trt__GetAudioSourceConfigurations(struct soap *soap, int n)
+{
+	struct __trt__GetAudioSourceConfigurations *p;
+	struct __trt__GetAudioSourceConfigurations *a = (struct __trt__GetAudioSourceConfigurations*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetAudioSourceConfigurations));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetAudioSourceConfigurations(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioSourceConfigurations(struct soap *soap, const struct __trt__GetAudioSourceConfigurations *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetAudioSourceConfigurations(soap, tag ? tag : "-trt:GetAudioSourceConfigurations", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioSourceConfigurations * SOAP_FMAC4 soap_get___trt__GetAudioSourceConfigurations(struct soap *soap, struct __trt__GetAudioSourceConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetAudioSourceConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
 SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetVideoEncoderConfigurations(struct soap *soap, struct __trt__GetVideoEncoderConfigurations *a)
 {
 	(void)soap; (void)a; /* appease -Wall -Werror */
@@ -19808,6 +21572,369 @@ SOAP_FMAC3 struct __trt__DeleteProfile * SOAP_FMAC4 soap_get___trt__DeleteProfil
 			return NULL;
 	return p;
 }
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__RemoveAudioSourceConfiguration(struct soap *soap, struct __trt__RemoveAudioSourceConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__RemoveAudioSourceConfiguration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__RemoveAudioSourceConfiguration(struct soap *soap, const struct __trt__RemoveAudioSourceConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__RemoveAudioSourceConfiguration(soap, &a->trt__RemoveAudioSourceConfiguration);
+#endif
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__RemoveAudioSourceConfigurationResponse(struct soap *soap, struct _trt__RemoveAudioSourceConfigurationResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__RemoveAudioSourceConfigurationResponse))
+		soap_serialize__trt__RemoveAudioSourceConfigurationResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioSourceConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__RemoveAudioSourceConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__RemoveAudioSourceConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__RemoveAudioSourceConfigurationResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveAudioSourceConfigurationResponse(struct soap *soap, const char *tag, struct _trt__RemoveAudioSourceConfigurationResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__RemoveAudioSourceConfigurationResponse **)soap_malloc(soap, sizeof(struct _trt__RemoveAudioSourceConfigurationResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__RemoveAudioSourceConfigurationResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveAudioSourceConfigurationResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__RemoveAudioSourceConfigurationResponse, sizeof(struct _trt__RemoveAudioSourceConfigurationResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__RemoveAudioSourceConfigurationResponse(struct soap *soap, struct _trt__RemoveAudioSourceConfigurationResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__RemoveAudioSourceConfigurationResponse(soap, tag ? tag : "trt:RemoveAudioSourceConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__RemoveAudioSourceConfigurationResponse(struct soap *soap, struct _trt__RemoveAudioSourceConfigurationResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__RemoveAudioSourceConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__RemoveAudioSourceConfiguration(struct soap *soap, struct _trt__RemoveAudioSourceConfiguration *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__RemoveAudioSourceConfiguration))
+		soap_serialize__trt__RemoveAudioSourceConfiguration(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioSourceConfiguration(struct soap *soap, const char *tag, int id, struct _trt__RemoveAudioSourceConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__RemoveAudioSourceConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__RemoveAudioSourceConfiguration(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveAudioSourceConfiguration(struct soap *soap, const char *tag, struct _trt__RemoveAudioSourceConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__RemoveAudioSourceConfiguration **)soap_malloc(soap, sizeof(struct _trt__RemoveAudioSourceConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__RemoveAudioSourceConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveAudioSourceConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__RemoveAudioSourceConfiguration, sizeof(struct _trt__RemoveAudioSourceConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__RemoveAudioSourceConfiguration(struct soap *soap, struct _trt__RemoveAudioSourceConfiguration *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__RemoveAudioSourceConfiguration(soap, tag ? tag : "trt:RemoveAudioSourceConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__RemoveAudioSourceConfiguration(struct soap *soap, struct _trt__RemoveAudioSourceConfiguration **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__RemoveAudioSourceConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__RemoveAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__RemoveAudioEncoderConfigurationResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__RemoveAudioEncoderConfigurationResponse))
+		soap_serialize__trt__RemoveAudioEncoderConfigurationResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioEncoderConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__RemoveAudioEncoderConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__RemoveAudioEncoderConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__RemoveAudioEncoderConfigurationResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveAudioEncoderConfigurationResponse(struct soap *soap, const char *tag, struct _trt__RemoveAudioEncoderConfigurationResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__RemoveAudioEncoderConfigurationResponse **)soap_malloc(soap, sizeof(struct _trt__RemoveAudioEncoderConfigurationResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__RemoveAudioEncoderConfigurationResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveAudioEncoderConfigurationResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__RemoveAudioEncoderConfigurationResponse, sizeof(struct _trt__RemoveAudioEncoderConfigurationResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__RemoveAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__RemoveAudioEncoderConfigurationResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__RemoveAudioEncoderConfigurationResponse(soap, tag ? tag : "trt:RemoveAudioEncoderConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__RemoveAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__RemoveAudioEncoderConfigurationResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__RemoveAudioEncoderConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__RemoveAudioEncoderConfiguration(struct soap *soap, struct _trt__RemoveAudioEncoderConfiguration *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__RemoveAudioEncoderConfiguration))
+		soap_serialize__trt__RemoveAudioEncoderConfiguration(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioEncoderConfiguration(struct soap *soap, const char *tag, int id, struct _trt__RemoveAudioEncoderConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__RemoveAudioEncoderConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__RemoveAudioEncoderConfiguration(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveAudioEncoderConfiguration(struct soap *soap, const char *tag, struct _trt__RemoveAudioEncoderConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__RemoveAudioEncoderConfiguration **)soap_malloc(soap, sizeof(struct _trt__RemoveAudioEncoderConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__RemoveAudioEncoderConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveAudioEncoderConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__RemoveAudioEncoderConfiguration, sizeof(struct _trt__RemoveAudioEncoderConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__RemoveAudioEncoderConfiguration(struct soap *soap, struct _trt__RemoveAudioEncoderConfiguration *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__RemoveAudioEncoderConfiguration(soap, tag ? tag : "trt:RemoveAudioEncoderConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__RemoveAudioEncoderConfiguration(struct soap *soap, struct _trt__RemoveAudioEncoderConfiguration **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__RemoveAudioEncoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__RemoveAudioSourceConfiguration(struct soap *soap, const char *tag, int id, const struct __trt__RemoveAudioSourceConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__RemoveAudioSourceConfiguration(soap, "trt:RemoveAudioSourceConfiguration", -1, &a->trt__RemoveAudioSourceConfiguration, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__RemoveAudioSourceConfiguration * SOAP_FMAC4 soap_in___trt__RemoveAudioSourceConfiguration(struct soap *soap, const char *tag, struct __trt__RemoveAudioSourceConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__RemoveAudioSourceConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__RemoveAudioSourceConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__RemoveAudioSourceConfiguration, sizeof(struct __trt__RemoveAudioSourceConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__RemoveAudioSourceConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__RemoveAudioSourceConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__RemoveAudioSourceConfiguration(soap, "trt:RemoveAudioSourceConfiguration", &a->trt__RemoveAudioSourceConfiguration, ""))
+				{	soap_flag_trt__RemoveAudioSourceConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__RemoveAudioSourceConfiguration * SOAP_FMAC4 soap_new___trt__RemoveAudioSourceConfiguration(struct soap *soap, int n)
+{
+	struct __trt__RemoveAudioSourceConfiguration *p;
+	struct __trt__RemoveAudioSourceConfiguration *a = (struct __trt__RemoveAudioSourceConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__RemoveAudioSourceConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default___trt__RemoveAudioSourceConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__RemoveAudioSourceConfiguration(struct soap *soap, const struct __trt__RemoveAudioSourceConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__RemoveAudioSourceConfiguration(soap, tag ? tag : "-trt:RemoveAudioSourceConfiguration", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__RemoveAudioSourceConfiguration * SOAP_FMAC4 soap_get___trt__RemoveAudioSourceConfiguration(struct soap *soap, struct __trt__RemoveAudioSourceConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__RemoveAudioSourceConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__RemoveAudioEncoderConfiguration(struct soap *soap, struct __trt__RemoveAudioEncoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__RemoveAudioEncoderConfiguration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__RemoveAudioEncoderConfiguration(struct soap *soap, const struct __trt__RemoveAudioEncoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__RemoveAudioEncoderConfiguration(soap, &a->trt__RemoveAudioEncoderConfiguration);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__RemoveAudioEncoderConfiguration(struct soap *soap, const char *tag, int id, const struct __trt__RemoveAudioEncoderConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__RemoveAudioEncoderConfiguration(soap, "trt:RemoveAudioEncoderConfiguration", -1, &a->trt__RemoveAudioEncoderConfiguration, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__RemoveAudioEncoderConfiguration * SOAP_FMAC4 soap_in___trt__RemoveAudioEncoderConfiguration(struct soap *soap, const char *tag, struct __trt__RemoveAudioEncoderConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__RemoveAudioEncoderConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__RemoveAudioEncoderConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__RemoveAudioEncoderConfiguration, sizeof(struct __trt__RemoveAudioEncoderConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__RemoveAudioEncoderConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__RemoveAudioEncoderConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__RemoveAudioEncoderConfiguration(soap, "trt:RemoveAudioEncoderConfiguration", &a->trt__RemoveAudioEncoderConfiguration, ""))
+				{	soap_flag_trt__RemoveAudioEncoderConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__RemoveAudioEncoderConfiguration * SOAP_FMAC4 soap_new___trt__RemoveAudioEncoderConfiguration(struct soap *soap, int n)
+{
+	struct __trt__RemoveAudioEncoderConfiguration *p;
+	struct __trt__RemoveAudioEncoderConfiguration *a = (struct __trt__RemoveAudioEncoderConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__RemoveAudioEncoderConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default___trt__RemoveAudioEncoderConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__RemoveAudioEncoderConfiguration(struct soap *soap, const struct __trt__RemoveAudioEncoderConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__RemoveAudioEncoderConfiguration(soap, tag ? tag : "-trt:RemoveAudioEncoderConfiguration", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__RemoveAudioEncoderConfiguration * SOAP_FMAC4 soap_get___trt__RemoveAudioEncoderConfiguration(struct soap *soap, struct __trt__RemoveAudioEncoderConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__RemoveAudioEncoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
 
 SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__RemoveVideoSourceConfiguration(struct soap *soap, struct __trt__RemoveVideoSourceConfiguration *a)
 {
@@ -19958,6 +22085,1093 @@ SOAP_FMAC3 struct __trt__RemoveVideoEncoderConfiguration * SOAP_FMAC4 soap_get__
 			return NULL;
 	return p;
 }
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__AddAudioSourceConfiguration(struct soap *soap, struct __trt__AddAudioSourceConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__AddAudioSourceConfiguration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__AddAudioSourceConfiguration(struct soap *soap, const struct __trt__AddAudioSourceConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__AddAudioSourceConfiguration(soap, &a->trt__AddAudioSourceConfiguration);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__AddAudioSourceConfiguration(struct soap *soap, const char *tag, int id, const struct __trt__AddAudioSourceConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__AddAudioSourceConfiguration(soap, "trt:AddAudioSourceConfiguration", -1, &a->trt__AddAudioSourceConfiguration, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__AddAudioSourceConfiguration * SOAP_FMAC4 soap_in___trt__AddAudioSourceConfiguration(struct soap *soap, const char *tag, struct __trt__AddAudioSourceConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__AddAudioSourceConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__AddAudioSourceConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__AddAudioSourceConfiguration, sizeof(struct __trt__AddAudioSourceConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__AddAudioSourceConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__AddAudioSourceConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__AddAudioSourceConfiguration(soap, "trt:AddAudioSourceConfiguration", &a->trt__AddAudioSourceConfiguration, ""))
+				{	soap_flag_trt__AddAudioSourceConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__AddAudioSourceConfiguration * SOAP_FMAC4 soap_new___trt__AddAudioSourceConfiguration(struct soap *soap, int n)
+{
+	struct __trt__AddAudioSourceConfiguration *p;
+	struct __trt__AddAudioSourceConfiguration *a = (struct __trt__AddAudioSourceConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__AddAudioSourceConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default___trt__AddAudioSourceConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__AddAudioSourceConfiguration(struct soap *soap, const struct __trt__AddAudioSourceConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__AddAudioSourceConfiguration(soap, tag ? tag : "-trt:AddAudioSourceConfiguration", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__AddAudioSourceConfiguration * SOAP_FMAC4 soap_get___trt__AddAudioSourceConfiguration(struct soap *soap, struct __trt__AddAudioSourceConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__AddAudioSourceConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__AddAudioEncoderConfiguration(struct soap *soap, struct __trt__AddAudioEncoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__AddAudioEncoderConfiguration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__AddAudioEncoderConfiguration(struct soap *soap, const struct __trt__AddAudioEncoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__AddAudioEncoderConfiguration(soap, &a->trt__AddAudioEncoderConfiguration);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__AddAudioEncoderConfiguration(struct soap *soap, const char *tag, int id, const struct __trt__AddAudioEncoderConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__AddAudioEncoderConfiguration(soap, "trt:AddAudioEncoderConfiguration", -1, &a->trt__AddAudioEncoderConfiguration, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__AddAudioEncoderConfiguration * SOAP_FMAC4 soap_in___trt__AddAudioEncoderConfiguration(struct soap *soap, const char *tag, struct __trt__AddAudioEncoderConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__AddAudioEncoderConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__AddAudioEncoderConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__AddAudioEncoderConfiguration, sizeof(struct __trt__AddAudioEncoderConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__AddAudioEncoderConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__AddAudioEncoderConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__AddAudioEncoderConfiguration(soap, "trt:AddAudioEncoderConfiguration", &a->trt__AddAudioEncoderConfiguration, ""))
+				{	soap_flag_trt__AddAudioEncoderConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__AddAudioEncoderConfiguration * SOAP_FMAC4 soap_new___trt__AddAudioEncoderConfiguration(struct soap *soap, int n)
+{
+	struct __trt__AddAudioEncoderConfiguration *p;
+	struct __trt__AddAudioEncoderConfiguration *a = (struct __trt__AddAudioEncoderConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__AddAudioEncoderConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default___trt__AddAudioEncoderConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__AddAudioEncoderConfiguration(struct soap *soap, const struct __trt__AddAudioEncoderConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__AddAudioEncoderConfiguration(soap, tag ? tag : "-trt:AddAudioEncoderConfiguration", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__AddAudioEncoderConfiguration * SOAP_FMAC4 soap_get___trt__AddAudioEncoderConfiguration(struct soap *soap, struct __trt__AddAudioEncoderConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__AddAudioEncoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveAudioSourceConfigurationResponse(struct soap *soap, struct _trt__RemoveAudioSourceConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveAudioSourceConfigurationResponse(struct soap *soap, const struct _trt__RemoveAudioSourceConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveAudioSourceConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__RemoveAudioSourceConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__RemoveAudioSourceConfigurationResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfigurationResponse * SOAP_FMAC4 soap_in__trt__RemoveAudioSourceConfigurationResponse(struct soap *soap, const char *tag, struct _trt__RemoveAudioSourceConfigurationResponse *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__RemoveAudioSourceConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__RemoveAudioSourceConfigurationResponse, sizeof(struct _trt__RemoveAudioSourceConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__RemoveAudioSourceConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveAudioSourceConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__RemoveAudioSourceConfigurationResponse, SOAP_TYPE__trt__RemoveAudioSourceConfigurationResponse, sizeof(struct _trt__RemoveAudioSourceConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfigurationResponse * SOAP_FMAC4 soap_new__trt__RemoveAudioSourceConfigurationResponse(struct soap *soap, int n)
+{
+	struct _trt__RemoveAudioSourceConfigurationResponse *p;
+	struct _trt__RemoveAudioSourceConfigurationResponse *a = (struct _trt__RemoveAudioSourceConfigurationResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__RemoveAudioSourceConfigurationResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__RemoveAudioSourceConfigurationResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveAudioSourceConfigurationResponse(struct soap *soap, const struct _trt__RemoveAudioSourceConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__RemoveAudioSourceConfigurationResponse(soap, tag ? tag : "trt:RemoveAudioSourceConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfigurationResponse * SOAP_FMAC4 soap_get__trt__RemoveAudioSourceConfigurationResponse(struct soap *soap, struct _trt__RemoveAudioSourceConfigurationResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__RemoveAudioSourceConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveAudioSourceConfiguration(struct soap *soap, struct _trt__RemoveAudioSourceConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveAudioSourceConfiguration(struct soap *soap, const struct _trt__RemoveAudioSourceConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveAudioSourceConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__RemoveAudioSourceConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__RemoveAudioSourceConfiguration), type))
+		return soap->error;
+	if (!a->ProfileToken)
+	{	if (soap_element_empty(soap, "trt:ProfileToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfiguration * SOAP_FMAC4 soap_in__trt__RemoveAudioSourceConfiguration(struct soap *soap, const char *tag, struct _trt__RemoveAudioSourceConfiguration *a, const char *type)
+{
+	size_t soap_flag_ProfileToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__RemoveAudioSourceConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__RemoveAudioSourceConfiguration, sizeof(struct _trt__RemoveAudioSourceConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__RemoveAudioSourceConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveAudioSourceConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__RemoveAudioSourceConfiguration, SOAP_TYPE__trt__RemoveAudioSourceConfiguration, sizeof(struct _trt__RemoveAudioSourceConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfiguration * SOAP_FMAC4 soap_new__trt__RemoveAudioSourceConfiguration(struct soap *soap, int n)
+{
+	struct _trt__RemoveAudioSourceConfiguration *p;
+	struct _trt__RemoveAudioSourceConfiguration *a = (struct _trt__RemoveAudioSourceConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__RemoveAudioSourceConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default__trt__RemoveAudioSourceConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveAudioSourceConfiguration(struct soap *soap, const struct _trt__RemoveAudioSourceConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__RemoveAudioSourceConfiguration(soap, tag ? tag : "trt:RemoveAudioSourceConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfiguration * SOAP_FMAC4 soap_get__trt__RemoveAudioSourceConfiguration(struct soap *soap, struct _trt__RemoveAudioSourceConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__RemoveAudioSourceConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddAudioSourceConfigurationResponse(struct soap *soap, struct _trt__AddAudioSourceConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddAudioSourceConfigurationResponse(struct soap *soap, const struct _trt__AddAudioSourceConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddAudioSourceConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__AddAudioSourceConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__AddAudioSourceConfigurationResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioSourceConfigurationResponse * SOAP_FMAC4 soap_in__trt__AddAudioSourceConfigurationResponse(struct soap *soap, const char *tag, struct _trt__AddAudioSourceConfigurationResponse *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__AddAudioSourceConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__AddAudioSourceConfigurationResponse, sizeof(struct _trt__AddAudioSourceConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__AddAudioSourceConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__AddAudioSourceConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__AddAudioSourceConfigurationResponse, SOAP_TYPE__trt__AddAudioSourceConfigurationResponse, sizeof(struct _trt__AddAudioSourceConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__AddAudioSourceConfigurationResponse * SOAP_FMAC4 soap_new__trt__AddAudioSourceConfigurationResponse(struct soap *soap, int n)
+{
+	struct _trt__AddAudioSourceConfigurationResponse *p;
+	struct _trt__AddAudioSourceConfigurationResponse *a = (struct _trt__AddAudioSourceConfigurationResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__AddAudioSourceConfigurationResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__AddAudioSourceConfigurationResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddAudioSourceConfigurationResponse(struct soap *soap, const struct _trt__AddAudioSourceConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__AddAudioSourceConfigurationResponse(soap, tag ? tag : "trt:AddAudioSourceConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioSourceConfigurationResponse * SOAP_FMAC4 soap_get__trt__AddAudioSourceConfigurationResponse(struct soap *soap, struct _trt__AddAudioSourceConfigurationResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__AddAudioSourceConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddAudioSourceConfiguration(struct soap *soap, struct _trt__AddAudioSourceConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+	soap_default_tt__ReferenceToken(soap, &a->ConfigurationToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddAudioSourceConfiguration(struct soap *soap, const struct _trt__AddAudioSourceConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ConfigurationToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddAudioSourceConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__AddAudioSourceConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__AddAudioSourceConfiguration), type))
+		return soap->error;
+	if (!a->ProfileToken)
+	{	if (soap_element_empty(soap, "trt:ProfileToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	if (!a->ConfigurationToken)
+	{	if (soap_element_empty(soap, "trt:ConfigurationToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ConfigurationToken", -1, (char*const*)&a->ConfigurationToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioSourceConfiguration * SOAP_FMAC4 soap_in__trt__AddAudioSourceConfiguration(struct soap *soap, const char *tag, struct _trt__AddAudioSourceConfiguration *a, const char *type)
+{
+	size_t soap_flag_ProfileToken = 1;
+	size_t soap_flag_ConfigurationToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__AddAudioSourceConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__AddAudioSourceConfiguration, sizeof(struct _trt__AddAudioSourceConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__AddAudioSourceConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap_flag_ConfigurationToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ConfigurationToken", (char**)&a->ConfigurationToken, "tt:ReferenceToken"))
+				{	soap_flag_ConfigurationToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileToken || !a->ConfigurationToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__AddAudioSourceConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__AddAudioSourceConfiguration, SOAP_TYPE__trt__AddAudioSourceConfiguration, sizeof(struct _trt__AddAudioSourceConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__AddAudioSourceConfiguration * SOAP_FMAC4 soap_new__trt__AddAudioSourceConfiguration(struct soap *soap, int n)
+{
+	struct _trt__AddAudioSourceConfiguration *p;
+	struct _trt__AddAudioSourceConfiguration *a = (struct _trt__AddAudioSourceConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__AddAudioSourceConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default__trt__AddAudioSourceConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddAudioSourceConfiguration(struct soap *soap, const struct _trt__AddAudioSourceConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__AddAudioSourceConfiguration(soap, tag ? tag : "trt:AddAudioSourceConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioSourceConfiguration * SOAP_FMAC4 soap_get__trt__AddAudioSourceConfiguration(struct soap *soap, struct _trt__AddAudioSourceConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__AddAudioSourceConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__RemoveAudioEncoderConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveAudioEncoderConfigurationResponse(struct soap *soap, const struct _trt__RemoveAudioEncoderConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveAudioEncoderConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__RemoveAudioEncoderConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__RemoveAudioEncoderConfigurationResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_in__trt__RemoveAudioEncoderConfigurationResponse(struct soap *soap, const char *tag, struct _trt__RemoveAudioEncoderConfigurationResponse *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__RemoveAudioEncoderConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__RemoveAudioEncoderConfigurationResponse, sizeof(struct _trt__RemoveAudioEncoderConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__RemoveAudioEncoderConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveAudioEncoderConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__RemoveAudioEncoderConfigurationResponse, SOAP_TYPE__trt__RemoveAudioEncoderConfigurationResponse, sizeof(struct _trt__RemoveAudioEncoderConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_new__trt__RemoveAudioEncoderConfigurationResponse(struct soap *soap, int n)
+{
+	struct _trt__RemoveAudioEncoderConfigurationResponse *p;
+	struct _trt__RemoveAudioEncoderConfigurationResponse *a = (struct _trt__RemoveAudioEncoderConfigurationResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__RemoveAudioEncoderConfigurationResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__RemoveAudioEncoderConfigurationResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveAudioEncoderConfigurationResponse(struct soap *soap, const struct _trt__RemoveAudioEncoderConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__RemoveAudioEncoderConfigurationResponse(soap, tag ? tag : "trt:RemoveAudioEncoderConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_get__trt__RemoveAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__RemoveAudioEncoderConfigurationResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__RemoveAudioEncoderConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveAudioEncoderConfiguration(struct soap *soap, struct _trt__RemoveAudioEncoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveAudioEncoderConfiguration(struct soap *soap, const struct _trt__RemoveAudioEncoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveAudioEncoderConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__RemoveAudioEncoderConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__RemoveAudioEncoderConfiguration), type))
+		return soap->error;
+	if (!a->ProfileToken)
+	{	if (soap_element_empty(soap, "trt:ProfileToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfiguration * SOAP_FMAC4 soap_in__trt__RemoveAudioEncoderConfiguration(struct soap *soap, const char *tag, struct _trt__RemoveAudioEncoderConfiguration *a, const char *type)
+{
+	size_t soap_flag_ProfileToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__RemoveAudioEncoderConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__RemoveAudioEncoderConfiguration, sizeof(struct _trt__RemoveAudioEncoderConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__RemoveAudioEncoderConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveAudioEncoderConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__RemoveAudioEncoderConfiguration, SOAP_TYPE__trt__RemoveAudioEncoderConfiguration, sizeof(struct _trt__RemoveAudioEncoderConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfiguration * SOAP_FMAC4 soap_new__trt__RemoveAudioEncoderConfiguration(struct soap *soap, int n)
+{
+	struct _trt__RemoveAudioEncoderConfiguration *p;
+	struct _trt__RemoveAudioEncoderConfiguration *a = (struct _trt__RemoveAudioEncoderConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__RemoveAudioEncoderConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default__trt__RemoveAudioEncoderConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveAudioEncoderConfiguration(struct soap *soap, const struct _trt__RemoveAudioEncoderConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__RemoveAudioEncoderConfiguration(soap, tag ? tag : "trt:RemoveAudioEncoderConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfiguration * SOAP_FMAC4 soap_get__trt__RemoveAudioEncoderConfiguration(struct soap *soap, struct _trt__RemoveAudioEncoderConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__RemoveAudioEncoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__AddAudioEncoderConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddAudioEncoderConfigurationResponse(struct soap *soap, const struct _trt__AddAudioEncoderConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddAudioEncoderConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__AddAudioEncoderConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__AddAudioEncoderConfigurationResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_in__trt__AddAudioEncoderConfigurationResponse(struct soap *soap, const char *tag, struct _trt__AddAudioEncoderConfigurationResponse *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__AddAudioEncoderConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__AddAudioEncoderConfigurationResponse, sizeof(struct _trt__AddAudioEncoderConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__AddAudioEncoderConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__AddAudioEncoderConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__AddAudioEncoderConfigurationResponse, SOAP_TYPE__trt__AddAudioEncoderConfigurationResponse, sizeof(struct _trt__AddAudioEncoderConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_new__trt__AddAudioEncoderConfigurationResponse(struct soap *soap, int n)
+{
+	struct _trt__AddAudioEncoderConfigurationResponse *p;
+	struct _trt__AddAudioEncoderConfigurationResponse *a = (struct _trt__AddAudioEncoderConfigurationResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__AddAudioEncoderConfigurationResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__AddAudioEncoderConfigurationResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddAudioEncoderConfigurationResponse(struct soap *soap, const struct _trt__AddAudioEncoderConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__AddAudioEncoderConfigurationResponse(soap, tag ? tag : "trt:AddAudioEncoderConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_get__trt__AddAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__AddAudioEncoderConfigurationResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__AddAudioEncoderConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddAudioEncoderConfiguration(struct soap *soap, struct _trt__AddAudioEncoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+	soap_default_tt__ReferenceToken(soap, &a->ConfigurationToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddAudioEncoderConfiguration(struct soap *soap, const struct _trt__AddAudioEncoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ConfigurationToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddAudioEncoderConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__AddAudioEncoderConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__AddAudioEncoderConfiguration), type))
+		return soap->error;
+	if (!a->ProfileToken)
+	{	if (soap_element_empty(soap, "trt:ProfileToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	if (!a->ConfigurationToken)
+	{	if (soap_element_empty(soap, "trt:ConfigurationToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ConfigurationToken", -1, (char*const*)&a->ConfigurationToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfiguration * SOAP_FMAC4 soap_in__trt__AddAudioEncoderConfiguration(struct soap *soap, const char *tag, struct _trt__AddAudioEncoderConfiguration *a, const char *type)
+{
+	size_t soap_flag_ProfileToken = 1;
+	size_t soap_flag_ConfigurationToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__AddAudioEncoderConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__AddAudioEncoderConfiguration, sizeof(struct _trt__AddAudioEncoderConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__AddAudioEncoderConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap_flag_ConfigurationToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ConfigurationToken", (char**)&a->ConfigurationToken, "tt:ReferenceToken"))
+				{	soap_flag_ConfigurationToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileToken || !a->ConfigurationToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__AddAudioEncoderConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__AddAudioEncoderConfiguration, SOAP_TYPE__trt__AddAudioEncoderConfiguration, sizeof(struct _trt__AddAudioEncoderConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfiguration * SOAP_FMAC4 soap_new__trt__AddAudioEncoderConfiguration(struct soap *soap, int n)
+{
+	struct _trt__AddAudioEncoderConfiguration *p;
+	struct _trt__AddAudioEncoderConfiguration *a = (struct _trt__AddAudioEncoderConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__AddAudioEncoderConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default__trt__AddAudioEncoderConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddAudioEncoderConfiguration(struct soap *soap, const struct _trt__AddAudioEncoderConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__AddAudioEncoderConfiguration(soap, tag ? tag : "trt:AddAudioEncoderConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfiguration * SOAP_FMAC4 soap_get__trt__AddAudioEncoderConfiguration(struct soap *soap, struct _trt__AddAudioEncoderConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__AddAudioEncoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddAudioSourceConfigurationResponse(struct soap *soap, struct _trt__AddAudioSourceConfigurationResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__AddAudioSourceConfigurationResponse))
+		soap_serialize__trt__AddAudioSourceConfigurationResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddAudioSourceConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__AddAudioSourceConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__AddAudioSourceConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__AddAudioSourceConfigurationResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioSourceConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__AddAudioSourceConfigurationResponse(struct soap *soap, const char *tag, struct _trt__AddAudioSourceConfigurationResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__AddAudioSourceConfigurationResponse **)soap_malloc(soap, sizeof(struct _trt__AddAudioSourceConfigurationResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__AddAudioSourceConfigurationResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__AddAudioSourceConfigurationResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__AddAudioSourceConfigurationResponse, sizeof(struct _trt__AddAudioSourceConfigurationResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddAudioSourceConfigurationResponse(struct soap *soap, struct _trt__AddAudioSourceConfigurationResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__AddAudioSourceConfigurationResponse(soap, tag ? tag : "trt:AddAudioSourceConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioSourceConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__AddAudioSourceConfigurationResponse(struct soap *soap, struct _trt__AddAudioSourceConfigurationResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__AddAudioSourceConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddAudioSourceConfiguration(struct soap *soap, struct _trt__AddAudioSourceConfiguration *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__AddAudioSourceConfiguration))
+		soap_serialize__trt__AddAudioSourceConfiguration(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddAudioSourceConfiguration(struct soap *soap, const char *tag, int id, struct _trt__AddAudioSourceConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__AddAudioSourceConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__AddAudioSourceConfiguration(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioSourceConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__AddAudioSourceConfiguration(struct soap *soap, const char *tag, struct _trt__AddAudioSourceConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__AddAudioSourceConfiguration **)soap_malloc(soap, sizeof(struct _trt__AddAudioSourceConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__AddAudioSourceConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__AddAudioSourceConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__AddAudioSourceConfiguration, sizeof(struct _trt__AddAudioSourceConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddAudioSourceConfiguration(struct soap *soap, struct _trt__AddAudioSourceConfiguration *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__AddAudioSourceConfiguration(soap, tag ? tag : "trt:AddAudioSourceConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioSourceConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__AddAudioSourceConfiguration(struct soap *soap, struct _trt__AddAudioSourceConfiguration **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__AddAudioSourceConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__AddAudioEncoderConfigurationResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__AddAudioEncoderConfigurationResponse))
+		soap_serialize__trt__AddAudioEncoderConfigurationResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddAudioEncoderConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__AddAudioEncoderConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__AddAudioEncoderConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__AddAudioEncoderConfigurationResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__AddAudioEncoderConfigurationResponse(struct soap *soap, const char *tag, struct _trt__AddAudioEncoderConfigurationResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__AddAudioEncoderConfigurationResponse **)soap_malloc(soap, sizeof(struct _trt__AddAudioEncoderConfigurationResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__AddAudioEncoderConfigurationResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__AddAudioEncoderConfigurationResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__AddAudioEncoderConfigurationResponse, sizeof(struct _trt__AddAudioEncoderConfigurationResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__AddAudioEncoderConfigurationResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__AddAudioEncoderConfigurationResponse(soap, tag ? tag : "trt:AddAudioEncoderConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__AddAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__AddAudioEncoderConfigurationResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__AddAudioEncoderConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddAudioEncoderConfiguration(struct soap *soap, struct _trt__AddAudioEncoderConfiguration *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__AddAudioEncoderConfiguration))
+		soap_serialize__trt__AddAudioEncoderConfiguration(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddAudioEncoderConfiguration(struct soap *soap, const char *tag, int id, struct _trt__AddAudioEncoderConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__AddAudioEncoderConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__AddAudioEncoderConfiguration(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__AddAudioEncoderConfiguration(struct soap *soap, const char *tag, struct _trt__AddAudioEncoderConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__AddAudioEncoderConfiguration **)soap_malloc(soap, sizeof(struct _trt__AddAudioEncoderConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__AddAudioEncoderConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__AddAudioEncoderConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__AddAudioEncoderConfiguration, sizeof(struct _trt__AddAudioEncoderConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddAudioEncoderConfiguration(struct soap *soap, struct _trt__AddAudioEncoderConfiguration *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__AddAudioEncoderConfiguration(soap, tag ? tag : "trt:AddAudioEncoderConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__AddAudioEncoderConfiguration(struct soap *soap, struct _trt__AddAudioEncoderConfiguration **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__AddAudioEncoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
 
 SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__AddVideoSourceConfiguration(struct soap *soap, struct __trt__AddVideoSourceConfiguration *a)
 {
@@ -20334,6 +23548,80 @@ SOAP_FMAC3 struct __trt__CreateProfile * SOAP_FMAC4 soap_get___trt__CreateProfil
 	return p;
 }
 
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioSources(struct soap *soap, struct __trt__GetAudioSources *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetAudioSources = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioSources(struct soap *soap, const struct __trt__GetAudioSources *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetAudioSources(soap, &a->trt__GetAudioSources);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioSources(struct soap *soap, const char *tag, int id, const struct __trt__GetAudioSources *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetAudioSources(soap, "trt:GetAudioSources", -1, &a->trt__GetAudioSources, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioSources * SOAP_FMAC4 soap_in___trt__GetAudioSources(struct soap *soap, const char *tag, struct __trt__GetAudioSources *a, const char *type)
+{
+	size_t soap_flag_trt__GetAudioSources = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetAudioSources*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetAudioSources, sizeof(struct __trt__GetAudioSources), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetAudioSources(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetAudioSources && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetAudioSources(soap, "trt:GetAudioSources", &a->trt__GetAudioSources, ""))
+				{	soap_flag_trt__GetAudioSources--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioSources * SOAP_FMAC4 soap_new___trt__GetAudioSources(struct soap *soap, int n)
+{
+	struct __trt__GetAudioSources *p;
+	struct __trt__GetAudioSources *a = (struct __trt__GetAudioSources*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetAudioSources));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetAudioSources(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioSources(struct soap *soap, const struct __trt__GetAudioSources *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetAudioSources(soap, tag ? tag : "-trt:GetAudioSources", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioSources * SOAP_FMAC4 soap_get___trt__GetAudioSources(struct soap *soap, struct __trt__GetAudioSources *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetAudioSources(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
 SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetVideoSources(struct soap *soap, struct __trt__GetVideoSources *a)
 {
 	(void)soap; (void)a; /* appease -Wall -Werror */
@@ -20408,6 +23696,642 @@ SOAP_FMAC3 struct __trt__GetVideoSources * SOAP_FMAC4 soap_get___trt__GetVideoSo
 			return NULL;
 	return p;
 }
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_trt__Capabilities(struct soap *soap, struct trt__Capabilities *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->ProfileCapabilities = NULL;
+	a->StreamingCapabilities = NULL;
+	a->SnapshotUri = NULL;
+	a->Rotation = NULL;
+	a->VideoSourceMode = NULL;
+	a->OSD = NULL;
+	a->TemporaryOSDText = NULL;
+	a->EXICompression = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_trt__Capabilities(struct soap *soap, const struct trt__Capabilities *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTotrt__ProfileCapabilities(soap, &a->ProfileCapabilities);
+	soap_serialize_PointerTotrt__StreamingCapabilities(soap, &a->StreamingCapabilities);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_trt__Capabilities(struct soap *soap, const char *tag, int id, const struct trt__Capabilities *a, const char *type)
+{
+	if (a->SnapshotUri)
+	{	soap_set_attr(soap, "SnapshotUri", soap_xsd__boolean2s(soap, *a->SnapshotUri), 1);
+	}
+	if (a->Rotation)
+	{	soap_set_attr(soap, "Rotation", soap_xsd__boolean2s(soap, *a->Rotation), 1);
+	}
+	if (a->VideoSourceMode)
+	{	soap_set_attr(soap, "VideoSourceMode", soap_xsd__boolean2s(soap, *a->VideoSourceMode), 1);
+	}
+	if (a->OSD)
+	{	soap_set_attr(soap, "OSD", soap_xsd__boolean2s(soap, *a->OSD), 1);
+	}
+	if (a->TemporaryOSDText)
+	{	soap_set_attr(soap, "TemporaryOSDText", soap_xsd__boolean2s(soap, *a->TemporaryOSDText), 1);
+	}
+	if (a->EXICompression)
+	{	soap_set_attr(soap, "EXICompression", soap_xsd__boolean2s(soap, *a->EXICompression), 1);
+	}
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_trt__Capabilities), type))
+		return soap->error;
+	if (!a->ProfileCapabilities)
+	{	if (soap_element_empty(soap, "trt:ProfileCapabilities"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTotrt__ProfileCapabilities(soap, "trt:ProfileCapabilities", -1, &a->ProfileCapabilities, ""))
+		return soap->error;
+	if (!a->StreamingCapabilities)
+	{	if (soap_element_empty(soap, "trt:StreamingCapabilities"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTotrt__StreamingCapabilities(soap, "trt:StreamingCapabilities", -1, &a->StreamingCapabilities, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct trt__Capabilities * SOAP_FMAC4 soap_in_trt__Capabilities(struct soap *soap, const char *tag, struct trt__Capabilities *a, const char *type)
+{
+	size_t soap_flag_ProfileCapabilities = 1;
+	size_t soap_flag_StreamingCapabilities = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct trt__Capabilities*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_trt__Capabilities, sizeof(struct trt__Capabilities), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_trt__Capabilities(soap, a);
+	{
+		const char *t = soap_attr_value(soap, "SnapshotUri", 5, 0);
+		if (t)
+		{
+			if (!(a->SnapshotUri = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean))))
+			{	soap->error = SOAP_EOM;
+				return NULL;
+			}
+			if (soap_s2xsd__boolean(soap, t, a->SnapshotUri))
+				return NULL;
+		}
+		else if (soap->error)
+			return NULL;
+	}
+	{
+		const char *t = soap_attr_value(soap, "Rotation", 5, 0);
+		if (t)
+		{
+			if (!(a->Rotation = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean))))
+			{	soap->error = SOAP_EOM;
+				return NULL;
+			}
+			if (soap_s2xsd__boolean(soap, t, a->Rotation))
+				return NULL;
+		}
+		else if (soap->error)
+			return NULL;
+	}
+	{
+		const char *t = soap_attr_value(soap, "VideoSourceMode", 5, 0);
+		if (t)
+		{
+			if (!(a->VideoSourceMode = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean))))
+			{	soap->error = SOAP_EOM;
+				return NULL;
+			}
+			if (soap_s2xsd__boolean(soap, t, a->VideoSourceMode))
+				return NULL;
+		}
+		else if (soap->error)
+			return NULL;
+	}
+	{
+		const char *t = soap_attr_value(soap, "OSD", 5, 0);
+		if (t)
+		{
+			if (!(a->OSD = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean))))
+			{	soap->error = SOAP_EOM;
+				return NULL;
+			}
+			if (soap_s2xsd__boolean(soap, t, a->OSD))
+				return NULL;
+		}
+		else if (soap->error)
+			return NULL;
+	}
+	{
+		const char *t = soap_attr_value(soap, "TemporaryOSDText", 5, 0);
+		if (t)
+		{
+			if (!(a->TemporaryOSDText = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean))))
+			{	soap->error = SOAP_EOM;
+				return NULL;
+			}
+			if (soap_s2xsd__boolean(soap, t, a->TemporaryOSDText))
+				return NULL;
+		}
+		else if (soap->error)
+			return NULL;
+	}
+	{
+		const char *t = soap_attr_value(soap, "EXICompression", 5, 0);
+		if (t)
+		{
+			if (!(a->EXICompression = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean))))
+			{	soap->error = SOAP_EOM;
+				return NULL;
+			}
+			if (soap_s2xsd__boolean(soap, t, a->EXICompression))
+				return NULL;
+		}
+		else if (soap->error)
+			return NULL;
+	}
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileCapabilities && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTotrt__ProfileCapabilities(soap, "trt:ProfileCapabilities", &a->ProfileCapabilities, "trt:ProfileCapabilities"))
+				{	soap_flag_ProfileCapabilities--;
+					continue;
+				}
+			}
+			if (soap_flag_StreamingCapabilities && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTotrt__StreamingCapabilities(soap, "trt:StreamingCapabilities", &a->StreamingCapabilities, "trt:StreamingCapabilities"))
+				{	soap_flag_StreamingCapabilities--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileCapabilities || !a->StreamingCapabilities))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct trt__Capabilities *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_trt__Capabilities, SOAP_TYPE_trt__Capabilities, sizeof(struct trt__Capabilities), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct trt__Capabilities * SOAP_FMAC4 soap_new_trt__Capabilities(struct soap *soap, int n)
+{
+	struct trt__Capabilities *p;
+	struct trt__Capabilities *a = (struct trt__Capabilities*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct trt__Capabilities));
+	for (p = a; p && n--; p++)
+		soap_default_trt__Capabilities(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_trt__Capabilities(struct soap *soap, const struct trt__Capabilities *a, const char *tag, const char *type)
+{
+	if (soap_out_trt__Capabilities(soap, tag ? tag : "trt:Capabilities", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct trt__Capabilities * SOAP_FMAC4 soap_get_trt__Capabilities(struct soap *soap, struct trt__Capabilities *p, const char *tag, const char *type)
+{
+	if ((p = soap_in_trt__Capabilities(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTotrt__Capabilities(struct soap *soap, struct trt__Capabilities *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE_trt__Capabilities))
+		soap_serialize_trt__Capabilities(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTotrt__Capabilities(struct soap *soap, const char *tag, int id, struct trt__Capabilities *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_trt__Capabilities, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_trt__Capabilities(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct trt__Capabilities ** SOAP_FMAC4 soap_in_PointerTotrt__Capabilities(struct soap *soap, const char *tag, struct trt__Capabilities **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct trt__Capabilities **)soap_malloc(soap, sizeof(struct trt__Capabilities *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in_trt__Capabilities(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct trt__Capabilities **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE_trt__Capabilities, sizeof(struct trt__Capabilities), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTotrt__Capabilities(struct soap *soap, struct trt__Capabilities *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTotrt__Capabilities(soap, tag ? tag : "trt:Capabilities", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct trt__Capabilities ** SOAP_FMAC4 soap_get_PointerTotrt__Capabilities(struct soap *soap, struct trt__Capabilities **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTotrt__Capabilities(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetServiceCapabilities(struct soap *soap, struct __trt__GetServiceCapabilities *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetServiceCapabilities = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetServiceCapabilities(struct soap *soap, const struct __trt__GetServiceCapabilities *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetServiceCapabilities(soap, &a->trt__GetServiceCapabilities);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetServiceCapabilities(struct soap *soap, const char *tag, int id, const struct __trt__GetServiceCapabilities *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetServiceCapabilities(soap, "trt:GetServiceCapabilities", -1, &a->trt__GetServiceCapabilities, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+
+SOAP_FMAC3 struct __trt__GetServiceCapabilities * SOAP_FMAC4 soap_in___trt__GetServiceCapabilities(struct soap *soap, const char *tag, struct __trt__GetServiceCapabilities *a, const char *type)
+{
+	size_t soap_flag_trt__GetServiceCapabilities = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetServiceCapabilities*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetServiceCapabilities, sizeof(struct __trt__GetServiceCapabilities), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetServiceCapabilities(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetServiceCapabilities && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetServiceCapabilities(soap, "trt:GetServiceCapabilities", &a->trt__GetServiceCapabilities, ""))
+				{	soap_flag_trt__GetServiceCapabilities--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetServiceCapabilities * SOAP_FMAC4 soap_new___trt__GetServiceCapabilities(struct soap *soap, int n)
+{
+	struct __trt__GetServiceCapabilities *p;
+	struct __trt__GetServiceCapabilities *a = (struct __trt__GetServiceCapabilities*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetServiceCapabilities));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetServiceCapabilities(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetServiceCapabilities(struct soap *soap, const struct __trt__GetServiceCapabilities *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetServiceCapabilities(soap, tag ? tag : "-trt:GetServiceCapabilities", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetServiceCapabilities * SOAP_FMAC4 soap_get___trt__GetServiceCapabilities(struct soap *soap, struct __trt__GetServiceCapabilities *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetServiceCapabilities(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetServiceCapabilitiesResponse(struct soap *soap, struct _trt__GetServiceCapabilitiesResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->Capabilities = NULL;
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetServiceCapabilitiesResponse(struct soap *soap, const struct _trt__GetServiceCapabilitiesResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTotrt__Capabilities(soap, &a->Capabilities);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetServiceCapabilitiesResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetServiceCapabilitiesResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetServiceCapabilitiesResponse), type))
+		return soap->error;
+	if (a->Capabilities)
+		soap_element_result(soap, "trt:Capabilities");
+	if (!a->Capabilities)
+	{	if (soap_element_empty(soap, "trt:Capabilities"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTotrt__Capabilities(soap, "trt:Capabilities", -1, &a->Capabilities, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetServiceCapabilitiesResponse * SOAP_FMAC4 soap_in__trt__GetServiceCapabilitiesResponse(struct soap *soap, const char *tag, struct _trt__GetServiceCapabilitiesResponse *a, const char *type)
+{
+	size_t soap_flag_Capabilities = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetServiceCapabilitiesResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetServiceCapabilitiesResponse, sizeof(struct _trt__GetServiceCapabilitiesResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetServiceCapabilitiesResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Capabilities && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTotrt__Capabilities(soap, "trt:Capabilities", &a->Capabilities, "trt:Capabilities"))
+				{	soap_flag_Capabilities--;
+					continue;
+				}
+			}
+			soap_check_result(soap, "trt:Capabilities");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Capabilities))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetServiceCapabilitiesResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetServiceCapabilitiesResponse, SOAP_TYPE__trt__GetServiceCapabilitiesResponse, sizeof(struct _trt__GetServiceCapabilitiesResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetServiceCapabilitiesResponse * SOAP_FMAC4 soap_new__trt__GetServiceCapabilitiesResponse(struct soap *soap, int n)
+{
+	struct _trt__GetServiceCapabilitiesResponse *p;
+	struct _trt__GetServiceCapabilitiesResponse *a = (struct _trt__GetServiceCapabilitiesResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetServiceCapabilitiesResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetServiceCapabilitiesResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetServiceCapabilitiesResponse(struct soap *soap, const struct _trt__GetServiceCapabilitiesResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetServiceCapabilitiesResponse(soap, tag ? tag : "trt:GetServiceCapabilitiesResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetServiceCapabilitiesResponse * SOAP_FMAC4 soap_get__trt__GetServiceCapabilitiesResponse(struct soap *soap, struct _trt__GetServiceCapabilitiesResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetServiceCapabilitiesResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetServiceCapabilities(struct soap *soap, struct _trt__GetServiceCapabilities *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetServiceCapabilities(struct soap *soap, const struct _trt__GetServiceCapabilities *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetServiceCapabilities(struct soap *soap, const char *tag, int id, const struct _trt__GetServiceCapabilities *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetServiceCapabilities), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetServiceCapabilities * SOAP_FMAC4 soap_in__trt__GetServiceCapabilities(struct soap *soap, const char *tag, struct _trt__GetServiceCapabilities *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetServiceCapabilities*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetServiceCapabilities, sizeof(struct _trt__GetServiceCapabilities), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetServiceCapabilities(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetServiceCapabilities *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetServiceCapabilities, SOAP_TYPE__trt__GetServiceCapabilities, sizeof(struct _trt__GetServiceCapabilities), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetServiceCapabilities * SOAP_FMAC4 soap_new__trt__GetServiceCapabilities(struct soap *soap, int n)
+{
+	struct _trt__GetServiceCapabilities *p;
+	struct _trt__GetServiceCapabilities *a = (struct _trt__GetServiceCapabilities*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetServiceCapabilities));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetServiceCapabilities(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetServiceCapabilities(struct soap *soap, const struct _trt__GetServiceCapabilities *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetServiceCapabilities(soap, tag ? tag : "trt:GetServiceCapabilities", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetServiceCapabilities * SOAP_FMAC4 soap_get__trt__GetServiceCapabilities(struct soap *soap, struct _trt__GetServiceCapabilities *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetServiceCapabilities(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetServiceCapabilitiesResponse(struct soap *soap, struct _trt__GetServiceCapabilitiesResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetServiceCapabilitiesResponse))
+		soap_serialize__trt__GetServiceCapabilitiesResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetServiceCapabilitiesResponse(struct soap *soap, const char *tag, int id, struct _trt__GetServiceCapabilitiesResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetServiceCapabilitiesResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetServiceCapabilitiesResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetServiceCapabilitiesResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetServiceCapabilitiesResponse(struct soap *soap, const char *tag, struct _trt__GetServiceCapabilitiesResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetServiceCapabilitiesResponse **)soap_malloc(soap, sizeof(struct _trt__GetServiceCapabilitiesResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetServiceCapabilitiesResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetServiceCapabilitiesResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetServiceCapabilitiesResponse, sizeof(struct _trt__GetServiceCapabilitiesResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetServiceCapabilitiesResponse(struct soap *soap, struct _trt__GetServiceCapabilitiesResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetServiceCapabilitiesResponse(soap, tag ? tag : "trt:GetServiceCapabilitiesResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetServiceCapabilitiesResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetServiceCapabilitiesResponse(struct soap *soap, struct _trt__GetServiceCapabilitiesResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetServiceCapabilitiesResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetServiceCapabilities(struct soap *soap, struct _trt__GetServiceCapabilities *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetServiceCapabilities))
+		soap_serialize__trt__GetServiceCapabilities(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetServiceCapabilities(struct soap *soap, const char *tag, int id, struct _trt__GetServiceCapabilities *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetServiceCapabilities, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetServiceCapabilities(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetServiceCapabilities ** SOAP_FMAC4 soap_in_PointerTo_trt__GetServiceCapabilities(struct soap *soap, const char *tag, struct _trt__GetServiceCapabilities **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetServiceCapabilities **)soap_malloc(soap, sizeof(struct _trt__GetServiceCapabilities *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetServiceCapabilities(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetServiceCapabilities **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetServiceCapabilities, sizeof(struct _trt__GetServiceCapabilities), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetServiceCapabilities(struct soap *soap, struct _trt__GetServiceCapabilities *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetServiceCapabilities(soap, tag ? tag : "trt:GetServiceCapabilities", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetServiceCapabilities ** SOAP_FMAC4 soap_get_PointerTo_trt__GetServiceCapabilities(struct soap *soap, struct _trt__GetServiceCapabilities **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetServiceCapabilities(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
 
 SOAP_FMAC3 void SOAP_FMAC4 soap_default___timg__GetPresets(struct soap *soap, struct __timg__GetPresets *a)
 {
@@ -40484,7 +44408,671 @@ SOAP_FMAC3 struct _trt__GetMetadataConfigurationOptions * SOAP_FMAC4 soap_get__t
 			return NULL;
 	return p;
 }
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioEncoderConfigurationOptions(struct soap *soap, struct tt__AudioEncoderConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeOptions = 0;
+	a->Options = NULL;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioEncoderConfigurationOption(struct soap *soap, struct tt__AudioEncoderConfigurationOption *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__AudioEncoding(soap, &a->Encoding);
+	a->BitrateList = NULL;
+	a->SampleRateList = NULL;
+}
+SOAP_FMAC3 struct tt__AudioEncoderConfigurationOption * SOAP_FMAC4 soap_in_tt__AudioEncoderConfigurationOption(struct soap *soap, const char *tag, struct tt__AudioEncoderConfigurationOption *a, const char *type)
+{
+	size_t soap_flag_Encoding = 1;
+	size_t soap_flag_BitrateList = 1;
+	size_t soap_flag_SampleRateList = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct tt__AudioEncoderConfigurationOption*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__AudioEncoderConfigurationOption, sizeof(struct tt__AudioEncoderConfigurationOption), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_tt__AudioEncoderConfigurationOption(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Encoding && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_tt__AudioEncoding(soap, "tt:Encoding", &a->Encoding, "tt:AudioEncoding"))
+				{	soap_flag_Encoding--;
+					continue;
+				}
+			}
+			if (soap_flag_BitrateList && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__IntItems(soap, "tt:BitrateList", &a->BitrateList, "tt:IntItems"))
+				{	soap_flag_BitrateList--;
+					continue;
+				}
+			}
+			if (soap_flag_SampleRateList && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__IntItems(soap, "tt:SampleRateList", &a->SampleRateList, "tt:IntItems"))
+				{	soap_flag_SampleRateList--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (soap_flag_Encoding > 0 || !a->BitrateList || !a->SampleRateList))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct tt__AudioEncoderConfigurationOption *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__AudioEncoderConfigurationOption, SOAP_TYPE_tt__AudioEncoderConfigurationOption, sizeof(struct tt__AudioEncoderConfigurationOption), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+SOAP_FMAC3 struct tt__AudioEncoderConfigurationOptions * SOAP_FMAC4 soap_in_tt__AudioEncoderConfigurationOptions(struct soap *soap, const char *tag, struct tt__AudioEncoderConfigurationOptions *a, const char *type)
+{
+	struct soap_blist *soap_blist_Options = NULL;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct tt__AudioEncoderConfigurationOptions*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__AudioEncoderConfigurationOptions, sizeof(struct tt__AudioEncoderConfigurationOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_tt__AudioEncoderConfigurationOptions(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_element_begin_in(soap, "tt:Options", 1, NULL))
+			{	if (a->Options == NULL)
+				{	if (soap_blist_Options == NULL)
+						soap_blist_Options = soap_alloc_block(soap);
+					a->Options = (struct tt__AudioEncoderConfigurationOption *)soap_push_block_max(soap, soap_blist_Options, sizeof(struct tt__AudioEncoderConfigurationOption));
+					if (a->Options == NULL)
+						return NULL;
+					soap_default_tt__AudioEncoderConfigurationOption(soap, a->Options);
+				}
+				soap_revert(soap);
+				if (soap_in_tt__AudioEncoderConfigurationOption(soap, "tt:Options", a->Options, "tt:AudioEncoderConfigurationOption"))
+				{	a->__sizeOptions++;
+					a->Options = NULL;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (a->Options)
+			soap_pop_block(soap, soap_blist_Options);
+		if (a->__sizeOptions)
+		{	a->Options = (struct tt__AudioEncoderConfigurationOption *)soap_save_block(soap, soap_blist_Options, NULL, 1);
+		}
+		else
+		{	a->Options = NULL;
+			if (soap_blist_Options)
+				soap_end_block(soap, soap_blist_Options);
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__AudioEncoderConfigurationOptions *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__AudioEncoderConfigurationOptions, SOAP_TYPE_tt__AudioEncoderConfigurationOptions, sizeof(struct tt__AudioEncoderConfigurationOptions), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
 
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioEncoderConfigurationOptionsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse), type))
+		return soap->error;
+	if (a->Options)
+		soap_element_result(soap, "trt:Options");
+	if (!a->Options)
+	{	if (soap_element_empty(soap, "trt:Options"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__AudioEncoderConfigurationOptions(soap, "trt:Options", -1, &a->Options, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+SOAP_FMAC3 struct tt__AudioEncoderConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTott__AudioEncoderConfigurationOptions(struct soap *soap, const char *tag, struct tt__AudioEncoderConfigurationOptions **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct tt__AudioEncoderConfigurationOptions **)soap_malloc(soap, sizeof(struct tt__AudioEncoderConfigurationOptions *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in_tt__AudioEncoderConfigurationOptions(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__AudioEncoderConfigurationOptions **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE_tt__AudioEncoderConfigurationOptions, sizeof(struct tt__AudioEncoderConfigurationOptions), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptionsResponse * SOAP_FMAC4 soap_in__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioEncoderConfigurationOptionsResponse *a, const char *type)
+{
+	size_t soap_flag_Options = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioEncoderConfigurationOptionsResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse, sizeof(struct _trt__GetAudioEncoderConfigurationOptionsResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioEncoderConfigurationOptionsResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Options && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__AudioEncoderConfigurationOptions(soap, "trt:Options", &a->Options, "tt:AudioEncoderConfigurationOptions"))
+				{	soap_flag_Options--;
+					continue;
+				}
+			}
+			soap_check_result(soap, "trt:Options");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Options))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioEncoderConfigurationOptionsResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse, sizeof(struct _trt__GetAudioEncoderConfigurationOptionsResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptionsResponse * SOAP_FMAC4 soap_new__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap *soap, int n)
+{
+	struct _trt__GetAudioEncoderConfigurationOptionsResponse *p;
+	struct _trt__GetAudioEncoderConfigurationOptionsResponse *a = (struct _trt__GetAudioEncoderConfigurationOptionsResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioEncoderConfigurationOptionsResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioEncoderConfigurationOptionsResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptionsResponse * SOAP_FMAC4 soap_get__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioEncoderConfigurationOptionsResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioEncoderConfigurationOptionsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioEncoderConfigurationOptions(struct soap *soap, const struct _trt__GetAudioEncoderConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ConfigurationToken);
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioEncoderConfigurationOptions(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioEncoderConfigurationOptions *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions), type))
+		return soap->error;
+	if (soap_out_tt__ReferenceToken(soap, "trt:ConfigurationToken", -1, (char*const*)&a->ConfigurationToken, ""))
+		return soap->error;
+	if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_new__trt__GetAudioEncoderConfigurationOptions(struct soap *soap, int n)
+{
+	struct _trt__GetAudioEncoderConfigurationOptions *p;
+	struct _trt__GetAudioEncoderConfigurationOptions *a = (struct _trt__GetAudioEncoderConfigurationOptions*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioEncoderConfigurationOptions));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioEncoderConfigurationOptions(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioEncoderConfigurationOptions(struct soap *soap, const struct _trt__GetAudioEncoderConfigurationOptions *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioEncoderConfigurationOptions(soap, tag ? tag : "trt:GetAudioEncoderConfigurationOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_get__trt__GetAudioEncoderConfigurationOptions(struct soap *soap, struct _trt__GetAudioEncoderConfigurationOptions *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioEncoderConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioSourceConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioSourceConfigurationOptionsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->Options = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioSourceConfigurationOptionsResponse(struct soap *soap, const struct _trt__GetAudioSourceConfigurationOptionsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTott__AudioSourceConfigurationOptions(soap, &a->Options);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioSourceOptionsExtension(struct soap *soap, const char *tag, int id, const struct tt__AudioSourceOptionsExtension *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__AudioSourceOptionsExtension), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AudioSourceOptionsExtension(struct soap *soap, const char *tag, int id, struct tt__AudioSourceOptionsExtension *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_tt__AudioSourceOptionsExtension, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_tt__AudioSourceOptionsExtension(soap, tag, id, *a, type);
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioSourceConfigurationOptions(struct soap *soap, const char *tag, int id, const struct tt__AudioSourceConfigurationOptions *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__AudioSourceConfigurationOptions), type))
+		return soap->error;
+	if (a->InputTokensAvailable)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeInputTokensAvailable; i++)
+			if (soap_out_string(soap, "tt:InputTokensAvailable", -1, (char*const*)(a->InputTokensAvailable + i), ""))
+				return soap->error;
+	}
+	if (soap_out_PointerTott__AudioSourceOptionsExtension(soap, "tt:Extension", -1, &a->Extension, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AudioSourceConfigurationOptions(struct soap *soap, const char *tag, int id, struct tt__AudioSourceConfigurationOptions *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_tt__AudioSourceConfigurationOptions, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_tt__AudioSourceConfigurationOptions(soap, tag, id, *a, type);
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioSourceConfigurationOptionsResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioSourceConfigurationOptionsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioSourceConfigurationOptionsResponse), type))
+		return soap->error;
+	if (a->Options)
+		soap_element_result(soap, "trt:Options");
+	if (!a->Options)
+	{	if (soap_element_empty(soap, "trt:Options"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__AudioSourceConfigurationOptions(soap, "trt:Options", -1, &a->Options, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioSourceConfigurationOptions(struct soap *soap, struct tt__AudioSourceConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeInputTokensAvailable = 0;
+	a->InputTokensAvailable = NULL;
+	a->Extension = NULL;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioSourceOptionsExtension(struct soap *soap, struct tt__AudioSourceOptionsExtension *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+SOAP_FMAC3 struct tt__AudioSourceOptionsExtension * SOAP_FMAC4 soap_in_tt__AudioSourceOptionsExtension(struct soap *soap, const char *tag, struct tt__AudioSourceOptionsExtension *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct tt__AudioSourceOptionsExtension*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__AudioSourceOptionsExtension, sizeof(struct tt__AudioSourceOptionsExtension), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_tt__AudioSourceOptionsExtension(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__AudioSourceOptionsExtension *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__AudioSourceOptionsExtension, SOAP_TYPE_tt__AudioSourceOptionsExtension, sizeof(struct tt__AudioSourceOptionsExtension), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct tt__AudioSourceOptionsExtension ** SOAP_FMAC4 soap_in_PointerTott__AudioSourceOptionsExtension(struct soap *soap, const char *tag, struct tt__AudioSourceOptionsExtension **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct tt__AudioSourceOptionsExtension **)soap_malloc(soap, sizeof(struct tt__AudioSourceOptionsExtension *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in_tt__AudioSourceOptionsExtension(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__AudioSourceOptionsExtension **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE_tt__AudioSourceOptionsExtension, sizeof(struct tt__AudioSourceOptionsExtension), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct tt__AudioSourceConfigurationOptions * SOAP_FMAC4 soap_in_tt__AudioSourceConfigurationOptions(struct soap *soap, const char *tag, struct tt__AudioSourceConfigurationOptions *a, const char *type)
+{
+	struct soap_blist *soap_blist_InputTokensAvailable = NULL;
+	size_t soap_flag_Extension = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct tt__AudioSourceConfigurationOptions*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__AudioSourceConfigurationOptions, sizeof(struct tt__AudioSourceConfigurationOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_tt__AudioSourceConfigurationOptions(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_element_begin_in(soap, "tt:InputTokensAvailable", 1, NULL))
+			{	if (a->InputTokensAvailable == NULL)
+				{	if (soap_blist_InputTokensAvailable == NULL)
+						soap_blist_InputTokensAvailable = soap_alloc_block(soap);
+					a->InputTokensAvailable = (char **)soap_push_block_max(soap, soap_blist_InputTokensAvailable, sizeof(char *));
+					if (a->InputTokensAvailable == NULL)
+						return NULL;
+					*a->InputTokensAvailable = NULL;
+				}
+				soap_revert(soap);
+				if (soap_in_tt__ReferenceToken(soap, "tt:InputTokensAvailable", (char**)a->InputTokensAvailable, "tt:ReferenceToken"))
+				{	a->__sizeInputTokensAvailable++;
+					a->InputTokensAvailable = NULL;
+					continue;
+				}
+			}
+			if (soap_flag_Extension && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__AudioSourceOptionsExtension(soap, "tt:Extension", &a->Extension, "tt:AudioSourceOptionsExtension"))
+				{	soap_flag_Extension--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (a->InputTokensAvailable)
+			soap_pop_block(soap, soap_blist_InputTokensAvailable);
+		if (a->__sizeInputTokensAvailable)
+		{	a->InputTokensAvailable = (char **)soap_save_block(soap, soap_blist_InputTokensAvailable, NULL, 1);
+		}
+		else
+		{	a->InputTokensAvailable = NULL;
+			if (soap_blist_InputTokensAvailable)
+				soap_end_block(soap, soap_blist_InputTokensAvailable);
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (a->__sizeInputTokensAvailable < 1))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct tt__AudioSourceConfigurationOptions *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__AudioSourceConfigurationOptions, SOAP_TYPE_tt__AudioSourceConfigurationOptions, sizeof(struct tt__AudioSourceConfigurationOptions), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+SOAP_FMAC3 struct tt__AudioSourceConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTott__AudioSourceConfigurationOptions(struct soap *soap, const char *tag, struct tt__AudioSourceConfigurationOptions **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct tt__AudioSourceConfigurationOptions **)soap_malloc(soap, sizeof(struct tt__AudioSourceConfigurationOptions *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in_tt__AudioSourceConfigurationOptions(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__AudioSourceConfigurationOptions **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE_tt__AudioSourceConfigurationOptions, sizeof(struct tt__AudioSourceConfigurationOptions), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptionsResponse * SOAP_FMAC4 soap_in__trt__GetAudioSourceConfigurationOptionsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioSourceConfigurationOptionsResponse *a, const char *type)
+{
+	size_t soap_flag_Options = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioSourceConfigurationOptionsResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioSourceConfigurationOptionsResponse, sizeof(struct _trt__GetAudioSourceConfigurationOptionsResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioSourceConfigurationOptionsResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Options && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__AudioSourceConfigurationOptions(soap, "trt:Options", &a->Options, "tt:AudioSourceConfigurationOptions"))
+				{	soap_flag_Options--;
+					continue;
+				}
+			}
+			soap_check_result(soap, "trt:Options");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Options))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioSourceConfigurationOptionsResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioSourceConfigurationOptionsResponse, SOAP_TYPE__trt__GetAudioSourceConfigurationOptionsResponse, sizeof(struct _trt__GetAudioSourceConfigurationOptionsResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptionsResponse * SOAP_FMAC4 soap_new__trt__GetAudioSourceConfigurationOptionsResponse(struct soap *soap, int n)
+{
+	struct _trt__GetAudioSourceConfigurationOptionsResponse *p;
+	struct _trt__GetAudioSourceConfigurationOptionsResponse *a = (struct _trt__GetAudioSourceConfigurationOptionsResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioSourceConfigurationOptionsResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioSourceConfigurationOptionsResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioSourceConfigurationOptionsResponse(struct soap *soap, const struct _trt__GetAudioSourceConfigurationOptionsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioSourceConfigurationOptionsResponse(soap, tag ? tag : "trt:GetAudioSourceConfigurationOptionsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptionsResponse * SOAP_FMAC4 soap_get__trt__GetAudioSourceConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioSourceConfigurationOptionsResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioSourceConfigurationOptionsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioSourceConfigurationOptions(struct soap *soap, struct _trt__GetAudioSourceConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ConfigurationToken);
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioSourceConfigurationOptions(struct soap *soap, const struct _trt__GetAudioSourceConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ConfigurationToken);
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioSourceConfigurationOptions(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioSourceConfigurationOptions *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioSourceConfigurationOptions), type))
+		return soap->error;
+	if (soap_out_tt__ReferenceToken(soap, "trt:ConfigurationToken", -1, (char*const*)&a->ConfigurationToken, ""))
+		return soap->error;
+	if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptions * SOAP_FMAC4 soap_in__trt__GetAudioSourceConfigurationOptions(struct soap *soap, const char *tag, struct _trt__GetAudioSourceConfigurationOptions *a, const char *type)
+{
+	size_t soap_flag_ConfigurationToken = 1;
+	size_t soap_flag_ProfileToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioSourceConfigurationOptions*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioSourceConfigurationOptions, sizeof(struct _trt__GetAudioSourceConfigurationOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioSourceConfigurationOptions(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ConfigurationToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ConfigurationToken", (char**)&a->ConfigurationToken, "tt:ReferenceToken"))
+				{	soap_flag_ConfigurationToken--;
+					continue;
+				}
+			}
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioSourceConfigurationOptions *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioSourceConfigurationOptions, SOAP_TYPE__trt__GetAudioSourceConfigurationOptions, sizeof(struct _trt__GetAudioSourceConfigurationOptions), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptions * SOAP_FMAC4 soap_new__trt__GetAudioSourceConfigurationOptions(struct soap *soap, int n)
+{
+	struct _trt__GetAudioSourceConfigurationOptions *p;
+	struct _trt__GetAudioSourceConfigurationOptions *a = (struct _trt__GetAudioSourceConfigurationOptions*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioSourceConfigurationOptions));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioSourceConfigurationOptions(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioSourceConfigurationOptions(struct soap *soap, const struct _trt__GetAudioSourceConfigurationOptions *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioSourceConfigurationOptions(soap, tag ? tag : "trt:GetAudioSourceConfigurationOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptions * SOAP_FMAC4 soap_get__trt__GetAudioSourceConfigurationOptions(struct soap *soap, struct _trt__GetAudioSourceConfigurationOptions *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioSourceConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
 SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetVideoEncoderConfigurationOptionsResponse(struct soap *soap, struct _trt__GetVideoEncoderConfigurationOptionsResponse *a)
 {
 	(void)soap; (void)a; /* appease -Wall -Werror */
@@ -41239,6 +45827,373 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__SetVideoAnalyticsConfiguration(struct s
 	if (soap_out__trt__SetVideoAnalyticsConfiguration(soap, tag ? tag : "trt:SetVideoAnalyticsConfiguration", -2, a, type))
 		return soap->error;
 	return soap_putindependent(soap);
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetAudioSourceConfigurationResponse(struct soap *soap, struct _trt__SetAudioSourceConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__SetAudioSourceConfigurationResponse(struct soap *soap, const struct _trt__SetAudioSourceConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetAudioSourceConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__SetAudioSourceConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__SetAudioSourceConfigurationResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioSourceConfigurationResponse * SOAP_FMAC4 soap_in__trt__SetAudioSourceConfigurationResponse(struct soap *soap, const char *tag, struct _trt__SetAudioSourceConfigurationResponse *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__SetAudioSourceConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__SetAudioSourceConfigurationResponse, sizeof(struct _trt__SetAudioSourceConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__SetAudioSourceConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__SetAudioSourceConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__SetAudioSourceConfigurationResponse, SOAP_TYPE__trt__SetAudioSourceConfigurationResponse, sizeof(struct _trt__SetAudioSourceConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__SetAudioSourceConfigurationResponse * SOAP_FMAC4 soap_new__trt__SetAudioSourceConfigurationResponse(struct soap *soap, int n)
+{
+	struct _trt__SetAudioSourceConfigurationResponse *p;
+	struct _trt__SetAudioSourceConfigurationResponse *a = (struct _trt__SetAudioSourceConfigurationResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__SetAudioSourceConfigurationResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__SetAudioSourceConfigurationResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__SetAudioSourceConfigurationResponse(struct soap *soap, const struct _trt__SetAudioSourceConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__SetAudioSourceConfigurationResponse(soap, tag ? tag : "trt:SetAudioSourceConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioSourceConfigurationResponse * SOAP_FMAC4 soap_get__trt__SetAudioSourceConfigurationResponse(struct soap *soap, struct _trt__SetAudioSourceConfigurationResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__SetAudioSourceConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetAudioSourceConfiguration(struct soap *soap, struct _trt__SetAudioSourceConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->Configuration = NULL;
+	soap_default_xsd__boolean(soap, &a->ForcePersistence);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__SetAudioSourceConfiguration(struct soap *soap, const struct _trt__SetAudioSourceConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTott__AudioSourceConfiguration(soap, &a->Configuration);
+	soap_embedded(soap, &a->ForcePersistence, SOAP_TYPE_xsd__boolean);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetAudioSourceConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__SetAudioSourceConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__SetAudioSourceConfiguration), type))
+		return soap->error;
+	if (!a->Configuration)
+	{	if (soap_element_empty(soap, "trt:Configuration"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__AudioSourceConfiguration(soap, "trt:Configuration", -1, &a->Configuration, ""))
+		return soap->error;
+	if (soap_out_xsd__boolean(soap, "trt:ForcePersistence", -1, &a->ForcePersistence, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioSourceConfiguration * SOAP_FMAC4 soap_in__trt__SetAudioSourceConfiguration(struct soap *soap, const char *tag, struct _trt__SetAudioSourceConfiguration *a, const char *type)
+{
+	size_t soap_flag_Configuration = 1;
+	size_t soap_flag_ForcePersistence = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__SetAudioSourceConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__SetAudioSourceConfiguration, sizeof(struct _trt__SetAudioSourceConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__SetAudioSourceConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Configuration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__AudioSourceConfiguration(soap, "trt:Configuration", &a->Configuration, "tt:AudioSourceConfiguration"))
+				{	soap_flag_Configuration--;
+					continue;
+				}
+			}
+			if (soap_flag_ForcePersistence && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_xsd__boolean(soap, "trt:ForcePersistence", &a->ForcePersistence, "xsd:boolean"))
+				{	soap_flag_ForcePersistence--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Configuration || soap_flag_ForcePersistence > 0))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__SetAudioSourceConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__SetAudioSourceConfiguration, SOAP_TYPE__trt__SetAudioSourceConfiguration, sizeof(struct _trt__SetAudioSourceConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__SetAudioSourceConfiguration * SOAP_FMAC4 soap_new__trt__SetAudioSourceConfiguration(struct soap *soap, int n)
+{
+	struct _trt__SetAudioSourceConfiguration *p;
+	struct _trt__SetAudioSourceConfiguration *a = (struct _trt__SetAudioSourceConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__SetAudioSourceConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default__trt__SetAudioSourceConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__SetAudioSourceConfiguration(struct soap *soap, const struct _trt__SetAudioSourceConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__SetAudioSourceConfiguration(soap, tag ? tag : "trt:SetAudioSourceConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioSourceConfiguration * SOAP_FMAC4 soap_get__trt__SetAudioSourceConfiguration(struct soap *soap, struct _trt__SetAudioSourceConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__SetAudioSourceConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__SetAudioEncoderConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__SetAudioEncoderConfigurationResponse(struct soap *soap, const struct _trt__SetAudioEncoderConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetAudioEncoderConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__SetAudioEncoderConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__SetAudioEncoderConfigurationResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_in__trt__SetAudioEncoderConfigurationResponse(struct soap *soap, const char *tag, struct _trt__SetAudioEncoderConfigurationResponse *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__SetAudioEncoderConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__SetAudioEncoderConfigurationResponse, sizeof(struct _trt__SetAudioEncoderConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__SetAudioEncoderConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__SetAudioEncoderConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__SetAudioEncoderConfigurationResponse, SOAP_TYPE__trt__SetAudioEncoderConfigurationResponse, sizeof(struct _trt__SetAudioEncoderConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_new__trt__SetAudioEncoderConfigurationResponse(struct soap *soap, int n)
+{
+	struct _trt__SetAudioEncoderConfigurationResponse *p;
+	struct _trt__SetAudioEncoderConfigurationResponse *a = (struct _trt__SetAudioEncoderConfigurationResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__SetAudioEncoderConfigurationResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__SetAudioEncoderConfigurationResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__SetAudioEncoderConfigurationResponse(struct soap *soap, const struct _trt__SetAudioEncoderConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__SetAudioEncoderConfigurationResponse(soap, tag ? tag : "trt:SetAudioEncoderConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_get__trt__SetAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__SetAudioEncoderConfigurationResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__SetAudioEncoderConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetAudioEncoderConfiguration(struct soap *soap, struct _trt__SetAudioEncoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->Configuration = NULL;
+	soap_default_xsd__boolean(soap, &a->ForcePersistence);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__SetAudioEncoderConfiguration(struct soap *soap, const struct _trt__SetAudioEncoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTott__AudioEncoderConfiguration(soap, &a->Configuration);
+	soap_embedded(soap, &a->ForcePersistence, SOAP_TYPE_xsd__boolean);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetAudioEncoderConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__SetAudioEncoderConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__SetAudioEncoderConfiguration), type))
+		return soap->error;
+	if (!a->Configuration)
+	{	if (soap_element_empty(soap, "trt:Configuration"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__AudioEncoderConfiguration(soap, "trt:Configuration", -1, &a->Configuration, ""))
+		return soap->error;
+	if (soap_out_xsd__boolean(soap, "trt:ForcePersistence", -1, &a->ForcePersistence, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfiguration * SOAP_FMAC4 soap_in__trt__SetAudioEncoderConfiguration(struct soap *soap, const char *tag, struct _trt__SetAudioEncoderConfiguration *a, const char *type)
+{
+	size_t soap_flag_Configuration = 1;
+	size_t soap_flag_ForcePersistence = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__SetAudioEncoderConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__SetAudioEncoderConfiguration, sizeof(struct _trt__SetAudioEncoderConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__SetAudioEncoderConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Configuration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__AudioEncoderConfiguration(soap, "trt:Configuration", &a->Configuration, "tt:AudioEncoderConfiguration"))
+				{	soap_flag_Configuration--;
+					continue;
+				}
+			}
+			if (soap_flag_ForcePersistence && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_xsd__boolean(soap, "trt:ForcePersistence", &a->ForcePersistence, "xsd:boolean"))
+				{	soap_flag_ForcePersistence--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Configuration || soap_flag_ForcePersistence > 0))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__SetAudioEncoderConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__SetAudioEncoderConfiguration, SOAP_TYPE__trt__SetAudioEncoderConfiguration, sizeof(struct _trt__SetAudioEncoderConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfiguration * SOAP_FMAC4 soap_new__trt__SetAudioEncoderConfiguration(struct soap *soap, int n)
+{
+	struct _trt__SetAudioEncoderConfiguration *p;
+	struct _trt__SetAudioEncoderConfiguration *a = (struct _trt__SetAudioEncoderConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__SetAudioEncoderConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default__trt__SetAudioEncoderConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__SetAudioEncoderConfiguration(struct soap *soap, const struct _trt__SetAudioEncoderConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__SetAudioEncoderConfiguration(soap, tag ? tag : "trt:SetAudioEncoderConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfiguration * SOAP_FMAC4 soap_get__trt__SetAudioEncoderConfiguration(struct soap *soap, struct _trt__SetAudioEncoderConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__SetAudioEncoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
 }
 
 SOAP_FMAC3 struct _trt__SetVideoAnalyticsConfiguration * SOAP_FMAC4 soap_get__trt__SetVideoAnalyticsConfiguration(struct soap *soap, struct _trt__SetVideoAnalyticsConfiguration *p, const char *tag, const char *type)
@@ -44087,6 +49042,1836 @@ SOAP_FMAC3 struct _trt__AddVideoEncoderConfiguration * SOAP_FMAC4 soap_get__trt_
 			return NULL;
 	return p;
 }
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__GetAudioEncoderConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->Configuration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioEncoderConfigurationResponse(struct soap *soap, const struct _trt__GetAudioEncoderConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTott__AudioEncoderConfiguration(soap, &a->Configuration);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioEncoderConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioEncoderConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse), type))
+		return soap->error;
+	if (a->Configuration)
+		soap_element_result(soap, "trt:Configuration");
+	if (!a->Configuration)
+	{	if (soap_element_empty(soap, "trt:Configuration"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__AudioEncoderConfiguration(soap, "trt:Configuration", -1, &a->Configuration, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_in__trt__GetAudioEncoderConfigurationResponse(struct soap *soap, const char *tag, struct _trt__GetAudioEncoderConfigurationResponse *a, const char *type)
+{
+	size_t soap_flag_Configuration = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioEncoderConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse, sizeof(struct _trt__GetAudioEncoderConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioEncoderConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Configuration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__AudioEncoderConfiguration(soap, "trt:Configuration", &a->Configuration, "tt:AudioEncoderConfiguration"))
+				{	soap_flag_Configuration--;
+					continue;
+				}
+			}
+			soap_check_result(soap, "trt:Configuration");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Configuration))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioEncoderConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse, SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse, sizeof(struct _trt__GetAudioEncoderConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_new__trt__GetAudioEncoderConfigurationResponse(struct soap *soap, int n)
+{
+	struct _trt__GetAudioEncoderConfigurationResponse *p;
+	struct _trt__GetAudioEncoderConfigurationResponse *a = (struct _trt__GetAudioEncoderConfigurationResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioEncoderConfigurationResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioEncoderConfigurationResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioEncoderConfigurationResponse(struct soap *soap, const struct _trt__GetAudioEncoderConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioEncoderConfigurationResponse(soap, tag ? tag : "trt:GetAudioEncoderConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_get__trt__GetAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__GetAudioEncoderConfigurationResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioEncoderConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioEncoderConfiguration(struct soap *soap, struct _trt__GetAudioEncoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ConfigurationToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioEncoderConfiguration(struct soap *soap, const struct _trt__GetAudioEncoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ConfigurationToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioEncoderConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioEncoderConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioEncoderConfiguration), type))
+		return soap->error;
+	if (!a->ConfigurationToken)
+	{	if (soap_element_empty(soap, "trt:ConfigurationToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ConfigurationToken", -1, (char*const*)&a->ConfigurationToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfiguration * SOAP_FMAC4 soap_in__trt__GetAudioEncoderConfiguration(struct soap *soap, const char *tag, struct _trt__GetAudioEncoderConfiguration *a, const char *type)
+{
+	size_t soap_flag_ConfigurationToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioEncoderConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioEncoderConfiguration, sizeof(struct _trt__GetAudioEncoderConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioEncoderConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ConfigurationToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ConfigurationToken", (char**)&a->ConfigurationToken, "tt:ReferenceToken"))
+				{	soap_flag_ConfigurationToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ConfigurationToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioEncoderConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioEncoderConfiguration, SOAP_TYPE__trt__GetAudioEncoderConfiguration, sizeof(struct _trt__GetAudioEncoderConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfiguration * SOAP_FMAC4 soap_new__trt__GetAudioEncoderConfiguration(struct soap *soap, int n)
+{
+	struct _trt__GetAudioEncoderConfiguration *p;
+	struct _trt__GetAudioEncoderConfiguration *a = (struct _trt__GetAudioEncoderConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioEncoderConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioEncoderConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioEncoderConfiguration(struct soap *soap, const struct _trt__GetAudioEncoderConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioEncoderConfiguration(soap, tag ? tag : "trt:GetAudioEncoderConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfiguration * SOAP_FMAC4 soap_get__trt__GetAudioEncoderConfiguration(struct soap *soap, struct _trt__GetAudioEncoderConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioEncoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioSourceConfigurationResponse(struct soap *soap, struct _trt__GetAudioSourceConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->Configuration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioSourceConfigurationResponse(struct soap *soap, const struct _trt__GetAudioSourceConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTott__AudioSourceConfiguration(soap, &a->Configuration);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioSourceConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioSourceConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioSourceConfigurationResponse), type))
+		return soap->error;
+	if (a->Configuration)
+		soap_element_result(soap, "trt:Configuration");
+	if (!a->Configuration)
+	{	if (soap_element_empty(soap, "trt:Configuration"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__AudioSourceConfiguration(soap, "trt:Configuration", -1, &a->Configuration, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationResponse * SOAP_FMAC4 soap_in__trt__GetAudioSourceConfigurationResponse(struct soap *soap, const char *tag, struct _trt__GetAudioSourceConfigurationResponse *a, const char *type)
+{
+	size_t soap_flag_Configuration = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioSourceConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioSourceConfigurationResponse, sizeof(struct _trt__GetAudioSourceConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioSourceConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Configuration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__AudioSourceConfiguration(soap, "trt:Configuration", &a->Configuration, "tt:AudioSourceConfiguration"))
+				{	soap_flag_Configuration--;
+					continue;
+				}
+			}
+			soap_check_result(soap, "trt:Configuration");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Configuration))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioSourceConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioSourceConfigurationResponse, SOAP_TYPE__trt__GetAudioSourceConfigurationResponse, sizeof(struct _trt__GetAudioSourceConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationResponse * SOAP_FMAC4 soap_new__trt__GetAudioSourceConfigurationResponse(struct soap *soap, int n)
+{
+	struct _trt__GetAudioSourceConfigurationResponse *p;
+	struct _trt__GetAudioSourceConfigurationResponse *a = (struct _trt__GetAudioSourceConfigurationResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioSourceConfigurationResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioSourceConfigurationResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioSourceConfigurationResponse(struct soap *soap, const struct _trt__GetAudioSourceConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioSourceConfigurationResponse(soap, tag ? tag : "trt:GetAudioSourceConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationResponse * SOAP_FMAC4 soap_get__trt__GetAudioSourceConfigurationResponse(struct soap *soap, struct _trt__GetAudioSourceConfigurationResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioSourceConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioSourceConfiguration(struct soap *soap, struct _trt__GetAudioSourceConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ConfigurationToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioSourceConfiguration(struct soap *soap, const struct _trt__GetAudioSourceConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ConfigurationToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioSourceConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioSourceConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioSourceConfiguration), type))
+		return soap->error;
+	if (!a->ConfigurationToken)
+	{	if (soap_element_empty(soap, "trt:ConfigurationToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ConfigurationToken", -1, (char*const*)&a->ConfigurationToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfiguration * SOAP_FMAC4 soap_in__trt__GetAudioSourceConfiguration(struct soap *soap, const char *tag, struct _trt__GetAudioSourceConfiguration *a, const char *type)
+{
+	size_t soap_flag_ConfigurationToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioSourceConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioSourceConfiguration, sizeof(struct _trt__GetAudioSourceConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioSourceConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ConfigurationToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ConfigurationToken", (char**)&a->ConfigurationToken, "tt:ReferenceToken"))
+				{	soap_flag_ConfigurationToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ConfigurationToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioSourceConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioSourceConfiguration, SOAP_TYPE__trt__GetAudioSourceConfiguration, sizeof(struct _trt__GetAudioSourceConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfiguration * SOAP_FMAC4 soap_new__trt__GetAudioSourceConfiguration(struct soap *soap, int n)
+{
+	struct _trt__GetAudioSourceConfiguration *p;
+	struct _trt__GetAudioSourceConfiguration *a = (struct _trt__GetAudioSourceConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioSourceConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioSourceConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioSourceConfiguration(struct soap *soap, const struct _trt__GetAudioSourceConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioSourceConfiguration(soap, tag ? tag : "trt:GetAudioSourceConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfiguration * SOAP_FMAC4 soap_get__trt__GetAudioSourceConfiguration(struct soap *soap, struct _trt__GetAudioSourceConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioSourceConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioSourceConfigurationsResponse(struct soap *soap, struct _trt__GetAudioSourceConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeConfigurations = 0;
+	a->Configurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioSourceConfigurationsResponse(struct soap *soap, const struct _trt__GetAudioSourceConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->Configurations)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeConfigurations; i++)
+		{
+			soap_embedded(soap, a->Configurations + i, SOAP_TYPE_tt__AudioSourceConfiguration);
+			soap_serialize_tt__AudioSourceConfiguration(soap, a->Configurations + i);
+		}
+	}
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioSourceConfigurationsResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioSourceConfigurationsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioSourceConfigurationsResponse), type))
+		return soap->error;
+	soap_element_result(soap, "-sizeConfigurations");
+	if (a->Configurations)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeConfigurations; i++)
+			if (soap_out_tt__AudioSourceConfiguration(soap, "trt:Configurations", -1, a->Configurations + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationsResponse * SOAP_FMAC4 soap_in__trt__GetAudioSourceConfigurationsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioSourceConfigurationsResponse *a, const char *type)
+{
+	struct soap_blist *soap_blist_Configurations = NULL;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioSourceConfigurationsResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioSourceConfigurationsResponse, sizeof(struct _trt__GetAudioSourceConfigurationsResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioSourceConfigurationsResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_element_begin_in(soap, "trt:Configurations", 1, NULL))
+			{	if (a->Configurations == NULL)
+				{	if (soap_blist_Configurations == NULL)
+						soap_blist_Configurations = soap_alloc_block(soap);
+					a->Configurations = (struct tt__AudioSourceConfiguration *)soap_push_block_max(soap, soap_blist_Configurations, sizeof(struct tt__AudioSourceConfiguration));
+					if (a->Configurations == NULL)
+						return NULL;
+					soap_default_tt__AudioSourceConfiguration(soap, a->Configurations);
+				}
+				soap_revert(soap);
+				if (soap_in_tt__AudioSourceConfiguration(soap, "trt:Configurations", a->Configurations, "tt:AudioSourceConfiguration"))
+				{	a->__sizeConfigurations++;
+					a->Configurations = NULL;
+					continue;
+				}
+			}
+			soap_check_result(soap, "-sizeConfigurations");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (a->Configurations)
+			soap_pop_block(soap, soap_blist_Configurations);
+		if (a->__sizeConfigurations)
+		{	a->Configurations = (struct tt__AudioSourceConfiguration *)soap_save_block(soap, soap_blist_Configurations, NULL, 1);
+		}
+		else
+		{	a->Configurations = NULL;
+			if (soap_blist_Configurations)
+				soap_end_block(soap, soap_blist_Configurations);
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioSourceConfigurationsResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioSourceConfigurationsResponse, SOAP_TYPE__trt__GetAudioSourceConfigurationsResponse, sizeof(struct _trt__GetAudioSourceConfigurationsResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationsResponse * SOAP_FMAC4 soap_new__trt__GetAudioSourceConfigurationsResponse(struct soap *soap, int n)
+{
+	struct _trt__GetAudioSourceConfigurationsResponse *p;
+	struct _trt__GetAudioSourceConfigurationsResponse *a = (struct _trt__GetAudioSourceConfigurationsResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioSourceConfigurationsResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioSourceConfigurationsResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioSourceConfigurationsResponse(struct soap *soap, const struct _trt__GetAudioSourceConfigurationsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioSourceConfigurationsResponse(soap, tag ? tag : "trt:GetAudioSourceConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationsResponse * SOAP_FMAC4 soap_get__trt__GetAudioSourceConfigurationsResponse(struct soap *soap, struct _trt__GetAudioSourceConfigurationsResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioSourceConfigurationsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioSourceConfigurations(struct soap *soap, struct _trt__GetAudioSourceConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioSourceConfigurations(struct soap *soap, const struct _trt__GetAudioSourceConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioSourceConfigurations(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioSourceConfigurations *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioSourceConfigurations), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurations * SOAP_FMAC4 soap_in__trt__GetAudioSourceConfigurations(struct soap *soap, const char *tag, struct _trt__GetAudioSourceConfigurations *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioSourceConfigurations*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioSourceConfigurations, sizeof(struct _trt__GetAudioSourceConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioSourceConfigurations(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioSourceConfigurations *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioSourceConfigurations, SOAP_TYPE__trt__GetAudioSourceConfigurations, sizeof(struct _trt__GetAudioSourceConfigurations), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurations * SOAP_FMAC4 soap_new__trt__GetAudioSourceConfigurations(struct soap *soap, int n)
+{
+	struct _trt__GetAudioSourceConfigurations *p;
+	struct _trt__GetAudioSourceConfigurations *a = (struct _trt__GetAudioSourceConfigurations*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioSourceConfigurations));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioSourceConfigurations(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioSourceConfigurations(struct soap *soap, const struct _trt__GetAudioSourceConfigurations *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioSourceConfigurations(soap, tag ? tag : "trt:GetAudioSourceConfigurations", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurations * SOAP_FMAC4 soap_get__trt__GetAudioSourceConfigurations(struct soap *soap, struct _trt__GetAudioSourceConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioSourceConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioEncoderConfigurationsResponse(struct soap *soap, struct _trt__GetAudioEncoderConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeConfigurations = 0;
+	a->Configurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioEncoderConfigurationsResponse(struct soap *soap, const struct _trt__GetAudioEncoderConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->Configurations)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeConfigurations; i++)
+		{
+			soap_embedded(soap, a->Configurations + i, SOAP_TYPE_tt__AudioEncoderConfiguration);
+			soap_serialize_tt__AudioEncoderConfiguration(soap, a->Configurations + i);
+		}
+	}
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioEncoderConfigurationsResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioEncoderConfigurationsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioEncoderConfigurationsResponse), type))
+		return soap->error;
+	soap_element_result(soap, "-sizeConfigurations");
+	if (a->Configurations)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeConfigurations; i++)
+			if (soap_out_tt__AudioEncoderConfiguration(soap, "trt:Configurations", -1, a->Configurations + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationsResponse * SOAP_FMAC4 soap_in__trt__GetAudioEncoderConfigurationsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioEncoderConfigurationsResponse *a, const char *type)
+{
+	struct soap_blist *soap_blist_Configurations = NULL;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioEncoderConfigurationsResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioEncoderConfigurationsResponse, sizeof(struct _trt__GetAudioEncoderConfigurationsResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioEncoderConfigurationsResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_element_begin_in(soap, "trt:Configurations", 1, NULL))
+			{	if (a->Configurations == NULL)
+				{	if (soap_blist_Configurations == NULL)
+						soap_blist_Configurations = soap_alloc_block(soap);
+					a->Configurations = (struct tt__AudioEncoderConfiguration *)soap_push_block_max(soap, soap_blist_Configurations, sizeof(struct tt__AudioEncoderConfiguration));
+					if (a->Configurations == NULL)
+						return NULL;
+					soap_default_tt__AudioEncoderConfiguration(soap, a->Configurations);
+				}
+				soap_revert(soap);
+				if (soap_in_tt__AudioEncoderConfiguration(soap, "trt:Configurations", a->Configurations, "tt:AudioEncoderConfiguration"))
+				{	a->__sizeConfigurations++;
+					a->Configurations = NULL;
+					continue;
+				}
+			}
+			soap_check_result(soap, "-sizeConfigurations");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (a->Configurations)
+			soap_pop_block(soap, soap_blist_Configurations);
+		if (a->__sizeConfigurations)
+		{	a->Configurations = (struct tt__AudioEncoderConfiguration *)soap_save_block(soap, soap_blist_Configurations, NULL, 1);
+		}
+		else
+		{	a->Configurations = NULL;
+			if (soap_blist_Configurations)
+				soap_end_block(soap, soap_blist_Configurations);
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioEncoderConfigurationsResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioEncoderConfigurationsResponse, SOAP_TYPE__trt__GetAudioEncoderConfigurationsResponse, sizeof(struct _trt__GetAudioEncoderConfigurationsResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationsResponse * SOAP_FMAC4 soap_new__trt__GetAudioEncoderConfigurationsResponse(struct soap *soap, int n)
+{
+	struct _trt__GetAudioEncoderConfigurationsResponse *p;
+	struct _trt__GetAudioEncoderConfigurationsResponse *a = (struct _trt__GetAudioEncoderConfigurationsResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioEncoderConfigurationsResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioEncoderConfigurationsResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioEncoderConfigurationsResponse(struct soap *soap, const struct _trt__GetAudioEncoderConfigurationsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioEncoderConfigurationsResponse(soap, tag ? tag : "trt:GetAudioEncoderConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationsResponse * SOAP_FMAC4 soap_get__trt__GetAudioEncoderConfigurationsResponse(struct soap *soap, struct _trt__GetAudioEncoderConfigurationsResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioEncoderConfigurationsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioEncoderConfigurations(struct soap *soap, struct _trt__GetAudioEncoderConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioEncoderConfigurations(struct soap *soap, const struct _trt__GetAudioEncoderConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioEncoderConfigurations(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioEncoderConfigurations *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioEncoderConfigurations), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurations * SOAP_FMAC4 soap_in__trt__GetAudioEncoderConfigurations(struct soap *soap, const char *tag, struct _trt__GetAudioEncoderConfigurations *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioEncoderConfigurations*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioEncoderConfigurations, sizeof(struct _trt__GetAudioEncoderConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioEncoderConfigurations(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioEncoderConfigurations *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioEncoderConfigurations, SOAP_TYPE__trt__GetAudioEncoderConfigurations, sizeof(struct _trt__GetAudioEncoderConfigurations), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurations * SOAP_FMAC4 soap_new__trt__GetAudioEncoderConfigurations(struct soap *soap, int n)
+{
+	struct _trt__GetAudioEncoderConfigurations *p;
+	struct _trt__GetAudioEncoderConfigurations *a = (struct _trt__GetAudioEncoderConfigurations*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioEncoderConfigurations));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioEncoderConfigurations(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioEncoderConfigurations(struct soap *soap, const struct _trt__GetAudioEncoderConfigurations *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioEncoderConfigurations(soap, tag ? tag : "trt:GetAudioEncoderConfigurations", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurations * SOAP_FMAC4 soap_get__trt__GetAudioEncoderConfigurations(struct soap *soap, struct _trt__GetAudioEncoderConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioEncoderConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioSource(struct soap *soap, struct tt__AudioSource *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->token);
+	soap_default_int(soap, &a->Channels);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AudioSource(struct soap *soap, const struct tt__AudioSource *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_embedded(soap, &a->Channels, SOAP_TYPE_int);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioSource(struct soap *soap, const char *tag, int id, const struct tt__AudioSource *a, const char *type)
+{
+	soap_set_attr(soap, "token", a->token ? soap_tt__ReferenceToken2s(soap, a->token) : "", 1);
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__AudioSource), type))
+		return soap->error;
+	if (soap_out_int(soap, "tt:Channels", -1, &a->Channels, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct tt__AudioSource * SOAP_FMAC4 soap_in_tt__AudioSource(struct soap *soap, const char *tag, struct tt__AudioSource *a, const char *type)
+{
+	size_t soap_flag_Channels = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct tt__AudioSource*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__AudioSource, sizeof(struct tt__AudioSource), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_tt__AudioSource(soap, a);
+	if (soap_s2tt__ReferenceToken(soap, soap_attr_value(soap, "token", 1, 1), &a->token))
+		return NULL;
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Channels && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_int(soap, "tt:Channels", &a->Channels, "xsd:int"))
+				{	soap_flag_Channels--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (soap_flag_Channels > 0))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct tt__AudioSource *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__AudioSource, SOAP_TYPE_tt__AudioSource, sizeof(struct tt__AudioSource), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct tt__AudioSource * SOAP_FMAC4 soap_new_tt__AudioSource(struct soap *soap, int n)
+{
+	struct tt__AudioSource *p;
+	struct tt__AudioSource *a = (struct tt__AudioSource*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct tt__AudioSource));
+	for (p = a; p && n--; p++)
+		soap_default_tt__AudioSource(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__AudioSource(struct soap *soap, const struct tt__AudioSource *a, const char *tag, const char *type)
+{
+	if (soap_out_tt__AudioSource(soap, tag ? tag : "tt:AudioSource", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct tt__AudioSource * SOAP_FMAC4 soap_get_tt__AudioSource(struct soap *soap, struct tt__AudioSource *p, const char *tag, const char *type)
+{
+	if ((p = soap_in_tt__AudioSource(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioSourcesResponse(struct soap *soap, struct _trt__GetAudioSourcesResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeAudioSources = 0;
+	a->AudioSources = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioSourcesResponse(struct soap *soap, const struct _trt__GetAudioSourcesResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->AudioSources)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeAudioSources; i++)
+		{
+			soap_embedded(soap, a->AudioSources + i, SOAP_TYPE_tt__AudioSource);
+			soap_serialize_tt__AudioSource(soap, a->AudioSources + i);
+		}
+	}
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioSourcesResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioSourcesResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioSourcesResponse), type))
+		return soap->error;
+	soap_element_result(soap, "-sizeAudioSources");
+	if (a->AudioSources)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeAudioSources; i++)
+			if (soap_out_tt__AudioSource(soap, "trt:AudioSources", -1, a->AudioSources + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourcesResponse * SOAP_FMAC4 soap_in__trt__GetAudioSourcesResponse(struct soap *soap, const char *tag, struct _trt__GetAudioSourcesResponse *a, const char *type)
+{
+	struct soap_blist *soap_blist_AudioSources = NULL;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioSourcesResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioSourcesResponse, sizeof(struct _trt__GetAudioSourcesResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioSourcesResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_element_begin_in(soap, "trt:AudioSources", 1, NULL))
+			{	if (a->AudioSources == NULL)
+				{	if (soap_blist_AudioSources == NULL)
+						soap_blist_AudioSources = soap_alloc_block(soap);
+					a->AudioSources = (struct tt__AudioSource *)soap_push_block_max(soap, soap_blist_AudioSources, sizeof(struct tt__AudioSource));
+					if (a->AudioSources == NULL)
+						return NULL;
+					soap_default_tt__AudioSource(soap, a->AudioSources);
+				}
+				soap_revert(soap);
+				if (soap_in_tt__AudioSource(soap, "trt:AudioSources", a->AudioSources, "tt:AudioSource"))
+				{	a->__sizeAudioSources++;
+					a->AudioSources = NULL;
+					continue;
+				}
+			}
+			soap_check_result(soap, "-sizeAudioSources");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (a->AudioSources)
+			soap_pop_block(soap, soap_blist_AudioSources);
+		if (a->__sizeAudioSources)
+		{	a->AudioSources = (struct tt__AudioSource *)soap_save_block(soap, soap_blist_AudioSources, NULL, 1);
+		}
+		else
+		{	a->AudioSources = NULL;
+			if (soap_blist_AudioSources)
+				soap_end_block(soap, soap_blist_AudioSources);
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioSourcesResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioSourcesResponse, SOAP_TYPE__trt__GetAudioSourcesResponse, sizeof(struct _trt__GetAudioSourcesResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourcesResponse * SOAP_FMAC4 soap_new__trt__GetAudioSourcesResponse(struct soap *soap, int n)
+{
+	struct _trt__GetAudioSourcesResponse *p;
+	struct _trt__GetAudioSourcesResponse *a = (struct _trt__GetAudioSourcesResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioSourcesResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioSourcesResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioSourcesResponse(struct soap *soap, const struct _trt__GetAudioSourcesResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioSourcesResponse(soap, tag ? tag : "trt:GetAudioSourcesResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourcesResponse * SOAP_FMAC4 soap_get__trt__GetAudioSourcesResponse(struct soap *soap, struct _trt__GetAudioSourcesResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioSourcesResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioSources(struct soap *soap, struct _trt__GetAudioSources *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioSources(struct soap *soap, const struct _trt__GetAudioSources *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioSources(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioSources *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioSources), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSources * SOAP_FMAC4 soap_in__trt__GetAudioSources(struct soap *soap, const char *tag, struct _trt__GetAudioSources *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioSources*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioSources, sizeof(struct _trt__GetAudioSources), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioSources(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioSources *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioSources, SOAP_TYPE__trt__GetAudioSources, sizeof(struct _trt__GetAudioSources), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSources * SOAP_FMAC4 soap_new__trt__GetAudioSources(struct soap *soap, int n)
+{
+	struct _trt__GetAudioSources *p;
+	struct _trt__GetAudioSources *a = (struct _trt__GetAudioSources*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioSources));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioSources(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioSources(struct soap *soap, const struct _trt__GetAudioSources *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioSources(soap, tag ? tag : "trt:GetAudioSources", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSources * SOAP_FMAC4 soap_get__trt__GetAudioSources(struct soap *soap, struct _trt__GetAudioSources *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioSources(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioEncoderConfigurationOptionsResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse))
+		soap_serialize__trt__GetAudioEncoderConfigurationOptionsResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse(struct soap *soap, const char *tag, int id, struct _trt__GetAudioEncoderConfigurationOptionsResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioEncoderConfigurationOptionsResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptionsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioEncoderConfigurationOptionsResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioEncoderConfigurationOptionsResponse **)soap_malloc(soap, sizeof(struct _trt__GetAudioEncoderConfigurationOptionsResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioEncoderConfigurationOptionsResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioEncoderConfigurationOptionsResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse, sizeof(struct _trt__GetAudioEncoderConfigurationOptionsResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioEncoderConfigurationOptionsResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse(soap, tag ? tag : "trt:GetAudioEncoderConfigurationOptionsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptionsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioEncoderConfigurationOptionsResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioEncoderConfigurationOptions(struct soap *soap, struct _trt__GetAudioEncoderConfigurationOptions *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions))
+		soap_serialize__trt__GetAudioEncoderConfigurationOptions(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioEncoderConfigurationOptions(struct soap *soap, const char *tag, int id, struct _trt__GetAudioEncoderConfigurationOptions *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioEncoderConfigurationOptions(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioEncoderConfigurationOptions(struct soap *soap, const char *tag, struct _trt__GetAudioEncoderConfigurationOptions **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioEncoderConfigurationOptions **)soap_malloc(soap, sizeof(struct _trt__GetAudioEncoderConfigurationOptions *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioEncoderConfigurationOptions(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioEncoderConfigurationOptions **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions, sizeof(struct _trt__GetAudioEncoderConfigurationOptions), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioEncoderConfigurationOptions(struct soap *soap, struct _trt__GetAudioEncoderConfigurationOptions *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioEncoderConfigurationOptions(soap, tag ? tag : "trt:GetAudioEncoderConfigurationOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptions ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioEncoderConfigurationOptions(struct soap *soap, struct _trt__GetAudioEncoderConfigurationOptions **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioEncoderConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioSourceConfigurationOptionsResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioSourceConfigurationOptionsResponse))
+		soap_serialize__trt__GetAudioSourceConfigurationOptionsResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse(struct soap *soap, const char *tag, int id, struct _trt__GetAudioSourceConfigurationOptionsResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioSourceConfigurationOptionsResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioSourceConfigurationOptionsResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptionsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioSourceConfigurationOptionsResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioSourceConfigurationOptionsResponse **)soap_malloc(soap, sizeof(struct _trt__GetAudioSourceConfigurationOptionsResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioSourceConfigurationOptionsResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioSourceConfigurationOptionsResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioSourceConfigurationOptionsResponse, sizeof(struct _trt__GetAudioSourceConfigurationOptionsResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioSourceConfigurationOptionsResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse(soap, tag ? tag : "trt:GetAudioSourceConfigurationOptionsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptionsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioSourceConfigurationOptionsResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioSourceConfigurationOptions(struct soap *soap, struct _trt__GetAudioSourceConfigurationOptions *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioSourceConfigurationOptions))
+		soap_serialize__trt__GetAudioSourceConfigurationOptions(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioSourceConfigurationOptions(struct soap *soap, const char *tag, int id, struct _trt__GetAudioSourceConfigurationOptions *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioSourceConfigurationOptions, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioSourceConfigurationOptions(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioSourceConfigurationOptions(struct soap *soap, const char *tag, struct _trt__GetAudioSourceConfigurationOptions **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioSourceConfigurationOptions **)soap_malloc(soap, sizeof(struct _trt__GetAudioSourceConfigurationOptions *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioSourceConfigurationOptions(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioSourceConfigurationOptions **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioSourceConfigurationOptions, sizeof(struct _trt__GetAudioSourceConfigurationOptions), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioSourceConfigurationOptions(struct soap *soap, struct _trt__GetAudioSourceConfigurationOptions *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioSourceConfigurationOptions(soap, tag ? tag : "trt:GetAudioSourceConfigurationOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptions ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioSourceConfigurationOptions(struct soap *soap, struct _trt__GetAudioSourceConfigurationOptions **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioSourceConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__GetAudioEncoderConfigurationResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse))
+		soap_serialize__trt__GetAudioEncoderConfigurationResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioEncoderConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__GetAudioEncoderConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioEncoderConfigurationResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioEncoderConfigurationResponse(struct soap *soap, const char *tag, struct _trt__GetAudioEncoderConfigurationResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioEncoderConfigurationResponse **)soap_malloc(soap, sizeof(struct _trt__GetAudioEncoderConfigurationResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioEncoderConfigurationResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioEncoderConfigurationResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse, sizeof(struct _trt__GetAudioEncoderConfigurationResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__GetAudioEncoderConfigurationResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioEncoderConfigurationResponse(soap, tag ? tag : "trt:GetAudioEncoderConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__GetAudioEncoderConfigurationResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioEncoderConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioEncoderConfiguration(struct soap *soap, struct _trt__GetAudioEncoderConfiguration *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioEncoderConfiguration))
+		soap_serialize__trt__GetAudioEncoderConfiguration(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioEncoderConfiguration(struct soap *soap, const char *tag, int id, struct _trt__GetAudioEncoderConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioEncoderConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioEncoderConfiguration(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioEncoderConfiguration(struct soap *soap, const char *tag, struct _trt__GetAudioEncoderConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioEncoderConfiguration **)soap_malloc(soap, sizeof(struct _trt__GetAudioEncoderConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioEncoderConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioEncoderConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioEncoderConfiguration, sizeof(struct _trt__GetAudioEncoderConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioEncoderConfiguration(struct soap *soap, struct _trt__GetAudioEncoderConfiguration *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioEncoderConfiguration(soap, tag ? tag : "trt:GetAudioEncoderConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioEncoderConfiguration(struct soap *soap, struct _trt__GetAudioEncoderConfiguration **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioEncoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioSourceConfigurationResponse(struct soap *soap, struct _trt__GetAudioSourceConfigurationResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioSourceConfigurationResponse))
+		soap_serialize__trt__GetAudioSourceConfigurationResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioSourceConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__GetAudioSourceConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioSourceConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioSourceConfigurationResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioSourceConfigurationResponse(struct soap *soap, const char *tag, struct _trt__GetAudioSourceConfigurationResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioSourceConfigurationResponse **)soap_malloc(soap, sizeof(struct _trt__GetAudioSourceConfigurationResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioSourceConfigurationResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioSourceConfigurationResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioSourceConfigurationResponse, sizeof(struct _trt__GetAudioSourceConfigurationResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioSourceConfigurationResponse(struct soap *soap, struct _trt__GetAudioSourceConfigurationResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioSourceConfigurationResponse(soap, tag ? tag : "trt:GetAudioSourceConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioSourceConfigurationResponse(struct soap *soap, struct _trt__GetAudioSourceConfigurationResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioSourceConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioSourceConfiguration(struct soap *soap, struct _trt__GetAudioSourceConfiguration *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioSourceConfiguration))
+		soap_serialize__trt__GetAudioSourceConfiguration(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioSourceConfiguration(struct soap *soap, const char *tag, int id, struct _trt__GetAudioSourceConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioSourceConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioSourceConfiguration(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioSourceConfiguration(struct soap *soap, const char *tag, struct _trt__GetAudioSourceConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioSourceConfiguration **)soap_malloc(soap, sizeof(struct _trt__GetAudioSourceConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioSourceConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioSourceConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioSourceConfiguration, sizeof(struct _trt__GetAudioSourceConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioSourceConfiguration(struct soap *soap, struct _trt__GetAudioSourceConfiguration *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioSourceConfiguration(soap, tag ? tag : "trt:GetAudioSourceConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioSourceConfiguration(struct soap *soap, struct _trt__GetAudioSourceConfiguration **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioSourceConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioEncoderConfigurationsResponse(struct soap *soap, struct _trt__GetAudioEncoderConfigurationsResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioEncoderConfigurationsResponse))
+		soap_serialize__trt__GetAudioEncoderConfigurationsResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioEncoderConfigurationsResponse(struct soap *soap, const char *tag, int id, struct _trt__GetAudioEncoderConfigurationsResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioEncoderConfigurationsResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioEncoderConfigurationsResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioEncoderConfigurationsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioEncoderConfigurationsResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioEncoderConfigurationsResponse **)soap_malloc(soap, sizeof(struct _trt__GetAudioEncoderConfigurationsResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioEncoderConfigurationsResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioEncoderConfigurationsResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioEncoderConfigurationsResponse, sizeof(struct _trt__GetAudioEncoderConfigurationsResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioEncoderConfigurationsResponse(struct soap *soap, struct _trt__GetAudioEncoderConfigurationsResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioEncoderConfigurationsResponse(soap, tag ? tag : "trt:GetAudioEncoderConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioEncoderConfigurationsResponse(struct soap *soap, struct _trt__GetAudioEncoderConfigurationsResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioEncoderConfigurationsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioEncoderConfigurations(struct soap *soap, struct _trt__GetAudioEncoderConfigurations *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioEncoderConfigurations))
+		soap_serialize__trt__GetAudioEncoderConfigurations(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioEncoderConfigurations(struct soap *soap, const char *tag, int id, struct _trt__GetAudioEncoderConfigurations *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioEncoderConfigurations, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioEncoderConfigurations(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioEncoderConfigurations(struct soap *soap, const char *tag, struct _trt__GetAudioEncoderConfigurations **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioEncoderConfigurations **)soap_malloc(soap, sizeof(struct _trt__GetAudioEncoderConfigurations *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioEncoderConfigurations(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioEncoderConfigurations **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioEncoderConfigurations, sizeof(struct _trt__GetAudioEncoderConfigurations), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioEncoderConfigurations(struct soap *soap, struct _trt__GetAudioEncoderConfigurations *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioEncoderConfigurations(soap, tag ? tag : "trt:GetAudioEncoderConfigurations", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioEncoderConfigurations(struct soap *soap, struct _trt__GetAudioEncoderConfigurations **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioEncoderConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioSourceConfigurationsResponse(struct soap *soap, struct _trt__GetAudioSourceConfigurationsResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioSourceConfigurationsResponse))
+		soap_serialize__trt__GetAudioSourceConfigurationsResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioSourceConfigurationsResponse(struct soap *soap, const char *tag, int id, struct _trt__GetAudioSourceConfigurationsResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioSourceConfigurationsResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioSourceConfigurationsResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioSourceConfigurationsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioSourceConfigurationsResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioSourceConfigurationsResponse **)soap_malloc(soap, sizeof(struct _trt__GetAudioSourceConfigurationsResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioSourceConfigurationsResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioSourceConfigurationsResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioSourceConfigurationsResponse, sizeof(struct _trt__GetAudioSourceConfigurationsResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioSourceConfigurationsResponse(struct soap *soap, struct _trt__GetAudioSourceConfigurationsResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioSourceConfigurationsResponse(soap, tag ? tag : "trt:GetAudioSourceConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioSourceConfigurationsResponse(struct soap *soap, struct _trt__GetAudioSourceConfigurationsResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioSourceConfigurationsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioSourceConfigurations(struct soap *soap, struct _trt__GetAudioSourceConfigurations *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioSourceConfigurations))
+		soap_serialize__trt__GetAudioSourceConfigurations(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioSourceConfigurations(struct soap *soap, const char *tag, int id, struct _trt__GetAudioSourceConfigurations *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioSourceConfigurations, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioSourceConfigurations(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioSourceConfigurations(struct soap *soap, const char *tag, struct _trt__GetAudioSourceConfigurations **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioSourceConfigurations **)soap_malloc(soap, sizeof(struct _trt__GetAudioSourceConfigurations *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioSourceConfigurations(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioSourceConfigurations **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioSourceConfigurations, sizeof(struct _trt__GetAudioSourceConfigurations), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioSourceConfigurations(struct soap *soap, struct _trt__GetAudioSourceConfigurations *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioSourceConfigurations(soap, tag ? tag : "trt:GetAudioSourceConfigurations", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioSourceConfigurations(struct soap *soap, struct _trt__GetAudioSourceConfigurations **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioSourceConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioSourcesResponse(struct soap *soap, struct _trt__GetAudioSourcesResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioSourcesResponse))
+		soap_serialize__trt__GetAudioSourcesResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioSourcesResponse(struct soap *soap, const char *tag, int id, struct _trt__GetAudioSourcesResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioSourcesResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioSourcesResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourcesResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioSourcesResponse(struct soap *soap, const char *tag, struct _trt__GetAudioSourcesResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioSourcesResponse **)soap_malloc(soap, sizeof(struct _trt__GetAudioSourcesResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioSourcesResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioSourcesResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioSourcesResponse, sizeof(struct _trt__GetAudioSourcesResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioSourcesResponse(struct soap *soap, struct _trt__GetAudioSourcesResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioSourcesResponse(soap, tag ? tag : "trt:GetAudioSourcesResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSourcesResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioSourcesResponse(struct soap *soap, struct _trt__GetAudioSourcesResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioSourcesResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioSources(struct soap *soap, struct _trt__GetAudioSources *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioSources))
+		soap_serialize__trt__GetAudioSources(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioSources(struct soap *soap, const char *tag, int id, struct _trt__GetAudioSources *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioSources, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioSources(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSources ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioSources(struct soap *soap, const char *tag, struct _trt__GetAudioSources **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioSources **)soap_malloc(soap, sizeof(struct _trt__GetAudioSources *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioSources(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioSources **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioSources, sizeof(struct _trt__GetAudioSources), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioSources(struct soap *soap, struct _trt__GetAudioSources *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioSources(soap, tag ? tag : "trt:GetAudioSources", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioSources ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioSources(struct soap *soap, struct _trt__GetAudioSources **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioSources(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
 
 SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetProfilesResponse(struct soap *soap, struct _trt__GetProfilesResponse *a)
 {
@@ -45271,6 +52056,263 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_put_trt__VideoSourceMode(struct soap *soap, const
 SOAP_FMAC3 struct trt__VideoSourceMode * SOAP_FMAC4 soap_get_trt__VideoSourceMode(struct soap *soap, struct trt__VideoSourceMode *p, const char *tag, const char *type)
 {
 	if ((p = soap_in_trt__VideoSourceMode(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_trt__StreamingCapabilities(struct soap *soap, struct trt__StreamingCapabilities *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->RTPMulticast = NULL;
+	a->RTP_USCORETCP = NULL;
+	a->RTP_USCORERTSP_USCORETCP = NULL;
+	a->NonAggregateControl = NULL;
+	a->NoRTSPStreaming = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_trt__StreamingCapabilities(struct soap *soap, const struct trt__StreamingCapabilities *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_trt__StreamingCapabilities(struct soap *soap, const char *tag, int id, const struct trt__StreamingCapabilities *a, const char *type)
+{
+	if (a->RTPMulticast)
+	{	soap_set_attr(soap, "RTPMulticast", soap_xsd__boolean2s(soap, *a->RTPMulticast), 1);
+	}
+	if (a->RTP_USCORETCP)
+	{	soap_set_attr(soap, "RTP_TCP", soap_xsd__boolean2s(soap, *a->RTP_USCORETCP), 1);
+	}
+	if (a->RTP_USCORERTSP_USCORETCP)
+	{	soap_set_attr(soap, "RTP_RTSP_TCP", soap_xsd__boolean2s(soap, *a->RTP_USCORERTSP_USCORETCP), 1);
+	}
+	if (a->NonAggregateControl)
+	{	soap_set_attr(soap, "NonAggregateControl", soap_xsd__boolean2s(soap, *a->NonAggregateControl), 1);
+	}
+	if (a->NoRTSPStreaming)
+	{	soap_set_attr(soap, "NoRTSPStreaming", soap_xsd__boolean2s(soap, *a->NoRTSPStreaming), 1);
+	}
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_trt__StreamingCapabilities), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct trt__StreamingCapabilities * SOAP_FMAC4 soap_in_trt__StreamingCapabilities(struct soap *soap, const char *tag, struct trt__StreamingCapabilities *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct trt__StreamingCapabilities*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_trt__StreamingCapabilities, sizeof(struct trt__StreamingCapabilities), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_trt__StreamingCapabilities(soap, a);
+	{
+		const char *t = soap_attr_value(soap, "RTPMulticast", 5, 0);
+		if (t)
+		{
+			if (!(a->RTPMulticast = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean))))
+			{	soap->error = SOAP_EOM;
+				return NULL;
+			}
+			if (soap_s2xsd__boolean(soap, t, a->RTPMulticast))
+				return NULL;
+		}
+		else if (soap->error)
+			return NULL;
+	}
+	{
+		const char *t = soap_attr_value(soap, "RTP_TCP", 5, 0);
+		if (t)
+		{
+			if (!(a->RTP_USCORETCP = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean))))
+			{	soap->error = SOAP_EOM;
+				return NULL;
+			}
+			if (soap_s2xsd__boolean(soap, t, a->RTP_USCORETCP))
+				return NULL;
+		}
+		else if (soap->error)
+			return NULL;
+	}
+	{
+		const char *t = soap_attr_value(soap, "RTP_RTSP_TCP", 5, 0);
+		if (t)
+		{
+			if (!(a->RTP_USCORERTSP_USCORETCP = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean))))
+			{	soap->error = SOAP_EOM;
+				return NULL;
+			}
+			if (soap_s2xsd__boolean(soap, t, a->RTP_USCORERTSP_USCORETCP))
+				return NULL;
+		}
+		else if (soap->error)
+			return NULL;
+	}
+	{
+		const char *t = soap_attr_value(soap, "NonAggregateControl", 5, 0);
+		if (t)
+		{
+			if (!(a->NonAggregateControl = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean))))
+			{	soap->error = SOAP_EOM;
+				return NULL;
+			}
+			if (soap_s2xsd__boolean(soap, t, a->NonAggregateControl))
+				return NULL;
+		}
+		else if (soap->error)
+			return NULL;
+	}
+	{
+		const char *t = soap_attr_value(soap, "NoRTSPStreaming", 5, 0);
+		if (t)
+		{
+			if (!(a->NoRTSPStreaming = (enum xsd__boolean *)soap_malloc(soap, sizeof(enum xsd__boolean))))
+			{	soap->error = SOAP_EOM;
+				return NULL;
+			}
+			if (soap_s2xsd__boolean(soap, t, a->NoRTSPStreaming))
+				return NULL;
+		}
+		else if (soap->error)
+			return NULL;
+	}
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct trt__StreamingCapabilities *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_trt__StreamingCapabilities, SOAP_TYPE_trt__StreamingCapabilities, sizeof(struct trt__StreamingCapabilities), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct trt__StreamingCapabilities * SOAP_FMAC4 soap_new_trt__StreamingCapabilities(struct soap *soap, int n)
+{
+	struct trt__StreamingCapabilities *p;
+	struct trt__StreamingCapabilities *a = (struct trt__StreamingCapabilities*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct trt__StreamingCapabilities));
+	for (p = a; p && n--; p++)
+		soap_default_trt__StreamingCapabilities(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_trt__StreamingCapabilities(struct soap *soap, const struct trt__StreamingCapabilities *a, const char *tag, const char *type)
+{
+	if (soap_out_trt__StreamingCapabilities(soap, tag ? tag : "trt:StreamingCapabilities", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct trt__StreamingCapabilities * SOAP_FMAC4 soap_get_trt__StreamingCapabilities(struct soap *soap, struct trt__StreamingCapabilities *p, const char *tag, const char *type)
+{
+	if ((p = soap_in_trt__StreamingCapabilities(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_trt__ProfileCapabilities(struct soap *soap, struct trt__ProfileCapabilities *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->MaximumNumberOfProfiles = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_trt__ProfileCapabilities(struct soap *soap, const struct trt__ProfileCapabilities *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_trt__ProfileCapabilities(struct soap *soap, const char *tag, int id, const struct trt__ProfileCapabilities *a, const char *type)
+{
+	if (a->MaximumNumberOfProfiles)
+	{	soap_set_attr(soap, "MaximumNumberOfProfiles", soap_int2s(soap, *a->MaximumNumberOfProfiles), 1);
+	}
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_trt__ProfileCapabilities), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct trt__ProfileCapabilities * SOAP_FMAC4 soap_in_trt__ProfileCapabilities(struct soap *soap, const char *tag, struct trt__ProfileCapabilities *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct trt__ProfileCapabilities*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_trt__ProfileCapabilities, sizeof(struct trt__ProfileCapabilities), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_trt__ProfileCapabilities(soap, a);
+	{
+		const char *t = soap_attr_value(soap, "MaximumNumberOfProfiles", 5, 0);
+		if (t)
+		{
+			if (!(a->MaximumNumberOfProfiles = (int *)soap_malloc(soap, sizeof(int))))
+			{	soap->error = SOAP_EOM;
+				return NULL;
+			}
+			if (soap_s2int(soap, t, a->MaximumNumberOfProfiles))
+				return NULL;
+		}
+		else if (soap->error)
+			return NULL;
+	}
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct trt__ProfileCapabilities *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_trt__ProfileCapabilities, SOAP_TYPE_trt__ProfileCapabilities, sizeof(struct trt__ProfileCapabilities), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct trt__ProfileCapabilities * SOAP_FMAC4 soap_new_trt__ProfileCapabilities(struct soap *soap, int n)
+{
+	struct trt__ProfileCapabilities *p;
+	struct trt__ProfileCapabilities *a = (struct trt__ProfileCapabilities*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct trt__ProfileCapabilities));
+	for (p = a; p && n--; p++)
+		soap_default_trt__ProfileCapabilities(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_trt__ProfileCapabilities(struct soap *soap, const struct trt__ProfileCapabilities *a, const char *tag, const char *type)
+{
+	if (soap_out_trt__ProfileCapabilities(soap, tag ? tag : "trt:ProfileCapabilities", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct trt__ProfileCapabilities * SOAP_FMAC4 soap_get_trt__ProfileCapabilities(struct soap *soap, struct trt__ProfileCapabilities *p, const char *tag, const char *type)
+{
+	if ((p = soap_in_trt__ProfileCapabilities(soap, tag, p, type)))
 		if (soap_getindependent(soap))
 			return NULL;
 	return p;
@@ -47972,7 +55014,7 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_out_wstop__TopicSetType(struct soap *soap, const 
 	{
 		soap_outliteral(soap, "-anyAttribute", (char*const*)&a->__anyAttribute, NULL);//目前是对anyAttribute整体直接输出(没有结构)
 	}
-	//暂不支持Documentation的写入
+	
 	//if (soap_out_PointerTowstop__Documentation(soap, "wstop:documentation", -1, &a->documentation, ""))
 		//return soap->error;
 	if (a->__any)
@@ -84443,6 +91485,7 @@ SOAP_FMAC3 struct tt__OnvifVersion * SOAP_FMAC4 soap_get_tt__OnvifVersion(struct
 SOAP_FMAC3 void SOAP_FMAC4 soap_default__tds__Service_Capabilities(struct soap *soap, struct _tds__Service_Capabilities *a)
 {
 	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__any = NULL;
 }
 
 SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__tds__Service_Capabilities(struct soap *soap, const struct _tds__Service_Capabilities *a)
@@ -84457,11 +91500,14 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_out__tds__Service_Capabilities(struct soap *soap,
 	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
 	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__tds__Service_Capabilities), type))
 		return soap->error;
+	if (soap_outliteral(soap, "-any", (char*const*)&a->__any, NULL))
+		return soap->error;
 	return soap_element_end_out(soap, tag);
 }
 
 SOAP_FMAC3 struct _tds__Service_Capabilities * SOAP_FMAC4 soap_in__tds__Service_Capabilities(struct soap *soap, const char *tag, struct _tds__Service_Capabilities *a, const char *type)
 {
+	size_t soap_flag___any = 1;
 	if (soap_element_begin_in(soap, tag, 0, NULL))
 		return NULL;
 	(void)type; /* appease -Wall -Werror */
@@ -84473,6 +91519,12 @@ SOAP_FMAC3 struct _tds__Service_Capabilities * SOAP_FMAC4 soap_in__tds__Service_
 	{
 		for (;;)
 		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag___any && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_inliteral(soap, "-any", (char**)&a->__any))
+				{	soap_flag___any--;
+					continue;
+				}
+			}
 			if (soap->error == SOAP_TAG_MISMATCH)
 				soap->error = soap_ignore_element(soap);
 			if (soap->error == SOAP_NO_TAG)
@@ -84522,6 +91574,9 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_default_tds__Service(struct soap *soap, struct t
 	soap_default_xsd__anyURI(soap, &a->XAddr);
 	a->Capabilities = NULL;
 	a->Version = NULL;
+	a->__size = 0;
+	a->__any = NULL;
+	a->__anyAttribute = NULL;
 }
 
 SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tds__Service(struct soap *soap, const struct tds__Service *a)
@@ -84537,6 +91592,8 @@ SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tds__Service(struct soap *soap, const 
 
 SOAP_FMAC3 int SOAP_FMAC4 soap_out_tds__Service(struct soap *soap, const char *tag, int id, const struct tds__Service *a, const char *type)
 {
+	if (a->__anyAttribute)
+		soap_set_attr(soap, "-anyAttribute", a->__anyAttribute, 1);
 	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
 	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tds__Service), type))
 		return soap->error;
@@ -84560,6 +91617,12 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_out_tds__Service(struct soap *soap, const char *t
 	}
 	else if (soap_out_PointerTott__OnvifVersion(soap, "tds:Version", -1, &a->Version, ""))
 		return soap->error;
+	if (a->__any)
+	{	int i;
+		for (i = 0; i < (int)a->__size; i++)
+			if (soap_outliteral(soap, "-any", (char*const*)(a->__any + i), NULL))
+				return soap->error;
+	}
 	return soap_element_end_out(soap, tag);
 }
 
@@ -84569,6 +91632,7 @@ SOAP_FMAC3 struct tds__Service * SOAP_FMAC4 soap_in_tds__Service(struct soap *so
 	size_t soap_flag_XAddr = 1;
 	size_t soap_flag_Capabilities = 1;
 	size_t soap_flag_Version = 1;
+	struct soap_blist *soap_blist___any = NULL;
 	if (soap_element_begin_in(soap, tag, 0, NULL))
 		return NULL;
 	(void)type; /* appease -Wall -Werror */
@@ -84576,6 +91640,8 @@ SOAP_FMAC3 struct tds__Service * SOAP_FMAC4 soap_in_tds__Service(struct soap *so
 	if (!a)
 		return NULL;
 	soap_default_tds__Service(soap, a);
+	if (soap_s2char(soap, soap_attr_value(soap, "-anyAttribute", 0, 0), &a->__anyAttribute, 0, 0, -1, NULL))
+		return NULL;
 	if (soap->body && *soap->href != '#')
 	{
 		for (;;)
@@ -84604,12 +91670,37 @@ SOAP_FMAC3 struct tds__Service * SOAP_FMAC4 soap_in_tds__Service(struct soap *so
 					continue;
 				}
 			}
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_peek_element(soap))
+			{	if (a->__any == NULL)
+				{	if (soap_blist___any == NULL)
+						soap_blist___any = soap_alloc_block(soap);
+					a->__any = (char **)soap_push_block_max(soap, soap_blist___any, sizeof(char *));
+					if (a->__any == NULL)
+						return NULL;
+					*a->__any = NULL;
+				}
+				if (soap_inliteral(soap, "-any", (char**)a->__any))
+				{	a->__size++;
+					a->__any = NULL;
+					continue;
+				}
+			}
 			if (soap->error == SOAP_TAG_MISMATCH)
 				soap->error = soap_ignore_element(soap);
 			if (soap->error == SOAP_NO_TAG)
 				break;
 			if (soap->error)
 				return NULL;
+		}
+		if (a->__any)
+			soap_pop_block(soap, soap_blist___any);
+		if (a->__size)
+		{	a->__any = (char **)soap_save_block(soap, soap_blist___any, NULL, 1);
+		}
+		else
+		{	a->__any = NULL;
+			if (soap_blist___any)
+				soap_end_block(soap, soap_blist___any);
 		}
 		if (soap_element_end_in(soap, tag))
 			return NULL;
@@ -101616,6 +108707,222 @@ SOAP_FMAC3 struct _trt__GetVideoSourceConfigurationOptions ** SOAP_FMAC4 soap_ge
 			return NULL;
 	return p;
 }
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__SetAudioEncoderConfigurationResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__SetAudioEncoderConfigurationResponse))
+		soap_serialize__trt__SetAudioEncoderConfigurationResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioEncoderConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__SetAudioEncoderConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__SetAudioEncoderConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__SetAudioEncoderConfigurationResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioEncoderConfigurationResponse(struct soap *soap, const char *tag, struct _trt__SetAudioEncoderConfigurationResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__SetAudioEncoderConfigurationResponse **)soap_malloc(soap, sizeof(struct _trt__SetAudioEncoderConfigurationResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__SetAudioEncoderConfigurationResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__SetAudioEncoderConfigurationResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__SetAudioEncoderConfigurationResponse, sizeof(struct _trt__SetAudioEncoderConfigurationResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__SetAudioEncoderConfigurationResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__SetAudioEncoderConfigurationResponse(soap, tag ? tag : "trt:SetAudioEncoderConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioEncoderConfigurationResponse(struct soap *soap, struct _trt__SetAudioEncoderConfigurationResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__SetAudioEncoderConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioEncoderConfiguration(struct soap *soap, struct _trt__SetAudioEncoderConfiguration *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__SetAudioEncoderConfiguration))
+		soap_serialize__trt__SetAudioEncoderConfiguration(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioEncoderConfiguration(struct soap *soap, const char *tag, int id, struct _trt__SetAudioEncoderConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__SetAudioEncoderConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__SetAudioEncoderConfiguration(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioEncoderConfiguration(struct soap *soap, const char *tag, struct _trt__SetAudioEncoderConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__SetAudioEncoderConfiguration **)soap_malloc(soap, sizeof(struct _trt__SetAudioEncoderConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__SetAudioEncoderConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__SetAudioEncoderConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__SetAudioEncoderConfiguration, sizeof(struct _trt__SetAudioEncoderConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioEncoderConfiguration(struct soap *soap, struct _trt__SetAudioEncoderConfiguration *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__SetAudioEncoderConfiguration(soap, tag ? tag : "trt:SetAudioEncoderConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioEncoderConfiguration(struct soap *soap, struct _trt__SetAudioEncoderConfiguration **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__SetAudioEncoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioSourceConfigurationResponse(struct soap *soap, struct _trt__SetAudioSourceConfigurationResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__SetAudioSourceConfigurationResponse))
+		soap_serialize__trt__SetAudioSourceConfigurationResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioSourceConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__SetAudioSourceConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__SetAudioSourceConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__SetAudioSourceConfigurationResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioSourceConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioSourceConfigurationResponse(struct soap *soap, const char *tag, struct _trt__SetAudioSourceConfigurationResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__SetAudioSourceConfigurationResponse **)soap_malloc(soap, sizeof(struct _trt__SetAudioSourceConfigurationResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__SetAudioSourceConfigurationResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__SetAudioSourceConfigurationResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__SetAudioSourceConfigurationResponse, sizeof(struct _trt__SetAudioSourceConfigurationResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioSourceConfigurationResponse(struct soap *soap, struct _trt__SetAudioSourceConfigurationResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__SetAudioSourceConfigurationResponse(soap, tag ? tag : "trt:SetAudioSourceConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioSourceConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioSourceConfigurationResponse(struct soap *soap, struct _trt__SetAudioSourceConfigurationResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__SetAudioSourceConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioSourceConfiguration(struct soap *soap, struct _trt__SetAudioSourceConfiguration *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__SetAudioSourceConfiguration))
+		soap_serialize__trt__SetAudioSourceConfiguration(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioSourceConfiguration(struct soap *soap, const char *tag, int id, struct _trt__SetAudioSourceConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__SetAudioSourceConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__SetAudioSourceConfiguration(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioSourceConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioSourceConfiguration(struct soap *soap, const char *tag, struct _trt__SetAudioSourceConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__SetAudioSourceConfiguration **)soap_malloc(soap, sizeof(struct _trt__SetAudioSourceConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__SetAudioSourceConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__SetAudioSourceConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__SetAudioSourceConfiguration, sizeof(struct _trt__SetAudioSourceConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioSourceConfiguration(struct soap *soap, struct _trt__SetAudioSourceConfiguration *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__SetAudioSourceConfiguration(soap, tag ? tag : "trt:SetAudioSourceConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioSourceConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioSourceConfiguration(struct soap *soap, struct _trt__SetAudioSourceConfiguration **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__SetAudioSourceConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
 
 SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetVideoEncoderConfigurationResponse(struct soap *soap, struct _trt__SetVideoEncoderConfigurationResponse *const*a)
 {
@@ -115012,6 +122319,115 @@ SOAP_FMAC3 struct trt__VideoSourceModeExtension ** SOAP_FMAC4 soap_get_PointerTo
 	return p;
 }
 
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTotrt__StreamingCapabilities(struct soap *soap, struct trt__StreamingCapabilities *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE_trt__StreamingCapabilities))
+		soap_serialize_trt__StreamingCapabilities(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTotrt__StreamingCapabilities(struct soap *soap, const char *tag, int id, struct trt__StreamingCapabilities *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_trt__StreamingCapabilities, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_trt__StreamingCapabilities(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct trt__StreamingCapabilities ** SOAP_FMAC4 soap_in_PointerTotrt__StreamingCapabilities(struct soap *soap, const char *tag, struct trt__StreamingCapabilities **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct trt__StreamingCapabilities **)soap_malloc(soap, sizeof(struct trt__StreamingCapabilities *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in_trt__StreamingCapabilities(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct trt__StreamingCapabilities **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE_trt__StreamingCapabilities, sizeof(struct trt__StreamingCapabilities), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTotrt__StreamingCapabilities(struct soap *soap, struct trt__StreamingCapabilities *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTotrt__StreamingCapabilities(soap, tag ? tag : "trt:StreamingCapabilities", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct trt__StreamingCapabilities ** SOAP_FMAC4 soap_get_PointerTotrt__StreamingCapabilities(struct soap *soap, struct trt__StreamingCapabilities **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTotrt__StreamingCapabilities(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTotrt__ProfileCapabilities(struct soap *soap, struct trt__ProfileCapabilities *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE_trt__ProfileCapabilities))
+		soap_serialize_trt__ProfileCapabilities(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTotrt__ProfileCapabilities(struct soap *soap, const char *tag, int id, struct trt__ProfileCapabilities *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_trt__ProfileCapabilities, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_trt__ProfileCapabilities(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct trt__ProfileCapabilities ** SOAP_FMAC4 soap_in_PointerTotrt__ProfileCapabilities(struct soap *soap, const char *tag, struct trt__ProfileCapabilities **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct trt__ProfileCapabilities **)soap_malloc(soap, sizeof(struct trt__ProfileCapabilities *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in_trt__ProfileCapabilities(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct trt__ProfileCapabilities **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE_trt__ProfileCapabilities, sizeof(struct trt__ProfileCapabilities), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTotrt__ProfileCapabilities(struct soap *soap, struct trt__ProfileCapabilities *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTotrt__ProfileCapabilities(soap, tag ? tag : "trt:ProfileCapabilities", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct trt__ProfileCapabilities ** SOAP_FMAC4 soap_get_PointerTotrt__ProfileCapabilities(struct soap *soap, struct trt__ProfileCapabilities **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTotrt__ProfileCapabilities(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+
 SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTowstop__Documentation(struct soap *soap, struct wstop__Documentation *const*a)
 {
 	(void)soap; (void)a; /* appease -Wall -Werror */
@@ -127077,7 +134493,13 @@ SOAP_FMAC3 struct tt__AudioSourceConfiguration ** SOAP_FMAC4 soap_in_PointerTott
 	}
 	return a;
 }
-
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AudioSource(struct soap *soap, const char *tag, int id, struct tt__AudioSource *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_tt__AudioSource, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_tt__AudioSource(soap, tag, id, *a, type);
+}
 SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__AudioSourceConfiguration(struct soap *soap, struct tt__AudioSourceConfiguration *const*a, const char *tag, const char *type)
 {
 	if (soap_out_PointerTott__AudioSourceConfiguration(soap, tag ? tag : "tt:AudioSourceConfiguration", -2, a, type))
@@ -127149,24 +134571,6 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AudioEncoderConfigurationOptions
 	if (id < 0)
 		return soap->error;
 	return soap_out_tt__AudioEncoderConfigurationOptions(soap, tag, id, *a, type);
-}
-
-
-SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioEncoderConfigurationOptionsResponse *a, const char *type)
-{
-	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
-	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse), type))
-		return soap->error;
-	if (a->Options)
-		soap_element_result(soap, "trt:Options");
-	if (!a->Options)
-	{	if (soap_element_empty(soap, "trt:Options"))
-			return soap->error;
-	}
-	else
-	if (soap_out_PointerTott__AudioEncoderConfigurationOptions(soap, "trt:Options", -1, &a->Options, ""))
-		return soap->error;
-	return soap_element_end_out(soap, tag);
 }
 
 
@@ -127271,77 +134675,6 @@ SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_in
 	}
 	return a;
 }
-
-
-
-SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioEncoderConfigurationOptions(struct soap *soap, const char *tag, struct _trt__GetAudioEncoderConfigurationOptions **a, const char *type)
-{
-	(void)type; /* appease -Wall -Werror */
-	if (soap_element_begin_in(soap, tag, 1, NULL))
-		return NULL;
-	if (!a)
-		if (!(a = (struct _trt__GetAudioEncoderConfigurationOptions **)soap_malloc(soap, sizeof(struct _trt__GetAudioEncoderConfigurationOptions *))))
-			return NULL;
-	*a = NULL;
-	if (!soap->null && *soap->href != '#')
-	{	soap_revert(soap);
-		if (!(*a = soap_in__trt__GetAudioEncoderConfigurationOptions(soap, tag, *a, type)))
-			return NULL;
-	}
-	else
-	{	a = (struct _trt__GetAudioEncoderConfigurationOptions **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions, sizeof(struct _trt__GetAudioEncoderConfigurationOptions), 0, NULL);
-		if (soap->body && soap_element_end_in(soap, tag))
-			return NULL;
-	}
-	return a;
-}
-
-
-SOAP_FMAC3 struct __trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_in___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, const char *tag, struct __trt__GetAudioEncoderConfigurationOptions *a, const char *type)
-{
-	size_t soap_flag_trt__GetAudioEncoderConfigurationOptions = 1;
-	short soap_flag;
-	(void)tag; (void)type; /* appease -Wall -Werror */
-	a = (struct __trt__GetAudioEncoderConfigurationOptions*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetAudioEncoderConfigurationOptions, sizeof(struct __trt__GetAudioEncoderConfigurationOptions), NULL, NULL, NULL, NULL);
-	if (!a)
-		return NULL;
-	soap_default___trt__GetAudioEncoderConfigurationOptions(soap, a);
-		for (soap_flag = 0;; soap_flag = 1)
-		{	soap->error = SOAP_TAG_MISMATCH;
-			if (soap_flag_trt__GetAudioEncoderConfigurationOptions && soap->error == SOAP_TAG_MISMATCH)
-			{	if (soap_in_PointerTo_trt__GetAudioEncoderConfigurationOptions(soap, "trt:GetAudioEncoderConfigurationOptions", &a->trt__GetAudioEncoderConfigurationOptions, ""))
-				{	soap_flag_trt__GetAudioEncoderConfigurationOptions--;
-					continue;
-				}
-			}
-			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
-			{	soap->error = SOAP_OK;
-				break;
-			}
-			if (soap_flag && soap->error == SOAP_NO_TAG)
-				break;
-			if (soap->error)
-				return NULL;
-		}
-	return a;
-}
-
-
-SOAP_FMAC3 struct __trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_get___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, struct __trt__GetAudioEncoderConfigurationOptions *p, const char *tag, const char *type)
-{
-	if ((p = soap_in___trt__GetAudioEncoderConfigurationOptions(soap, tag, p, type)))
-		if (soap_getindependent(soap))
-			return NULL;
-	return p;
-}
-
-
-SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, struct __trt__GetAudioEncoderConfigurationOptions *a)
-{
-	(void)soap; (void)a; /* appease -Wall -Werror */
-	a->trt__GetAudioEncoderConfigurationOptions = NULL;
-}
-
 
 SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioEncoderConfigurationOptionsResponse *a)
 {
@@ -137030,6 +144363,7829 @@ SOAP_FMAC3 char ** SOAP_FMAC4 soap_get_string(struct soap *soap, char **p, const
 			return NULL;
 	return p;
 }
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioDecoderConfigurationOptions(struct soap *soap, struct __trt__GetAudioDecoderConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetAudioDecoderConfigurationOptions = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioDecoderConfigurationOptions(struct soap *soap, const struct __trt__GetAudioDecoderConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetAudioDecoderConfigurationOptions(soap, &a->trt__GetAudioDecoderConfigurationOptions);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioDecoderConfigurationOptions(struct soap *soap, const char *tag, int id, const struct __trt__GetAudioDecoderConfigurationOptions *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetAudioDecoderConfigurationOptions(soap, "trt:GetAudioDecoderConfigurationOptions", -1, &a->trt__GetAudioDecoderConfigurationOptions, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfigurationOptions * SOAP_FMAC4 soap_in___trt__GetAudioDecoderConfigurationOptions(struct soap *soap, const char *tag, struct __trt__GetAudioDecoderConfigurationOptions *a, const char *type)
+{
+	size_t soap_flag_trt__GetAudioDecoderConfigurationOptions = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetAudioDecoderConfigurationOptions*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetAudioDecoderConfigurationOptions, sizeof(struct __trt__GetAudioDecoderConfigurationOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetAudioDecoderConfigurationOptions(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetAudioDecoderConfigurationOptions && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetAudioDecoderConfigurationOptions(soap, "trt:GetAudioDecoderConfigurationOptions", &a->trt__GetAudioDecoderConfigurationOptions, ""))
+				{	soap_flag_trt__GetAudioDecoderConfigurationOptions--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfigurationOptions * SOAP_FMAC4 soap_new___trt__GetAudioDecoderConfigurationOptions(struct soap *soap, int n)
+{
+	struct __trt__GetAudioDecoderConfigurationOptions *p;
+	struct __trt__GetAudioDecoderConfigurationOptions *a = (struct __trt__GetAudioDecoderConfigurationOptions*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetAudioDecoderConfigurationOptions));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetAudioDecoderConfigurationOptions(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioDecoderConfigurationOptions(struct soap *soap, const struct __trt__GetAudioDecoderConfigurationOptions *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetAudioDecoderConfigurationOptions(soap, tag ? tag : "-trt:GetAudioDecoderConfigurationOptions", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfigurationOptions * SOAP_FMAC4 soap_get___trt__GetAudioDecoderConfigurationOptions(struct soap *soap, struct __trt__GetAudioDecoderConfigurationOptions *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetAudioDecoderConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioOutputConfigurationOptions(struct soap *soap, struct __trt__GetAudioOutputConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetAudioOutputConfigurationOptions = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioOutputConfigurationOptions(struct soap *soap, const struct __trt__GetAudioOutputConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetAudioOutputConfigurationOptions(soap, &a->trt__GetAudioOutputConfigurationOptions);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioOutputConfigurationOptions(struct soap *soap, const char *tag, int id, const struct __trt__GetAudioOutputConfigurationOptions *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetAudioOutputConfigurationOptions(soap, "trt:GetAudioOutputConfigurationOptions", -1, &a->trt__GetAudioOutputConfigurationOptions, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+
+SOAP_FMAC3 struct __trt__GetAudioOutputConfigurationOptions * SOAP_FMAC4 soap_in___trt__GetAudioOutputConfigurationOptions(struct soap *soap, const char *tag, struct __trt__GetAudioOutputConfigurationOptions *a, const char *type)
+{
+	size_t soap_flag_trt__GetAudioOutputConfigurationOptions = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetAudioOutputConfigurationOptions*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetAudioOutputConfigurationOptions, sizeof(struct __trt__GetAudioOutputConfigurationOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetAudioOutputConfigurationOptions(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetAudioOutputConfigurationOptions && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetAudioOutputConfigurationOptions(soap, "trt:GetAudioOutputConfigurationOptions", &a->trt__GetAudioOutputConfigurationOptions, ""))
+				{	soap_flag_trt__GetAudioOutputConfigurationOptions--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioOutputConfigurationOptions * SOAP_FMAC4 soap_new___trt__GetAudioOutputConfigurationOptions(struct soap *soap, int n)
+{
+	struct __trt__GetAudioOutputConfigurationOptions *p;
+	struct __trt__GetAudioOutputConfigurationOptions *a = (struct __trt__GetAudioOutputConfigurationOptions*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetAudioOutputConfigurationOptions));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetAudioOutputConfigurationOptions(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioOutputConfigurationOptions(struct soap *soap, const struct __trt__GetAudioOutputConfigurationOptions *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetAudioOutputConfigurationOptions(soap, tag ? tag : "-trt:GetAudioOutputConfigurationOptions", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioOutputConfigurationOptions * SOAP_FMAC4 soap_get___trt__GetAudioOutputConfigurationOptions(struct soap *soap, struct __trt__GetAudioOutputConfigurationOptions *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetAudioOutputConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__SetAudioDecoderConfiguration(struct soap *soap, struct __trt__SetAudioDecoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__SetAudioDecoderConfiguration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__SetAudioDecoderConfiguration(struct soap *soap, const struct __trt__SetAudioDecoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__SetAudioDecoderConfiguration(soap, &a->trt__SetAudioDecoderConfiguration);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__SetAudioDecoderConfiguration(struct soap *soap, const char *tag, int id, const struct __trt__SetAudioDecoderConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__SetAudioDecoderConfiguration(soap, "trt:SetAudioDecoderConfiguration", -1, &a->trt__SetAudioDecoderConfiguration, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__SetAudioDecoderConfiguration * SOAP_FMAC4 soap_in___trt__SetAudioDecoderConfiguration(struct soap *soap, const char *tag, struct __trt__SetAudioDecoderConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__SetAudioDecoderConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__SetAudioDecoderConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__SetAudioDecoderConfiguration, sizeof(struct __trt__SetAudioDecoderConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__SetAudioDecoderConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__SetAudioDecoderConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__SetAudioDecoderConfiguration(soap, "trt:SetAudioDecoderConfiguration", &a->trt__SetAudioDecoderConfiguration, ""))
+				{	soap_flag_trt__SetAudioDecoderConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__SetAudioDecoderConfiguration * SOAP_FMAC4 soap_new___trt__SetAudioDecoderConfiguration(struct soap *soap, int n)
+{
+	struct __trt__SetAudioDecoderConfiguration *p;
+	struct __trt__SetAudioDecoderConfiguration *a = (struct __trt__SetAudioDecoderConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__SetAudioDecoderConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default___trt__SetAudioDecoderConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__SetAudioDecoderConfiguration(struct soap *soap, const struct __trt__SetAudioDecoderConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__SetAudioDecoderConfiguration(soap, tag ? tag : "-trt:SetAudioDecoderConfiguration", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__SetAudioDecoderConfiguration * SOAP_FMAC4 soap_get___trt__SetAudioDecoderConfiguration(struct soap *soap, struct __trt__SetAudioDecoderConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__SetAudioDecoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__SetAudioOutputConfiguration(struct soap *soap, struct __trt__SetAudioOutputConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__SetAudioOutputConfiguration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__SetAudioOutputConfiguration(struct soap *soap, const struct __trt__SetAudioOutputConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__SetAudioOutputConfiguration(soap, &a->trt__SetAudioOutputConfiguration);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__SetAudioOutputConfiguration(struct soap *soap, const char *tag, int id, const struct __trt__SetAudioOutputConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__SetAudioOutputConfiguration(soap, "trt:SetAudioOutputConfiguration", -1, &a->trt__SetAudioOutputConfiguration, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__SetAudioOutputConfiguration * SOAP_FMAC4 soap_in___trt__SetAudioOutputConfiguration(struct soap *soap, const char *tag, struct __trt__SetAudioOutputConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__SetAudioOutputConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__SetAudioOutputConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__SetAudioOutputConfiguration, sizeof(struct __trt__SetAudioOutputConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__SetAudioOutputConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__SetAudioOutputConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__SetAudioOutputConfiguration(soap, "trt:SetAudioOutputConfiguration", &a->trt__SetAudioOutputConfiguration, ""))
+				{	soap_flag_trt__SetAudioOutputConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__SetAudioOutputConfiguration * SOAP_FMAC4 soap_new___trt__SetAudioOutputConfiguration(struct soap *soap, int n)
+{
+	struct __trt__SetAudioOutputConfiguration *p;
+	struct __trt__SetAudioOutputConfiguration *a = (struct __trt__SetAudioOutputConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__SetAudioOutputConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default___trt__SetAudioOutputConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__SetAudioOutputConfiguration(struct soap *soap, const struct __trt__SetAudioOutputConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__SetAudioOutputConfiguration(soap, tag ? tag : "-trt:SetAudioOutputConfiguration", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__SetAudioOutputConfiguration * SOAP_FMAC4 soap_get___trt__SetAudioOutputConfiguration(struct soap *soap, struct __trt__SetAudioOutputConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__SetAudioOutputConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, struct __trt__GetCompatibleAudioDecoderConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetCompatibleAudioDecoderConfigurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, const struct __trt__GetCompatibleAudioDecoderConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(soap, &a->trt__GetCompatibleAudioDecoderConfigurations);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, const char *tag, int id, const struct __trt__GetCompatibleAudioDecoderConfigurations *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(soap, "trt:GetCompatibleAudioDecoderConfigurations", -1, &a->trt__GetCompatibleAudioDecoderConfigurations, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioDecoderConfigurations * SOAP_FMAC4 soap_in___trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, const char *tag, struct __trt__GetCompatibleAudioDecoderConfigurations *a, const char *type)
+{
+	size_t soap_flag_trt__GetCompatibleAudioDecoderConfigurations = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetCompatibleAudioDecoderConfigurations*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetCompatibleAudioDecoderConfigurations, sizeof(struct __trt__GetCompatibleAudioDecoderConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetCompatibleAudioDecoderConfigurations(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetCompatibleAudioDecoderConfigurations && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(soap, "trt:GetCompatibleAudioDecoderConfigurations", &a->trt__GetCompatibleAudioDecoderConfigurations, ""))
+				{	soap_flag_trt__GetCompatibleAudioDecoderConfigurations--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioDecoderConfigurations * SOAP_FMAC4 soap_new___trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, int n)
+{
+	struct __trt__GetCompatibleAudioDecoderConfigurations *p;
+	struct __trt__GetCompatibleAudioDecoderConfigurations *a = (struct __trt__GetCompatibleAudioDecoderConfigurations*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetCompatibleAudioDecoderConfigurations));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetCompatibleAudioDecoderConfigurations(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, const struct __trt__GetCompatibleAudioDecoderConfigurations *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetCompatibleAudioDecoderConfigurations(soap, tag ? tag : "-trt:GetCompatibleAudioDecoderConfigurations", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioDecoderConfigurations * SOAP_FMAC4 soap_get___trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, struct __trt__GetCompatibleAudioDecoderConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetCompatibleAudioDecoderConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, struct __trt__GetCompatibleAudioOutputConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetCompatibleAudioOutputConfigurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, const struct __trt__GetCompatibleAudioOutputConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetCompatibleAudioOutputConfigurations(soap, &a->trt__GetCompatibleAudioOutputConfigurations);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, const char *tag, int id, const struct __trt__GetCompatibleAudioOutputConfigurations *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetCompatibleAudioOutputConfigurations(soap, "trt:GetCompatibleAudioOutputConfigurations", -1, &a->trt__GetCompatibleAudioOutputConfigurations, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioOutputConfigurations * SOAP_FMAC4 soap_in___trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, const char *tag, struct __trt__GetCompatibleAudioOutputConfigurations *a, const char *type)
+{
+	size_t soap_flag_trt__GetCompatibleAudioOutputConfigurations = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetCompatibleAudioOutputConfigurations*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetCompatibleAudioOutputConfigurations, sizeof(struct __trt__GetCompatibleAudioOutputConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetCompatibleAudioOutputConfigurations(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetCompatibleAudioOutputConfigurations && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetCompatibleAudioOutputConfigurations(soap, "trt:GetCompatibleAudioOutputConfigurations", &a->trt__GetCompatibleAudioOutputConfigurations, ""))
+				{	soap_flag_trt__GetCompatibleAudioOutputConfigurations--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioOutputConfigurations * SOAP_FMAC4 soap_new___trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, int n)
+{
+	struct __trt__GetCompatibleAudioOutputConfigurations *p;
+	struct __trt__GetCompatibleAudioOutputConfigurations *a = (struct __trt__GetCompatibleAudioOutputConfigurations*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetCompatibleAudioOutputConfigurations));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetCompatibleAudioOutputConfigurations(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, const struct __trt__GetCompatibleAudioOutputConfigurations *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetCompatibleAudioOutputConfigurations(soap, tag ? tag : "-trt:GetCompatibleAudioOutputConfigurations", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioOutputConfigurations * SOAP_FMAC4 soap_get___trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, struct __trt__GetCompatibleAudioOutputConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetCompatibleAudioOutputConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioDecoderConfiguration(struct soap *soap, struct __trt__GetAudioDecoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetAudioDecoderConfiguration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioDecoderConfiguration(struct soap *soap, const struct __trt__GetAudioDecoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetAudioDecoderConfiguration(soap, &a->trt__GetAudioDecoderConfiguration);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioDecoderConfiguration(struct soap *soap, const char *tag, int id, const struct __trt__GetAudioDecoderConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetAudioDecoderConfiguration(soap, "trt:GetAudioDecoderConfiguration", -1, &a->trt__GetAudioDecoderConfiguration, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfiguration * SOAP_FMAC4 soap_in___trt__GetAudioDecoderConfiguration(struct soap *soap, const char *tag, struct __trt__GetAudioDecoderConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__GetAudioDecoderConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetAudioDecoderConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetAudioDecoderConfiguration, sizeof(struct __trt__GetAudioDecoderConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetAudioDecoderConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetAudioDecoderConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetAudioDecoderConfiguration(soap, "trt:GetAudioDecoderConfiguration", &a->trt__GetAudioDecoderConfiguration, ""))
+				{	soap_flag_trt__GetAudioDecoderConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfiguration * SOAP_FMAC4 soap_new___trt__GetAudioDecoderConfiguration(struct soap *soap, int n)
+{
+	struct __trt__GetAudioDecoderConfiguration *p;
+	struct __trt__GetAudioDecoderConfiguration *a = (struct __trt__GetAudioDecoderConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetAudioDecoderConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetAudioDecoderConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioDecoderConfiguration(struct soap *soap, const struct __trt__GetAudioDecoderConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetAudioDecoderConfiguration(soap, tag ? tag : "-trt:GetAudioDecoderConfiguration", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfiguration * SOAP_FMAC4 soap_get___trt__GetAudioDecoderConfiguration(struct soap *soap, struct __trt__GetAudioDecoderConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetAudioDecoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioOutputConfiguration(struct soap *soap, struct __trt__GetAudioOutputConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetAudioOutputConfiguration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioOutputConfiguration(struct soap *soap, const struct __trt__GetAudioOutputConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetAudioOutputConfiguration(soap, &a->trt__GetAudioOutputConfiguration);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioOutputConfiguration(struct soap *soap, const char *tag, int id, const struct __trt__GetAudioOutputConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetAudioOutputConfiguration(soap, "trt:GetAudioOutputConfiguration", -1, &a->trt__GetAudioOutputConfiguration, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioOutputConfiguration * SOAP_FMAC4 soap_in___trt__GetAudioOutputConfiguration(struct soap *soap, const char *tag, struct __trt__GetAudioOutputConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__GetAudioOutputConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetAudioOutputConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetAudioOutputConfiguration, sizeof(struct __trt__GetAudioOutputConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetAudioOutputConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetAudioOutputConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetAudioOutputConfiguration(soap, "trt:GetAudioOutputConfiguration", &a->trt__GetAudioOutputConfiguration, ""))
+				{	soap_flag_trt__GetAudioOutputConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioOutputConfiguration * SOAP_FMAC4 soap_new___trt__GetAudioOutputConfiguration(struct soap *soap, int n)
+{
+	struct __trt__GetAudioOutputConfiguration *p;
+	struct __trt__GetAudioOutputConfiguration *a = (struct __trt__GetAudioOutputConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetAudioOutputConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetAudioOutputConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioOutputConfiguration(struct soap *soap, const struct __trt__GetAudioOutputConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetAudioOutputConfiguration(soap, tag ? tag : "-trt:GetAudioOutputConfiguration", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioOutputConfiguration * SOAP_FMAC4 soap_get___trt__GetAudioOutputConfiguration(struct soap *soap, struct __trt__GetAudioOutputConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetAudioOutputConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioDecoderConfigurations(struct soap *soap, struct __trt__GetAudioDecoderConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetAudioDecoderConfigurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioDecoderConfigurations(struct soap *soap, const struct __trt__GetAudioDecoderConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetAudioDecoderConfigurations(soap, &a->trt__GetAudioDecoderConfigurations);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioDecoderConfigurations(struct soap *soap, const char *tag, int id, const struct __trt__GetAudioDecoderConfigurations *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetAudioDecoderConfigurations(soap, "trt:GetAudioDecoderConfigurations", -1, &a->trt__GetAudioDecoderConfigurations, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfigurations * SOAP_FMAC4 soap_in___trt__GetAudioDecoderConfigurations(struct soap *soap, const char *tag, struct __trt__GetAudioDecoderConfigurations *a, const char *type)
+{
+	size_t soap_flag_trt__GetAudioDecoderConfigurations = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetAudioDecoderConfigurations*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetAudioDecoderConfigurations, sizeof(struct __trt__GetAudioDecoderConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetAudioDecoderConfigurations(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetAudioDecoderConfigurations && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetAudioDecoderConfigurations(soap, "trt:GetAudioDecoderConfigurations", &a->trt__GetAudioDecoderConfigurations, ""))
+				{	soap_flag_trt__GetAudioDecoderConfigurations--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfigurations * SOAP_FMAC4 soap_new___trt__GetAudioDecoderConfigurations(struct soap *soap, int n)
+{
+	struct __trt__GetAudioDecoderConfigurations *p;
+	struct __trt__GetAudioDecoderConfigurations *a = (struct __trt__GetAudioDecoderConfigurations*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetAudioDecoderConfigurations));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetAudioDecoderConfigurations(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioDecoderConfigurations(struct soap *soap, const struct __trt__GetAudioDecoderConfigurations *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetAudioDecoderConfigurations(soap, tag ? tag : "-trt:GetAudioDecoderConfigurations", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfigurations * SOAP_FMAC4 soap_get___trt__GetAudioDecoderConfigurations(struct soap *soap, struct __trt__GetAudioDecoderConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetAudioDecoderConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioOutputConfigurations(struct soap *soap, struct __trt__GetAudioOutputConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetAudioOutputConfigurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioOutputConfigurations(struct soap *soap, const struct __trt__GetAudioOutputConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetAudioOutputConfigurations(soap, &a->trt__GetAudioOutputConfigurations);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioOutputConfigurations(struct soap *soap, const char *tag, int id, const struct __trt__GetAudioOutputConfigurations *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetAudioOutputConfigurations(soap, "trt:GetAudioOutputConfigurations", -1, &a->trt__GetAudioOutputConfigurations, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioOutputConfigurations * SOAP_FMAC4 soap_in___trt__GetAudioOutputConfigurations(struct soap *soap, const char *tag, struct __trt__GetAudioOutputConfigurations *a, const char *type)
+{
+	size_t soap_flag_trt__GetAudioOutputConfigurations = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetAudioOutputConfigurations*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetAudioOutputConfigurations, sizeof(struct __trt__GetAudioOutputConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetAudioOutputConfigurations(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetAudioOutputConfigurations && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetAudioOutputConfigurations(soap, "trt:GetAudioOutputConfigurations", &a->trt__GetAudioOutputConfigurations, ""))
+				{	soap_flag_trt__GetAudioOutputConfigurations--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioOutputConfigurations * SOAP_FMAC4 soap_new___trt__GetAudioOutputConfigurations(struct soap *soap, int n)
+{
+	struct __trt__GetAudioOutputConfigurations *p;
+	struct __trt__GetAudioOutputConfigurations *a = (struct __trt__GetAudioOutputConfigurations*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetAudioOutputConfigurations));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetAudioOutputConfigurations(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioOutputConfigurations(struct soap *soap, const struct __trt__GetAudioOutputConfigurations *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetAudioOutputConfigurations(soap, tag ? tag : "-trt:GetAudioOutputConfigurations", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioOutputConfigurations * SOAP_FMAC4 soap_get___trt__GetAudioOutputConfigurations(struct soap *soap, struct __trt__GetAudioOutputConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetAudioOutputConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioOutputs(struct soap *soap, struct __trt__GetAudioOutputs *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetAudioOutputs = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioOutputs(struct soap *soap, const struct __trt__GetAudioOutputs *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetAudioOutputs(soap, &a->trt__GetAudioOutputs);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioOutputs(struct soap *soap, const char *tag, int id, const struct __trt__GetAudioOutputs *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetAudioOutputs(soap, "trt:GetAudioOutputs", -1, &a->trt__GetAudioOutputs, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioOutputs * SOAP_FMAC4 soap_in___trt__GetAudioOutputs(struct soap *soap, const char *tag, struct __trt__GetAudioOutputs *a, const char *type)
+{
+	size_t soap_flag_trt__GetAudioOutputs = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetAudioOutputs*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetAudioOutputs, sizeof(struct __trt__GetAudioOutputs), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetAudioOutputs(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetAudioOutputs && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetAudioOutputs(soap, "trt:GetAudioOutputs", &a->trt__GetAudioOutputs, ""))
+				{	soap_flag_trt__GetAudioOutputs--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioOutputs * SOAP_FMAC4 soap_new___trt__GetAudioOutputs(struct soap *soap, int n)
+{
+	struct __trt__GetAudioOutputs *p;
+	struct __trt__GetAudioOutputs *a = (struct __trt__GetAudioOutputs*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetAudioOutputs));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetAudioOutputs(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioOutputs(struct soap *soap, const struct __trt__GetAudioOutputs *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetAudioOutputs(soap, tag ? tag : "-trt:GetAudioOutputs", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetAudioOutputs * SOAP_FMAC4 soap_get___trt__GetAudioOutputs(struct soap *soap, struct __trt__GetAudioOutputs *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetAudioOutputs(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioDecoderConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioDecoderConfigurationOptionsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->Options = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioDecoderConfigurationOptionsResponse(struct soap *soap, const struct _trt__GetAudioDecoderConfigurationOptionsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTott__AudioDecoderConfigurationOptions(soap, &a->Options);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioDecoderConfigurationOptionsResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioDecoderConfigurationOptionsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioDecoderConfigurationOptionsResponse), type))
+		return soap->error;
+	if (a->Options)
+		soap_element_result(soap, "trt:Options");
+	if (!a->Options)
+	{	if (soap_element_empty(soap, "trt:Options"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__AudioDecoderConfigurationOptions(soap, "trt:Options", -1, &a->Options, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptionsResponse * SOAP_FMAC4 soap_in__trt__GetAudioDecoderConfigurationOptionsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioDecoderConfigurationOptionsResponse *a, const char *type)
+{
+	size_t soap_flag_Options = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioDecoderConfigurationOptionsResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioDecoderConfigurationOptionsResponse, sizeof(struct _trt__GetAudioDecoderConfigurationOptionsResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioDecoderConfigurationOptionsResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Options && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__AudioDecoderConfigurationOptions(soap, "trt:Options", &a->Options, "tt:AudioDecoderConfigurationOptions"))
+				{	soap_flag_Options--;
+					continue;
+				}
+			}
+			soap_check_result(soap, "trt:Options");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Options))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioDecoderConfigurationOptionsResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioDecoderConfigurationOptionsResponse, SOAP_TYPE__trt__GetAudioDecoderConfigurationOptionsResponse, sizeof(struct _trt__GetAudioDecoderConfigurationOptionsResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptionsResponse * SOAP_FMAC4 soap_new__trt__GetAudioDecoderConfigurationOptionsResponse(struct soap *soap, int n)
+{
+	struct _trt__GetAudioDecoderConfigurationOptionsResponse *p;
+	struct _trt__GetAudioDecoderConfigurationOptionsResponse *a = (struct _trt__GetAudioDecoderConfigurationOptionsResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioDecoderConfigurationOptionsResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioDecoderConfigurationOptionsResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioDecoderConfigurationOptionsResponse(struct soap *soap, const struct _trt__GetAudioDecoderConfigurationOptionsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioDecoderConfigurationOptionsResponse(soap, tag ? tag : "trt:GetAudioDecoderConfigurationOptionsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptionsResponse * SOAP_FMAC4 soap_get__trt__GetAudioDecoderConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioDecoderConfigurationOptionsResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioDecoderConfigurationOptionsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioDecoderConfigurationOptions(struct soap *soap, struct _trt__GetAudioDecoderConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ConfigurationToken);
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioDecoderConfigurationOptions(struct soap *soap, const struct _trt__GetAudioDecoderConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ConfigurationToken);
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioDecoderConfigurationOptions(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioDecoderConfigurationOptions *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioDecoderConfigurationOptions), type))
+		return soap->error;
+	if (soap_out_tt__ReferenceToken(soap, "trt:ConfigurationToken", -1, (char*const*)&a->ConfigurationToken, ""))
+		return soap->error;
+	if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptions * SOAP_FMAC4 soap_in__trt__GetAudioDecoderConfigurationOptions(struct soap *soap, const char *tag, struct _trt__GetAudioDecoderConfigurationOptions *a, const char *type)
+{
+	size_t soap_flag_ConfigurationToken = 1;
+	size_t soap_flag_ProfileToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioDecoderConfigurationOptions*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioDecoderConfigurationOptions, sizeof(struct _trt__GetAudioDecoderConfigurationOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioDecoderConfigurationOptions(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ConfigurationToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ConfigurationToken", (char**)&a->ConfigurationToken, "tt:ReferenceToken"))
+				{	soap_flag_ConfigurationToken--;
+					continue;
+				}
+			}
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioDecoderConfigurationOptions *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioDecoderConfigurationOptions, SOAP_TYPE__trt__GetAudioDecoderConfigurationOptions, sizeof(struct _trt__GetAudioDecoderConfigurationOptions), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptions * SOAP_FMAC4 soap_new__trt__GetAudioDecoderConfigurationOptions(struct soap *soap, int n)
+{
+	struct _trt__GetAudioDecoderConfigurationOptions *p;
+	struct _trt__GetAudioDecoderConfigurationOptions *a = (struct _trt__GetAudioDecoderConfigurationOptions*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioDecoderConfigurationOptions));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioDecoderConfigurationOptions(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioDecoderConfigurationOptions(struct soap *soap, const struct _trt__GetAudioDecoderConfigurationOptions *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioDecoderConfigurationOptions(soap, tag ? tag : "trt:GetAudioDecoderConfigurationOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptions * SOAP_FMAC4 soap_get__trt__GetAudioDecoderConfigurationOptions(struct soap *soap, struct _trt__GetAudioDecoderConfigurationOptions *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioDecoderConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioOutputConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioOutputConfigurationOptionsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->Options = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioOutputConfigurationOptionsResponse(struct soap *soap, const struct _trt__GetAudioOutputConfigurationOptionsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTott__AudioOutputConfigurationOptions(soap, &a->Options);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioOutputConfigurationOptionsResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioOutputConfigurationOptionsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioOutputConfigurationOptionsResponse), type))
+		return soap->error;
+	if (a->Options)
+		soap_element_result(soap, "trt:Options");
+	if (!a->Options)
+	{	if (soap_element_empty(soap, "trt:Options"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__AudioOutputConfigurationOptions(soap, "trt:Options", -1, &a->Options, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptionsResponse * SOAP_FMAC4 soap_in__trt__GetAudioOutputConfigurationOptionsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioOutputConfigurationOptionsResponse *a, const char *type)
+{
+	size_t soap_flag_Options = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioOutputConfigurationOptionsResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioOutputConfigurationOptionsResponse, sizeof(struct _trt__GetAudioOutputConfigurationOptionsResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioOutputConfigurationOptionsResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Options && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__AudioOutputConfigurationOptions(soap, "trt:Options", &a->Options, "tt:AudioOutputConfigurationOptions"))
+				{	soap_flag_Options--;
+					continue;
+				}
+			}
+			soap_check_result(soap, "trt:Options");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Options))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioOutputConfigurationOptionsResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioOutputConfigurationOptionsResponse, SOAP_TYPE__trt__GetAudioOutputConfigurationOptionsResponse, sizeof(struct _trt__GetAudioOutputConfigurationOptionsResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptionsResponse * SOAP_FMAC4 soap_new__trt__GetAudioOutputConfigurationOptionsResponse(struct soap *soap, int n)
+{
+	struct _trt__GetAudioOutputConfigurationOptionsResponse *p;
+	struct _trt__GetAudioOutputConfigurationOptionsResponse *a = (struct _trt__GetAudioOutputConfigurationOptionsResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioOutputConfigurationOptionsResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioOutputConfigurationOptionsResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioOutputConfigurationOptionsResponse(struct soap *soap, const struct _trt__GetAudioOutputConfigurationOptionsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioOutputConfigurationOptionsResponse(soap, tag ? tag : "trt:GetAudioOutputConfigurationOptionsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptionsResponse * SOAP_FMAC4 soap_get__trt__GetAudioOutputConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioOutputConfigurationOptionsResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioOutputConfigurationOptionsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioOutputConfigurationOptions(struct soap *soap, struct _trt__GetAudioOutputConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ConfigurationToken);
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioOutputConfigurationOptions(struct soap *soap, const struct _trt__GetAudioOutputConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ConfigurationToken);
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioOutputConfigurationOptions(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioOutputConfigurationOptions *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioOutputConfigurationOptions), type))
+		return soap->error;
+	if (soap_out_tt__ReferenceToken(soap, "trt:ConfigurationToken", -1, (char*const*)&a->ConfigurationToken, ""))
+		return soap->error;
+	if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptions * SOAP_FMAC4 soap_in__trt__GetAudioOutputConfigurationOptions(struct soap *soap, const char *tag, struct _trt__GetAudioOutputConfigurationOptions *a, const char *type)
+{
+	size_t soap_flag_ConfigurationToken = 1;
+	size_t soap_flag_ProfileToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioOutputConfigurationOptions*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioOutputConfigurationOptions, sizeof(struct _trt__GetAudioOutputConfigurationOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioOutputConfigurationOptions(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ConfigurationToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ConfigurationToken", (char**)&a->ConfigurationToken, "tt:ReferenceToken"))
+				{	soap_flag_ConfigurationToken--;
+					continue;
+				}
+			}
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioOutputConfigurationOptions *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioOutputConfigurationOptions, SOAP_TYPE__trt__GetAudioOutputConfigurationOptions, sizeof(struct _trt__GetAudioOutputConfigurationOptions), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptions * SOAP_FMAC4 soap_new__trt__GetAudioOutputConfigurationOptions(struct soap *soap, int n)
+{
+	struct _trt__GetAudioOutputConfigurationOptions *p;
+	struct _trt__GetAudioOutputConfigurationOptions *a = (struct _trt__GetAudioOutputConfigurationOptions*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioOutputConfigurationOptions));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioOutputConfigurationOptions(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioOutputConfigurationOptions(struct soap *soap, const struct _trt__GetAudioOutputConfigurationOptions *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioOutputConfigurationOptions(soap, tag ? tag : "trt:GetAudioOutputConfigurationOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptions * SOAP_FMAC4 soap_get__trt__GetAudioOutputConfigurationOptions(struct soap *soap, struct _trt__GetAudioOutputConfigurationOptions *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioOutputConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetAudioDecoderConfiguration(struct soap *soap, struct _trt__SetAudioDecoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->Configuration = NULL;
+	soap_default_xsd__boolean(soap, &a->ForcePersistence);
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetAudioDecoderConfigurationResponse(struct soap *soap, struct _trt__SetAudioDecoderConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__SetAudioDecoderConfigurationResponse(struct soap *soap, const struct _trt__SetAudioDecoderConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetAudioDecoderConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__SetAudioDecoderConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__SetAudioDecoderConfiguration), type))
+		return soap->error;
+	if (!a->Configuration)
+	{	if (soap_element_empty(soap, "trt:Configuration"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__AudioDecoderConfiguration(soap, "trt:Configuration", -1, &a->Configuration, ""))
+		return soap->error;
+	if (soap_out_xsd__boolean(soap, "trt:ForcePersistence", -1, &a->ForcePersistence, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetAudioDecoderConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__SetAudioDecoderConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__SetAudioDecoderConfigurationResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeConfigurations = 0;
+	a->Configurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap *soap, const struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->Configurations)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeConfigurations; i++)
+		{
+			soap_embedded(soap, a->Configurations + i, SOAP_TYPE_tt__AudioDecoderConfiguration);
+			soap_serialize_tt__AudioDecoderConfiguration(soap, a->Configurations + i);
+		}
+	}
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurationsResponse), type))
+		return soap->error;
+	soap_element_result(soap, "-sizeConfigurations");
+	if (a->Configurations)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeConfigurations; i++)
+			if (soap_out_tt__AudioDecoderConfiguration(soap, "trt:Configurations", -1, a->Configurations + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurationsResponse * SOAP_FMAC4 soap_in__trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap *soap, const char *tag, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *a, const char *type)
+{
+	struct soap_blist *soap_blist_Configurations = NULL;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetCompatibleAudioDecoderConfigurationsResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurationsResponse, sizeof(struct _trt__GetCompatibleAudioDecoderConfigurationsResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_element_begin_in(soap, "trt:Configurations", 1, NULL))
+			{	if (a->Configurations == NULL)
+				{	if (soap_blist_Configurations == NULL)
+						soap_blist_Configurations = soap_alloc_block(soap);
+					a->Configurations = (struct tt__AudioDecoderConfiguration *)soap_push_block_max(soap, soap_blist_Configurations, sizeof(struct tt__AudioDecoderConfiguration));
+					if (a->Configurations == NULL)
+						return NULL;
+					soap_default_tt__AudioDecoderConfiguration(soap, a->Configurations);
+				}
+				soap_revert(soap);
+				if (soap_in_tt__AudioDecoderConfiguration(soap, "trt:Configurations", a->Configurations, "tt:AudioDecoderConfiguration"))
+				{	a->__sizeConfigurations++;
+					a->Configurations = NULL;
+					continue;
+				}
+			}
+			soap_check_result(soap, "-sizeConfigurations");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (a->Configurations)
+			soap_pop_block(soap, soap_blist_Configurations);
+		if (a->__sizeConfigurations)
+		{	a->Configurations = (struct tt__AudioDecoderConfiguration *)soap_save_block(soap, soap_blist_Configurations, NULL, 1);
+		}
+		else
+		{	a->Configurations = NULL;
+			if (soap_blist_Configurations)
+				soap_end_block(soap, soap_blist_Configurations);
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurationsResponse, SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurationsResponse, sizeof(struct _trt__GetCompatibleAudioDecoderConfigurationsResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurationsResponse * SOAP_FMAC4 soap_new__trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap *soap, int n)
+{
+	struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *p;
+	struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *a = (struct _trt__GetCompatibleAudioDecoderConfigurationsResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetCompatibleAudioDecoderConfigurationsResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap *soap, const struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, tag ? tag : "trt:GetCompatibleAudioDecoderConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurationsResponse * SOAP_FMAC4 soap_get__trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioDecoderConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, const struct _trt__GetCompatibleAudioDecoderConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, const char *tag, int id, const struct _trt__GetCompatibleAudioDecoderConfigurations *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurations), type))
+		return soap->error;
+	if (!a->ProfileToken)
+	{	if (soap_element_empty(soap, "trt:ProfileToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurations * SOAP_FMAC4 soap_in__trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, const char *tag, struct _trt__GetCompatibleAudioDecoderConfigurations *a, const char *type)
+{
+	size_t soap_flag_ProfileToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetCompatibleAudioDecoderConfigurations*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurations, sizeof(struct _trt__GetCompatibleAudioDecoderConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetCompatibleAudioDecoderConfigurations(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetCompatibleAudioDecoderConfigurations *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurations, SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurations, sizeof(struct _trt__GetCompatibleAudioDecoderConfigurations), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurations * SOAP_FMAC4 soap_new__trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, int n)
+{
+	struct _trt__GetCompatibleAudioDecoderConfigurations *p;
+	struct _trt__GetCompatibleAudioDecoderConfigurations *a = (struct _trt__GetCompatibleAudioDecoderConfigurations*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetCompatibleAudioDecoderConfigurations));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetCompatibleAudioDecoderConfigurations(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, const struct _trt__GetCompatibleAudioDecoderConfigurations *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetCompatibleAudioDecoderConfigurations(soap, tag ? tag : "trt:GetCompatibleAudioDecoderConfigurations", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurations * SOAP_FMAC4 soap_get__trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioDecoderConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetCompatibleAudioDecoderConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeConfigurations = 0;
+	a->Configurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap *soap, const struct _trt__GetCompatibleAudioOutputConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->Configurations)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeConfigurations; i++)
+		{
+			soap_embedded(soap, a->Configurations + i, SOAP_TYPE_tt__AudioOutputConfiguration);
+			soap_serialize_tt__AudioOutputConfiguration(soap, a->Configurations + i);
+		}
+	}
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetCompatibleAudioOutputConfigurationsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurationsResponse), type))
+		return soap->error;
+	soap_element_result(soap, "-sizeConfigurations");
+	if (a->Configurations)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeConfigurations; i++)
+			if (soap_out_tt__AudioOutputConfiguration(soap, "trt:Configurations", -1, a->Configurations + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurationsResponse * SOAP_FMAC4 soap_in__trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap *soap, const char *tag, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *a, const char *type)
+{
+	struct soap_blist *soap_blist_Configurations = NULL;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetCompatibleAudioOutputConfigurationsResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurationsResponse, sizeof(struct _trt__GetCompatibleAudioOutputConfigurationsResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_element_begin_in(soap, "trt:Configurations", 1, NULL))
+			{	if (a->Configurations == NULL)
+				{	if (soap_blist_Configurations == NULL)
+						soap_blist_Configurations = soap_alloc_block(soap);
+					a->Configurations = (struct tt__AudioOutputConfiguration *)soap_push_block_max(soap, soap_blist_Configurations, sizeof(struct tt__AudioOutputConfiguration));
+					if (a->Configurations == NULL)
+						return NULL;
+					soap_default_tt__AudioOutputConfiguration(soap, a->Configurations);
+				}
+				soap_revert(soap);
+				if (soap_in_tt__AudioOutputConfiguration(soap, "trt:Configurations", a->Configurations, "tt:AudioOutputConfiguration"))
+				{	a->__sizeConfigurations++;
+					a->Configurations = NULL;
+					continue;
+				}
+			}
+			soap_check_result(soap, "-sizeConfigurations");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (a->Configurations)
+			soap_pop_block(soap, soap_blist_Configurations);
+		if (a->__sizeConfigurations)
+		{	a->Configurations = (struct tt__AudioOutputConfiguration *)soap_save_block(soap, soap_blist_Configurations, NULL, 1);
+		}
+		else
+		{	a->Configurations = NULL;
+			if (soap_blist_Configurations)
+				soap_end_block(soap, soap_blist_Configurations);
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetCompatibleAudioOutputConfigurationsResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurationsResponse, SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurationsResponse, sizeof(struct _trt__GetCompatibleAudioOutputConfigurationsResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurationsResponse * SOAP_FMAC4 soap_new__trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap *soap, int n)
+{
+	struct _trt__GetCompatibleAudioOutputConfigurationsResponse *p;
+	struct _trt__GetCompatibleAudioOutputConfigurationsResponse *a = (struct _trt__GetCompatibleAudioOutputConfigurationsResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetCompatibleAudioOutputConfigurationsResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap *soap, const struct _trt__GetCompatibleAudioOutputConfigurationsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, tag ? tag : "trt:GetCompatibleAudioOutputConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurationsResponse * SOAP_FMAC4 soap_get__trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioOutputConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, const struct _trt__GetCompatibleAudioOutputConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, const char *tag, int id, const struct _trt__GetCompatibleAudioOutputConfigurations *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurations), type))
+		return soap->error;
+	if (!a->ProfileToken)
+	{	if (soap_element_empty(soap, "trt:ProfileToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurations * SOAP_FMAC4 soap_in__trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, const char *tag, struct _trt__GetCompatibleAudioOutputConfigurations *a, const char *type)
+{
+	size_t soap_flag_ProfileToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetCompatibleAudioOutputConfigurations*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurations, sizeof(struct _trt__GetCompatibleAudioOutputConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetCompatibleAudioOutputConfigurations(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetCompatibleAudioOutputConfigurations *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurations, SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurations, sizeof(struct _trt__GetCompatibleAudioOutputConfigurations), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurations * SOAP_FMAC4 soap_new__trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, int n)
+{
+	struct _trt__GetCompatibleAudioOutputConfigurations *p;
+	struct _trt__GetCompatibleAudioOutputConfigurations *a = (struct _trt__GetCompatibleAudioOutputConfigurations*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetCompatibleAudioOutputConfigurations));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetCompatibleAudioOutputConfigurations(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, const struct _trt__GetCompatibleAudioOutputConfigurations *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetCompatibleAudioOutputConfigurations(soap, tag ? tag : "trt:GetCompatibleAudioOutputConfigurations", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurations * SOAP_FMAC4 soap_get__trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioOutputConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetCompatibleAudioOutputConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioDecoderConfigurationResponse(struct soap *soap, struct _trt__GetAudioDecoderConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->Configuration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioDecoderConfigurationResponse(struct soap *soap, const struct _trt__GetAudioDecoderConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTott__AudioDecoderConfiguration(soap, &a->Configuration);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioDecoderConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioDecoderConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioDecoderConfigurationResponse), type))
+		return soap->error;
+	if (a->Configuration)
+		soap_element_result(soap, "trt:Configuration");
+	if (!a->Configuration)
+	{	if (soap_element_empty(soap, "trt:Configuration"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__AudioDecoderConfiguration(soap, "trt:Configuration", -1, &a->Configuration, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_in__trt__GetAudioDecoderConfigurationResponse(struct soap *soap, const char *tag, struct _trt__GetAudioDecoderConfigurationResponse *a, const char *type)
+{
+	size_t soap_flag_Configuration = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioDecoderConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioDecoderConfigurationResponse, sizeof(struct _trt__GetAudioDecoderConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioDecoderConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Configuration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__AudioDecoderConfiguration(soap, "trt:Configuration", &a->Configuration, "tt:AudioDecoderConfiguration"))
+				{	soap_flag_Configuration--;
+					continue;
+				}
+			}
+			soap_check_result(soap, "trt:Configuration");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Configuration))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioDecoderConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioDecoderConfigurationResponse, SOAP_TYPE__trt__GetAudioDecoderConfigurationResponse, sizeof(struct _trt__GetAudioDecoderConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_new__trt__GetAudioDecoderConfigurationResponse(struct soap *soap, int n)
+{
+	struct _trt__GetAudioDecoderConfigurationResponse *p;
+	struct _trt__GetAudioDecoderConfigurationResponse *a = (struct _trt__GetAudioDecoderConfigurationResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioDecoderConfigurationResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioDecoderConfigurationResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioDecoderConfigurationResponse(struct soap *soap, const struct _trt__GetAudioDecoderConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioDecoderConfigurationResponse(soap, tag ? tag : "trt:GetAudioDecoderConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_get__trt__GetAudioDecoderConfigurationResponse(struct soap *soap, struct _trt__GetAudioDecoderConfigurationResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioDecoderConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioDecoderConfiguration(struct soap *soap, struct _trt__GetAudioDecoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ConfigurationToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioDecoderConfiguration(struct soap *soap, const struct _trt__GetAudioDecoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ConfigurationToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioDecoderConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioDecoderConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioDecoderConfiguration), type))
+		return soap->error;
+	if (!a->ConfigurationToken)
+	{	if (soap_element_empty(soap, "trt:ConfigurationToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ConfigurationToken", -1, (char*const*)&a->ConfigurationToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfiguration * SOAP_FMAC4 soap_in__trt__GetAudioDecoderConfiguration(struct soap *soap, const char *tag, struct _trt__GetAudioDecoderConfiguration *a, const char *type)
+{
+	size_t soap_flag_ConfigurationToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioDecoderConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioDecoderConfiguration, sizeof(struct _trt__GetAudioDecoderConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioDecoderConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ConfigurationToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ConfigurationToken", (char**)&a->ConfigurationToken, "tt:ReferenceToken"))
+				{	soap_flag_ConfigurationToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ConfigurationToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioDecoderConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioDecoderConfiguration, SOAP_TYPE__trt__GetAudioDecoderConfiguration, sizeof(struct _trt__GetAudioDecoderConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfiguration * SOAP_FMAC4 soap_new__trt__GetAudioDecoderConfiguration(struct soap *soap, int n)
+{
+	struct _trt__GetAudioDecoderConfiguration *p;
+	struct _trt__GetAudioDecoderConfiguration *a = (struct _trt__GetAudioDecoderConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioDecoderConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioDecoderConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioDecoderConfiguration(struct soap *soap, const struct _trt__GetAudioDecoderConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioDecoderConfiguration(soap, tag ? tag : "trt:GetAudioDecoderConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfiguration * SOAP_FMAC4 soap_get__trt__GetAudioDecoderConfiguration(struct soap *soap, struct _trt__GetAudioDecoderConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioDecoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioOutputConfigurationResponse(struct soap *soap, struct _trt__GetAudioOutputConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->Configuration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioOutputConfigurationResponse(struct soap *soap, const struct _trt__GetAudioOutputConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTott__AudioOutputConfiguration(soap, &a->Configuration);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioOutputConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioOutputConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioOutputConfigurationResponse), type))
+		return soap->error;
+	if (a->Configuration)
+		soap_element_result(soap, "trt:Configuration");
+	if (!a->Configuration)
+	{	if (soap_element_empty(soap, "trt:Configuration"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__AudioOutputConfiguration(soap, "trt:Configuration", -1, &a->Configuration, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationResponse * SOAP_FMAC4 soap_in__trt__GetAudioOutputConfigurationResponse(struct soap *soap, const char *tag, struct _trt__GetAudioOutputConfigurationResponse *a, const char *type)
+{
+	size_t soap_flag_Configuration = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioOutputConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioOutputConfigurationResponse, sizeof(struct _trt__GetAudioOutputConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioOutputConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Configuration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__AudioOutputConfiguration(soap, "trt:Configuration", &a->Configuration, "tt:AudioOutputConfiguration"))
+				{	soap_flag_Configuration--;
+					continue;
+				}
+			}
+			soap_check_result(soap, "trt:Configuration");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Configuration))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioOutputConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioOutputConfigurationResponse, SOAP_TYPE__trt__GetAudioOutputConfigurationResponse, sizeof(struct _trt__GetAudioOutputConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationResponse * SOAP_FMAC4 soap_new__trt__GetAudioOutputConfigurationResponse(struct soap *soap, int n)
+{
+	struct _trt__GetAudioOutputConfigurationResponse *p;
+	struct _trt__GetAudioOutputConfigurationResponse *a = (struct _trt__GetAudioOutputConfigurationResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioOutputConfigurationResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioOutputConfigurationResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioOutputConfigurationResponse(struct soap *soap, const struct _trt__GetAudioOutputConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioOutputConfigurationResponse(soap, tag ? tag : "trt:GetAudioOutputConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationResponse * SOAP_FMAC4 soap_get__trt__GetAudioOutputConfigurationResponse(struct soap *soap, struct _trt__GetAudioOutputConfigurationResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioOutputConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioOutputConfiguration(struct soap *soap, struct _trt__GetAudioOutputConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ConfigurationToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioOutputConfiguration(struct soap *soap, const struct _trt__GetAudioOutputConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ConfigurationToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioOutputConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioOutputConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioOutputConfiguration), type))
+		return soap->error;
+	if (!a->ConfigurationToken)
+	{	if (soap_element_empty(soap, "trt:ConfigurationToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ConfigurationToken", -1, (char*const*)&a->ConfigurationToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfiguration * SOAP_FMAC4 soap_in__trt__GetAudioOutputConfiguration(struct soap *soap, const char *tag, struct _trt__GetAudioOutputConfiguration *a, const char *type)
+{
+	size_t soap_flag_ConfigurationToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioOutputConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioOutputConfiguration, sizeof(struct _trt__GetAudioOutputConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioOutputConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ConfigurationToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ConfigurationToken", (char**)&a->ConfigurationToken, "tt:ReferenceToken"))
+				{	soap_flag_ConfigurationToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ConfigurationToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioOutputConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioOutputConfiguration, SOAP_TYPE__trt__GetAudioOutputConfiguration, sizeof(struct _trt__GetAudioOutputConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfiguration * SOAP_FMAC4 soap_new__trt__GetAudioOutputConfiguration(struct soap *soap, int n)
+{
+	struct _trt__GetAudioOutputConfiguration *p;
+	struct _trt__GetAudioOutputConfiguration *a = (struct _trt__GetAudioOutputConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioOutputConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioOutputConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioOutputConfiguration(struct soap *soap, const struct _trt__GetAudioOutputConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioOutputConfiguration(soap, tag ? tag : "trt:GetAudioOutputConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfiguration * SOAP_FMAC4 soap_get__trt__GetAudioOutputConfiguration(struct soap *soap, struct _trt__GetAudioOutputConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioOutputConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioDecoderConfigurationsResponse(struct soap *soap, struct _trt__GetAudioDecoderConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeConfigurations = 0;
+	a->Configurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioDecoderConfigurationsResponse(struct soap *soap, const struct _trt__GetAudioDecoderConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->Configurations)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeConfigurations; i++)
+		{
+			soap_embedded(soap, a->Configurations + i, SOAP_TYPE_tt__AudioDecoderConfiguration);
+			soap_serialize_tt__AudioDecoderConfiguration(soap, a->Configurations + i);
+		}
+	}
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioDecoderConfigurationsResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioDecoderConfigurationsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioDecoderConfigurationsResponse), type))
+		return soap->error;
+	soap_element_result(soap, "-sizeConfigurations");
+	if (a->Configurations)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeConfigurations; i++)
+			if (soap_out_tt__AudioDecoderConfiguration(soap, "trt:Configurations", -1, a->Configurations + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationsResponse * SOAP_FMAC4 soap_in__trt__GetAudioDecoderConfigurationsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioDecoderConfigurationsResponse *a, const char *type)
+{
+	struct soap_blist *soap_blist_Configurations = NULL;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioDecoderConfigurationsResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioDecoderConfigurationsResponse, sizeof(struct _trt__GetAudioDecoderConfigurationsResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioDecoderConfigurationsResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_element_begin_in(soap, "trt:Configurations", 1, NULL))
+			{	if (a->Configurations == NULL)
+				{	if (soap_blist_Configurations == NULL)
+						soap_blist_Configurations = soap_alloc_block(soap);
+					a->Configurations = (struct tt__AudioDecoderConfiguration *)soap_push_block_max(soap, soap_blist_Configurations, sizeof(struct tt__AudioDecoderConfiguration));
+					if (a->Configurations == NULL)
+						return NULL;
+					soap_default_tt__AudioDecoderConfiguration(soap, a->Configurations);
+				}
+				soap_revert(soap);
+				if (soap_in_tt__AudioDecoderConfiguration(soap, "trt:Configurations", a->Configurations, "tt:AudioDecoderConfiguration"))
+				{	a->__sizeConfigurations++;
+					a->Configurations = NULL;
+					continue;
+				}
+			}
+			soap_check_result(soap, "-sizeConfigurations");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (a->Configurations)
+			soap_pop_block(soap, soap_blist_Configurations);
+		if (a->__sizeConfigurations)
+		{	a->Configurations = (struct tt__AudioDecoderConfiguration *)soap_save_block(soap, soap_blist_Configurations, NULL, 1);
+		}
+		else
+		{	a->Configurations = NULL;
+			if (soap_blist_Configurations)
+				soap_end_block(soap, soap_blist_Configurations);
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioDecoderConfigurationsResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioDecoderConfigurationsResponse, SOAP_TYPE__trt__GetAudioDecoderConfigurationsResponse, sizeof(struct _trt__GetAudioDecoderConfigurationsResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationsResponse * SOAP_FMAC4 soap_new__trt__GetAudioDecoderConfigurationsResponse(struct soap *soap, int n)
+{
+	struct _trt__GetAudioDecoderConfigurationsResponse *p;
+	struct _trt__GetAudioDecoderConfigurationsResponse *a = (struct _trt__GetAudioDecoderConfigurationsResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioDecoderConfigurationsResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioDecoderConfigurationsResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioDecoderConfigurationsResponse(struct soap *soap, const struct _trt__GetAudioDecoderConfigurationsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioDecoderConfigurationsResponse(soap, tag ? tag : "trt:GetAudioDecoderConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationsResponse * SOAP_FMAC4 soap_get__trt__GetAudioDecoderConfigurationsResponse(struct soap *soap, struct _trt__GetAudioDecoderConfigurationsResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioDecoderConfigurationsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioDecoderConfigurations(struct soap *soap, struct _trt__GetAudioDecoderConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioDecoderConfigurations(struct soap *soap, const struct _trt__GetAudioDecoderConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioDecoderConfigurations(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioDecoderConfigurations *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioDecoderConfigurations), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurations * SOAP_FMAC4 soap_in__trt__GetAudioDecoderConfigurations(struct soap *soap, const char *tag, struct _trt__GetAudioDecoderConfigurations *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioDecoderConfigurations*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioDecoderConfigurations, sizeof(struct _trt__GetAudioDecoderConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioDecoderConfigurations(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioDecoderConfigurations *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioDecoderConfigurations, SOAP_TYPE__trt__GetAudioDecoderConfigurations, sizeof(struct _trt__GetAudioDecoderConfigurations), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurations * SOAP_FMAC4 soap_new__trt__GetAudioDecoderConfigurations(struct soap *soap, int n)
+{
+	struct _trt__GetAudioDecoderConfigurations *p;
+	struct _trt__GetAudioDecoderConfigurations *a = (struct _trt__GetAudioDecoderConfigurations*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioDecoderConfigurations));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioDecoderConfigurations(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioDecoderConfigurations(struct soap *soap, const struct _trt__GetAudioDecoderConfigurations *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioDecoderConfigurations(soap, tag ? tag : "trt:GetAudioDecoderConfigurations", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurations * SOAP_FMAC4 soap_get__trt__GetAudioDecoderConfigurations(struct soap *soap, struct _trt__GetAudioDecoderConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioDecoderConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioOutputConfigurationsResponse(struct soap *soap, struct _trt__GetAudioOutputConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeConfigurations = 0;
+	a->Configurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioOutputConfigurationsResponse(struct soap *soap, const struct _trt__GetAudioOutputConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->Configurations)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeConfigurations; i++)
+		{
+			soap_embedded(soap, a->Configurations + i, SOAP_TYPE_tt__AudioOutputConfiguration);
+			soap_serialize_tt__AudioOutputConfiguration(soap, a->Configurations + i);
+		}
+	}
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioOutputConfigurationsResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioOutputConfigurationsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioOutputConfigurationsResponse), type))
+		return soap->error;
+	soap_element_result(soap, "-sizeConfigurations");
+	if (a->Configurations)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeConfigurations; i++)
+			if (soap_out_tt__AudioOutputConfiguration(soap, "trt:Configurations", -1, a->Configurations + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationsResponse * SOAP_FMAC4 soap_in__trt__GetAudioOutputConfigurationsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioOutputConfigurationsResponse *a, const char *type)
+{
+	struct soap_blist *soap_blist_Configurations = NULL;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioOutputConfigurationsResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioOutputConfigurationsResponse, sizeof(struct _trt__GetAudioOutputConfigurationsResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioOutputConfigurationsResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_element_begin_in(soap, "trt:Configurations", 1, NULL))
+			{	if (a->Configurations == NULL)
+				{	if (soap_blist_Configurations == NULL)
+						soap_blist_Configurations = soap_alloc_block(soap);
+					a->Configurations = (struct tt__AudioOutputConfiguration *)soap_push_block_max(soap, soap_blist_Configurations, sizeof(struct tt__AudioOutputConfiguration));
+					if (a->Configurations == NULL)
+						return NULL;
+					soap_default_tt__AudioOutputConfiguration(soap, a->Configurations);
+				}
+				soap_revert(soap);
+				if (soap_in_tt__AudioOutputConfiguration(soap, "trt:Configurations", a->Configurations, "tt:AudioOutputConfiguration"))
+				{	a->__sizeConfigurations++;
+					a->Configurations = NULL;
+					continue;
+				}
+			}
+			soap_check_result(soap, "-sizeConfigurations");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (a->Configurations)
+			soap_pop_block(soap, soap_blist_Configurations);
+		if (a->__sizeConfigurations)
+		{	a->Configurations = (struct tt__AudioOutputConfiguration *)soap_save_block(soap, soap_blist_Configurations, NULL, 1);
+		}
+		else
+		{	a->Configurations = NULL;
+			if (soap_blist_Configurations)
+				soap_end_block(soap, soap_blist_Configurations);
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioOutputConfigurationsResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioOutputConfigurationsResponse, SOAP_TYPE__trt__GetAudioOutputConfigurationsResponse, sizeof(struct _trt__GetAudioOutputConfigurationsResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationsResponse * SOAP_FMAC4 soap_new__trt__GetAudioOutputConfigurationsResponse(struct soap *soap, int n)
+{
+	struct _trt__GetAudioOutputConfigurationsResponse *p;
+	struct _trt__GetAudioOutputConfigurationsResponse *a = (struct _trt__GetAudioOutputConfigurationsResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioOutputConfigurationsResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioOutputConfigurationsResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioOutputConfigurationsResponse(struct soap *soap, const struct _trt__GetAudioOutputConfigurationsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioOutputConfigurationsResponse(soap, tag ? tag : "trt:GetAudioOutputConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationsResponse * SOAP_FMAC4 soap_get__trt__GetAudioOutputConfigurationsResponse(struct soap *soap, struct _trt__GetAudioOutputConfigurationsResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioOutputConfigurationsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioOutputConfigurations(struct soap *soap, struct _trt__GetAudioOutputConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioOutputConfigurations(struct soap *soap, const struct _trt__GetAudioOutputConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioOutputConfigurations(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioOutputConfigurations *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioOutputConfigurations), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurations * SOAP_FMAC4 soap_in__trt__GetAudioOutputConfigurations(struct soap *soap, const char *tag, struct _trt__GetAudioOutputConfigurations *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioOutputConfigurations*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioOutputConfigurations, sizeof(struct _trt__GetAudioOutputConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioOutputConfigurations(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioOutputConfigurations *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioOutputConfigurations, SOAP_TYPE__trt__GetAudioOutputConfigurations, sizeof(struct _trt__GetAudioOutputConfigurations), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurations * SOAP_FMAC4 soap_new__trt__GetAudioOutputConfigurations(struct soap *soap, int n)
+{
+	struct _trt__GetAudioOutputConfigurations *p;
+	struct _trt__GetAudioOutputConfigurations *a = (struct _trt__GetAudioOutputConfigurations*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioOutputConfigurations));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioOutputConfigurations(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioOutputConfigurations(struct soap *soap, const struct _trt__GetAudioOutputConfigurations *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioOutputConfigurations(soap, tag ? tag : "trt:GetAudioOutputConfigurations", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurations * SOAP_FMAC4 soap_get__trt__GetAudioOutputConfigurations(struct soap *soap, struct _trt__GetAudioOutputConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioOutputConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioOutput(struct soap *soap, struct tt__AudioOutput *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->token);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AudioOutput(struct soap *soap, const struct tt__AudioOutput *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioOutput(struct soap *soap, const char *tag, int id, const struct tt__AudioOutput *a, const char *type)
+{
+	soap_set_attr(soap, "token", a->token ? soap_tt__ReferenceToken2s(soap, a->token) : "", 1);
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__AudioOutput), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct tt__AudioOutput * SOAP_FMAC4 soap_in_tt__AudioOutput(struct soap *soap, const char *tag, struct tt__AudioOutput *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct tt__AudioOutput*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__AudioOutput, sizeof(struct tt__AudioOutput), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_tt__AudioOutput(soap, a);
+	if (soap_s2tt__ReferenceToken(soap, soap_attr_value(soap, "token", 1, 1), &a->token))
+		return NULL;
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__AudioOutput *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__AudioOutput, SOAP_TYPE_tt__AudioOutput, sizeof(struct tt__AudioOutput), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct tt__AudioOutput * SOAP_FMAC4 soap_new_tt__AudioOutput(struct soap *soap, int n)
+{
+	struct tt__AudioOutput *p;
+	struct tt__AudioOutput *a = (struct tt__AudioOutput*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct tt__AudioOutput));
+	for (p = a; p && n--; p++)
+		soap_default_tt__AudioOutput(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__AudioOutput(struct soap *soap, const struct tt__AudioOutput *a, const char *tag, const char *type)
+{
+	if (soap_out_tt__AudioOutput(soap, tag ? tag : "tt:AudioOutput", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct tt__AudioOutput * SOAP_FMAC4 soap_get_tt__AudioOutput(struct soap *soap, struct tt__AudioOutput *p, const char *tag, const char *type)
+{
+	if ((p = soap_in_tt__AudioOutput(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioOutputsResponse(struct soap *soap, struct _trt__GetAudioOutputsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeAudioOutputs = 0;
+	a->AudioOutputs = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioOutputsResponse(struct soap *soap, const struct _trt__GetAudioOutputsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->AudioOutputs)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeAudioOutputs; i++)
+		{
+			soap_embedded(soap, a->AudioOutputs + i, SOAP_TYPE_tt__AudioOutput);
+			soap_serialize_tt__AudioOutput(soap, a->AudioOutputs + i);
+		}
+	}
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioOutputsResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioOutputsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioOutputsResponse), type))
+		return soap->error;
+	soap_element_result(soap, "-sizeAudioOutputs");
+	if (a->AudioOutputs)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeAudioOutputs; i++)
+			if (soap_out_tt__AudioOutput(soap, "trt:AudioOutputs", -1, a->AudioOutputs + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputsResponse * SOAP_FMAC4 soap_in__trt__GetAudioOutputsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioOutputsResponse *a, const char *type)
+{
+	struct soap_blist *soap_blist_AudioOutputs = NULL;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioOutputsResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioOutputsResponse, sizeof(struct _trt__GetAudioOutputsResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioOutputsResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_element_begin_in(soap, "trt:AudioOutputs", 1, NULL))
+			{	if (a->AudioOutputs == NULL)
+				{	if (soap_blist_AudioOutputs == NULL)
+						soap_blist_AudioOutputs = soap_alloc_block(soap);
+					a->AudioOutputs = (struct tt__AudioOutput *)soap_push_block_max(soap, soap_blist_AudioOutputs, sizeof(struct tt__AudioOutput));
+					if (a->AudioOutputs == NULL)
+						return NULL;
+					soap_default_tt__AudioOutput(soap, a->AudioOutputs);
+				}
+				soap_revert(soap);
+				if (soap_in_tt__AudioOutput(soap, "trt:AudioOutputs", a->AudioOutputs, "tt:AudioOutput"))
+				{	a->__sizeAudioOutputs++;
+					a->AudioOutputs = NULL;
+					continue;
+				}
+			}
+			soap_check_result(soap, "-sizeAudioOutputs");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (a->AudioOutputs)
+			soap_pop_block(soap, soap_blist_AudioOutputs);
+		if (a->__sizeAudioOutputs)
+		{	a->AudioOutputs = (struct tt__AudioOutput *)soap_save_block(soap, soap_blist_AudioOutputs, NULL, 1);
+		}
+		else
+		{	a->AudioOutputs = NULL;
+			if (soap_blist_AudioOutputs)
+				soap_end_block(soap, soap_blist_AudioOutputs);
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioOutputsResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioOutputsResponse, SOAP_TYPE__trt__GetAudioOutputsResponse, sizeof(struct _trt__GetAudioOutputsResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputsResponse * SOAP_FMAC4 soap_new__trt__GetAudioOutputsResponse(struct soap *soap, int n)
+{
+	struct _trt__GetAudioOutputsResponse *p;
+	struct _trt__GetAudioOutputsResponse *a = (struct _trt__GetAudioOutputsResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioOutputsResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioOutputsResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioOutputsResponse(struct soap *soap, const struct _trt__GetAudioOutputsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioOutputsResponse(soap, tag ? tag : "trt:GetAudioOutputsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputsResponse * SOAP_FMAC4 soap_get__trt__GetAudioOutputsResponse(struct soap *soap, struct _trt__GetAudioOutputsResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioOutputsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioOutputs(struct soap *soap, struct _trt__GetAudioOutputs *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioOutputs(struct soap *soap, const struct _trt__GetAudioOutputs *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioOutputs(struct soap *soap, const char *tag, int id, const struct _trt__GetAudioOutputs *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetAudioOutputs), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputs * SOAP_FMAC4 soap_in__trt__GetAudioOutputs(struct soap *soap, const char *tag, struct _trt__GetAudioOutputs *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetAudioOutputs*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetAudioOutputs, sizeof(struct _trt__GetAudioOutputs), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetAudioOutputs(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioOutputs *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetAudioOutputs, SOAP_TYPE__trt__GetAudioOutputs, sizeof(struct _trt__GetAudioOutputs), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputs * SOAP_FMAC4 soap_new__trt__GetAudioOutputs(struct soap *soap, int n)
+{
+	struct _trt__GetAudioOutputs *p;
+	struct _trt__GetAudioOutputs *a = (struct _trt__GetAudioOutputs*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetAudioOutputs));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetAudioOutputs(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioOutputs(struct soap *soap, const struct _trt__GetAudioOutputs *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetAudioOutputs(soap, tag ? tag : "trt:GetAudioOutputs", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputs * SOAP_FMAC4 soap_get__trt__GetAudioOutputs(struct soap *soap, struct _trt__GetAudioOutputs *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetAudioOutputs(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioDecoderConfigurationOptions(struct soap *soap, struct tt__AudioDecoderConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->AACDecOptions = NULL;
+	a->G711DecOptions = NULL;
+	a->G726DecOptions = NULL;
+	a->Extension = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AudioDecoderConfigurationOptions(struct soap *soap, const struct tt__AudioDecoderConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTott__AACDecOptions(soap, &a->AACDecOptions);
+	soap_serialize_PointerTott__G711DecOptions(soap, &a->G711DecOptions);
+	soap_serialize_PointerTott__G726DecOptions(soap, &a->G726DecOptions);
+	soap_serialize_PointerTott__AudioDecoderConfigurationOptionsExtension(soap, &a->Extension);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioDecoderConfigurationOptions(struct soap *soap, const char *tag, int id, const struct tt__AudioDecoderConfigurationOptions *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__AudioDecoderConfigurationOptions), type))
+		return soap->error;
+	if (soap_out_PointerTott__AACDecOptions(soap, "tt:AACDecOptions", -1, &a->AACDecOptions, ""))
+		return soap->error;
+	if (soap_out_PointerTott__G711DecOptions(soap, "tt:G711DecOptions", -1, &a->G711DecOptions, ""))
+		return soap->error;
+	if (soap_out_PointerTott__G726DecOptions(soap, "tt:G726DecOptions", -1, &a->G726DecOptions, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioDecoderConfigurationOptionsExtension(struct soap *soap, struct tt__AudioDecoderConfigurationOptionsExtension *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptionsExtension * SOAP_FMAC4 soap_in_tt__AudioDecoderConfigurationOptionsExtension(struct soap *soap, const char *tag, struct tt__AudioDecoderConfigurationOptionsExtension *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct tt__AudioDecoderConfigurationOptionsExtension*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__AudioDecoderConfigurationOptionsExtension, sizeof(struct tt__AudioDecoderConfigurationOptionsExtension), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_tt__AudioDecoderConfigurationOptionsExtension(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__AudioDecoderConfigurationOptionsExtension *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__AudioDecoderConfigurationOptionsExtension, SOAP_TYPE_tt__AudioDecoderConfigurationOptionsExtension, sizeof(struct tt__AudioDecoderConfigurationOptionsExtension), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptionsExtension ** SOAP_FMAC4 soap_in_PointerTott__AudioDecoderConfigurationOptionsExtension(struct soap *soap, const char *tag, struct tt__AudioDecoderConfigurationOptionsExtension **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct tt__AudioDecoderConfigurationOptionsExtension **)soap_malloc(soap, sizeof(struct tt__AudioDecoderConfigurationOptionsExtension *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in_tt__AudioDecoderConfigurationOptionsExtension(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__AudioDecoderConfigurationOptionsExtension **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE_tt__AudioDecoderConfigurationOptionsExtension, sizeof(struct tt__AudioDecoderConfigurationOptionsExtension), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioDecoderConfigurationOptionsExtension(struct soap *soap, const char *tag, int id, const struct tt__AudioDecoderConfigurationOptionsExtension *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__AudioDecoderConfigurationOptionsExtension), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AudioDecoderConfigurationOptionsExtension(struct soap *soap, const char *tag, int id, struct tt__AudioDecoderConfigurationOptionsExtension *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_tt__AudioDecoderConfigurationOptionsExtension, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_tt__AudioDecoderConfigurationOptionsExtension(soap, tag, id, *a, type);
+}
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptions * SOAP_FMAC4 soap_in_tt__AudioDecoderConfigurationOptions(struct soap *soap, const char *tag, struct tt__AudioDecoderConfigurationOptions *a, const char *type)
+{
+	size_t soap_flag_AACDecOptions = 1;
+	size_t soap_flag_G711DecOptions = 1;
+	size_t soap_flag_G726DecOptions = 1;
+	size_t soap_flag_Extension = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct tt__AudioDecoderConfigurationOptions*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__AudioDecoderConfigurationOptions, sizeof(struct tt__AudioDecoderConfigurationOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_tt__AudioDecoderConfigurationOptions(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_AACDecOptions && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__AACDecOptions(soap, "tt:AACDecOptions", &a->AACDecOptions, "tt:AACDecOptions"))
+				{	soap_flag_AACDecOptions--;
+					continue;
+				}
+			}
+			if (soap_flag_G711DecOptions && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__G711DecOptions(soap, "tt:G711DecOptions", &a->G711DecOptions, "tt:G711DecOptions"))
+				{	soap_flag_G711DecOptions--;
+					continue;
+				}
+			}
+			if (soap_flag_G726DecOptions && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__G726DecOptions(soap, "tt:G726DecOptions", &a->G726DecOptions, "tt:G726DecOptions"))
+				{	soap_flag_G726DecOptions--;
+					continue;
+				}
+			}
+			if (soap_flag_Extension && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__AudioDecoderConfigurationOptionsExtension(soap, "tt:Extension", &a->Extension, "tt:AudioDecoderConfigurationOptionsExtension"))
+				{	soap_flag_Extension--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__AudioDecoderConfigurationOptions *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__AudioDecoderConfigurationOptions, SOAP_TYPE_tt__AudioDecoderConfigurationOptions, sizeof(struct tt__AudioDecoderConfigurationOptions), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptions * SOAP_FMAC4 soap_new_tt__AudioDecoderConfigurationOptions(struct soap *soap, int n)
+{
+	struct tt__AudioDecoderConfigurationOptions *p;
+	struct tt__AudioDecoderConfigurationOptions *a = (struct tt__AudioDecoderConfigurationOptions*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct tt__AudioDecoderConfigurationOptions));
+	for (p = a; p && n--; p++)
+		soap_default_tt__AudioDecoderConfigurationOptions(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__AudioDecoderConfigurationOptions(struct soap *soap, const struct tt__AudioDecoderConfigurationOptions *a, const char *tag, const char *type)
+{
+	if (soap_out_tt__AudioDecoderConfigurationOptions(soap, tag ? tag : "tt:AudioDecoderConfigurationOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptions * SOAP_FMAC4 soap_get_tt__AudioDecoderConfigurationOptions(struct soap *soap, struct tt__AudioDecoderConfigurationOptions *p, const char *tag, const char *type)
+{
+	if ((p = soap_in_tt__AudioDecoderConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioOutputConfigurationOptions(struct soap *soap, struct tt__AudioOutputConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeOutputTokensAvailable = 0;
+	a->OutputTokensAvailable = NULL;
+	a->__sizeSendPrimacyOptions = 0;
+	a->SendPrimacyOptions = NULL;
+	a->OutputLevelRange = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AudioOutputConfigurationOptions(struct soap *soap, const struct tt__AudioOutputConfigurationOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->OutputTokensAvailable)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeOutputTokensAvailable; i++)
+		{
+			soap_serialize_tt__ReferenceToken(soap, (char*const*)(a->OutputTokensAvailable + i));
+		}
+	}
+	if (a->SendPrimacyOptions)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeSendPrimacyOptions; i++)
+		{
+			soap_serialize_xsd__anyURI(soap, (char*const*)(a->SendPrimacyOptions + i));
+		}
+	}
+	soap_serialize_PointerTott__IntRange(soap, &a->OutputLevelRange);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioOutputConfigurationOptions(struct soap *soap, const char *tag, int id, const struct tt__AudioOutputConfigurationOptions *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__AudioOutputConfigurationOptions), type))
+		return soap->error;
+	if (a->OutputTokensAvailable)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeOutputTokensAvailable; i++)
+			if (soap_out_string(soap, "tt:OutputTokensAvailable", -1, (char*const*)(a->OutputTokensAvailable + i), ""))
+				return soap->error;
+	}
+	if (a->SendPrimacyOptions)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeSendPrimacyOptions; i++)
+			if (soap_out_string(soap, "tt:SendPrimacyOptions", -1, (char*const*)(a->SendPrimacyOptions + i), ""))
+				return soap->error;
+	}
+	if (!a->OutputLevelRange)
+	{	if (soap_element_empty(soap, "tt:OutputLevelRange"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__IntRange(soap, "tt:OutputLevelRange", -1, &a->OutputLevelRange, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct tt__AudioOutputConfigurationOptions * SOAP_FMAC4 soap_in_tt__AudioOutputConfigurationOptions(struct soap *soap, const char *tag, struct tt__AudioOutputConfigurationOptions *a, const char *type)
+{
+	struct soap_blist *soap_blist_OutputTokensAvailable = NULL;
+	struct soap_blist *soap_blist_SendPrimacyOptions = NULL;
+	size_t soap_flag_OutputLevelRange = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct tt__AudioOutputConfigurationOptions*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__AudioOutputConfigurationOptions, sizeof(struct tt__AudioOutputConfigurationOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_tt__AudioOutputConfigurationOptions(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_element_begin_in(soap, "tt:OutputTokensAvailable", 1, NULL))
+			{	if (a->OutputTokensAvailable == NULL)
+				{	if (soap_blist_OutputTokensAvailable == NULL)
+						soap_blist_OutputTokensAvailable = soap_alloc_block(soap);
+					a->OutputTokensAvailable = (char **)soap_push_block_max(soap, soap_blist_OutputTokensAvailable, sizeof(char *));
+					if (a->OutputTokensAvailable == NULL)
+						return NULL;
+					*a->OutputTokensAvailable = NULL;
+				}
+				soap_revert(soap);
+				if (soap_in_tt__ReferenceToken(soap, "tt:OutputTokensAvailable", (char**)a->OutputTokensAvailable, "tt:ReferenceToken"))
+				{	a->__sizeOutputTokensAvailable++;
+					a->OutputTokensAvailable = NULL;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_element_begin_in(soap, "tt:SendPrimacyOptions", 1, NULL))
+			{	if (a->SendPrimacyOptions == NULL)
+				{	if (soap_blist_SendPrimacyOptions == NULL)
+						soap_blist_SendPrimacyOptions = soap_alloc_block(soap);
+					a->SendPrimacyOptions = (char **)soap_push_block_max(soap, soap_blist_SendPrimacyOptions, sizeof(char *));
+					if (a->SendPrimacyOptions == NULL)
+						return NULL;
+					*a->SendPrimacyOptions = NULL;
+				}
+				soap_revert(soap);
+				if (soap_in_xsd__anyURI(soap, "tt:SendPrimacyOptions", (char**)a->SendPrimacyOptions, "xsd:anyURI"))
+				{	a->__sizeSendPrimacyOptions++;
+					a->SendPrimacyOptions = NULL;
+					continue;
+				}
+			}
+			if (soap_flag_OutputLevelRange && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__IntRange(soap, "tt:OutputLevelRange", &a->OutputLevelRange, "tt:IntRange"))
+				{	soap_flag_OutputLevelRange--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (a->OutputTokensAvailable)
+			soap_pop_block(soap, soap_blist_OutputTokensAvailable);
+		if (a->__sizeOutputTokensAvailable)
+		{	a->OutputTokensAvailable = (char **)soap_save_block(soap, soap_blist_OutputTokensAvailable, NULL, 1);
+		}
+		else
+		{	a->OutputTokensAvailable = NULL;
+			if (soap_blist_OutputTokensAvailable)
+				soap_end_block(soap, soap_blist_OutputTokensAvailable);
+		}
+		if (a->SendPrimacyOptions)
+			soap_pop_block(soap, soap_blist_SendPrimacyOptions);
+		if (a->__sizeSendPrimacyOptions)
+		{	a->SendPrimacyOptions = (char **)soap_save_block(soap, soap_blist_SendPrimacyOptions, NULL, 1);
+		}
+		else
+		{	a->SendPrimacyOptions = NULL;
+			if (soap_blist_SendPrimacyOptions)
+				soap_end_block(soap, soap_blist_SendPrimacyOptions);
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (a->__sizeOutputTokensAvailable < 1 || !a->OutputLevelRange))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct tt__AudioOutputConfigurationOptions *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__AudioOutputConfigurationOptions, SOAP_TYPE_tt__AudioOutputConfigurationOptions, sizeof(struct tt__AudioOutputConfigurationOptions), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct tt__AudioOutputConfigurationOptions * SOAP_FMAC4 soap_new_tt__AudioOutputConfigurationOptions(struct soap *soap, int n)
+{
+	struct tt__AudioOutputConfigurationOptions *p;
+	struct tt__AudioOutputConfigurationOptions *a = (struct tt__AudioOutputConfigurationOptions*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct tt__AudioOutputConfigurationOptions));
+	for (p = a; p && n--; p++)
+		soap_default_tt__AudioOutputConfigurationOptions(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__AudioOutputConfigurationOptions(struct soap *soap, const struct tt__AudioOutputConfigurationOptions *a, const char *tag, const char *type)
+{
+	if (soap_out_tt__AudioOutputConfigurationOptions(soap, tag ? tag : "tt:AudioOutputConfigurationOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct tt__AudioOutputConfigurationOptions * SOAP_FMAC4 soap_get_tt__AudioOutputConfigurationOptions(struct soap *soap, struct tt__AudioOutputConfigurationOptions *p, const char *tag, const char *type)
+{
+	if ((p = soap_in_tt__AudioOutputConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioDecoderConfigurationOptionsResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioDecoderConfigurationOptionsResponse))
+		soap_serialize__trt__GetAudioDecoderConfigurationOptionsResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse(struct soap *soap, const char *tag, int id, struct _trt__GetAudioDecoderConfigurationOptionsResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioDecoderConfigurationOptionsResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioDecoderConfigurationOptionsResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptionsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioDecoderConfigurationOptionsResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioDecoderConfigurationOptionsResponse **)soap_malloc(soap, sizeof(struct _trt__GetAudioDecoderConfigurationOptionsResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioDecoderConfigurationOptionsResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioDecoderConfigurationOptionsResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioDecoderConfigurationOptionsResponse, sizeof(struct _trt__GetAudioDecoderConfigurationOptionsResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioDecoderConfigurationOptionsResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse(soap, tag ? tag : "trt:GetAudioDecoderConfigurationOptionsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptionsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioDecoderConfigurationOptionsResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioDecoderConfigurationOptions(struct soap *soap, struct _trt__GetAudioDecoderConfigurationOptions *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioDecoderConfigurationOptions))
+		soap_serialize__trt__GetAudioDecoderConfigurationOptions(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioDecoderConfigurationOptions(struct soap *soap, const char *tag, int id, struct _trt__GetAudioDecoderConfigurationOptions *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioDecoderConfigurationOptions, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioDecoderConfigurationOptions(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioDecoderConfigurationOptions(struct soap *soap, const char *tag, struct _trt__GetAudioDecoderConfigurationOptions **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioDecoderConfigurationOptions **)soap_malloc(soap, sizeof(struct _trt__GetAudioDecoderConfigurationOptions *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioDecoderConfigurationOptions(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioDecoderConfigurationOptions **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioDecoderConfigurationOptions, sizeof(struct _trt__GetAudioDecoderConfigurationOptions), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioDecoderConfigurationOptions(struct soap *soap, struct _trt__GetAudioDecoderConfigurationOptions *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioDecoderConfigurationOptions(soap, tag ? tag : "trt:GetAudioDecoderConfigurationOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptions ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioDecoderConfigurationOptions(struct soap *soap, struct _trt__GetAudioDecoderConfigurationOptions **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioDecoderConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioOutputConfigurationOptionsResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioOutputConfigurationOptionsResponse))
+		soap_serialize__trt__GetAudioOutputConfigurationOptionsResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(struct soap *soap, const char *tag, int id, struct _trt__GetAudioOutputConfigurationOptionsResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioOutputConfigurationOptionsResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioOutputConfigurationOptionsResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptionsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioOutputConfigurationOptionsResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioOutputConfigurationOptionsResponse **)soap_malloc(soap, sizeof(struct _trt__GetAudioOutputConfigurationOptionsResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioOutputConfigurationOptionsResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioOutputConfigurationOptionsResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioOutputConfigurationOptionsResponse, sizeof(struct _trt__GetAudioOutputConfigurationOptionsResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioOutputConfigurationOptionsResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(soap, tag ? tag : "trt:GetAudioOutputConfigurationOptionsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptionsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(struct soap *soap, struct _trt__GetAudioOutputConfigurationOptionsResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputConfigurationOptions(struct soap *soap, struct _trt__GetAudioOutputConfigurationOptions *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioOutputConfigurationOptions))
+		soap_serialize__trt__GetAudioOutputConfigurationOptions(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputConfigurationOptions(struct soap *soap, const char *tag, int id, struct _trt__GetAudioOutputConfigurationOptions *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioOutputConfigurationOptions, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioOutputConfigurationOptions(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputConfigurationOptions(struct soap *soap, const char *tag, struct _trt__GetAudioOutputConfigurationOptions **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioOutputConfigurationOptions **)soap_malloc(soap, sizeof(struct _trt__GetAudioOutputConfigurationOptions *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioOutputConfigurationOptions(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioOutputConfigurationOptions **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioOutputConfigurationOptions, sizeof(struct _trt__GetAudioOutputConfigurationOptions), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputConfigurationOptions(struct soap *soap, struct _trt__GetAudioOutputConfigurationOptions *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioOutputConfigurationOptions(soap, tag ? tag : "trt:GetAudioOutputConfigurationOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptions ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputConfigurationOptions(struct soap *soap, struct _trt__GetAudioOutputConfigurationOptions **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioOutputConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioDecoderConfigurationResponse(struct soap *soap, struct _trt__SetAudioDecoderConfigurationResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__SetAudioDecoderConfigurationResponse))
+		soap_serialize__trt__SetAudioDecoderConfigurationResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioDecoderConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__SetAudioDecoderConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__SetAudioDecoderConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__SetAudioDecoderConfigurationResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_in__trt__SetAudioDecoderConfigurationResponse(struct soap *soap, const char *tag, struct _trt__SetAudioDecoderConfigurationResponse *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__SetAudioDecoderConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__SetAudioDecoderConfigurationResponse, sizeof(struct _trt__SetAudioDecoderConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__SetAudioDecoderConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__SetAudioDecoderConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__SetAudioDecoderConfigurationResponse, SOAP_TYPE__trt__SetAudioDecoderConfigurationResponse, sizeof(struct _trt__SetAudioDecoderConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__SetAudioDecoderConfiguration * SOAP_FMAC4 soap_in__trt__SetAudioDecoderConfiguration(struct soap *soap, const char *tag, struct _trt__SetAudioDecoderConfiguration *a, const char *type)
+{
+	size_t soap_flag_Configuration = 1;
+	size_t soap_flag_ForcePersistence = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__SetAudioDecoderConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__SetAudioDecoderConfiguration, sizeof(struct _trt__SetAudioDecoderConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__SetAudioDecoderConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Configuration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__AudioDecoderConfiguration(soap, "trt:Configuration", &a->Configuration, "tt:AudioDecoderConfiguration"))
+				{	soap_flag_Configuration--;
+					continue;
+				}
+			}
+			if (soap_flag_ForcePersistence && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_xsd__boolean(soap, "trt:ForcePersistence", &a->ForcePersistence, "xsd:boolean"))
+				{	soap_flag_ForcePersistence--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Configuration || soap_flag_ForcePersistence > 0))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__SetAudioDecoderConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__SetAudioDecoderConfiguration, SOAP_TYPE__trt__SetAudioDecoderConfiguration, sizeof(struct _trt__SetAudioDecoderConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__SetAudioDecoderConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioDecoderConfigurationResponse(struct soap *soap, const char *tag, struct _trt__SetAudioDecoderConfigurationResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__SetAudioDecoderConfigurationResponse **)soap_malloc(soap, sizeof(struct _trt__SetAudioDecoderConfigurationResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__SetAudioDecoderConfigurationResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__SetAudioDecoderConfigurationResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__SetAudioDecoderConfigurationResponse, sizeof(struct _trt__SetAudioDecoderConfigurationResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioDecoderConfigurationResponse(struct soap *soap, struct _trt__SetAudioDecoderConfigurationResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__SetAudioDecoderConfigurationResponse(soap, tag ? tag : "trt:SetAudioDecoderConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioDecoderConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioDecoderConfigurationResponse(struct soap *soap, struct _trt__SetAudioDecoderConfigurationResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__SetAudioDecoderConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioDecoderConfiguration(struct soap *soap, struct _trt__SetAudioDecoderConfiguration *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__SetAudioDecoderConfiguration))
+		soap_serialize__trt__SetAudioDecoderConfiguration(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioDecoderConfiguration(struct soap *soap, const char *tag, int id, struct _trt__SetAudioDecoderConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__SetAudioDecoderConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__SetAudioDecoderConfiguration(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioDecoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioDecoderConfiguration(struct soap *soap, const char *tag, struct _trt__SetAudioDecoderConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__SetAudioDecoderConfiguration **)soap_malloc(soap, sizeof(struct _trt__SetAudioDecoderConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__SetAudioDecoderConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__SetAudioDecoderConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__SetAudioDecoderConfiguration, sizeof(struct _trt__SetAudioDecoderConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioDecoderConfiguration(struct soap *soap, struct _trt__SetAudioDecoderConfiguration *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__SetAudioDecoderConfiguration(soap, tag ? tag : "trt:SetAudioDecoderConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioDecoderConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioDecoderConfiguration(struct soap *soap, struct _trt__SetAudioDecoderConfiguration **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__SetAudioDecoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__SetAudioOutputConfigurationResponse(struct soap *soap, const struct _trt__SetAudioOutputConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__SetAudioOutputConfigurationResponse(struct soap *soap, const struct _trt__SetAudioOutputConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__SetAudioOutputConfigurationResponse(soap, tag ? tag : "trt:SetAudioOutputConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__SetAudioDecoderConfigurationResponse(struct soap *soap, const struct _trt__SetAudioDecoderConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__SetAudioDecoderConfigurationResponse(soap, tag ? tag : "trt:SetAudioDecoderConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioOutputConfigurationResponse(struct soap *soap, struct _trt__SetAudioOutputConfigurationResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__SetAudioOutputConfigurationResponse))
+		soap_serialize__trt__SetAudioOutputConfigurationResponse(soap, *a);
+#endif
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetAudioOutputConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__SetAudioOutputConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__SetAudioOutputConfigurationResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioOutputConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__SetAudioOutputConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__SetAudioOutputConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__SetAudioOutputConfigurationResponse(soap, tag, id, *a, type);
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetAudioOutputConfiguration(struct soap *soap, struct _trt__SetAudioOutputConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->Configuration = NULL;
+	soap_default_xsd__boolean(soap, &a->ForcePersistence);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetAudioOutputConfigurationResponse(struct soap *soap, struct _trt__SetAudioOutputConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+SOAP_FMAC3 struct _trt__SetAudioOutputConfigurationResponse * SOAP_FMAC4 soap_in__trt__SetAudioOutputConfigurationResponse(struct soap *soap, const char *tag, struct _trt__SetAudioOutputConfigurationResponse *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__SetAudioOutputConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__SetAudioOutputConfigurationResponse, sizeof(struct _trt__SetAudioOutputConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__SetAudioOutputConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__SetAudioOutputConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__SetAudioOutputConfigurationResponse, SOAP_TYPE__trt__SetAudioOutputConfigurationResponse, sizeof(struct _trt__SetAudioOutputConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+SOAP_FMAC3 struct _trt__SetAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioOutputConfigurationResponse(struct soap *soap, const char *tag, struct _trt__SetAudioOutputConfigurationResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__SetAudioOutputConfigurationResponse **)soap_malloc(soap, sizeof(struct _trt__SetAudioOutputConfigurationResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__SetAudioOutputConfigurationResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__SetAudioOutputConfigurationResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__SetAudioOutputConfigurationResponse, sizeof(struct _trt__SetAudioOutputConfigurationResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioOutputConfigurationResponse(struct soap *soap, struct _trt__SetAudioOutputConfigurationResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__SetAudioOutputConfigurationResponse(soap, tag ? tag : "trt:SetAudioOutputConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioOutputConfigurationResponse(struct soap *soap, struct _trt__SetAudioOutputConfigurationResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__SetAudioOutputConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioOutputConfiguration(struct soap *soap, struct _trt__SetAudioOutputConfiguration *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__SetAudioOutputConfiguration))
+		soap_serialize__trt__SetAudioOutputConfiguration(soap, *a);
+#endif
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetAudioOutputConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__SetAudioOutputConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__SetAudioOutputConfiguration), type))
+		return soap->error;
+	if (!a->Configuration)
+	{	if (soap_element_empty(soap, "trt:Configuration"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__AudioOutputConfiguration(soap, "trt:Configuration", -1, &a->Configuration, ""))
+		return soap->error;
+	if (soap_out_xsd__boolean(soap, "trt:ForcePersistence", -1, &a->ForcePersistence, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioOutputConfiguration(struct soap *soap, const char *tag, int id, struct _trt__SetAudioOutputConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__SetAudioOutputConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__SetAudioOutputConfiguration(soap, tag, id, *a, type);
+}
+SOAP_FMAC3 struct _trt__SetAudioOutputConfiguration * SOAP_FMAC4 soap_in__trt__SetAudioOutputConfiguration(struct soap *soap, const char *tag, struct _trt__SetAudioOutputConfiguration *a, const char *type)
+{
+	size_t soap_flag_Configuration = 1;
+	size_t soap_flag_ForcePersistence = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__SetAudioOutputConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__SetAudioOutputConfiguration, sizeof(struct _trt__SetAudioOutputConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__SetAudioOutputConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Configuration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__AudioOutputConfiguration(soap, "trt:Configuration", &a->Configuration, "tt:AudioOutputConfiguration"))
+				{	soap_flag_Configuration--;
+					continue;
+				}
+			}
+			if (soap_flag_ForcePersistence && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_xsd__boolean(soap, "trt:ForcePersistence", &a->ForcePersistence, "xsd:boolean"))
+				{	soap_flag_ForcePersistence--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Configuration || soap_flag_ForcePersistence > 0))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__SetAudioOutputConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__SetAudioOutputConfiguration, SOAP_TYPE__trt__SetAudioOutputConfiguration, sizeof(struct _trt__SetAudioOutputConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__SetAudioOutputConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioOutputConfiguration(struct soap *soap, const char *tag, struct _trt__SetAudioOutputConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__SetAudioOutputConfiguration **)soap_malloc(soap, sizeof(struct _trt__SetAudioOutputConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__SetAudioOutputConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__SetAudioOutputConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__SetAudioOutputConfiguration, sizeof(struct _trt__SetAudioOutputConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioOutputConfiguration(struct soap *soap, struct _trt__SetAudioOutputConfiguration *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__SetAudioOutputConfiguration(soap, tag ? tag : "trt:SetAudioOutputConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__SetAudioOutputConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioOutputConfiguration(struct soap *soap, struct _trt__SetAudioOutputConfiguration **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__SetAudioOutputConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurationsResponse))
+		soap_serialize__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap *soap, const char *tag, int id, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurationsResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap *soap, const char *tag, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetCompatibleAudioDecoderConfigurationsResponse **)soap_malloc(soap, sizeof(struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetCompatibleAudioDecoderConfigurationsResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurationsResponse, sizeof(struct _trt__GetCompatibleAudioDecoderConfigurationsResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, tag ? tag : "trt:GetCompatibleAudioDecoderConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioDecoderConfigurations *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurations))
+		soap_serialize__trt__GetCompatibleAudioDecoderConfigurations(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, const char *tag, int id, struct _trt__GetCompatibleAudioDecoderConfigurations *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurations, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetCompatibleAudioDecoderConfigurations(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, const char *tag, struct _trt__GetCompatibleAudioDecoderConfigurations **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetCompatibleAudioDecoderConfigurations **)soap_malloc(soap, sizeof(struct _trt__GetCompatibleAudioDecoderConfigurations *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetCompatibleAudioDecoderConfigurations(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetCompatibleAudioDecoderConfigurations **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurations, sizeof(struct _trt__GetCompatibleAudioDecoderConfigurations), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioDecoderConfigurations *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(soap, tag ? tag : "trt:GetCompatibleAudioDecoderConfigurations", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioDecoderConfigurations **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurationsResponse))
+		soap_serialize__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap *soap, const char *tag, int id, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurationsResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap *soap, const char *tag, struct _trt__GetCompatibleAudioOutputConfigurationsResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetCompatibleAudioOutputConfigurationsResponse **)soap_malloc(soap, sizeof(struct _trt__GetCompatibleAudioOutputConfigurationsResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetCompatibleAudioOutputConfigurationsResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurationsResponse, sizeof(struct _trt__GetCompatibleAudioOutputConfigurationsResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse(soap, tag ? tag : "trt:GetCompatibleAudioOutputConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioOutputConfigurationsResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioOutputConfigurations *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurations))
+		soap_serialize__trt__GetCompatibleAudioOutputConfigurations(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, const char *tag, int id, struct _trt__GetCompatibleAudioOutputConfigurations *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurations, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetCompatibleAudioOutputConfigurations(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, const char *tag, struct _trt__GetCompatibleAudioOutputConfigurations **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetCompatibleAudioOutputConfigurations **)soap_malloc(soap, sizeof(struct _trt__GetCompatibleAudioOutputConfigurations *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetCompatibleAudioOutputConfigurations(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetCompatibleAudioOutputConfigurations **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurations, sizeof(struct _trt__GetCompatibleAudioOutputConfigurations), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioOutputConfigurations *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetCompatibleAudioOutputConfigurations(soap, tag ? tag : "trt:GetCompatibleAudioOutputConfigurations", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioOutputConfigurations **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetCompatibleAudioOutputConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioDecoderConfigurationResponse(struct soap *soap, struct _trt__GetAudioDecoderConfigurationResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioDecoderConfigurationResponse))
+		soap_serialize__trt__GetAudioDecoderConfigurationResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioDecoderConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__GetAudioDecoderConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioDecoderConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioDecoderConfigurationResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioDecoderConfigurationResponse(struct soap *soap, const char *tag, struct _trt__GetAudioDecoderConfigurationResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioDecoderConfigurationResponse **)soap_malloc(soap, sizeof(struct _trt__GetAudioDecoderConfigurationResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioDecoderConfigurationResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioDecoderConfigurationResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioDecoderConfigurationResponse, sizeof(struct _trt__GetAudioDecoderConfigurationResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioDecoderConfigurationResponse(struct soap *soap, struct _trt__GetAudioDecoderConfigurationResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioDecoderConfigurationResponse(soap, tag ? tag : "trt:GetAudioDecoderConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioDecoderConfigurationResponse(struct soap *soap, struct _trt__GetAudioDecoderConfigurationResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioDecoderConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioDecoderConfiguration(struct soap *soap, struct _trt__GetAudioDecoderConfiguration *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioDecoderConfiguration))
+		soap_serialize__trt__GetAudioDecoderConfiguration(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioDecoderConfiguration(struct soap *soap, const char *tag, int id, struct _trt__GetAudioDecoderConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioDecoderConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioDecoderConfiguration(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioDecoderConfiguration(struct soap *soap, const char *tag, struct _trt__GetAudioDecoderConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioDecoderConfiguration **)soap_malloc(soap, sizeof(struct _trt__GetAudioDecoderConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioDecoderConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioDecoderConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioDecoderConfiguration, sizeof(struct _trt__GetAudioDecoderConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioDecoderConfiguration(struct soap *soap, struct _trt__GetAudioDecoderConfiguration *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioDecoderConfiguration(soap, tag ? tag : "trt:GetAudioDecoderConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioDecoderConfiguration(struct soap *soap, struct _trt__GetAudioDecoderConfiguration **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioDecoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputConfigurationResponse(struct soap *soap, struct _trt__GetAudioOutputConfigurationResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioOutputConfigurationResponse))
+		soap_serialize__trt__GetAudioOutputConfigurationResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__GetAudioOutputConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioOutputConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioOutputConfigurationResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputConfigurationResponse(struct soap *soap, const char *tag, struct _trt__GetAudioOutputConfigurationResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioOutputConfigurationResponse **)soap_malloc(soap, sizeof(struct _trt__GetAudioOutputConfigurationResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioOutputConfigurationResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioOutputConfigurationResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioOutputConfigurationResponse, sizeof(struct _trt__GetAudioOutputConfigurationResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputConfigurationResponse(struct soap *soap, struct _trt__GetAudioOutputConfigurationResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioOutputConfigurationResponse(soap, tag ? tag : "trt:GetAudioOutputConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputConfigurationResponse(struct soap *soap, struct _trt__GetAudioOutputConfigurationResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioOutputConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputConfiguration(struct soap *soap, struct _trt__GetAudioOutputConfiguration *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioOutputConfiguration))
+		soap_serialize__trt__GetAudioOutputConfiguration(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputConfiguration(struct soap *soap, const char *tag, int id, struct _trt__GetAudioOutputConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioOutputConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioOutputConfiguration(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputConfiguration(struct soap *soap, const char *tag, struct _trt__GetAudioOutputConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioOutputConfiguration **)soap_malloc(soap, sizeof(struct _trt__GetAudioOutputConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioOutputConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioOutputConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioOutputConfiguration, sizeof(struct _trt__GetAudioOutputConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputConfiguration(struct soap *soap, struct _trt__GetAudioOutputConfiguration *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioOutputConfiguration(soap, tag ? tag : "trt:GetAudioOutputConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputConfiguration(struct soap *soap, struct _trt__GetAudioOutputConfiguration **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioOutputConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioDecoderConfigurationsResponse(struct soap *soap, struct _trt__GetAudioDecoderConfigurationsResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioDecoderConfigurationsResponse))
+		soap_serialize__trt__GetAudioDecoderConfigurationsResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioDecoderConfigurationsResponse(struct soap *soap, const char *tag, int id, struct _trt__GetAudioDecoderConfigurationsResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioDecoderConfigurationsResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioDecoderConfigurationsResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioDecoderConfigurationsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioDecoderConfigurationsResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioDecoderConfigurationsResponse **)soap_malloc(soap, sizeof(struct _trt__GetAudioDecoderConfigurationsResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioDecoderConfigurationsResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioDecoderConfigurationsResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioDecoderConfigurationsResponse, sizeof(struct _trt__GetAudioDecoderConfigurationsResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioDecoderConfigurationsResponse(struct soap *soap, struct _trt__GetAudioDecoderConfigurationsResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioDecoderConfigurationsResponse(soap, tag ? tag : "trt:GetAudioDecoderConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioDecoderConfigurationsResponse(struct soap *soap, struct _trt__GetAudioDecoderConfigurationsResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioDecoderConfigurationsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioDecoderConfigurations(struct soap *soap, struct _trt__GetAudioDecoderConfigurations *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioDecoderConfigurations))
+		soap_serialize__trt__GetAudioDecoderConfigurations(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioDecoderConfigurations(struct soap *soap, const char *tag, int id, struct _trt__GetAudioDecoderConfigurations *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioDecoderConfigurations, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioDecoderConfigurations(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioDecoderConfigurations(struct soap *soap, const char *tag, struct _trt__GetAudioDecoderConfigurations **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioDecoderConfigurations **)soap_malloc(soap, sizeof(struct _trt__GetAudioDecoderConfigurations *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioDecoderConfigurations(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioDecoderConfigurations **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioDecoderConfigurations, sizeof(struct _trt__GetAudioDecoderConfigurations), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioDecoderConfigurations(struct soap *soap, struct _trt__GetAudioDecoderConfigurations *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioDecoderConfigurations(soap, tag ? tag : "trt:GetAudioDecoderConfigurations", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioDecoderConfigurations(struct soap *soap, struct _trt__GetAudioDecoderConfigurations **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioDecoderConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputConfigurationsResponse(struct soap *soap, struct _trt__GetAudioOutputConfigurationsResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioOutputConfigurationsResponse))
+		soap_serialize__trt__GetAudioOutputConfigurationsResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputConfigurationsResponse(struct soap *soap, const char *tag, int id, struct _trt__GetAudioOutputConfigurationsResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioOutputConfigurationsResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioOutputConfigurationsResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputConfigurationsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioOutputConfigurationsResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioOutputConfigurationsResponse **)soap_malloc(soap, sizeof(struct _trt__GetAudioOutputConfigurationsResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioOutputConfigurationsResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioOutputConfigurationsResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioOutputConfigurationsResponse, sizeof(struct _trt__GetAudioOutputConfigurationsResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputConfigurationsResponse(struct soap *soap, struct _trt__GetAudioOutputConfigurationsResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioOutputConfigurationsResponse(soap, tag ? tag : "trt:GetAudioOutputConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputConfigurationsResponse(struct soap *soap, struct _trt__GetAudioOutputConfigurationsResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioOutputConfigurationsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputConfigurations(struct soap *soap, struct _trt__GetAudioOutputConfigurations *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioOutputConfigurations))
+		soap_serialize__trt__GetAudioOutputConfigurations(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputConfigurations(struct soap *soap, const char *tag, int id, struct _trt__GetAudioOutputConfigurations *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioOutputConfigurations, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioOutputConfigurations(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputConfigurations(struct soap *soap, const char *tag, struct _trt__GetAudioOutputConfigurations **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioOutputConfigurations **)soap_malloc(soap, sizeof(struct _trt__GetAudioOutputConfigurations *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioOutputConfigurations(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioOutputConfigurations **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioOutputConfigurations, sizeof(struct _trt__GetAudioOutputConfigurations), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputConfigurations(struct soap *soap, struct _trt__GetAudioOutputConfigurations *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioOutputConfigurations(soap, tag ? tag : "trt:GetAudioOutputConfigurations", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputConfigurations(struct soap *soap, struct _trt__GetAudioOutputConfigurations **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioOutputConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputsResponse(struct soap *soap, struct _trt__GetAudioOutputsResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioOutputsResponse))
+		soap_serialize__trt__GetAudioOutputsResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputsResponse(struct soap *soap, const char *tag, int id, struct _trt__GetAudioOutputsResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioOutputsResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioOutputsResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputsResponse(struct soap *soap, const char *tag, struct _trt__GetAudioOutputsResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioOutputsResponse **)soap_malloc(soap, sizeof(struct _trt__GetAudioOutputsResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioOutputsResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioOutputsResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioOutputsResponse, sizeof(struct _trt__GetAudioOutputsResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputsResponse(struct soap *soap, struct _trt__GetAudioOutputsResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioOutputsResponse(soap, tag ? tag : "trt:GetAudioOutputsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputsResponse(struct soap *soap, struct _trt__GetAudioOutputsResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioOutputsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputs(struct soap *soap, struct _trt__GetAudioOutputs *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetAudioOutputs))
+		soap_serialize__trt__GetAudioOutputs(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputs(struct soap *soap, const char *tag, int id, struct _trt__GetAudioOutputs *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetAudioOutputs, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetAudioOutputs(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputs ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputs(struct soap *soap, const char *tag, struct _trt__GetAudioOutputs **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetAudioOutputs **)soap_malloc(soap, sizeof(struct _trt__GetAudioOutputs *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetAudioOutputs(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetAudioOutputs **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetAudioOutputs, sizeof(struct _trt__GetAudioOutputs), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputs(struct soap *soap, struct _trt__GetAudioOutputs *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetAudioOutputs(soap, tag ? tag : "trt:GetAudioOutputs", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetAudioOutputs ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputs(struct soap *soap, struct _trt__GetAudioOutputs **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetAudioOutputs(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__AudioOutputConfigurationOptions(struct soap *soap, struct tt__AudioOutputConfigurationOptions *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE_tt__AudioOutputConfigurationOptions))
+		soap_serialize_tt__AudioOutputConfigurationOptions(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AudioOutputConfigurationOptions(struct soap *soap, const char *tag, int id, struct tt__AudioOutputConfigurationOptions *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_tt__AudioOutputConfigurationOptions, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_tt__AudioOutputConfigurationOptions(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct tt__AudioOutputConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTott__AudioOutputConfigurationOptions(struct soap *soap, const char *tag, struct tt__AudioOutputConfigurationOptions **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct tt__AudioOutputConfigurationOptions **)soap_malloc(soap, sizeof(struct tt__AudioOutputConfigurationOptions *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in_tt__AudioOutputConfigurationOptions(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__AudioOutputConfigurationOptions **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE_tt__AudioOutputConfigurationOptions, sizeof(struct tt__AudioOutputConfigurationOptions), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__AudioOutputConfigurationOptions(struct soap *soap, struct tt__AudioOutputConfigurationOptions *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTott__AudioOutputConfigurationOptions(soap, tag ? tag : "tt:AudioOutputConfigurationOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct tt__AudioOutputConfigurationOptions ** SOAP_FMAC4 soap_get_PointerTott__AudioOutputConfigurationOptions(struct soap *soap, struct tt__AudioOutputConfigurationOptions **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTott__AudioOutputConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__AudioOutput(struct soap *soap, struct tt__AudioOutput *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE_tt__AudioOutput))
+		soap_serialize_tt__AudioOutput(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AudioOutput(struct soap *soap, const char *tag, int id, struct tt__AudioOutput *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_tt__AudioOutput, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_tt__AudioOutput(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct tt__AudioOutput ** SOAP_FMAC4 soap_in_PointerTott__AudioOutput(struct soap *soap, const char *tag, struct tt__AudioOutput **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct tt__AudioOutput **)soap_malloc(soap, sizeof(struct tt__AudioOutput *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in_tt__AudioOutput(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__AudioOutput **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE_tt__AudioOutput, sizeof(struct tt__AudioOutput), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__AudioOutput(struct soap *soap, struct tt__AudioOutput *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTott__AudioOutput(soap, tag ? tag : "tt:AudioOutput", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct tt__AudioOutput ** SOAP_FMAC4 soap_get_PointerTott__AudioOutput(struct soap *soap, struct tt__AudioOutput **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTott__AudioOutput(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__AudioDecoderConfigurationOptions(struct soap *soap, struct tt__AudioDecoderConfigurationOptions *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE_tt__AudioDecoderConfigurationOptions))
+		soap_serialize_tt__AudioDecoderConfigurationOptions(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AudioDecoderConfigurationOptions(struct soap *soap, const char *tag, int id, struct tt__AudioDecoderConfigurationOptions *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_tt__AudioDecoderConfigurationOptions, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_tt__AudioDecoderConfigurationOptions(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTott__AudioDecoderConfigurationOptions(struct soap *soap, const char *tag, struct tt__AudioDecoderConfigurationOptions **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct tt__AudioDecoderConfigurationOptions **)soap_malloc(soap, sizeof(struct tt__AudioDecoderConfigurationOptions *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in_tt__AudioDecoderConfigurationOptions(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__AudioDecoderConfigurationOptions **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE_tt__AudioDecoderConfigurationOptions, sizeof(struct tt__AudioDecoderConfigurationOptions), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__AudioDecoderConfigurationOptions(struct soap *soap, struct tt__AudioDecoderConfigurationOptions *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTott__AudioDecoderConfigurationOptions(soap, tag ? tag : "tt:AudioDecoderConfigurationOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptions ** SOAP_FMAC4 soap_get_PointerTott__AudioDecoderConfigurationOptions(struct soap *soap, struct tt__AudioDecoderConfigurationOptions **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTott__AudioDecoderConfigurationOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__G726DecOptions(struct soap *soap, struct tt__G726DecOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->Bitrate = NULL;
+	a->SampleRateRange = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__G726DecOptions(struct soap *soap, const struct tt__G726DecOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTott__IntItems(soap, &a->Bitrate);
+	soap_serialize_PointerTott__IntItems(soap, &a->SampleRateRange);
+#endif
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__IntItems(struct soap *soap, const char *tag, int id, const struct tt__IntItems *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__IntItems), type))
+		return soap->error;
+	if (a->Items)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeItems; i++)
+			if (soap_out_int(soap, "tt:Items", -1, a->Items + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__IntItems(struct soap *soap, const char *tag, int id, struct tt__IntItems *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_tt__IntItems, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_tt__IntItems(soap, tag, id, *a, type);
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__G726DecOptions(struct soap *soap, const char *tag, int id, const struct tt__G726DecOptions *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__G726DecOptions), type))
+		return soap->error;
+	if (!a->Bitrate)
+	{	if (soap_element_empty(soap, "tt:Bitrate"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__IntItems(soap, "tt:Bitrate", -1, &a->Bitrate, ""))
+		return soap->error;
+	if (!a->SampleRateRange)
+	{	if (soap_element_empty(soap, "tt:SampleRateRange"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__IntItems(soap, "tt:SampleRateRange", -1, &a->SampleRateRange, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__IntItems(struct soap *soap, struct tt__IntItems *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeItems = 0;
+	a->Items = NULL;
+}
+
+SOAP_FMAC3 struct tt__IntItems * SOAP_FMAC4 soap_in_tt__IntItems(struct soap *soap, const char *tag, struct tt__IntItems *a, const char *type)
+{
+	struct soap_blist *soap_blist_Items = NULL;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct tt__IntItems*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__IntItems, sizeof(struct tt__IntItems), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_tt__IntItems(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_element_begin_in(soap, "tt:Items", 1, NULL))
+			{	if (a->Items == NULL)
+				{	if (soap_blist_Items == NULL)
+						soap_blist_Items = soap_alloc_block(soap);
+					a->Items = (int *)soap_push_block_max(soap, soap_blist_Items, sizeof(int));
+					if (a->Items == NULL)
+						return NULL;
+					soap_default_int(soap, a->Items);
+				}
+				soap_revert(soap);
+				if (soap_in_int(soap, "tt:Items", a->Items, "xsd:int"))
+				{	a->__sizeItems++;
+					a->Items = NULL;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (a->Items)
+			soap_pop_block(soap, soap_blist_Items);
+		if (a->__sizeItems)
+		{	a->Items = (int *)soap_save_block(soap, soap_blist_Items, NULL, 1);
+		}
+		else
+		{	a->Items = NULL;
+			if (soap_blist_Items)
+				soap_end_block(soap, soap_blist_Items);
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__IntItems *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__IntItems, SOAP_TYPE_tt__IntItems, sizeof(struct tt__IntItems), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+SOAP_FMAC3 struct tt__IntItems ** SOAP_FMAC4 soap_in_PointerTott__IntItems(struct soap *soap, const char *tag, struct tt__IntItems **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct tt__IntItems **)soap_malloc(soap, sizeof(struct tt__IntItems *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in_tt__IntItems(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__IntItems **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE_tt__IntItems, sizeof(struct tt__IntItems), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+SOAP_FMAC3 struct tt__G726DecOptions * SOAP_FMAC4 soap_in_tt__G726DecOptions(struct soap *soap, const char *tag, struct tt__G726DecOptions *a, const char *type)
+{
+	size_t soap_flag_Bitrate = 1;
+	size_t soap_flag_SampleRateRange = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct tt__G726DecOptions*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__G726DecOptions, sizeof(struct tt__G726DecOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_tt__G726DecOptions(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Bitrate && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__IntItems(soap, "tt:Bitrate", &a->Bitrate, "tt:IntItems"))
+				{	soap_flag_Bitrate--;
+					continue;
+				}
+			}
+			if (soap_flag_SampleRateRange && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__IntItems(soap, "tt:SampleRateRange", &a->SampleRateRange, "tt:IntItems"))
+				{	soap_flag_SampleRateRange--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Bitrate || !a->SampleRateRange))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct tt__G726DecOptions *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__G726DecOptions, SOAP_TYPE_tt__G726DecOptions, sizeof(struct tt__G726DecOptions), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct tt__G726DecOptions * SOAP_FMAC4 soap_new_tt__G726DecOptions(struct soap *soap, int n)
+{
+	struct tt__G726DecOptions *p;
+	struct tt__G726DecOptions *a = (struct tt__G726DecOptions*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct tt__G726DecOptions));
+	for (p = a; p && n--; p++)
+		soap_default_tt__G726DecOptions(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__G726DecOptions(struct soap *soap, const struct tt__G726DecOptions *a, const char *tag, const char *type)
+{
+	if (soap_out_tt__G726DecOptions(soap, tag ? tag : "tt:G726DecOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct tt__G726DecOptions * SOAP_FMAC4 soap_get_tt__G726DecOptions(struct soap *soap, struct tt__G726DecOptions *p, const char *tag, const char *type)
+{
+	if ((p = soap_in_tt__G726DecOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__G711DecOptions(struct soap *soap, struct tt__G711DecOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->Bitrate = NULL;
+	a->SampleRateRange = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__G711DecOptions(struct soap *soap, const struct tt__G711DecOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTott__IntItems(soap, &a->Bitrate);
+	soap_serialize_PointerTott__IntItems(soap, &a->SampleRateRange);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__G711DecOptions(struct soap *soap, const char *tag, int id, const struct tt__G711DecOptions *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__G711DecOptions), type))
+		return soap->error;
+	if (!a->Bitrate)
+	{	if (soap_element_empty(soap, "tt:Bitrate"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__IntItems(soap, "tt:Bitrate", -1, &a->Bitrate, ""))
+		return soap->error;
+	if (!a->SampleRateRange)
+	{	if (soap_element_empty(soap, "tt:SampleRateRange"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__IntItems(soap, "tt:SampleRateRange", -1, &a->SampleRateRange, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct tt__G711DecOptions * SOAP_FMAC4 soap_in_tt__G711DecOptions(struct soap *soap, const char *tag, struct tt__G711DecOptions *a, const char *type)
+{
+	size_t soap_flag_Bitrate = 1;
+	size_t soap_flag_SampleRateRange = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct tt__G711DecOptions*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__G711DecOptions, sizeof(struct tt__G711DecOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_tt__G711DecOptions(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Bitrate && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__IntItems(soap, "tt:Bitrate", &a->Bitrate, "tt:IntItems"))
+				{	soap_flag_Bitrate--;
+					continue;
+				}
+			}
+			if (soap_flag_SampleRateRange && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__IntItems(soap, "tt:SampleRateRange", &a->SampleRateRange, "tt:IntItems"))
+				{	soap_flag_SampleRateRange--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Bitrate || !a->SampleRateRange))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct tt__G711DecOptions *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__G711DecOptions, SOAP_TYPE_tt__G711DecOptions, sizeof(struct tt__G711DecOptions), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct tt__G711DecOptions * SOAP_FMAC4 soap_new_tt__G711DecOptions(struct soap *soap, int n)
+{
+	struct tt__G711DecOptions *p;
+	struct tt__G711DecOptions *a = (struct tt__G711DecOptions*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct tt__G711DecOptions));
+	for (p = a; p && n--; p++)
+		soap_default_tt__G711DecOptions(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__G711DecOptions(struct soap *soap, const struct tt__G711DecOptions *a, const char *tag, const char *type)
+{
+	if (soap_out_tt__G711DecOptions(soap, tag ? tag : "tt:G711DecOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct tt__G711DecOptions * SOAP_FMAC4 soap_get_tt__G711DecOptions(struct soap *soap, struct tt__G711DecOptions *p, const char *tag, const char *type)
+{
+	if ((p = soap_in_tt__G711DecOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AACDecOptions(struct soap *soap, struct tt__AACDecOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->Bitrate = NULL;
+	a->SampleRateRange = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AACDecOptions(struct soap *soap, const struct tt__AACDecOptions *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTott__IntItems(soap, &a->Bitrate);
+	soap_serialize_PointerTott__IntItems(soap, &a->SampleRateRange);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AACDecOptions(struct soap *soap, const char *tag, int id, const struct tt__AACDecOptions *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE_tt__AACDecOptions), type))
+		return soap->error;
+	if (!a->Bitrate)
+	{	if (soap_element_empty(soap, "tt:Bitrate"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__IntItems(soap, "tt:Bitrate", -1, &a->Bitrate, ""))
+		return soap->error;
+	if (!a->SampleRateRange)
+	{	if (soap_element_empty(soap, "tt:SampleRateRange"))
+			return soap->error;
+	}
+	else if (soap_out_PointerTott__IntItems(soap, "tt:SampleRateRange", -1, &a->SampleRateRange, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct tt__AACDecOptions * SOAP_FMAC4 soap_in_tt__AACDecOptions(struct soap *soap, const char *tag, struct tt__AACDecOptions *a, const char *type)
+{
+	size_t soap_flag_Bitrate = 1;
+	size_t soap_flag_SampleRateRange = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct tt__AACDecOptions*)soap_id_enter(soap, soap->id, a, SOAP_TYPE_tt__AACDecOptions, sizeof(struct tt__AACDecOptions), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default_tt__AACDecOptions(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_Bitrate && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__IntItems(soap, "tt:Bitrate", &a->Bitrate, "tt:IntItems"))
+				{	soap_flag_Bitrate--;
+					continue;
+				}
+			}
+			if (soap_flag_SampleRateRange && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTott__IntItems(soap, "tt:SampleRateRange", &a->SampleRateRange, "tt:IntItems"))
+				{	soap_flag_SampleRateRange--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->Bitrate || !a->SampleRateRange))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct tt__AACDecOptions *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE_tt__AACDecOptions, SOAP_TYPE_tt__AACDecOptions, sizeof(struct tt__AACDecOptions), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct tt__AACDecOptions * SOAP_FMAC4 soap_new_tt__AACDecOptions(struct soap *soap, int n)
+{
+	struct tt__AACDecOptions *p;
+	struct tt__AACDecOptions *a = (struct tt__AACDecOptions*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct tt__AACDecOptions));
+	for (p = a; p && n--; p++)
+		soap_default_tt__AACDecOptions(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__AACDecOptions(struct soap *soap, const struct tt__AACDecOptions *a, const char *tag, const char *type)
+{
+	if (soap_out_tt__AACDecOptions(soap, tag ? tag : "tt:AACDecOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct tt__AACDecOptions * SOAP_FMAC4 soap_get_tt__AACDecOptions(struct soap *soap, struct tt__AACDecOptions *p, const char *tag, const char *type)
+{
+	if ((p = soap_in_tt__AACDecOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__G726DecOptions(struct soap *soap, struct tt__G726DecOptions *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE_tt__G726DecOptions))
+		soap_serialize_tt__G726DecOptions(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__G726DecOptions(struct soap *soap, const char *tag, int id, struct tt__G726DecOptions *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_tt__G726DecOptions, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_tt__G726DecOptions(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct tt__G726DecOptions ** SOAP_FMAC4 soap_in_PointerTott__G726DecOptions(struct soap *soap, const char *tag, struct tt__G726DecOptions **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct tt__G726DecOptions **)soap_malloc(soap, sizeof(struct tt__G726DecOptions *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in_tt__G726DecOptions(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__G726DecOptions **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE_tt__G726DecOptions, sizeof(struct tt__G726DecOptions), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__G726DecOptions(struct soap *soap, struct tt__G726DecOptions *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTott__G726DecOptions(soap, tag ? tag : "tt:G726DecOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct tt__G726DecOptions ** SOAP_FMAC4 soap_get_PointerTott__G726DecOptions(struct soap *soap, struct tt__G726DecOptions **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTott__G726DecOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__G711DecOptions(struct soap *soap, struct tt__G711DecOptions *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE_tt__G711DecOptions))
+		soap_serialize_tt__G711DecOptions(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__G711DecOptions(struct soap *soap, const char *tag, int id, struct tt__G711DecOptions *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_tt__G711DecOptions, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_tt__G711DecOptions(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct tt__G711DecOptions ** SOAP_FMAC4 soap_in_PointerTott__G711DecOptions(struct soap *soap, const char *tag, struct tt__G711DecOptions **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct tt__G711DecOptions **)soap_malloc(soap, sizeof(struct tt__G711DecOptions *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in_tt__G711DecOptions(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__G711DecOptions **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE_tt__G711DecOptions, sizeof(struct tt__G711DecOptions), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__G711DecOptions(struct soap *soap, struct tt__G711DecOptions *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTott__G711DecOptions(soap, tag ? tag : "tt:G711DecOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct tt__G711DecOptions ** SOAP_FMAC4 soap_get_PointerTott__G711DecOptions(struct soap *soap, struct tt__G711DecOptions **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTott__G711DecOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__AACDecOptions(struct soap *soap, struct tt__AACDecOptions *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE_tt__AACDecOptions))
+		soap_serialize_tt__AACDecOptions(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AACDecOptions(struct soap *soap, const char *tag, int id, struct tt__AACDecOptions *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE_tt__AACDecOptions, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out_tt__AACDecOptions(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct tt__AACDecOptions ** SOAP_FMAC4 soap_in_PointerTott__AACDecOptions(struct soap *soap, const char *tag, struct tt__AACDecOptions **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct tt__AACDecOptions **)soap_malloc(soap, sizeof(struct tt__AACDecOptions *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in_tt__AACDecOptions(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct tt__AACDecOptions **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE_tt__AACDecOptions, sizeof(struct tt__AACDecOptions), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__AACDecOptions(struct soap *soap, struct tt__AACDecOptions *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTott__AACDecOptions(soap, tag ? tag : "tt:AACDecOptions", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct tt__AACDecOptions ** SOAP_FMAC4 soap_get_PointerTott__AACDecOptions(struct soap *soap, struct tt__AACDecOptions **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTott__AACDecOptions(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__RemoveAudioOutputConfiguration(struct soap *soap, struct __trt__RemoveAudioOutputConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__RemoveAudioOutputConfiguration = NULL;
+}
+
+
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveAudioOutputConfiguration(struct soap *soap, const char *tag, struct _trt__RemoveAudioOutputConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__RemoveAudioOutputConfiguration **)soap_malloc(soap, sizeof(struct _trt__RemoveAudioOutputConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__RemoveAudioOutputConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveAudioOutputConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__RemoveAudioOutputConfiguration, sizeof(struct _trt__RemoveAudioOutputConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioDecoderConfiguration(struct soap *soap, const char *tag, int id, struct _trt__RemoveAudioDecoderConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__RemoveAudioDecoderConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__RemoveAudioDecoderConfiguration(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioOutputConfiguration(struct soap *soap, const char *tag, int id, struct _trt__RemoveAudioOutputConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__RemoveAudioOutputConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__RemoveAudioOutputConfiguration(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioOutputConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__RemoveAudioOutputConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__RemoveAudioOutputConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__RemoveAudioOutputConfigurationResponse(soap, tag, id, *a, type);
+}
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioDecoderConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__RemoveAudioDecoderConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__RemoveAudioDecoderConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__RemoveAudioDecoderConfigurationResponse(soap, tag, id, *a, type);
+}
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveAudioOutputConfigurationResponse(struct soap *soap, const char *tag, struct _trt__RemoveAudioOutputConfigurationResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__RemoveAudioOutputConfigurationResponse **)soap_malloc(soap, sizeof(struct _trt__RemoveAudioOutputConfigurationResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__RemoveAudioOutputConfigurationResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveAudioOutputConfigurationResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__RemoveAudioOutputConfigurationResponse, sizeof(struct _trt__RemoveAudioOutputConfigurationResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__RemoveAudioOutputConfiguration * SOAP_FMAC4 soap_in___trt__RemoveAudioOutputConfiguration(struct soap *soap, const char *tag, struct __trt__RemoveAudioOutputConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__RemoveAudioOutputConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__RemoveAudioOutputConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__RemoveAudioOutputConfiguration, sizeof(struct __trt__RemoveAudioOutputConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__RemoveAudioOutputConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__RemoveAudioOutputConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__RemoveAudioOutputConfiguration(soap, "trt:RemoveAudioOutputConfiguration", &a->trt__RemoveAudioOutputConfiguration, ""))
+				{	soap_flag_trt__RemoveAudioOutputConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__RemoveAudioOutputConfiguration * SOAP_FMAC4 soap_get___trt__RemoveAudioOutputConfiguration(struct soap *soap, struct __trt__RemoveAudioOutputConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__RemoveAudioOutputConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveAudioDecoderConfiguration(struct soap *soap, const char *tag, struct _trt__RemoveAudioDecoderConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__RemoveAudioDecoderConfiguration **)soap_malloc(soap, sizeof(struct _trt__RemoveAudioDecoderConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__RemoveAudioDecoderConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveAudioDecoderConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__RemoveAudioDecoderConfiguration, sizeof(struct _trt__RemoveAudioDecoderConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+SOAP_FMAC3 struct __trt__RemoveAudioDecoderConfiguration * SOAP_FMAC4 soap_in___trt__RemoveAudioDecoderConfiguration(struct soap *soap, const char *tag, struct __trt__RemoveAudioDecoderConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__RemoveAudioDecoderConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__RemoveAudioDecoderConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__RemoveAudioDecoderConfiguration, sizeof(struct __trt__RemoveAudioDecoderConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__RemoveAudioDecoderConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__RemoveAudioDecoderConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__RemoveAudioDecoderConfiguration(soap, "trt:RemoveAudioDecoderConfiguration", &a->trt__RemoveAudioDecoderConfiguration, ""))
+				{	soap_flag_trt__RemoveAudioDecoderConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__RemoveAudioDecoderConfiguration(struct soap *soap, struct __trt__RemoveAudioDecoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__RemoveAudioDecoderConfiguration = NULL;
+}
+
+SOAP_FMAC3 struct __trt__RemoveAudioDecoderConfiguration * SOAP_FMAC4 soap_get___trt__RemoveAudioDecoderConfiguration(struct soap *soap, struct __trt__RemoveAudioDecoderConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__RemoveAudioDecoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveAudioDecoderConfigurationResponse(struct soap *soap, struct _trt__RemoveAudioDecoderConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveAudioDecoderConfigurationResponse(struct soap *soap, const struct _trt__RemoveAudioDecoderConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveAudioDecoderConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__RemoveAudioDecoderConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__RemoveAudioDecoderConfigurationResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_in__trt__RemoveAudioDecoderConfigurationResponse(struct soap *soap, const char *tag, struct _trt__RemoveAudioDecoderConfigurationResponse *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__RemoveAudioDecoderConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__RemoveAudioDecoderConfigurationResponse, sizeof(struct _trt__RemoveAudioDecoderConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__RemoveAudioDecoderConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveAudioDecoderConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__RemoveAudioDecoderConfigurationResponse, SOAP_TYPE__trt__RemoveAudioDecoderConfigurationResponse, sizeof(struct _trt__RemoveAudioDecoderConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_new__trt__RemoveAudioDecoderConfigurationResponse(struct soap *soap, int n)
+{
+	struct _trt__RemoveAudioDecoderConfigurationResponse *p;
+	struct _trt__RemoveAudioDecoderConfigurationResponse *a = (struct _trt__RemoveAudioDecoderConfigurationResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__RemoveAudioDecoderConfigurationResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__RemoveAudioDecoderConfigurationResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveAudioDecoderConfigurationResponse(struct soap *soap, const struct _trt__RemoveAudioDecoderConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__RemoveAudioDecoderConfigurationResponse(soap, tag ? tag : "trt:RemoveAudioDecoderConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_get__trt__RemoveAudioDecoderConfigurationResponse(struct soap *soap, struct _trt__RemoveAudioDecoderConfigurationResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__RemoveAudioDecoderConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveAudioDecoderConfiguration(struct soap *soap, struct _trt__RemoveAudioDecoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveAudioDecoderConfiguration(struct soap *soap, const struct _trt__RemoveAudioDecoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveAudioDecoderConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__RemoveAudioDecoderConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__RemoveAudioDecoderConfiguration), type))
+		return soap->error;
+	if (!a->ProfileToken)
+	{	if (soap_element_empty(soap, "trt:ProfileToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfiguration * SOAP_FMAC4 soap_in__trt__RemoveAudioDecoderConfiguration(struct soap *soap, const char *tag, struct _trt__RemoveAudioDecoderConfiguration *a, const char *type)
+{
+	size_t soap_flag_ProfileToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__RemoveAudioDecoderConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__RemoveAudioDecoderConfiguration, sizeof(struct _trt__RemoveAudioDecoderConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__RemoveAudioDecoderConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveAudioDecoderConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__RemoveAudioDecoderConfiguration, SOAP_TYPE__trt__RemoveAudioDecoderConfiguration, sizeof(struct _trt__RemoveAudioDecoderConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfiguration * SOAP_FMAC4 soap_new__trt__RemoveAudioDecoderConfiguration(struct soap *soap, int n)
+{
+	struct _trt__RemoveAudioDecoderConfiguration *p;
+	struct _trt__RemoveAudioDecoderConfiguration *a = (struct _trt__RemoveAudioDecoderConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__RemoveAudioDecoderConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default__trt__RemoveAudioDecoderConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveAudioDecoderConfiguration(struct soap *soap, const struct _trt__RemoveAudioDecoderConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__RemoveAudioDecoderConfiguration(soap, tag ? tag : "trt:RemoveAudioDecoderConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfiguration * SOAP_FMAC4 soap_get__trt__RemoveAudioDecoderConfiguration(struct soap *soap, struct _trt__RemoveAudioDecoderConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__RemoveAudioDecoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddAudioDecoderConfigurationResponse(struct soap *soap, struct _trt__AddAudioDecoderConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddAudioDecoderConfigurationResponse(struct soap *soap, const struct _trt__AddAudioDecoderConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddAudioDecoderConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__AddAudioDecoderConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__AddAudioDecoderConfigurationResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_in__trt__AddAudioDecoderConfigurationResponse(struct soap *soap, const char *tag, struct _trt__AddAudioDecoderConfigurationResponse *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__AddAudioDecoderConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__AddAudioDecoderConfigurationResponse, sizeof(struct _trt__AddAudioDecoderConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__AddAudioDecoderConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__AddAudioDecoderConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__AddAudioDecoderConfigurationResponse, SOAP_TYPE__trt__AddAudioDecoderConfigurationResponse, sizeof(struct _trt__AddAudioDecoderConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_new__trt__AddAudioDecoderConfigurationResponse(struct soap *soap, int n)
+{
+	struct _trt__AddAudioDecoderConfigurationResponse *p;
+	struct _trt__AddAudioDecoderConfigurationResponse *a = (struct _trt__AddAudioDecoderConfigurationResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__AddAudioDecoderConfigurationResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__AddAudioDecoderConfigurationResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddAudioDecoderConfigurationResponse(struct soap *soap, const struct _trt__AddAudioDecoderConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__AddAudioDecoderConfigurationResponse(soap, tag ? tag : "trt:AddAudioDecoderConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_get__trt__AddAudioDecoderConfigurationResponse(struct soap *soap, struct _trt__AddAudioDecoderConfigurationResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__AddAudioDecoderConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddAudioDecoderConfiguration(struct soap *soap, struct _trt__AddAudioDecoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+	soap_default_tt__ReferenceToken(soap, &a->ConfigurationToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddAudioDecoderConfiguration(struct soap *soap, const struct _trt__AddAudioDecoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ConfigurationToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddAudioDecoderConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__AddAudioDecoderConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__AddAudioDecoderConfiguration), type))
+		return soap->error;
+	if (!a->ProfileToken)
+	{	if (soap_element_empty(soap, "trt:ProfileToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	if (!a->ConfigurationToken)
+	{	if (soap_element_empty(soap, "trt:ConfigurationToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ConfigurationToken", -1, (char*const*)&a->ConfigurationToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfiguration * SOAP_FMAC4 soap_in__trt__AddAudioDecoderConfiguration(struct soap *soap, const char *tag, struct _trt__AddAudioDecoderConfiguration *a, const char *type)
+{
+	size_t soap_flag_ProfileToken = 1;
+	size_t soap_flag_ConfigurationToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__AddAudioDecoderConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__AddAudioDecoderConfiguration, sizeof(struct _trt__AddAudioDecoderConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__AddAudioDecoderConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap_flag_ConfigurationToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ConfigurationToken", (char**)&a->ConfigurationToken, "tt:ReferenceToken"))
+				{	soap_flag_ConfigurationToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileToken || !a->ConfigurationToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__AddAudioDecoderConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__AddAudioDecoderConfiguration, SOAP_TYPE__trt__AddAudioDecoderConfiguration, sizeof(struct _trt__AddAudioDecoderConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfiguration * SOAP_FMAC4 soap_new__trt__AddAudioDecoderConfiguration(struct soap *soap, int n)
+{
+	struct _trt__AddAudioDecoderConfiguration *p;
+	struct _trt__AddAudioDecoderConfiguration *a = (struct _trt__AddAudioDecoderConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__AddAudioDecoderConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default__trt__AddAudioDecoderConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddAudioDecoderConfiguration(struct soap *soap, const struct _trt__AddAudioDecoderConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__AddAudioDecoderConfiguration(soap, tag ? tag : "trt:AddAudioDecoderConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfiguration * SOAP_FMAC4 soap_get__trt__AddAudioDecoderConfiguration(struct soap *soap, struct _trt__AddAudioDecoderConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__AddAudioDecoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveAudioOutputConfigurationResponse(struct soap *soap, struct _trt__RemoveAudioOutputConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveAudioOutputConfigurationResponse(struct soap *soap, const struct _trt__RemoveAudioOutputConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveAudioOutputConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__RemoveAudioOutputConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__RemoveAudioOutputConfigurationResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfigurationResponse * SOAP_FMAC4 soap_in__trt__RemoveAudioOutputConfigurationResponse(struct soap *soap, const char *tag, struct _trt__RemoveAudioOutputConfigurationResponse *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__RemoveAudioOutputConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__RemoveAudioOutputConfigurationResponse, sizeof(struct _trt__RemoveAudioOutputConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__RemoveAudioOutputConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveAudioOutputConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__RemoveAudioOutputConfigurationResponse, SOAP_TYPE__trt__RemoveAudioOutputConfigurationResponse, sizeof(struct _trt__RemoveAudioOutputConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfigurationResponse * SOAP_FMAC4 soap_new__trt__RemoveAudioOutputConfigurationResponse(struct soap *soap, int n)
+{
+	struct _trt__RemoveAudioOutputConfigurationResponse *p;
+	struct _trt__RemoveAudioOutputConfigurationResponse *a = (struct _trt__RemoveAudioOutputConfigurationResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__RemoveAudioOutputConfigurationResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__RemoveAudioOutputConfigurationResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveAudioOutputConfigurationResponse(struct soap *soap, const struct _trt__RemoveAudioOutputConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__RemoveAudioOutputConfigurationResponse(soap, tag ? tag : "trt:RemoveAudioOutputConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfigurationResponse * SOAP_FMAC4 soap_get__trt__RemoveAudioOutputConfigurationResponse(struct soap *soap, struct _trt__RemoveAudioOutputConfigurationResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__RemoveAudioOutputConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveAudioOutputConfiguration(struct soap *soap, struct _trt__RemoveAudioOutputConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveAudioOutputConfiguration(struct soap *soap, const struct _trt__RemoveAudioOutputConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveAudioOutputConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__RemoveAudioOutputConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__RemoveAudioOutputConfiguration), type))
+		return soap->error;
+	if (!a->ProfileToken)
+	{	if (soap_element_empty(soap, "trt:ProfileToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfiguration * SOAP_FMAC4 soap_in__trt__RemoveAudioOutputConfiguration(struct soap *soap, const char *tag, struct _trt__RemoveAudioOutputConfiguration *a, const char *type)
+{
+	size_t soap_flag_ProfileToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__RemoveAudioOutputConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__RemoveAudioOutputConfiguration, sizeof(struct _trt__RemoveAudioOutputConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__RemoveAudioOutputConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveAudioOutputConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__RemoveAudioOutputConfiguration, SOAP_TYPE__trt__RemoveAudioOutputConfiguration, sizeof(struct _trt__RemoveAudioOutputConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfiguration * SOAP_FMAC4 soap_new__trt__RemoveAudioOutputConfiguration(struct soap *soap, int n)
+{
+	struct _trt__RemoveAudioOutputConfiguration *p;
+	struct _trt__RemoveAudioOutputConfiguration *a = (struct _trt__RemoveAudioOutputConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__RemoveAudioOutputConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default__trt__RemoveAudioOutputConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveAudioOutputConfiguration(struct soap *soap, const struct _trt__RemoveAudioOutputConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__RemoveAudioOutputConfiguration(soap, tag ? tag : "trt:RemoveAudioOutputConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfiguration * SOAP_FMAC4 soap_get__trt__RemoveAudioOutputConfiguration(struct soap *soap, struct _trt__RemoveAudioOutputConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__RemoveAudioOutputConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddAudioOutputConfigurationResponse(struct soap *soap, struct _trt__AddAudioOutputConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddAudioOutputConfigurationResponse(struct soap *soap, const struct _trt__AddAudioOutputConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddAudioOutputConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__AddAudioOutputConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__AddAudioOutputConfigurationResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioOutputConfigurationResponse * SOAP_FMAC4 soap_in__trt__AddAudioOutputConfigurationResponse(struct soap *soap, const char *tag, struct _trt__AddAudioOutputConfigurationResponse *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__AddAudioOutputConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__AddAudioOutputConfigurationResponse, sizeof(struct _trt__AddAudioOutputConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__AddAudioOutputConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__AddAudioOutputConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__AddAudioOutputConfigurationResponse, SOAP_TYPE__trt__AddAudioOutputConfigurationResponse, sizeof(struct _trt__AddAudioOutputConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__AddAudioOutputConfigurationResponse * SOAP_FMAC4 soap_new__trt__AddAudioOutputConfigurationResponse(struct soap *soap, int n)
+{
+	struct _trt__AddAudioOutputConfigurationResponse *p;
+	struct _trt__AddAudioOutputConfigurationResponse *a = (struct _trt__AddAudioOutputConfigurationResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__AddAudioOutputConfigurationResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__AddAudioOutputConfigurationResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddAudioOutputConfigurationResponse(struct soap *soap, const struct _trt__AddAudioOutputConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__AddAudioOutputConfigurationResponse(soap, tag ? tag : "trt:AddAudioOutputConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioOutputConfigurationResponse * SOAP_FMAC4 soap_get__trt__AddAudioOutputConfigurationResponse(struct soap *soap, struct _trt__AddAudioOutputConfigurationResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__AddAudioOutputConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddAudioOutputConfiguration(struct soap *soap, struct _trt__AddAudioOutputConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+	soap_default_tt__ReferenceToken(soap, &a->ConfigurationToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddAudioOutputConfiguration(struct soap *soap, const struct _trt__AddAudioOutputConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ConfigurationToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddAudioOutputConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__AddAudioOutputConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__AddAudioOutputConfiguration), type))
+		return soap->error;
+	if (!a->ProfileToken)
+	{	if (soap_element_empty(soap, "trt:ProfileToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	if (!a->ConfigurationToken)
+	{	if (soap_element_empty(soap, "trt:ConfigurationToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ConfigurationToken", -1, (char*const*)&a->ConfigurationToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioOutputConfiguration * SOAP_FMAC4 soap_in__trt__AddAudioOutputConfiguration(struct soap *soap, const char *tag, struct _trt__AddAudioOutputConfiguration *a, const char *type)
+{
+	size_t soap_flag_ProfileToken = 1;
+	size_t soap_flag_ConfigurationToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__AddAudioOutputConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__AddAudioOutputConfiguration, sizeof(struct _trt__AddAudioOutputConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__AddAudioOutputConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap_flag_ConfigurationToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ConfigurationToken", (char**)&a->ConfigurationToken, "tt:ReferenceToken"))
+				{	soap_flag_ConfigurationToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileToken || !a->ConfigurationToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__AddAudioOutputConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__AddAudioOutputConfiguration, SOAP_TYPE__trt__AddAudioOutputConfiguration, sizeof(struct _trt__AddAudioOutputConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__AddAudioOutputConfiguration * SOAP_FMAC4 soap_new__trt__AddAudioOutputConfiguration(struct soap *soap, int n)
+{
+	struct _trt__AddAudioOutputConfiguration *p;
+	struct _trt__AddAudioOutputConfiguration *a = (struct _trt__AddAudioOutputConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__AddAudioOutputConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default__trt__AddAudioOutputConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddAudioOutputConfiguration(struct soap *soap, const struct _trt__AddAudioOutputConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__AddAudioOutputConfiguration(soap, tag ? tag : "trt:AddAudioOutputConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioOutputConfiguration * SOAP_FMAC4 soap_get__trt__AddAudioOutputConfiguration(struct soap *soap, struct _trt__AddAudioOutputConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__AddAudioOutputConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveMetadataConfigurationResponse(struct soap *soap, struct _trt__RemoveMetadataConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveMetadataConfigurationResponse(struct soap *soap, const struct _trt__RemoveMetadataConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveMetadataConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__RemoveMetadataConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__RemoveMetadataConfigurationResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__RemoveMetadataConfigurationResponse * SOAP_FMAC4 soap_in__trt__RemoveMetadataConfigurationResponse(struct soap *soap, const char *tag, struct _trt__RemoveMetadataConfigurationResponse *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__RemoveMetadataConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__RemoveMetadataConfigurationResponse, sizeof(struct _trt__RemoveMetadataConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__RemoveMetadataConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveMetadataConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__RemoveMetadataConfigurationResponse, SOAP_TYPE__trt__RemoveMetadataConfigurationResponse, sizeof(struct _trt__RemoveMetadataConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__RemoveMetadataConfigurationResponse * SOAP_FMAC4 soap_new__trt__RemoveMetadataConfigurationResponse(struct soap *soap, int n)
+{
+	struct _trt__RemoveMetadataConfigurationResponse *p;
+	struct _trt__RemoveMetadataConfigurationResponse *a = (struct _trt__RemoveMetadataConfigurationResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__RemoveMetadataConfigurationResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__RemoveMetadataConfigurationResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveMetadataConfigurationResponse(struct soap *soap, const struct _trt__RemoveMetadataConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__RemoveMetadataConfigurationResponse(soap, tag ? tag : "trt:RemoveMetadataConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__RemoveMetadataConfigurationResponse * SOAP_FMAC4 soap_get__trt__RemoveMetadataConfigurationResponse(struct soap *soap, struct _trt__RemoveMetadataConfigurationResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__RemoveMetadataConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveMetadataConfiguration(struct soap *soap, struct _trt__RemoveMetadataConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveMetadataConfiguration(struct soap *soap, const struct _trt__RemoveMetadataConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveMetadataConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__RemoveMetadataConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__RemoveMetadataConfiguration), type))
+		return soap->error;
+	if (!a->ProfileToken)
+	{	if (soap_element_empty(soap, "trt:ProfileToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__RemoveMetadataConfiguration * SOAP_FMAC4 soap_in__trt__RemoveMetadataConfiguration(struct soap *soap, const char *tag, struct _trt__RemoveMetadataConfiguration *a, const char *type)
+{
+	size_t soap_flag_ProfileToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__RemoveMetadataConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__RemoveMetadataConfiguration, sizeof(struct _trt__RemoveMetadataConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__RemoveMetadataConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__RemoveMetadataConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__RemoveMetadataConfiguration, SOAP_TYPE__trt__RemoveMetadataConfiguration, sizeof(struct _trt__RemoveMetadataConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__RemoveMetadataConfiguration * SOAP_FMAC4 soap_new__trt__RemoveMetadataConfiguration(struct soap *soap, int n)
+{
+	struct _trt__RemoveMetadataConfiguration *p;
+	struct _trt__RemoveMetadataConfiguration *a = (struct _trt__RemoveMetadataConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__RemoveMetadataConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default__trt__RemoveMetadataConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveMetadataConfiguration(struct soap *soap, const struct _trt__RemoveMetadataConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__RemoveMetadataConfiguration(soap, tag ? tag : "trt:RemoveMetadataConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__RemoveMetadataConfiguration * SOAP_FMAC4 soap_get__trt__RemoveMetadataConfiguration(struct soap *soap, struct _trt__RemoveMetadataConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__RemoveMetadataConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddMetadataConfigurationResponse(struct soap *soap, struct _trt__AddMetadataConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddMetadataConfigurationResponse(struct soap *soap, const struct _trt__AddMetadataConfigurationResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddMetadataConfigurationResponse(struct soap *soap, const char *tag, int id, const struct _trt__AddMetadataConfigurationResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__AddMetadataConfigurationResponse), type))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__AddMetadataConfigurationResponse * SOAP_FMAC4 soap_in__trt__AddMetadataConfigurationResponse(struct soap *soap, const char *tag, struct _trt__AddMetadataConfigurationResponse *a, const char *type)
+{
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__AddMetadataConfigurationResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__AddMetadataConfigurationResponse, sizeof(struct _trt__AddMetadataConfigurationResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__AddMetadataConfigurationResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__AddMetadataConfigurationResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__AddMetadataConfigurationResponse, SOAP_TYPE__trt__AddMetadataConfigurationResponse, sizeof(struct _trt__AddMetadataConfigurationResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__AddMetadataConfigurationResponse * SOAP_FMAC4 soap_new__trt__AddMetadataConfigurationResponse(struct soap *soap, int n)
+{
+	struct _trt__AddMetadataConfigurationResponse *p;
+	struct _trt__AddMetadataConfigurationResponse *a = (struct _trt__AddMetadataConfigurationResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__AddMetadataConfigurationResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__AddMetadataConfigurationResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddMetadataConfigurationResponse(struct soap *soap, const struct _trt__AddMetadataConfigurationResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__AddMetadataConfigurationResponse(soap, tag ? tag : "trt:AddMetadataConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddMetadataConfigurationResponse * SOAP_FMAC4 soap_get__trt__AddMetadataConfigurationResponse(struct soap *soap, struct _trt__AddMetadataConfigurationResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__AddMetadataConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddMetadataConfiguration(struct soap *soap, struct _trt__AddMetadataConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+	soap_default_tt__ReferenceToken(soap, &a->ConfigurationToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddMetadataConfiguration(struct soap *soap, const struct _trt__AddMetadataConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ConfigurationToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddMetadataConfiguration(struct soap *soap, const char *tag, int id, const struct _trt__AddMetadataConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__AddMetadataConfiguration), type))
+		return soap->error;
+	if (!a->ProfileToken)
+	{	if (soap_element_empty(soap, "trt:ProfileToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	if (!a->ConfigurationToken)
+	{	if (soap_element_empty(soap, "trt:ConfigurationToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ConfigurationToken", -1, (char*const*)&a->ConfigurationToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__AddMetadataConfiguration * SOAP_FMAC4 soap_in__trt__AddMetadataConfiguration(struct soap *soap, const char *tag, struct _trt__AddMetadataConfiguration *a, const char *type)
+{
+	size_t soap_flag_ProfileToken = 1;
+	size_t soap_flag_ConfigurationToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__AddMetadataConfiguration*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__AddMetadataConfiguration, sizeof(struct _trt__AddMetadataConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__AddMetadataConfiguration(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap_flag_ConfigurationToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ConfigurationToken", (char**)&a->ConfigurationToken, "tt:ReferenceToken"))
+				{	soap_flag_ConfigurationToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileToken || !a->ConfigurationToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__AddMetadataConfiguration *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__AddMetadataConfiguration, SOAP_TYPE__trt__AddMetadataConfiguration, sizeof(struct _trt__AddMetadataConfiguration), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__AddMetadataConfiguration * SOAP_FMAC4 soap_new__trt__AddMetadataConfiguration(struct soap *soap, int n)
+{
+	struct _trt__AddMetadataConfiguration *p;
+	struct _trt__AddMetadataConfiguration *a = (struct _trt__AddMetadataConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__AddMetadataConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default__trt__AddMetadataConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddMetadataConfiguration(struct soap *soap, const struct _trt__AddMetadataConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__AddMetadataConfiguration(soap, tag ? tag : "trt:AddMetadataConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddMetadataConfiguration * SOAP_FMAC4 soap_get__trt__AddMetadataConfiguration(struct soap *soap, struct _trt__AddMetadataConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__AddMetadataConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddAudioDecoderConfigurationResponse(struct soap *soap, struct _trt__AddAudioDecoderConfigurationResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__AddAudioDecoderConfigurationResponse))
+		soap_serialize__trt__AddAudioDecoderConfigurationResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddAudioDecoderConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__AddAudioDecoderConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__AddAudioDecoderConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__AddAudioDecoderConfigurationResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__AddAudioDecoderConfigurationResponse(struct soap *soap, const char *tag, struct _trt__AddAudioDecoderConfigurationResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__AddAudioDecoderConfigurationResponse **)soap_malloc(soap, sizeof(struct _trt__AddAudioDecoderConfigurationResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__AddAudioDecoderConfigurationResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__AddAudioDecoderConfigurationResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__AddAudioDecoderConfigurationResponse, sizeof(struct _trt__AddAudioDecoderConfigurationResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddAudioDecoderConfigurationResponse(struct soap *soap, struct _trt__AddAudioDecoderConfigurationResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__AddAudioDecoderConfigurationResponse(soap, tag ? tag : "trt:AddAudioDecoderConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__AddAudioDecoderConfigurationResponse(struct soap *soap, struct _trt__AddAudioDecoderConfigurationResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__AddAudioDecoderConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddAudioDecoderConfiguration(struct soap *soap, struct _trt__AddAudioDecoderConfiguration *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__AddAudioDecoderConfiguration))
+		soap_serialize__trt__AddAudioDecoderConfiguration(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddAudioDecoderConfiguration(struct soap *soap, const char *tag, int id, struct _trt__AddAudioDecoderConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__AddAudioDecoderConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__AddAudioDecoderConfiguration(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__AddAudioDecoderConfiguration(struct soap *soap, const char *tag, struct _trt__AddAudioDecoderConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__AddAudioDecoderConfiguration **)soap_malloc(soap, sizeof(struct _trt__AddAudioDecoderConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__AddAudioDecoderConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__AddAudioDecoderConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__AddAudioDecoderConfiguration, sizeof(struct _trt__AddAudioDecoderConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddAudioDecoderConfiguration(struct soap *soap, struct _trt__AddAudioDecoderConfiguration *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__AddAudioDecoderConfiguration(soap, tag ? tag : "trt:AddAudioDecoderConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__AddAudioDecoderConfiguration(struct soap *soap, struct _trt__AddAudioDecoderConfiguration **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__AddAudioDecoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddAudioOutputConfigurationResponse(struct soap *soap, struct _trt__AddAudioOutputConfigurationResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__AddAudioOutputConfigurationResponse))
+		soap_serialize__trt__AddAudioOutputConfigurationResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddAudioOutputConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__AddAudioOutputConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__AddAudioOutputConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__AddAudioOutputConfigurationResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__AddAudioOutputConfigurationResponse(struct soap *soap, const char *tag, struct _trt__AddAudioOutputConfigurationResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__AddAudioOutputConfigurationResponse **)soap_malloc(soap, sizeof(struct _trt__AddAudioOutputConfigurationResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__AddAudioOutputConfigurationResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__AddAudioOutputConfigurationResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__AddAudioOutputConfigurationResponse, sizeof(struct _trt__AddAudioOutputConfigurationResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddAudioOutputConfigurationResponse(struct soap *soap, struct _trt__AddAudioOutputConfigurationResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__AddAudioOutputConfigurationResponse(soap, tag ? tag : "trt:AddAudioOutputConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__AddAudioOutputConfigurationResponse(struct soap *soap, struct _trt__AddAudioOutputConfigurationResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__AddAudioOutputConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddAudioOutputConfiguration(struct soap *soap, struct _trt__AddAudioOutputConfiguration *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__AddAudioOutputConfiguration))
+		soap_serialize__trt__AddAudioOutputConfiguration(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddAudioOutputConfiguration(struct soap *soap, const char *tag, int id, struct _trt__AddAudioOutputConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__AddAudioOutputConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__AddAudioOutputConfiguration(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioOutputConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__AddAudioOutputConfiguration(struct soap *soap, const char *tag, struct _trt__AddAudioOutputConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__AddAudioOutputConfiguration **)soap_malloc(soap, sizeof(struct _trt__AddAudioOutputConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__AddAudioOutputConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__AddAudioOutputConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__AddAudioOutputConfiguration, sizeof(struct _trt__AddAudioOutputConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddAudioOutputConfiguration(struct soap *soap, struct _trt__AddAudioOutputConfiguration *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__AddAudioOutputConfiguration(soap, tag ? tag : "trt:AddAudioOutputConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddAudioOutputConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__AddAudioOutputConfiguration(struct soap *soap, struct _trt__AddAudioOutputConfiguration **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__AddAudioOutputConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddMetadataConfigurationResponse(struct soap *soap, struct _trt__AddMetadataConfigurationResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__AddMetadataConfigurationResponse))
+		soap_serialize__trt__AddMetadataConfigurationResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddMetadataConfigurationResponse(struct soap *soap, const char *tag, int id, struct _trt__AddMetadataConfigurationResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__AddMetadataConfigurationResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__AddMetadataConfigurationResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__AddMetadataConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__AddMetadataConfigurationResponse(struct soap *soap, const char *tag, struct _trt__AddMetadataConfigurationResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__AddMetadataConfigurationResponse **)soap_malloc(soap, sizeof(struct _trt__AddMetadataConfigurationResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__AddMetadataConfigurationResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__AddMetadataConfigurationResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__AddMetadataConfigurationResponse, sizeof(struct _trt__AddMetadataConfigurationResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddMetadataConfigurationResponse(struct soap *soap, struct _trt__AddMetadataConfigurationResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__AddMetadataConfigurationResponse(soap, tag ? tag : "trt:AddMetadataConfigurationResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddMetadataConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__AddMetadataConfigurationResponse(struct soap *soap, struct _trt__AddMetadataConfigurationResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__AddMetadataConfigurationResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddMetadataConfiguration(struct soap *soap, struct _trt__AddMetadataConfiguration *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__AddMetadataConfiguration))
+		soap_serialize__trt__AddMetadataConfiguration(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddMetadataConfiguration(struct soap *soap, const char *tag, int id, struct _trt__AddMetadataConfiguration *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__AddMetadataConfiguration, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__AddMetadataConfiguration(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__AddMetadataConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__AddMetadataConfiguration(struct soap *soap, const char *tag, struct _trt__AddMetadataConfiguration **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__AddMetadataConfiguration **)soap_malloc(soap, sizeof(struct _trt__AddMetadataConfiguration *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__AddMetadataConfiguration(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__AddMetadataConfiguration **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__AddMetadataConfiguration, sizeof(struct _trt__AddMetadataConfiguration), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddMetadataConfiguration(struct soap *soap, struct _trt__AddMetadataConfiguration *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__AddMetadataConfiguration(soap, tag ? tag : "trt:AddMetadataConfiguration", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__AddMetadataConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__AddMetadataConfiguration(struct soap *soap, struct _trt__AddMetadataConfiguration **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__AddMetadataConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__AddAudioOutputConfiguration(struct soap *soap, struct __trt__AddAudioOutputConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__AddAudioOutputConfiguration = NULL;
+}
+SOAP_FMAC3 struct __trt__AddAudioOutputConfiguration * SOAP_FMAC4 soap_in___trt__AddAudioOutputConfiguration(struct soap *soap, const char *tag, struct __trt__AddAudioOutputConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__AddAudioOutputConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__AddAudioOutputConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__AddAudioOutputConfiguration, sizeof(struct __trt__AddAudioOutputConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__AddAudioOutputConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__AddAudioOutputConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__AddAudioOutputConfiguration(soap, "trt:AddAudioOutputConfiguration", &a->trt__AddAudioOutputConfiguration, ""))
+				{	soap_flag_trt__AddAudioOutputConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+SOAP_FMAC3 struct __trt__AddAudioOutputConfiguration * SOAP_FMAC4 soap_get___trt__AddAudioOutputConfiguration(struct soap *soap, struct __trt__AddAudioOutputConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__AddAudioOutputConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__AddMetadataConfiguration(struct soap *soap, struct __trt__AddMetadataConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__AddMetadataConfiguration = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__AddMetadataConfiguration(struct soap *soap, const struct __trt__AddMetadataConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__AddMetadataConfiguration(soap, &a->trt__AddMetadataConfiguration);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__AddMetadataConfiguration(struct soap *soap, const char *tag, int id, const struct __trt__AddMetadataConfiguration *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__AddMetadataConfiguration(soap, "trt:AddMetadataConfiguration", -1, &a->trt__AddMetadataConfiguration, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__AddMetadataConfiguration * SOAP_FMAC4 soap_in___trt__AddMetadataConfiguration(struct soap *soap, const char *tag, struct __trt__AddMetadataConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__AddMetadataConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__AddMetadataConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__AddMetadataConfiguration, sizeof(struct __trt__AddMetadataConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__AddMetadataConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__AddMetadataConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__AddMetadataConfiguration(soap, "trt:AddMetadataConfiguration", &a->trt__AddMetadataConfiguration, ""))
+				{	soap_flag_trt__AddMetadataConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__AddMetadataConfiguration * SOAP_FMAC4 soap_new___trt__AddMetadataConfiguration(struct soap *soap, int n)
+{
+	struct __trt__AddMetadataConfiguration *p;
+	struct __trt__AddMetadataConfiguration *a = (struct __trt__AddMetadataConfiguration*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__AddMetadataConfiguration));
+	for (p = a; p && n--; p++)
+		soap_default___trt__AddMetadataConfiguration(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__AddMetadataConfiguration(struct soap *soap, const struct __trt__AddMetadataConfiguration *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__AddMetadataConfiguration(soap, tag ? tag : "-trt:AddMetadataConfiguration", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__AddMetadataConfiguration * SOAP_FMAC4 soap_get___trt__AddMetadataConfiguration(struct soap *soap, struct __trt__AddMetadataConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__AddMetadataConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__AddAudioDecoderConfiguration(struct soap *soap, struct __trt__AddAudioDecoderConfiguration *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__AddAudioDecoderConfiguration = NULL;
+}
+SOAP_FMAC3 struct __trt__AddAudioDecoderConfiguration * SOAP_FMAC4 soap_in___trt__AddAudioDecoderConfiguration(struct soap *soap, const char *tag, struct __trt__AddAudioDecoderConfiguration *a, const char *type)
+{
+	size_t soap_flag_trt__AddAudioDecoderConfiguration = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__AddAudioDecoderConfiguration*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__AddAudioDecoderConfiguration, sizeof(struct __trt__AddAudioDecoderConfiguration), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__AddAudioDecoderConfiguration(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__AddAudioDecoderConfiguration && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__AddAudioDecoderConfiguration(soap, "trt:AddAudioDecoderConfiguration", &a->trt__AddAudioDecoderConfiguration, ""))
+				{	soap_flag_trt__AddAudioDecoderConfiguration--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+SOAP_FMAC3 struct __trt__AddAudioDecoderConfiguration * SOAP_FMAC4 soap_get___trt__AddAudioDecoderConfiguration(struct soap *soap, struct __trt__AddAudioDecoderConfiguration *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__AddAudioDecoderConfiguration(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, struct __trt__GetCompatibleAudioSourceConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetCompatibleAudioSourceConfigurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, const struct __trt__GetCompatibleAudioSourceConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetCompatibleAudioSourceConfigurations(soap, &a->trt__GetCompatibleAudioSourceConfigurations);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, const char *tag, int id, const struct __trt__GetCompatibleAudioSourceConfigurations *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetCompatibleAudioSourceConfigurations(soap, "trt:GetCompatibleAudioSourceConfigurations", -1, &a->trt__GetCompatibleAudioSourceConfigurations, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioSourceConfigurations * SOAP_FMAC4 soap_in___trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, const char *tag, struct __trt__GetCompatibleAudioSourceConfigurations *a, const char *type)
+{
+	size_t soap_flag_trt__GetCompatibleAudioSourceConfigurations = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetCompatibleAudioSourceConfigurations*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetCompatibleAudioSourceConfigurations, sizeof(struct __trt__GetCompatibleAudioSourceConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetCompatibleAudioSourceConfigurations(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetCompatibleAudioSourceConfigurations && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetCompatibleAudioSourceConfigurations(soap, "trt:GetCompatibleAudioSourceConfigurations", &a->trt__GetCompatibleAudioSourceConfigurations, ""))
+				{	soap_flag_trt__GetCompatibleAudioSourceConfigurations--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioSourceConfigurations * SOAP_FMAC4 soap_new___trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, int n)
+{
+	struct __trt__GetCompatibleAudioSourceConfigurations *p;
+	struct __trt__GetCompatibleAudioSourceConfigurations *a = (struct __trt__GetCompatibleAudioSourceConfigurations*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetCompatibleAudioSourceConfigurations));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetCompatibleAudioSourceConfigurations(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, const struct __trt__GetCompatibleAudioSourceConfigurations *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetCompatibleAudioSourceConfigurations(soap, tag ? tag : "-trt:GetCompatibleAudioSourceConfigurations", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioSourceConfigurations * SOAP_FMAC4 soap_get___trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, struct __trt__GetCompatibleAudioSourceConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetCompatibleAudioSourceConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, struct __trt__GetCompatibleAudioEncoderConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->trt__GetCompatibleAudioEncoderConfigurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, const struct __trt__GetCompatibleAudioEncoderConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(soap, &a->trt__GetCompatibleAudioEncoderConfigurations);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, const char *tag, int id, const struct __trt__GetCompatibleAudioEncoderConfigurations *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_out_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(soap, "trt:GetCompatibleAudioEncoderConfigurations", -1, &a->trt__GetCompatibleAudioEncoderConfigurations, ""))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioEncoderConfigurations * SOAP_FMAC4 soap_in___trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, const char *tag, struct __trt__GetCompatibleAudioEncoderConfigurations *a, const char *type)
+{
+	size_t soap_flag_trt__GetCompatibleAudioEncoderConfigurations = 1;
+	short soap_flag;
+	(void)tag; (void)type; /* appease -Wall -Werror */
+	a = (struct __trt__GetCompatibleAudioEncoderConfigurations*)soap_id_enter(soap, "", a, SOAP_TYPE___trt__GetCompatibleAudioEncoderConfigurations, sizeof(struct __trt__GetCompatibleAudioEncoderConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default___trt__GetCompatibleAudioEncoderConfigurations(soap, a);
+		for (soap_flag = 0;; soap_flag = 1)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_trt__GetCompatibleAudioEncoderConfigurations && soap->error == SOAP_TAG_MISMATCH)
+			{	if (soap_in_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(soap, "trt:GetCompatibleAudioEncoderConfigurations", &a->trt__GetCompatibleAudioEncoderConfigurations, ""))
+				{	soap_flag_trt__GetCompatibleAudioEncoderConfigurations--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH && soap_flag)
+			{	soap->error = SOAP_OK;
+				break;
+			}
+			if (soap_flag && soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+	return a;
+}
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioEncoderConfigurations * SOAP_FMAC4 soap_new___trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, int n)
+{
+	struct __trt__GetCompatibleAudioEncoderConfigurations *p;
+	struct __trt__GetCompatibleAudioEncoderConfigurations *a = (struct __trt__GetCompatibleAudioEncoderConfigurations*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct __trt__GetCompatibleAudioEncoderConfigurations));
+	for (p = a; p && n--; p++)
+		soap_default___trt__GetCompatibleAudioEncoderConfigurations(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, const struct __trt__GetCompatibleAudioEncoderConfigurations *a, const char *tag, const char *type)
+{
+	if (soap_out___trt__GetCompatibleAudioEncoderConfigurations(soap, tag ? tag : "-trt:GetCompatibleAudioEncoderConfigurations", -2, a, type))
+		return soap->error;
+	return SOAP_OK;
+}
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioEncoderConfigurations * SOAP_FMAC4 soap_get___trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, struct __trt__GetCompatibleAudioEncoderConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in___trt__GetCompatibleAudioEncoderConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeConfigurations = 0;
+	a->Configurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap *soap, const struct _trt__GetCompatibleAudioSourceConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->Configurations)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeConfigurations; i++)
+		{
+			soap_embedded(soap, a->Configurations + i, SOAP_TYPE_tt__AudioSourceConfiguration);
+			soap_serialize_tt__AudioSourceConfiguration(soap, a->Configurations + i);
+		}
+	}
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetCompatibleAudioSourceConfigurationsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurationsResponse), type))
+		return soap->error;
+	soap_element_result(soap, "-sizeConfigurations");
+	if (a->Configurations)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeConfigurations; i++)
+			if (soap_out_tt__AudioSourceConfiguration(soap, "trt:Configurations", -1, a->Configurations + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurationsResponse * SOAP_FMAC4 soap_in__trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap *soap, const char *tag, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *a, const char *type)
+{
+	struct soap_blist *soap_blist_Configurations = NULL;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetCompatibleAudioSourceConfigurationsResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurationsResponse, sizeof(struct _trt__GetCompatibleAudioSourceConfigurationsResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_element_begin_in(soap, "trt:Configurations", 1, NULL))
+			{	if (a->Configurations == NULL)
+				{	if (soap_blist_Configurations == NULL)
+						soap_blist_Configurations = soap_alloc_block(soap);
+					a->Configurations = (struct tt__AudioSourceConfiguration *)soap_push_block_max(soap, soap_blist_Configurations, sizeof(struct tt__AudioSourceConfiguration));
+					if (a->Configurations == NULL)
+						return NULL;
+					soap_default_tt__AudioSourceConfiguration(soap, a->Configurations);
+				}
+				soap_revert(soap);
+				if (soap_in_tt__AudioSourceConfiguration(soap, "trt:Configurations", a->Configurations, "tt:AudioSourceConfiguration"))
+				{	a->__sizeConfigurations++;
+					a->Configurations = NULL;
+					continue;
+				}
+			}
+			soap_check_result(soap, "-sizeConfigurations");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (a->Configurations)
+			soap_pop_block(soap, soap_blist_Configurations);
+		if (a->__sizeConfigurations)
+		{	a->Configurations = (struct tt__AudioSourceConfiguration *)soap_save_block(soap, soap_blist_Configurations, NULL, 1);
+		}
+		else
+		{	a->Configurations = NULL;
+			if (soap_blist_Configurations)
+				soap_end_block(soap, soap_blist_Configurations);
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetCompatibleAudioSourceConfigurationsResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurationsResponse, SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurationsResponse, sizeof(struct _trt__GetCompatibleAudioSourceConfigurationsResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurationsResponse * SOAP_FMAC4 soap_new__trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap *soap, int n)
+{
+	struct _trt__GetCompatibleAudioSourceConfigurationsResponse *p;
+	struct _trt__GetCompatibleAudioSourceConfigurationsResponse *a = (struct _trt__GetCompatibleAudioSourceConfigurationsResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetCompatibleAudioSourceConfigurationsResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap *soap, const struct _trt__GetCompatibleAudioSourceConfigurationsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, tag ? tag : "trt:GetCompatibleAudioSourceConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurationsResponse * SOAP_FMAC4 soap_get__trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioSourceConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, const struct _trt__GetCompatibleAudioSourceConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, const char *tag, int id, const struct _trt__GetCompatibleAudioSourceConfigurations *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurations), type))
+		return soap->error;
+	if (!a->ProfileToken)
+	{	if (soap_element_empty(soap, "trt:ProfileToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurations * SOAP_FMAC4 soap_in__trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, const char *tag, struct _trt__GetCompatibleAudioSourceConfigurations *a, const char *type)
+{
+	size_t soap_flag_ProfileToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetCompatibleAudioSourceConfigurations*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurations, sizeof(struct _trt__GetCompatibleAudioSourceConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetCompatibleAudioSourceConfigurations(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetCompatibleAudioSourceConfigurations *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurations, SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurations, sizeof(struct _trt__GetCompatibleAudioSourceConfigurations), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurations * SOAP_FMAC4 soap_new__trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, int n)
+{
+	struct _trt__GetCompatibleAudioSourceConfigurations *p;
+	struct _trt__GetCompatibleAudioSourceConfigurations *a = (struct _trt__GetCompatibleAudioSourceConfigurations*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetCompatibleAudioSourceConfigurations));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetCompatibleAudioSourceConfigurations(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, const struct _trt__GetCompatibleAudioSourceConfigurations *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetCompatibleAudioSourceConfigurations(soap, tag ? tag : "trt:GetCompatibleAudioSourceConfigurations", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurations * SOAP_FMAC4 soap_get__trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioSourceConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetCompatibleAudioSourceConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	a->__sizeConfigurations = 0;
+	a->Configurations = NULL;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap *soap, const struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (a->Configurations)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeConfigurations; i++)
+		{
+			soap_embedded(soap, a->Configurations + i, SOAP_TYPE_tt__AudioEncoderConfiguration);
+			soap_serialize_tt__AudioEncoderConfiguration(soap, a->Configurations + i);
+		}
+	}
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap *soap, const char *tag, int id, const struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurationsResponse), type))
+		return soap->error;
+	soap_element_result(soap, "-sizeConfigurations");
+	if (a->Configurations)
+	{	int i;
+		for (i = 0; i < (int)a->__sizeConfigurations; i++)
+			if (soap_out_tt__AudioEncoderConfiguration(soap, "trt:Configurations", -1, a->Configurations + i, ""))
+				return soap->error;
+	}
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurationsResponse * SOAP_FMAC4 soap_in__trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap *soap, const char *tag, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *a, const char *type)
+{
+	struct soap_blist *soap_blist_Configurations = NULL;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetCompatibleAudioEncoderConfigurationsResponse*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurationsResponse, sizeof(struct _trt__GetCompatibleAudioEncoderConfigurationsResponse), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap->error == SOAP_TAG_MISMATCH && !soap_element_begin_in(soap, "trt:Configurations", 1, NULL))
+			{	if (a->Configurations == NULL)
+				{	if (soap_blist_Configurations == NULL)
+						soap_blist_Configurations = soap_alloc_block(soap);
+					a->Configurations = (struct tt__AudioEncoderConfiguration *)soap_push_block_max(soap, soap_blist_Configurations, sizeof(struct tt__AudioEncoderConfiguration));
+					if (a->Configurations == NULL)
+						return NULL;
+					soap_default_tt__AudioEncoderConfiguration(soap, a->Configurations);
+				}
+				soap_revert(soap);
+				if (soap_in_tt__AudioEncoderConfiguration(soap, "trt:Configurations", a->Configurations, "tt:AudioEncoderConfiguration"))
+				{	a->__sizeConfigurations++;
+					a->Configurations = NULL;
+					continue;
+				}
+			}
+			soap_check_result(soap, "-sizeConfigurations");
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (a->Configurations)
+			soap_pop_block(soap, soap_blist_Configurations);
+		if (a->__sizeConfigurations)
+		{	a->Configurations = (struct tt__AudioEncoderConfiguration *)soap_save_block(soap, soap_blist_Configurations, NULL, 1);
+		}
+		else
+		{	a->Configurations = NULL;
+			if (soap_blist_Configurations)
+				soap_end_block(soap, soap_blist_Configurations);
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurationsResponse, SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurationsResponse, sizeof(struct _trt__GetCompatibleAudioEncoderConfigurationsResponse), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurationsResponse * SOAP_FMAC4 soap_new__trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap *soap, int n)
+{
+	struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *p;
+	struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *a = (struct _trt__GetCompatibleAudioEncoderConfigurationsResponse*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetCompatibleAudioEncoderConfigurationsResponse));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap *soap, const struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, tag ? tag : "trt:GetCompatibleAudioEncoderConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurationsResponse * SOAP_FMAC4 soap_get__trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioEncoderConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+	soap_default_tt__ReferenceToken(soap, &a->ProfileToken);
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, const struct _trt__GetCompatibleAudioEncoderConfigurations *a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	soap_serialize_tt__ReferenceToken(soap, (char*const*)&a->ProfileToken);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, const char *tag, int id, const struct _trt__GetCompatibleAudioEncoderConfigurations *a, const char *type)
+{
+	(void)soap; (void)tag; (void)id; (void)a; (void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_out(soap, tag, soap_embedded_id(soap, id, a, SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurations), type))
+		return soap->error;
+	if (!a->ProfileToken)
+	{	if (soap_element_empty(soap, "trt:ProfileToken"))
+			return soap->error;
+	}
+	else if (soap_out_tt__ReferenceToken(soap, "trt:ProfileToken", -1, (char*const*)&a->ProfileToken, ""))
+		return soap->error;
+	return soap_element_end_out(soap, tag);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurations * SOAP_FMAC4 soap_in__trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, const char *tag, struct _trt__GetCompatibleAudioEncoderConfigurations *a, const char *type)
+{
+	size_t soap_flag_ProfileToken = 1;
+	if (soap_element_begin_in(soap, tag, 0, NULL))
+		return NULL;
+	(void)type; /* appease -Wall -Werror */
+	a = (struct _trt__GetCompatibleAudioEncoderConfigurations*)soap_id_enter(soap, soap->id, a, SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurations, sizeof(struct _trt__GetCompatibleAudioEncoderConfigurations), NULL, NULL, NULL, NULL);
+	if (!a)
+		return NULL;
+	soap_default__trt__GetCompatibleAudioEncoderConfigurations(soap, a);
+	if (soap->body && *soap->href != '#')
+	{
+		for (;;)
+		{	soap->error = SOAP_TAG_MISMATCH;
+			if (soap_flag_ProfileToken && (soap->error == SOAP_TAG_MISMATCH || soap->error == SOAP_NO_TAG))
+			{	if (soap_in_tt__ReferenceToken(soap, "trt:ProfileToken", (char**)&a->ProfileToken, "tt:ReferenceToken"))
+				{	soap_flag_ProfileToken--;
+					continue;
+				}
+			}
+			if (soap->error == SOAP_TAG_MISMATCH)
+				soap->error = soap_ignore_element(soap);
+			if (soap->error == SOAP_NO_TAG)
+				break;
+			if (soap->error)
+				return NULL;
+		}
+		if (soap_element_end_in(soap, tag))
+			return NULL;
+		if ((soap->mode & SOAP_XML_STRICT) && (!a->ProfileToken))
+		{	soap->error = SOAP_OCCURS;
+			return NULL;
+		}
+	}
+	else if ((soap->mode & SOAP_XML_STRICT) && *soap->href != '#')
+	{	soap->error = SOAP_OCCURS;
+		return NULL;
+	}
+	else
+	{	a = (struct _trt__GetCompatibleAudioEncoderConfigurations *)soap_id_forward(soap, soap->href, (void*)a, 0, SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurations, SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurations, sizeof(struct _trt__GetCompatibleAudioEncoderConfigurations), 0, NULL, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurations * SOAP_FMAC4 soap_new__trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, int n)
+{
+	struct _trt__GetCompatibleAudioEncoderConfigurations *p;
+	struct _trt__GetCompatibleAudioEncoderConfigurations *a = (struct _trt__GetCompatibleAudioEncoderConfigurations*)soap_malloc((soap), (n = (n < 0 ? 1 : n)) * sizeof(struct _trt__GetCompatibleAudioEncoderConfigurations));
+	for (p = a; p && n--; p++)
+		soap_default__trt__GetCompatibleAudioEncoderConfigurations(soap, p);
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, const struct _trt__GetCompatibleAudioEncoderConfigurations *a, const char *tag, const char *type)
+{
+	if (soap_out__trt__GetCompatibleAudioEncoderConfigurations(soap, tag ? tag : "trt:GetCompatibleAudioEncoderConfigurations", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurations * SOAP_FMAC4 soap_get__trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioEncoderConfigurations *p, const char *tag, const char *type)
+{
+	if ((p = soap_in__trt__GetCompatibleAudioEncoderConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurationsResponse))
+		soap_serialize__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap *soap, const char *tag, int id, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurationsResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap *soap, const char *tag, struct _trt__GetCompatibleAudioSourceConfigurationsResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetCompatibleAudioSourceConfigurationsResponse **)soap_malloc(soap, sizeof(struct _trt__GetCompatibleAudioSourceConfigurationsResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetCompatibleAudioSourceConfigurationsResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurationsResponse, sizeof(struct _trt__GetCompatibleAudioSourceConfigurationsResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse(soap, tag ? tag : "trt:GetCompatibleAudioSourceConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioSourceConfigurationsResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioSourceConfigurations *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurations))
+		soap_serialize__trt__GetCompatibleAudioSourceConfigurations(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, const char *tag, int id, struct _trt__GetCompatibleAudioSourceConfigurations *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurations, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetCompatibleAudioSourceConfigurations(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, const char *tag, struct _trt__GetCompatibleAudioSourceConfigurations **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetCompatibleAudioSourceConfigurations **)soap_malloc(soap, sizeof(struct _trt__GetCompatibleAudioSourceConfigurations *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetCompatibleAudioSourceConfigurations(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetCompatibleAudioSourceConfigurations **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurations, sizeof(struct _trt__GetCompatibleAudioSourceConfigurations), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioSourceConfigurations *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetCompatibleAudioSourceConfigurations(soap, tag ? tag : "trt:GetCompatibleAudioSourceConfigurations", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioSourceConfigurations **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetCompatibleAudioSourceConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurationsResponse))
+		soap_serialize__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap *soap, const char *tag, int id, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurationsResponse, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap *soap, const char *tag, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetCompatibleAudioEncoderConfigurationsResponse **)soap_malloc(soap, sizeof(struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetCompatibleAudioEncoderConfigurationsResponse **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurationsResponse, sizeof(struct _trt__GetCompatibleAudioEncoderConfigurationsResponse), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, tag ? tag : "trt:GetCompatibleAudioEncoderConfigurationsResponse", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap *soap, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioEncoderConfigurations *const*a)
+{
+	(void)soap; (void)a; /* appease -Wall -Werror */
+#ifndef WITH_NOIDREF
+	if (!soap_reference(soap, *a, SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurations))
+		soap_serialize__trt__GetCompatibleAudioEncoderConfigurations(soap, *a);
+#endif
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, const char *tag, int id, struct _trt__GetCompatibleAudioEncoderConfigurations *const*a, const char *type)
+{
+	id = soap_element_id(soap, tag, id, *a, NULL, 0, type, SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurations, NULL);
+	if (id < 0)
+		return soap->error;
+	return soap_out__trt__GetCompatibleAudioEncoderConfigurations(soap, tag, id, *a, type);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, const char *tag, struct _trt__GetCompatibleAudioEncoderConfigurations **a, const char *type)
+{
+	(void)type; /* appease -Wall -Werror */
+	if (soap_element_begin_in(soap, tag, 1, NULL))
+		return NULL;
+	if (!a)
+		if (!(a = (struct _trt__GetCompatibleAudioEncoderConfigurations **)soap_malloc(soap, sizeof(struct _trt__GetCompatibleAudioEncoderConfigurations *))))
+			return NULL;
+	*a = NULL;
+	if (!soap->null && *soap->href != '#')
+	{	soap_revert(soap);
+		if (!(*a = soap_in__trt__GetCompatibleAudioEncoderConfigurations(soap, tag, *a, type)))
+			return NULL;
+	}
+	else
+	{	a = (struct _trt__GetCompatibleAudioEncoderConfigurations **)soap_id_lookup(soap, soap->href, (void**)a, SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurations, sizeof(struct _trt__GetCompatibleAudioEncoderConfigurations), 0, NULL);
+		if (soap->body && soap_element_end_in(soap, tag))
+			return NULL;
+	}
+	return a;
+}
+
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioEncoderConfigurations *const*a, const char *tag, const char *type)
+{
+	if (soap_out_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(soap, tag ? tag : "trt:GetCompatibleAudioEncoderConfigurations", -2, a, type))
+		return soap->error;
+	return soap_putindependent(soap);
+}
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, struct _trt__GetCompatibleAudioEncoderConfigurations **p, const char *tag, const char *type)
+{
+	if ((p = soap_in_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(soap, tag, p, type)))
+		if (soap_getindependent(soap))
+			return NULL;
+	return p;
+}
+
 
 #if defined(__BORLANDC__)
 #pragma option pop

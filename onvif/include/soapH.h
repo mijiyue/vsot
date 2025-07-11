@@ -4361,6 +4361,98 @@ SOAP_FMAC3 struct __trt__GetStreamUri * SOAP_FMAC4 soap_get___trt__GetStreamUri(
 
 #endif
 
+#ifndef SOAP_TYPE___trt__GetAudioDecoderConfigurationOptions_DEFINED
+#define SOAP_TYPE___trt__GetAudioDecoderConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioDecoderConfigurationOptions(struct soap*, struct __trt__GetAudioDecoderConfigurationOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioDecoderConfigurationOptions(struct soap*, const struct __trt__GetAudioDecoderConfigurationOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioDecoderConfigurationOptions(struct soap*, const char*, int, const struct __trt__GetAudioDecoderConfigurationOptions *, const char*);
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfigurationOptions * SOAP_FMAC4 soap_in___trt__GetAudioDecoderConfigurationOptions(struct soap*, const char*, struct __trt__GetAudioDecoderConfigurationOptions *, const char*);
+
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfigurationOptions * SOAP_FMAC4 soap_new___trt__GetAudioDecoderConfigurationOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioDecoderConfigurationOptions(struct soap*, const struct __trt__GetAudioDecoderConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_write___trt__GetAudioDecoderConfigurationOptions
+#define soap_write___trt__GetAudioDecoderConfigurationOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetAudioDecoderConfigurationOptions(soap, data), 0) || soap_put___trt__GetAudioDecoderConfigurationOptions(soap, data, "-trt:GetAudioDecoderConfigurationOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetAudioDecoderConfigurationOptions
+#define soap_PUT___trt__GetAudioDecoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioDecoderConfigurationOptions(soap, data), 0) || soap_put___trt__GetAudioDecoderConfigurationOptions(soap, data, "-trt:GetAudioDecoderConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetAudioDecoderConfigurationOptions
+#define soap_PATCH___trt__GetAudioDecoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioDecoderConfigurationOptions(soap, data), 0) || soap_put___trt__GetAudioDecoderConfigurationOptions(soap, data, "-trt:GetAudioDecoderConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetAudioDecoderConfigurationOptions
+#define soap_POST_send___trt__GetAudioDecoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioDecoderConfigurationOptions(soap, data), 0) || soap_put___trt__GetAudioDecoderConfigurationOptions(soap, data, "-trt:GetAudioDecoderConfigurationOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfigurationOptions * SOAP_FMAC4 soap_get___trt__GetAudioDecoderConfigurationOptions(struct soap*, struct __trt__GetAudioDecoderConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_read___trt__GetAudioDecoderConfigurationOptions
+#define soap_read___trt__GetAudioDecoderConfigurationOptions(soap, data) ( ((data) ? (soap_default___trt__GetAudioDecoderConfigurationOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetAudioDecoderConfigurationOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetAudioDecoderConfigurationOptions
+#define soap_GET___trt__GetAudioDecoderConfigurationOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetAudioDecoderConfigurationOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetAudioDecoderConfigurationOptions
+#define soap_POST_recv___trt__GetAudioDecoderConfigurationOptions(soap, data) ( soap_read___trt__GetAudioDecoderConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE___trt__GetAudioOutputConfigurationOptions_DEFINED
+#define SOAP_TYPE___trt__GetAudioOutputConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioOutputConfigurationOptions(struct soap*, struct __trt__GetAudioOutputConfigurationOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioOutputConfigurationOptions(struct soap*, const struct __trt__GetAudioOutputConfigurationOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioOutputConfigurationOptions(struct soap*, const char*, int, const struct __trt__GetAudioOutputConfigurationOptions *, const char*);
+SOAP_FMAC3 struct __trt__GetAudioOutputConfigurationOptions * SOAP_FMAC4 soap_in___trt__GetAudioOutputConfigurationOptions(struct soap*, const char*, struct __trt__GetAudioOutputConfigurationOptions *, const char*);
+
+SOAP_FMAC3 struct __trt__GetAudioOutputConfigurationOptions * SOAP_FMAC4 soap_new___trt__GetAudioOutputConfigurationOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioOutputConfigurationOptions(struct soap*, const struct __trt__GetAudioOutputConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_write___trt__GetAudioOutputConfigurationOptions
+#define soap_write___trt__GetAudioOutputConfigurationOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetAudioOutputConfigurationOptions(soap, data), 0) || soap_put___trt__GetAudioOutputConfigurationOptions(soap, data, "-trt:GetAudioOutputConfigurationOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetAudioOutputConfigurationOptions
+#define soap_PUT___trt__GetAudioOutputConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioOutputConfigurationOptions(soap, data), 0) || soap_put___trt__GetAudioOutputConfigurationOptions(soap, data, "-trt:GetAudioOutputConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetAudioOutputConfigurationOptions
+#define soap_PATCH___trt__GetAudioOutputConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioOutputConfigurationOptions(soap, data), 0) || soap_put___trt__GetAudioOutputConfigurationOptions(soap, data, "-trt:GetAudioOutputConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetAudioOutputConfigurationOptions
+#define soap_POST_send___trt__GetAudioOutputConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioOutputConfigurationOptions(soap, data), 0) || soap_put___trt__GetAudioOutputConfigurationOptions(soap, data, "-trt:GetAudioOutputConfigurationOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetAudioOutputConfigurationOptions * SOAP_FMAC4 soap_get___trt__GetAudioOutputConfigurationOptions(struct soap*, struct __trt__GetAudioOutputConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_read___trt__GetAudioOutputConfigurationOptions
+#define soap_read___trt__GetAudioOutputConfigurationOptions(soap, data) ( ((data) ? (soap_default___trt__GetAudioOutputConfigurationOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetAudioOutputConfigurationOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetAudioOutputConfigurationOptions
+#define soap_GET___trt__GetAudioOutputConfigurationOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetAudioOutputConfigurationOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetAudioOutputConfigurationOptions
+#define soap_POST_recv___trt__GetAudioOutputConfigurationOptions(soap, data) ( soap_read___trt__GetAudioOutputConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
 #ifndef SOAP_TYPE___trt__GetMetadataConfigurationOptions_DEFINED
 #define SOAP_TYPE___trt__GetMetadataConfigurationOptions_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetMetadataConfigurationOptions(struct soap*, struct __trt__GetMetadataConfigurationOptions *);
@@ -4404,6 +4496,100 @@ SOAP_FMAC3 struct __trt__GetMetadataConfigurationOptions * SOAP_FMAC4 soap_get__
 
 #ifndef soap_POST_recv___trt__GetMetadataConfigurationOptions
 #define soap_POST_recv___trt__GetMetadataConfigurationOptions(soap, data) ( soap_read___trt__GetMetadataConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___trt__GetAudioEncoderConfigurationOptions_DEFINED
+#define SOAP_TYPE___trt__GetAudioEncoderConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioEncoderConfigurationOptions(struct soap*, struct __trt__GetAudioEncoderConfigurationOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioEncoderConfigurationOptions(struct soap*, const struct __trt__GetAudioEncoderConfigurationOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioEncoderConfigurationOptions(struct soap*, const char*, int, const struct __trt__GetAudioEncoderConfigurationOptions *, const char*);
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_in___trt__GetAudioEncoderConfigurationOptions(struct soap*, const char*, struct __trt__GetAudioEncoderConfigurationOptions *, const char*);
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_new___trt__GetAudioEncoderConfigurationOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioEncoderConfigurationOptions(struct soap*, const struct __trt__GetAudioEncoderConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_write___trt__GetAudioEncoderConfigurationOptions
+#define soap_write___trt__GetAudioEncoderConfigurationOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetAudioEncoderConfigurationOptions(soap, data), 0) || soap_put___trt__GetAudioEncoderConfigurationOptions(soap, data, "-trt:GetAudioEncoderConfigurationOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetAudioEncoderConfigurationOptions
+#define soap_PUT___trt__GetAudioEncoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioEncoderConfigurationOptions(soap, data), 0) || soap_put___trt__GetAudioEncoderConfigurationOptions(soap, data, "-trt:GetAudioEncoderConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetAudioEncoderConfigurationOptions
+#define soap_PATCH___trt__GetAudioEncoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioEncoderConfigurationOptions(soap, data), 0) || soap_put___trt__GetAudioEncoderConfigurationOptions(soap, data, "-trt:GetAudioEncoderConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetAudioEncoderConfigurationOptions
+#define soap_POST_send___trt__GetAudioEncoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioEncoderConfigurationOptions(soap, data), 0) || soap_put___trt__GetAudioEncoderConfigurationOptions(soap, data, "-trt:GetAudioEncoderConfigurationOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_get___trt__GetAudioEncoderConfigurationOptions(struct soap*, struct __trt__GetAudioEncoderConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_read___trt__GetAudioEncoderConfigurationOptions
+#define soap_read___trt__GetAudioEncoderConfigurationOptions(soap, data) ( ((data) ? (soap_default___trt__GetAudioEncoderConfigurationOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetAudioEncoderConfigurationOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetAudioEncoderConfigurationOptions
+#define soap_GET___trt__GetAudioEncoderConfigurationOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetAudioEncoderConfigurationOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetAudioEncoderConfigurationOptions
+#define soap_POST_recv___trt__GetAudioEncoderConfigurationOptions(soap, data) ( soap_read___trt__GetAudioEncoderConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___trt__GetAudioSourceConfigurationOptions_DEFINED
+#define SOAP_TYPE___trt__GetAudioSourceConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioSourceConfigurationOptions(struct soap*, struct __trt__GetAudioSourceConfigurationOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioSourceConfigurationOptions(struct soap*, const struct __trt__GetAudioSourceConfigurationOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioSourceConfigurationOptions(struct soap*, const char*, int, const struct __trt__GetAudioSourceConfigurationOptions *, const char*);
+SOAP_FMAC3 struct __trt__GetAudioSourceConfigurationOptions * SOAP_FMAC4 soap_in___trt__GetAudioSourceConfigurationOptions(struct soap*, const char*, struct __trt__GetAudioSourceConfigurationOptions *, const char*);
+
+SOAP_FMAC3 struct __trt__GetAudioSourceConfigurationOptions * SOAP_FMAC4 soap_new___trt__GetAudioSourceConfigurationOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioSourceConfigurationOptions(struct soap*, const struct __trt__GetAudioSourceConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_write___trt__GetAudioSourceConfigurationOptions
+#define soap_write___trt__GetAudioSourceConfigurationOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetAudioSourceConfigurationOptions(soap, data), 0) || soap_put___trt__GetAudioSourceConfigurationOptions(soap, data, "-trt:GetAudioSourceConfigurationOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetAudioSourceConfigurationOptions
+#define soap_PUT___trt__GetAudioSourceConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioSourceConfigurationOptions(soap, data), 0) || soap_put___trt__GetAudioSourceConfigurationOptions(soap, data, "-trt:GetAudioSourceConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetAudioSourceConfigurationOptions
+#define soap_PATCH___trt__GetAudioSourceConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioSourceConfigurationOptions(soap, data), 0) || soap_put___trt__GetAudioSourceConfigurationOptions(soap, data, "-trt:GetAudioSourceConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetAudioSourceConfigurationOptions
+#define soap_POST_send___trt__GetAudioSourceConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioSourceConfigurationOptions(soap, data), 0) || soap_put___trt__GetAudioSourceConfigurationOptions(soap, data, "-trt:GetAudioSourceConfigurationOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetAudioSourceConfigurationOptions * SOAP_FMAC4 soap_get___trt__GetAudioSourceConfigurationOptions(struct soap*, struct __trt__GetAudioSourceConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_read___trt__GetAudioSourceConfigurationOptions
+#define soap_read___trt__GetAudioSourceConfigurationOptions(soap, data) ( ((data) ? (soap_default___trt__GetAudioSourceConfigurationOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetAudioSourceConfigurationOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetAudioSourceConfigurationOptions
+#define soap_GET___trt__GetAudioSourceConfigurationOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetAudioSourceConfigurationOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetAudioSourceConfigurationOptions
+#define soap_POST_recv___trt__GetAudioSourceConfigurationOptions(soap, data) ( soap_read___trt__GetAudioSourceConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
 #endif
 
 #endif
@@ -4502,6 +4688,98 @@ SOAP_FMAC3 struct __trt__GetVideoSourceConfigurationOptions * SOAP_FMAC4 soap_ge
 
 #endif
 
+#ifndef SOAP_TYPE___trt__SetAudioDecoderConfiguration_DEFINED
+#define SOAP_TYPE___trt__SetAudioDecoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__SetAudioDecoderConfiguration(struct soap*, struct __trt__SetAudioDecoderConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__SetAudioDecoderConfiguration(struct soap*, const struct __trt__SetAudioDecoderConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__SetAudioDecoderConfiguration(struct soap*, const char*, int, const struct __trt__SetAudioDecoderConfiguration *, const char*);
+SOAP_FMAC3 struct __trt__SetAudioDecoderConfiguration * SOAP_FMAC4 soap_in___trt__SetAudioDecoderConfiguration(struct soap*, const char*, struct __trt__SetAudioDecoderConfiguration *, const char*);
+
+SOAP_FMAC3 struct __trt__SetAudioDecoderConfiguration * SOAP_FMAC4 soap_new___trt__SetAudioDecoderConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__SetAudioDecoderConfiguration(struct soap*, const struct __trt__SetAudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_write___trt__SetAudioDecoderConfiguration
+#define soap_write___trt__SetAudioDecoderConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__SetAudioDecoderConfiguration(soap, data), 0) || soap_put___trt__SetAudioDecoderConfiguration(soap, data, "-trt:SetAudioDecoderConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__SetAudioDecoderConfiguration
+#define soap_PUT___trt__SetAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__SetAudioDecoderConfiguration(soap, data), 0) || soap_put___trt__SetAudioDecoderConfiguration(soap, data, "-trt:SetAudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__SetAudioDecoderConfiguration
+#define soap_PATCH___trt__SetAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__SetAudioDecoderConfiguration(soap, data), 0) || soap_put___trt__SetAudioDecoderConfiguration(soap, data, "-trt:SetAudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__SetAudioDecoderConfiguration
+#define soap_POST_send___trt__SetAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__SetAudioDecoderConfiguration(soap, data), 0) || soap_put___trt__SetAudioDecoderConfiguration(soap, data, "-trt:SetAudioDecoderConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__SetAudioDecoderConfiguration * SOAP_FMAC4 soap_get___trt__SetAudioDecoderConfiguration(struct soap*, struct __trt__SetAudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_read___trt__SetAudioDecoderConfiguration
+#define soap_read___trt__SetAudioDecoderConfiguration(soap, data) ( ((data) ? (soap_default___trt__SetAudioDecoderConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__SetAudioDecoderConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__SetAudioDecoderConfiguration
+#define soap_GET___trt__SetAudioDecoderConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__SetAudioDecoderConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__SetAudioDecoderConfiguration
+#define soap_POST_recv___trt__SetAudioDecoderConfiguration(soap, data) ( soap_read___trt__SetAudioDecoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE___trt__SetAudioOutputConfiguration_DEFINED
+#define SOAP_TYPE___trt__SetAudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__SetAudioOutputConfiguration(struct soap*, struct __trt__SetAudioOutputConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__SetAudioOutputConfiguration(struct soap*, const struct __trt__SetAudioOutputConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__SetAudioOutputConfiguration(struct soap*, const char*, int, const struct __trt__SetAudioOutputConfiguration *, const char*);
+SOAP_FMAC3 struct __trt__SetAudioOutputConfiguration * SOAP_FMAC4 soap_in___trt__SetAudioOutputConfiguration(struct soap*, const char*, struct __trt__SetAudioOutputConfiguration *, const char*);
+
+SOAP_FMAC3 struct __trt__SetAudioOutputConfiguration * SOAP_FMAC4 soap_new___trt__SetAudioOutputConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__SetAudioOutputConfiguration(struct soap*, const struct __trt__SetAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_write___trt__SetAudioOutputConfiguration
+#define soap_write___trt__SetAudioOutputConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__SetAudioOutputConfiguration(soap, data), 0) || soap_put___trt__SetAudioOutputConfiguration(soap, data, "-trt:SetAudioOutputConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__SetAudioOutputConfiguration
+#define soap_PUT___trt__SetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__SetAudioOutputConfiguration(soap, data), 0) || soap_put___trt__SetAudioOutputConfiguration(soap, data, "-trt:SetAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__SetAudioOutputConfiguration
+#define soap_PATCH___trt__SetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__SetAudioOutputConfiguration(soap, data), 0) || soap_put___trt__SetAudioOutputConfiguration(soap, data, "-trt:SetAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__SetAudioOutputConfiguration
+#define soap_POST_send___trt__SetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__SetAudioOutputConfiguration(soap, data), 0) || soap_put___trt__SetAudioOutputConfiguration(soap, data, "-trt:SetAudioOutputConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__SetAudioOutputConfiguration * SOAP_FMAC4 soap_get___trt__SetAudioOutputConfiguration(struct soap*, struct __trt__SetAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_read___trt__SetAudioOutputConfiguration
+#define soap_read___trt__SetAudioOutputConfiguration(soap, data) ( ((data) ? (soap_default___trt__SetAudioOutputConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__SetAudioOutputConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__SetAudioOutputConfiguration
+#define soap_GET___trt__SetAudioOutputConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__SetAudioOutputConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__SetAudioOutputConfiguration
+#define soap_POST_recv___trt__SetAudioOutputConfiguration(soap, data) ( soap_read___trt__SetAudioOutputConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
 #ifndef SOAP_TYPE___trt__SetVideoEncoderConfiguration_DEFINED
 #define SOAP_TYPE___trt__SetVideoEncoderConfiguration_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__SetVideoEncoderConfiguration(struct soap*, struct __trt__SetVideoEncoderConfiguration *);
@@ -4596,6 +4874,331 @@ SOAP_FMAC3 struct __trt__SetVideoSourceConfiguration * SOAP_FMAC4 soap_get___trt
 
 #endif
 
+#ifndef SOAP_TYPE___trt__GetCompatibleAudioDecoderConfigurations_DEFINED
+#define SOAP_TYPE___trt__GetCompatibleAudioDecoderConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetCompatibleAudioDecoderConfigurations(struct soap*, struct __trt__GetCompatibleAudioDecoderConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetCompatibleAudioDecoderConfigurations(struct soap*, const struct __trt__GetCompatibleAudioDecoderConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetCompatibleAudioDecoderConfigurations(struct soap*, const char*, int, const struct __trt__GetCompatibleAudioDecoderConfigurations *, const char*);
+SOAP_FMAC3 struct __trt__GetCompatibleAudioDecoderConfigurations * SOAP_FMAC4 soap_in___trt__GetCompatibleAudioDecoderConfigurations(struct soap*, const char*, struct __trt__GetCompatibleAudioDecoderConfigurations *, const char*);
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioDecoderConfigurations * SOAP_FMAC4 soap_new___trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetCompatibleAudioDecoderConfigurations(struct soap*, const struct __trt__GetCompatibleAudioDecoderConfigurations *, const char*, const char*);
+
+#ifndef soap_write___trt__GetCompatibleAudioDecoderConfigurations
+#define soap_write___trt__GetCompatibleAudioDecoderConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetCompatibleAudioDecoderConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioDecoderConfigurations(soap, data, "-trt:GetCompatibleAudioDecoderConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetCompatibleAudioDecoderConfigurations
+#define soap_PUT___trt__GetCompatibleAudioDecoderConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetCompatibleAudioDecoderConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioDecoderConfigurations(soap, data, "-trt:GetCompatibleAudioDecoderConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetCompatibleAudioDecoderConfigurations
+#define soap_PATCH___trt__GetCompatibleAudioDecoderConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetCompatibleAudioDecoderConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioDecoderConfigurations(soap, data, "-trt:GetCompatibleAudioDecoderConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetCompatibleAudioDecoderConfigurations
+#define soap_POST_send___trt__GetCompatibleAudioDecoderConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetCompatibleAudioDecoderConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioDecoderConfigurations(soap, data, "-trt:GetCompatibleAudioDecoderConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioDecoderConfigurations * SOAP_FMAC4 soap_get___trt__GetCompatibleAudioDecoderConfigurations(struct soap*, struct __trt__GetCompatibleAudioDecoderConfigurations *, const char*, const char*);
+
+#ifndef soap_read___trt__GetCompatibleAudioDecoderConfigurations
+#define soap_read___trt__GetCompatibleAudioDecoderConfigurations(soap, data) ( ((data) ? (soap_default___trt__GetCompatibleAudioDecoderConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetCompatibleAudioDecoderConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetCompatibleAudioDecoderConfigurations
+#define soap_GET___trt__GetCompatibleAudioDecoderConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetCompatibleAudioDecoderConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetCompatibleAudioDecoderConfigurations
+#define soap_POST_recv___trt__GetCompatibleAudioDecoderConfigurations(soap, data) ( soap_read___trt__GetCompatibleAudioDecoderConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___trt__GetAudioDecoderConfiguration_DEFINED
+#define SOAP_TYPE___trt__GetAudioDecoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioDecoderConfiguration(struct soap*, struct __trt__GetAudioDecoderConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioDecoderConfiguration(struct soap*, const struct __trt__GetAudioDecoderConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioDecoderConfiguration(struct soap*, const char*, int, const struct __trt__GetAudioDecoderConfiguration *, const char*);
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfiguration * SOAP_FMAC4 soap_in___trt__GetAudioDecoderConfiguration(struct soap*, const char*, struct __trt__GetAudioDecoderConfiguration *, const char*);
+
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfiguration * SOAP_FMAC4 soap_new___trt__GetAudioDecoderConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioDecoderConfiguration(struct soap*, const struct __trt__GetAudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_write___trt__GetAudioDecoderConfiguration
+#define soap_write___trt__GetAudioDecoderConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetAudioDecoderConfiguration(soap, data), 0) || soap_put___trt__GetAudioDecoderConfiguration(soap, data, "-trt:GetAudioDecoderConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetAudioDecoderConfiguration
+#define soap_PUT___trt__GetAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioDecoderConfiguration(soap, data), 0) || soap_put___trt__GetAudioDecoderConfiguration(soap, data, "-trt:GetAudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetAudioDecoderConfiguration
+#define soap_PATCH___trt__GetAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioDecoderConfiguration(soap, data), 0) || soap_put___trt__GetAudioDecoderConfiguration(soap, data, "-trt:GetAudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetAudioDecoderConfiguration
+#define soap_POST_send___trt__GetAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioDecoderConfiguration(soap, data), 0) || soap_put___trt__GetAudioDecoderConfiguration(soap, data, "-trt:GetAudioDecoderConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfiguration * SOAP_FMAC4 soap_get___trt__GetAudioDecoderConfiguration(struct soap*, struct __trt__GetAudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_read___trt__GetAudioDecoderConfiguration
+#define soap_read___trt__GetAudioDecoderConfiguration(soap, data) ( ((data) ? (soap_default___trt__GetAudioDecoderConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetAudioDecoderConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetAudioDecoderConfiguration
+#define soap_GET___trt__GetAudioDecoderConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetAudioDecoderConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetAudioDecoderConfiguration
+#define soap_POST_recv___trt__GetAudioDecoderConfiguration(soap, data) ( soap_read___trt__GetAudioDecoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE___trt__GetAudioOutputConfiguration_DEFINED
+#define SOAP_TYPE___trt__GetAudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioOutputConfiguration(struct soap*, struct __trt__GetAudioOutputConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioOutputConfiguration(struct soap*, const struct __trt__GetAudioOutputConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioOutputConfiguration(struct soap*, const char*, int, const struct __trt__GetAudioOutputConfiguration *, const char*);
+SOAP_FMAC3 struct __trt__GetAudioOutputConfiguration * SOAP_FMAC4 soap_in___trt__GetAudioOutputConfiguration(struct soap*, const char*, struct __trt__GetAudioOutputConfiguration *, const char*);
+
+SOAP_FMAC3 struct __trt__GetAudioOutputConfiguration * SOAP_FMAC4 soap_new___trt__GetAudioOutputConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioOutputConfiguration(struct soap*, const struct __trt__GetAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_write___trt__GetAudioOutputConfiguration
+#define soap_write___trt__GetAudioOutputConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetAudioOutputConfiguration(soap, data), 0) || soap_put___trt__GetAudioOutputConfiguration(soap, data, "-trt:GetAudioOutputConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetAudioOutputConfiguration
+#define soap_PUT___trt__GetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioOutputConfiguration(soap, data), 0) || soap_put___trt__GetAudioOutputConfiguration(soap, data, "-trt:GetAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetAudioOutputConfiguration
+#define soap_PATCH___trt__GetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioOutputConfiguration(soap, data), 0) || soap_put___trt__GetAudioOutputConfiguration(soap, data, "-trt:GetAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetAudioOutputConfiguration
+#define soap_POST_send___trt__GetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioOutputConfiguration(soap, data), 0) || soap_put___trt__GetAudioOutputConfiguration(soap, data, "-trt:GetAudioOutputConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetAudioOutputConfiguration * SOAP_FMAC4 soap_get___trt__GetAudioOutputConfiguration(struct soap*, struct __trt__GetAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_read___trt__GetAudioOutputConfiguration
+#define soap_read___trt__GetAudioOutputConfiguration(soap, data) ( ((data) ? (soap_default___trt__GetAudioOutputConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetAudioOutputConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetAudioOutputConfiguration
+#define soap_GET___trt__GetAudioOutputConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetAudioOutputConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetAudioOutputConfiguration
+#define soap_POST_recv___trt__GetAudioOutputConfiguration(soap, data) ( soap_read___trt__GetAudioOutputConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___trt__GetCompatibleAudioOutputConfigurations_DEFINED
+#define SOAP_TYPE___trt__GetCompatibleAudioOutputConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetCompatibleAudioOutputConfigurations(struct soap*, struct __trt__GetCompatibleAudioOutputConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetCompatibleAudioOutputConfigurations(struct soap*, const struct __trt__GetCompatibleAudioOutputConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetCompatibleAudioOutputConfigurations(struct soap*, const char*, int, const struct __trt__GetCompatibleAudioOutputConfigurations *, const char*);
+SOAP_FMAC3 struct __trt__GetCompatibleAudioOutputConfigurations * SOAP_FMAC4 soap_in___trt__GetCompatibleAudioOutputConfigurations(struct soap*, const char*, struct __trt__GetCompatibleAudioOutputConfigurations *, const char*);
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioOutputConfigurations * SOAP_FMAC4 soap_new___trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetCompatibleAudioOutputConfigurations(struct soap*, const struct __trt__GetCompatibleAudioOutputConfigurations *, const char*, const char*);
+
+#ifndef soap_write___trt__GetCompatibleAudioOutputConfigurations
+#define soap_write___trt__GetCompatibleAudioOutputConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetCompatibleAudioOutputConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioOutputConfigurations(soap, data, "-trt:GetCompatibleAudioOutputConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetCompatibleAudioOutputConfigurations
+#define soap_PUT___trt__GetCompatibleAudioOutputConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetCompatibleAudioOutputConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioOutputConfigurations(soap, data, "-trt:GetCompatibleAudioOutputConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetCompatibleAudioOutputConfigurations
+#define soap_PATCH___trt__GetCompatibleAudioOutputConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetCompatibleAudioOutputConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioOutputConfigurations(soap, data, "-trt:GetCompatibleAudioOutputConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetCompatibleAudioOutputConfigurations
+#define soap_POST_send___trt__GetCompatibleAudioOutputConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetCompatibleAudioOutputConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioOutputConfigurations(soap, data, "-trt:GetCompatibleAudioOutputConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioOutputConfigurations * SOAP_FMAC4 soap_get___trt__GetCompatibleAudioOutputConfigurations(struct soap*, struct __trt__GetCompatibleAudioOutputConfigurations *, const char*, const char*);
+
+#ifndef soap_read___trt__GetCompatibleAudioOutputConfigurations
+#define soap_read___trt__GetCompatibleAudioOutputConfigurations(soap, data) ( ((data) ? (soap_default___trt__GetCompatibleAudioOutputConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetCompatibleAudioOutputConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetCompatibleAudioOutputConfigurations
+#define soap_GET___trt__GetCompatibleAudioOutputConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetCompatibleAudioOutputConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetCompatibleAudioOutputConfigurations
+#define soap_POST_recv___trt__GetCompatibleAudioOutputConfigurations(soap, data) ( soap_read___trt__GetCompatibleAudioOutputConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE___trt__GetCompatibleAudioSourceConfigurations_DEFINED
+#define SOAP_TYPE___trt__GetCompatibleAudioSourceConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetCompatibleAudioSourceConfigurations(struct soap*, struct __trt__GetCompatibleAudioSourceConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetCompatibleAudioSourceConfigurations(struct soap*, const struct __trt__GetCompatibleAudioSourceConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetCompatibleAudioSourceConfigurations(struct soap*, const char*, int, const struct __trt__GetCompatibleAudioSourceConfigurations *, const char*);
+SOAP_FMAC3 struct __trt__GetCompatibleAudioSourceConfigurations * SOAP_FMAC4 soap_in___trt__GetCompatibleAudioSourceConfigurations(struct soap*, const char*, struct __trt__GetCompatibleAudioSourceConfigurations *, const char*);
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioSourceConfigurations * SOAP_FMAC4 soap_new___trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetCompatibleAudioSourceConfigurations(struct soap*, const struct __trt__GetCompatibleAudioSourceConfigurations *, const char*, const char*);
+
+#ifndef soap_write___trt__GetCompatibleAudioSourceConfigurations
+#define soap_write___trt__GetCompatibleAudioSourceConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetCompatibleAudioSourceConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioSourceConfigurations(soap, data, "-trt:GetCompatibleAudioSourceConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetCompatibleAudioSourceConfigurations
+#define soap_PUT___trt__GetCompatibleAudioSourceConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetCompatibleAudioSourceConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioSourceConfigurations(soap, data, "-trt:GetCompatibleAudioSourceConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetCompatibleAudioSourceConfigurations
+#define soap_PATCH___trt__GetCompatibleAudioSourceConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetCompatibleAudioSourceConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioSourceConfigurations(soap, data, "-trt:GetCompatibleAudioSourceConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetCompatibleAudioSourceConfigurations
+#define soap_POST_send___trt__GetCompatibleAudioSourceConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetCompatibleAudioSourceConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioSourceConfigurations(soap, data, "-trt:GetCompatibleAudioSourceConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioSourceConfigurations * SOAP_FMAC4 soap_get___trt__GetCompatibleAudioSourceConfigurations(struct soap*, struct __trt__GetCompatibleAudioSourceConfigurations *, const char*, const char*);
+
+#ifndef soap_read___trt__GetCompatibleAudioSourceConfigurations
+#define soap_read___trt__GetCompatibleAudioSourceConfigurations(soap, data) ( ((data) ? (soap_default___trt__GetCompatibleAudioSourceConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetCompatibleAudioSourceConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetCompatibleAudioSourceConfigurations
+#define soap_GET___trt__GetCompatibleAudioSourceConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetCompatibleAudioSourceConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetCompatibleAudioSourceConfigurations
+#define soap_POST_recv___trt__GetCompatibleAudioSourceConfigurations(soap, data) ( soap_read___trt__GetCompatibleAudioSourceConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___trt__GetCompatibleAudioEncoderConfigurations_DEFINED
+#define SOAP_TYPE___trt__GetCompatibleAudioEncoderConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetCompatibleAudioEncoderConfigurations(struct soap*, struct __trt__GetCompatibleAudioEncoderConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetCompatibleAudioEncoderConfigurations(struct soap*, const struct __trt__GetCompatibleAudioEncoderConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetCompatibleAudioEncoderConfigurations(struct soap*, const char*, int, const struct __trt__GetCompatibleAudioEncoderConfigurations *, const char*);
+SOAP_FMAC3 struct __trt__GetCompatibleAudioEncoderConfigurations * SOAP_FMAC4 soap_in___trt__GetCompatibleAudioEncoderConfigurations(struct soap*, const char*, struct __trt__GetCompatibleAudioEncoderConfigurations *, const char*);
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioEncoderConfigurations * SOAP_FMAC4 soap_new___trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetCompatibleAudioEncoderConfigurations(struct soap*, const struct __trt__GetCompatibleAudioEncoderConfigurations *, const char*, const char*);
+
+#ifndef soap_write___trt__GetCompatibleAudioEncoderConfigurations
+#define soap_write___trt__GetCompatibleAudioEncoderConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetCompatibleAudioEncoderConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioEncoderConfigurations(soap, data, "-trt:GetCompatibleAudioEncoderConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetCompatibleAudioEncoderConfigurations
+#define soap_PUT___trt__GetCompatibleAudioEncoderConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetCompatibleAudioEncoderConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioEncoderConfigurations(soap, data, "-trt:GetCompatibleAudioEncoderConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetCompatibleAudioEncoderConfigurations
+#define soap_PATCH___trt__GetCompatibleAudioEncoderConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetCompatibleAudioEncoderConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioEncoderConfigurations(soap, data, "-trt:GetCompatibleAudioEncoderConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetCompatibleAudioEncoderConfigurations
+#define soap_POST_send___trt__GetCompatibleAudioEncoderConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetCompatibleAudioEncoderConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioEncoderConfigurations(soap, data, "-trt:GetCompatibleAudioEncoderConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioEncoderConfigurations * SOAP_FMAC4 soap_get___trt__GetCompatibleAudioEncoderConfigurations(struct soap*, struct __trt__GetCompatibleAudioEncoderConfigurations *, const char*, const char*);
+
+#ifndef soap_read___trt__GetCompatibleAudioEncoderConfigurations
+#define soap_read___trt__GetCompatibleAudioEncoderConfigurations(soap, data) ( ((data) ? (soap_default___trt__GetCompatibleAudioEncoderConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetCompatibleAudioEncoderConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetCompatibleAudioEncoderConfigurations
+#define soap_GET___trt__GetCompatibleAudioEncoderConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetCompatibleAudioEncoderConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetCompatibleAudioEncoderConfigurations
+#define soap_POST_recv___trt__GetCompatibleAudioEncoderConfigurations(soap, data) ( soap_read___trt__GetCompatibleAudioEncoderConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE___trt__GetCompatibleAudioOutputConfigurations_DEFINED
+#define SOAP_TYPE___trt__GetCompatibleAudioOutputConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetCompatibleAudioOutputConfigurations(struct soap*, struct __trt__GetCompatibleAudioOutputConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetCompatibleAudioOutputConfigurations(struct soap*, const struct __trt__GetCompatibleAudioOutputConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetCompatibleAudioOutputConfigurations(struct soap*, const char*, int, const struct __trt__GetCompatibleAudioOutputConfigurations *, const char*);
+SOAP_FMAC3 struct __trt__GetCompatibleAudioOutputConfigurations * SOAP_FMAC4 soap_in___trt__GetCompatibleAudioOutputConfigurations(struct soap*, const char*, struct __trt__GetCompatibleAudioOutputConfigurations *, const char*);
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioOutputConfigurations * SOAP_FMAC4 soap_new___trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetCompatibleAudioOutputConfigurations(struct soap*, const struct __trt__GetCompatibleAudioOutputConfigurations *, const char*, const char*);
+
+#ifndef soap_write___trt__GetCompatibleAudioOutputConfigurations
+#define soap_write___trt__GetCompatibleAudioOutputConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetCompatibleAudioOutputConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioOutputConfigurations(soap, data, "-trt:GetCompatibleAudioOutputConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetCompatibleAudioOutputConfigurations
+#define soap_PUT___trt__GetCompatibleAudioOutputConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetCompatibleAudioOutputConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioOutputConfigurations(soap, data, "-trt:GetCompatibleAudioOutputConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetCompatibleAudioOutputConfigurations
+#define soap_PATCH___trt__GetCompatibleAudioOutputConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetCompatibleAudioOutputConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioOutputConfigurations(soap, data, "-trt:GetCompatibleAudioOutputConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetCompatibleAudioOutputConfigurations
+#define soap_POST_send___trt__GetCompatibleAudioOutputConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetCompatibleAudioOutputConfigurations(soap, data), 0) || soap_put___trt__GetCompatibleAudioOutputConfigurations(soap, data, "-trt:GetCompatibleAudioOutputConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetCompatibleAudioOutputConfigurations * SOAP_FMAC4 soap_get___trt__GetCompatibleAudioOutputConfigurations(struct soap*, struct __trt__GetCompatibleAudioOutputConfigurations *, const char*, const char*);
+
+#ifndef soap_read___trt__GetCompatibleAudioOutputConfigurations
+#define soap_read___trt__GetCompatibleAudioOutputConfigurations(soap, data) ( ((data) ? (soap_default___trt__GetCompatibleAudioOutputConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetCompatibleAudioOutputConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetCompatibleAudioOutputConfigurations
+#define soap_GET___trt__GetCompatibleAudioOutputConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetCompatibleAudioOutputConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetCompatibleAudioOutputConfigurations
+#define soap_POST_recv___trt__GetCompatibleAudioOutputConfigurations(soap, data) ( soap_read___trt__GetCompatibleAudioOutputConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
 #ifndef SOAP_TYPE___trt__GetMetadataConfiguration_DEFINED
 #define SOAP_TYPE___trt__GetMetadataConfiguration_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetMetadataConfiguration(struct soap*, struct __trt__GetMetadataConfiguration *);
@@ -4686,6 +5289,100 @@ SOAP_FMAC3 struct __trt__GetVideoAnalyticsConfiguration * SOAP_FMAC4 soap_get___
 
 #ifndef soap_POST_recv___trt__GetVideoAnalyticsConfiguration
 #define soap_POST_recv___trt__GetVideoAnalyticsConfiguration(soap, data) ( soap_read___trt__GetVideoAnalyticsConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___trt__GetAudioEncoderConfiguration_DEFINED
+#define SOAP_TYPE___trt__GetAudioEncoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioEncoderConfiguration(struct soap*, struct __trt__GetAudioEncoderConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioEncoderConfiguration(struct soap*, const struct __trt__GetAudioEncoderConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioEncoderConfiguration(struct soap*, const char*, int, const struct __trt__GetAudioEncoderConfiguration *, const char*);
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfiguration * SOAP_FMAC4 soap_in___trt__GetAudioEncoderConfiguration(struct soap*, const char*, struct __trt__GetAudioEncoderConfiguration *, const char*);
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfiguration * SOAP_FMAC4 soap_new___trt__GetAudioEncoderConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioEncoderConfiguration(struct soap*, const struct __trt__GetAudioEncoderConfiguration *, const char*, const char*);
+
+#ifndef soap_write___trt__GetAudioEncoderConfiguration
+#define soap_write___trt__GetAudioEncoderConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetAudioEncoderConfiguration(soap, data), 0) || soap_put___trt__GetAudioEncoderConfiguration(soap, data, "-trt:GetAudioEncoderConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetAudioEncoderConfiguration
+#define soap_PUT___trt__GetAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioEncoderConfiguration(soap, data), 0) || soap_put___trt__GetAudioEncoderConfiguration(soap, data, "-trt:GetAudioEncoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetAudioEncoderConfiguration
+#define soap_PATCH___trt__GetAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioEncoderConfiguration(soap, data), 0) || soap_put___trt__GetAudioEncoderConfiguration(soap, data, "-trt:GetAudioEncoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetAudioEncoderConfiguration
+#define soap_POST_send___trt__GetAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioEncoderConfiguration(soap, data), 0) || soap_put___trt__GetAudioEncoderConfiguration(soap, data, "-trt:GetAudioEncoderConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfiguration * SOAP_FMAC4 soap_get___trt__GetAudioEncoderConfiguration(struct soap*, struct __trt__GetAudioEncoderConfiguration *, const char*, const char*);
+
+#ifndef soap_read___trt__GetAudioEncoderConfiguration
+#define soap_read___trt__GetAudioEncoderConfiguration(soap, data) ( ((data) ? (soap_default___trt__GetAudioEncoderConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetAudioEncoderConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetAudioEncoderConfiguration
+#define soap_GET___trt__GetAudioEncoderConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetAudioEncoderConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetAudioEncoderConfiguration
+#define soap_POST_recv___trt__GetAudioEncoderConfiguration(soap, data) ( soap_read___trt__GetAudioEncoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___trt__GetAudioSourceConfiguration_DEFINED
+#define SOAP_TYPE___trt__GetAudioSourceConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioSourceConfiguration(struct soap*, struct __trt__GetAudioSourceConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioSourceConfiguration(struct soap*, const struct __trt__GetAudioSourceConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioSourceConfiguration(struct soap*, const char*, int, const struct __trt__GetAudioSourceConfiguration *, const char*);
+SOAP_FMAC3 struct __trt__GetAudioSourceConfiguration * SOAP_FMAC4 soap_in___trt__GetAudioSourceConfiguration(struct soap*, const char*, struct __trt__GetAudioSourceConfiguration *, const char*);
+
+SOAP_FMAC3 struct __trt__GetAudioSourceConfiguration * SOAP_FMAC4 soap_new___trt__GetAudioSourceConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioSourceConfiguration(struct soap*, const struct __trt__GetAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_write___trt__GetAudioSourceConfiguration
+#define soap_write___trt__GetAudioSourceConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetAudioSourceConfiguration(soap, data), 0) || soap_put___trt__GetAudioSourceConfiguration(soap, data, "-trt:GetAudioSourceConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetAudioSourceConfiguration
+#define soap_PUT___trt__GetAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioSourceConfiguration(soap, data), 0) || soap_put___trt__GetAudioSourceConfiguration(soap, data, "-trt:GetAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetAudioSourceConfiguration
+#define soap_PATCH___trt__GetAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioSourceConfiguration(soap, data), 0) || soap_put___trt__GetAudioSourceConfiguration(soap, data, "-trt:GetAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetAudioSourceConfiguration
+#define soap_POST_send___trt__GetAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioSourceConfiguration(soap, data), 0) || soap_put___trt__GetAudioSourceConfiguration(soap, data, "-trt:GetAudioSourceConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetAudioSourceConfiguration * SOAP_FMAC4 soap_get___trt__GetAudioSourceConfiguration(struct soap*, struct __trt__GetAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_read___trt__GetAudioSourceConfiguration
+#define soap_read___trt__GetAudioSourceConfiguration(soap, data) ( ((data) ? (soap_default___trt__GetAudioSourceConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetAudioSourceConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetAudioSourceConfiguration
+#define soap_GET___trt__GetAudioSourceConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetAudioSourceConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetAudioSourceConfiguration
+#define soap_POST_recv___trt__GetAudioSourceConfiguration(soap, data) ( soap_read___trt__GetAudioSourceConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
 #endif
 
 #endif
@@ -4783,7 +5480,98 @@ SOAP_FMAC3 struct __trt__GetVideoSourceConfiguration * SOAP_FMAC4 soap_get___trt
 #endif
 
 #endif
+#ifndef SOAP_TYPE___trt__GetAudioDecoderConfigurations_DEFINED
+#define SOAP_TYPE___trt__GetAudioDecoderConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioDecoderConfigurations(struct soap*, struct __trt__GetAudioDecoderConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioDecoderConfigurations(struct soap*, const struct __trt__GetAudioDecoderConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioDecoderConfigurations(struct soap*, const char*, int, const struct __trt__GetAudioDecoderConfigurations *, const char*);
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfigurations * SOAP_FMAC4 soap_in___trt__GetAudioDecoderConfigurations(struct soap*, const char*, struct __trt__GetAudioDecoderConfigurations *, const char*);
 
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfigurations * SOAP_FMAC4 soap_new___trt__GetAudioDecoderConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioDecoderConfigurations(struct soap*, const struct __trt__GetAudioDecoderConfigurations *, const char*, const char*);
+
+#ifndef soap_write___trt__GetAudioDecoderConfigurations
+#define soap_write___trt__GetAudioDecoderConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetAudioDecoderConfigurations(soap, data), 0) || soap_put___trt__GetAudioDecoderConfigurations(soap, data, "-trt:GetAudioDecoderConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetAudioDecoderConfigurations
+#define soap_PUT___trt__GetAudioDecoderConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioDecoderConfigurations(soap, data), 0) || soap_put___trt__GetAudioDecoderConfigurations(soap, data, "-trt:GetAudioDecoderConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetAudioDecoderConfigurations
+#define soap_PATCH___trt__GetAudioDecoderConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioDecoderConfigurations(soap, data), 0) || soap_put___trt__GetAudioDecoderConfigurations(soap, data, "-trt:GetAudioDecoderConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetAudioDecoderConfigurations
+#define soap_POST_send___trt__GetAudioDecoderConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioDecoderConfigurations(soap, data), 0) || soap_put___trt__GetAudioDecoderConfigurations(soap, data, "-trt:GetAudioDecoderConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetAudioDecoderConfigurations * SOAP_FMAC4 soap_get___trt__GetAudioDecoderConfigurations(struct soap*, struct __trt__GetAudioDecoderConfigurations *, const char*, const char*);
+
+#ifndef soap_read___trt__GetAudioDecoderConfigurations
+#define soap_read___trt__GetAudioDecoderConfigurations(soap, data) ( ((data) ? (soap_default___trt__GetAudioDecoderConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetAudioDecoderConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetAudioDecoderConfigurations
+#define soap_GET___trt__GetAudioDecoderConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetAudioDecoderConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetAudioDecoderConfigurations
+#define soap_POST_recv___trt__GetAudioDecoderConfigurations(soap, data) ( soap_read___trt__GetAudioDecoderConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE___trt__GetAudioOutputConfigurations_DEFINED
+#define SOAP_TYPE___trt__GetAudioOutputConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioOutputConfigurations(struct soap*, struct __trt__GetAudioOutputConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioOutputConfigurations(struct soap*, const struct __trt__GetAudioOutputConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioOutputConfigurations(struct soap*, const char*, int, const struct __trt__GetAudioOutputConfigurations *, const char*);
+SOAP_FMAC3 struct __trt__GetAudioOutputConfigurations * SOAP_FMAC4 soap_in___trt__GetAudioOutputConfigurations(struct soap*, const char*, struct __trt__GetAudioOutputConfigurations *, const char*);
+
+SOAP_FMAC3 struct __trt__GetAudioOutputConfigurations * SOAP_FMAC4 soap_new___trt__GetAudioOutputConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioOutputConfigurations(struct soap*, const struct __trt__GetAudioOutputConfigurations *, const char*, const char*);
+
+#ifndef soap_write___trt__GetAudioOutputConfigurations
+#define soap_write___trt__GetAudioOutputConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetAudioOutputConfigurations(soap, data), 0) || soap_put___trt__GetAudioOutputConfigurations(soap, data, "-trt:GetAudioOutputConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetAudioOutputConfigurations
+#define soap_PUT___trt__GetAudioOutputConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioOutputConfigurations(soap, data), 0) || soap_put___trt__GetAudioOutputConfigurations(soap, data, "-trt:GetAudioOutputConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetAudioOutputConfigurations
+#define soap_PATCH___trt__GetAudioOutputConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioOutputConfigurations(soap, data), 0) || soap_put___trt__GetAudioOutputConfigurations(soap, data, "-trt:GetAudioOutputConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetAudioOutputConfigurations
+#define soap_POST_send___trt__GetAudioOutputConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioOutputConfigurations(soap, data), 0) || soap_put___trt__GetAudioOutputConfigurations(soap, data, "-trt:GetAudioOutputConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetAudioOutputConfigurations * SOAP_FMAC4 soap_get___trt__GetAudioOutputConfigurations(struct soap*, struct __trt__GetAudioOutputConfigurations *, const char*, const char*);
+
+#ifndef soap_read___trt__GetAudioOutputConfigurations
+#define soap_read___trt__GetAudioOutputConfigurations(soap, data) ( ((data) ? (soap_default___trt__GetAudioOutputConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetAudioOutputConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetAudioOutputConfigurations
+#define soap_GET___trt__GetAudioOutputConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetAudioOutputConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetAudioOutputConfigurations
+#define soap_POST_recv___trt__GetAudioOutputConfigurations(soap, data) ( soap_read___trt__GetAudioOutputConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
 #ifndef SOAP_TYPE___trt__GetMetadataConfigurations_DEFINED
 #define SOAP_TYPE___trt__GetMetadataConfigurations_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetMetadataConfigurations(struct soap*, struct __trt__GetMetadataConfigurations *);
@@ -4874,6 +5662,100 @@ SOAP_FMAC3 struct __trt__GetVideoAnalyticsConfigurations * SOAP_FMAC4 soap_get__
 
 #ifndef soap_POST_recv___trt__GetVideoAnalyticsConfigurations
 #define soap_POST_recv___trt__GetVideoAnalyticsConfigurations(soap, data) ( soap_read___trt__GetVideoAnalyticsConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___trt__GetAudioEncoderConfigurations_DEFINED
+#define SOAP_TYPE___trt__GetAudioEncoderConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioEncoderConfigurations(struct soap*, struct __trt__GetAudioEncoderConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioEncoderConfigurations(struct soap*, const struct __trt__GetAudioEncoderConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioEncoderConfigurations(struct soap*, const char*, int, const struct __trt__GetAudioEncoderConfigurations *, const char*);
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfigurations * SOAP_FMAC4 soap_in___trt__GetAudioEncoderConfigurations(struct soap*, const char*, struct __trt__GetAudioEncoderConfigurations *, const char*);
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfigurations * SOAP_FMAC4 soap_new___trt__GetAudioEncoderConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioEncoderConfigurations(struct soap*, const struct __trt__GetAudioEncoderConfigurations *, const char*, const char*);
+
+#ifndef soap_write___trt__GetAudioEncoderConfigurations
+#define soap_write___trt__GetAudioEncoderConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetAudioEncoderConfigurations(soap, data), 0) || soap_put___trt__GetAudioEncoderConfigurations(soap, data, "-trt:GetAudioEncoderConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetAudioEncoderConfigurations
+#define soap_PUT___trt__GetAudioEncoderConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioEncoderConfigurations(soap, data), 0) || soap_put___trt__GetAudioEncoderConfigurations(soap, data, "-trt:GetAudioEncoderConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetAudioEncoderConfigurations
+#define soap_PATCH___trt__GetAudioEncoderConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioEncoderConfigurations(soap, data), 0) || soap_put___trt__GetAudioEncoderConfigurations(soap, data, "-trt:GetAudioEncoderConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetAudioEncoderConfigurations
+#define soap_POST_send___trt__GetAudioEncoderConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioEncoderConfigurations(soap, data), 0) || soap_put___trt__GetAudioEncoderConfigurations(soap, data, "-trt:GetAudioEncoderConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetAudioEncoderConfigurations * SOAP_FMAC4 soap_get___trt__GetAudioEncoderConfigurations(struct soap*, struct __trt__GetAudioEncoderConfigurations *, const char*, const char*);
+
+#ifndef soap_read___trt__GetAudioEncoderConfigurations
+#define soap_read___trt__GetAudioEncoderConfigurations(soap, data) ( ((data) ? (soap_default___trt__GetAudioEncoderConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetAudioEncoderConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetAudioEncoderConfigurations
+#define soap_GET___trt__GetAudioEncoderConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetAudioEncoderConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetAudioEncoderConfigurations
+#define soap_POST_recv___trt__GetAudioEncoderConfigurations(soap, data) ( soap_read___trt__GetAudioEncoderConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___trt__GetAudioSourceConfigurations_DEFINED
+#define SOAP_TYPE___trt__GetAudioSourceConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioSourceConfigurations(struct soap*, struct __trt__GetAudioSourceConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioSourceConfigurations(struct soap*, const struct __trt__GetAudioSourceConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioSourceConfigurations(struct soap*, const char*, int, const struct __trt__GetAudioSourceConfigurations *, const char*);
+SOAP_FMAC3 struct __trt__GetAudioSourceConfigurations * SOAP_FMAC4 soap_in___trt__GetAudioSourceConfigurations(struct soap*, const char*, struct __trt__GetAudioSourceConfigurations *, const char*);
+
+SOAP_FMAC3 struct __trt__GetAudioSourceConfigurations * SOAP_FMAC4 soap_new___trt__GetAudioSourceConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioSourceConfigurations(struct soap*, const struct __trt__GetAudioSourceConfigurations *, const char*, const char*);
+
+#ifndef soap_write___trt__GetAudioSourceConfigurations
+#define soap_write___trt__GetAudioSourceConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetAudioSourceConfigurations(soap, data), 0) || soap_put___trt__GetAudioSourceConfigurations(soap, data, "-trt:GetAudioSourceConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetAudioSourceConfigurations
+#define soap_PUT___trt__GetAudioSourceConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioSourceConfigurations(soap, data), 0) || soap_put___trt__GetAudioSourceConfigurations(soap, data, "-trt:GetAudioSourceConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetAudioSourceConfigurations
+#define soap_PATCH___trt__GetAudioSourceConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioSourceConfigurations(soap, data), 0) || soap_put___trt__GetAudioSourceConfigurations(soap, data, "-trt:GetAudioSourceConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetAudioSourceConfigurations
+#define soap_POST_send___trt__GetAudioSourceConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioSourceConfigurations(soap, data), 0) || soap_put___trt__GetAudioSourceConfigurations(soap, data, "-trt:GetAudioSourceConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetAudioSourceConfigurations * SOAP_FMAC4 soap_get___trt__GetAudioSourceConfigurations(struct soap*, struct __trt__GetAudioSourceConfigurations *, const char*, const char*);
+
+#ifndef soap_read___trt__GetAudioSourceConfigurations
+#define soap_read___trt__GetAudioSourceConfigurations(soap, data) ( ((data) ? (soap_default___trt__GetAudioSourceConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetAudioSourceConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetAudioSourceConfigurations
+#define soap_GET___trt__GetAudioSourceConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetAudioSourceConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetAudioSourceConfigurations
+#define soap_POST_recv___trt__GetAudioSourceConfigurations(soap, data) ( soap_read___trt__GetAudioSourceConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
 #endif
 
 #endif
@@ -5019,6 +5901,192 @@ SOAP_FMAC3 struct __trt__DeleteProfile * SOAP_FMAC4 soap_get___trt__DeleteProfil
 
 #endif
 
+#ifndef SOAP_TYPE___trt__RemoveAudioSourceConfiguration_DEFINED
+#define SOAP_TYPE___trt__RemoveAudioSourceConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__RemoveAudioSourceConfiguration(struct soap*, struct __trt__RemoveAudioSourceConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__RemoveAudioSourceConfiguration(struct soap*, const struct __trt__RemoveAudioSourceConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__RemoveAudioSourceConfiguration(struct soap*, const char*, int, const struct __trt__RemoveAudioSourceConfiguration *, const char*);
+SOAP_FMAC3 struct __trt__RemoveAudioSourceConfiguration * SOAP_FMAC4 soap_in___trt__RemoveAudioSourceConfiguration(struct soap*, const char*, struct __trt__RemoveAudioSourceConfiguration *, const char*);
+
+SOAP_FMAC3 struct __trt__RemoveAudioSourceConfiguration * SOAP_FMAC4 soap_new___trt__RemoveAudioSourceConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__RemoveAudioSourceConfiguration(struct soap*, const struct __trt__RemoveAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_write___trt__RemoveAudioSourceConfiguration
+#define soap_write___trt__RemoveAudioSourceConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__RemoveAudioSourceConfiguration(soap, data), 0) || soap_put___trt__RemoveAudioSourceConfiguration(soap, data, "-trt:RemoveAudioSourceConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__RemoveAudioSourceConfiguration
+#define soap_PUT___trt__RemoveAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__RemoveAudioSourceConfiguration(soap, data), 0) || soap_put___trt__RemoveAudioSourceConfiguration(soap, data, "-trt:RemoveAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__RemoveAudioSourceConfiguration
+#define soap_PATCH___trt__RemoveAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__RemoveAudioSourceConfiguration(soap, data), 0) || soap_put___trt__RemoveAudioSourceConfiguration(soap, data, "-trt:RemoveAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__RemoveAudioSourceConfiguration
+#define soap_POST_send___trt__RemoveAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__RemoveAudioSourceConfiguration(soap, data), 0) || soap_put___trt__RemoveAudioSourceConfiguration(soap, data, "-trt:RemoveAudioSourceConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__RemoveAudioSourceConfiguration * SOAP_FMAC4 soap_get___trt__RemoveAudioSourceConfiguration(struct soap*, struct __trt__RemoveAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_read___trt__RemoveAudioSourceConfiguration
+#define soap_read___trt__RemoveAudioSourceConfiguration(soap, data) ( ((data) ? (soap_default___trt__RemoveAudioSourceConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__RemoveAudioSourceConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__RemoveAudioSourceConfiguration
+#define soap_GET___trt__RemoveAudioSourceConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__RemoveAudioSourceConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__RemoveAudioSourceConfiguration
+#define soap_POST_recv___trt__RemoveAudioSourceConfiguration(soap, data) ( soap_read___trt__RemoveAudioSourceConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___trt__RemoveAudioEncoderConfiguration_DEFINED
+#define SOAP_TYPE___trt__RemoveAudioEncoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__RemoveAudioEncoderConfiguration(struct soap*, struct __trt__RemoveAudioEncoderConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__RemoveAudioEncoderConfiguration(struct soap*, const struct __trt__RemoveAudioEncoderConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__RemoveAudioEncoderConfiguration(struct soap*, const char*, int, const struct __trt__RemoveAudioEncoderConfiguration *, const char*);
+SOAP_FMAC3 struct __trt__RemoveAudioEncoderConfiguration * SOAP_FMAC4 soap_in___trt__RemoveAudioEncoderConfiguration(struct soap*, const char*, struct __trt__RemoveAudioEncoderConfiguration *, const char*);
+
+SOAP_FMAC3 struct __trt__RemoveAudioEncoderConfiguration * SOAP_FMAC4 soap_new___trt__RemoveAudioEncoderConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__RemoveAudioEncoderConfiguration(struct soap*, const struct __trt__RemoveAudioEncoderConfiguration *, const char*, const char*);
+
+#ifndef soap_write___trt__RemoveAudioEncoderConfiguration
+#define soap_write___trt__RemoveAudioEncoderConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__RemoveAudioEncoderConfiguration(soap, data), 0) || soap_put___trt__RemoveAudioEncoderConfiguration(soap, data, "-trt:RemoveAudioEncoderConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__RemoveAudioEncoderConfiguration
+#define soap_PUT___trt__RemoveAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__RemoveAudioEncoderConfiguration(soap, data), 0) || soap_put___trt__RemoveAudioEncoderConfiguration(soap, data, "-trt:RemoveAudioEncoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__RemoveAudioEncoderConfiguration
+#define soap_PATCH___trt__RemoveAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__RemoveAudioEncoderConfiguration(soap, data), 0) || soap_put___trt__RemoveAudioEncoderConfiguration(soap, data, "-trt:RemoveAudioEncoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__RemoveAudioEncoderConfiguration
+#define soap_POST_send___trt__RemoveAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__RemoveAudioEncoderConfiguration(soap, data), 0) || soap_put___trt__RemoveAudioEncoderConfiguration(soap, data, "-trt:RemoveAudioEncoderConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__RemoveAudioEncoderConfiguration * SOAP_FMAC4 soap_get___trt__RemoveAudioEncoderConfiguration(struct soap*, struct __trt__RemoveAudioEncoderConfiguration *, const char*, const char*);
+
+#ifndef soap_read___trt__RemoveAudioEncoderConfiguration
+#define soap_read___trt__RemoveAudioEncoderConfiguration(soap, data) ( ((data) ? (soap_default___trt__RemoveAudioEncoderConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__RemoveAudioEncoderConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__RemoveAudioEncoderConfiguration
+#define soap_GET___trt__RemoveAudioEncoderConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__RemoveAudioEncoderConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__RemoveAudioEncoderConfiguration
+#define soap_POST_recv___trt__RemoveAudioEncoderConfiguration(soap, data) ( soap_read___trt__RemoveAudioEncoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___trt__RemoveAudioDecoderConfiguration_DEFINED
+#define SOAP_TYPE___trt__RemoveAudioDecoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__RemoveAudioDecoderConfiguration(struct soap*, struct __trt__RemoveAudioDecoderConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__RemoveAudioDecoderConfiguration(struct soap*, const struct __trt__RemoveAudioDecoderConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__RemoveAudioDecoderConfiguration(struct soap*, const char*, int, const struct __trt__RemoveAudioDecoderConfiguration *, const char*);
+SOAP_FMAC3 struct __trt__RemoveAudioDecoderConfiguration * SOAP_FMAC4 soap_in___trt__RemoveAudioDecoderConfiguration(struct soap*, const char*, struct __trt__RemoveAudioDecoderConfiguration *, const char*);
+
+SOAP_FMAC3 struct __trt__RemoveAudioDecoderConfiguration * SOAP_FMAC4 soap_new___trt__RemoveAudioDecoderConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__RemoveAudioDecoderConfiguration(struct soap*, const struct __trt__RemoveAudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_write___trt__RemoveAudioDecoderConfiguration
+#define soap_write___trt__RemoveAudioDecoderConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__RemoveAudioDecoderConfiguration(soap, data), 0) || soap_put___trt__RemoveAudioDecoderConfiguration(soap, data, "-trt:RemoveAudioDecoderConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__RemoveAudioDecoderConfiguration
+#define soap_PUT___trt__RemoveAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__RemoveAudioDecoderConfiguration(soap, data), 0) || soap_put___trt__RemoveAudioDecoderConfiguration(soap, data, "-trt:RemoveAudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__RemoveAudioDecoderConfiguration
+#define soap_PATCH___trt__RemoveAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__RemoveAudioDecoderConfiguration(soap, data), 0) || soap_put___trt__RemoveAudioDecoderConfiguration(soap, data, "-trt:RemoveAudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__RemoveAudioDecoderConfiguration
+#define soap_POST_send___trt__RemoveAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__RemoveAudioDecoderConfiguration(soap, data), 0) || soap_put___trt__RemoveAudioDecoderConfiguration(soap, data, "-trt:RemoveAudioDecoderConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__RemoveAudioDecoderConfiguration * SOAP_FMAC4 soap_get___trt__RemoveAudioDecoderConfiguration(struct soap*, struct __trt__RemoveAudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_read___trt__RemoveAudioDecoderConfiguration
+#define soap_read___trt__RemoveAudioDecoderConfiguration(soap, data) ( ((data) ? (soap_default___trt__RemoveAudioDecoderConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__RemoveAudioDecoderConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__RemoveAudioDecoderConfiguration
+#define soap_GET___trt__RemoveAudioDecoderConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__RemoveAudioDecoderConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__RemoveAudioDecoderConfiguration
+#define soap_POST_recv___trt__RemoveAudioDecoderConfiguration(soap, data) ( soap_read___trt__RemoveAudioDecoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE___trt__RemoveAudioOutputConfiguration_DEFINED
+#define SOAP_TYPE___trt__RemoveAudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__RemoveAudioOutputConfiguration(struct soap*, struct __trt__RemoveAudioOutputConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__RemoveAudioOutputConfiguration(struct soap*, const struct __trt__RemoveAudioOutputConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__RemoveAudioOutputConfiguration(struct soap*, const char*, int, const struct __trt__RemoveAudioOutputConfiguration *, const char*);
+SOAP_FMAC3 struct __trt__RemoveAudioOutputConfiguration * SOAP_FMAC4 soap_in___trt__RemoveAudioOutputConfiguration(struct soap*, const char*, struct __trt__RemoveAudioOutputConfiguration *, const char*);
+
+SOAP_FMAC3 struct __trt__RemoveAudioOutputConfiguration * SOAP_FMAC4 soap_new___trt__RemoveAudioOutputConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__RemoveAudioOutputConfiguration(struct soap*, const struct __trt__RemoveAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_write___trt__RemoveAudioOutputConfiguration
+#define soap_write___trt__RemoveAudioOutputConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__RemoveAudioOutputConfiguration(soap, data), 0) || soap_put___trt__RemoveAudioOutputConfiguration(soap, data, "-trt:RemoveAudioOutputConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__RemoveAudioOutputConfiguration
+#define soap_PUT___trt__RemoveAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__RemoveAudioOutputConfiguration(soap, data), 0) || soap_put___trt__RemoveAudioOutputConfiguration(soap, data, "-trt:RemoveAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__RemoveAudioOutputConfiguration
+#define soap_PATCH___trt__RemoveAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__RemoveAudioOutputConfiguration(soap, data), 0) || soap_put___trt__RemoveAudioOutputConfiguration(soap, data, "-trt:RemoveAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__RemoveAudioOutputConfiguration
+#define soap_POST_send___trt__RemoveAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__RemoveAudioOutputConfiguration(soap, data), 0) || soap_put___trt__RemoveAudioOutputConfiguration(soap, data, "-trt:RemoveAudioOutputConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__RemoveAudioOutputConfiguration * SOAP_FMAC4 soap_get___trt__RemoveAudioOutputConfiguration(struct soap*, struct __trt__RemoveAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_read___trt__RemoveAudioOutputConfiguration
+#define soap_read___trt__RemoveAudioOutputConfiguration(soap, data) ( ((data) ? (soap_default___trt__RemoveAudioOutputConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__RemoveAudioOutputConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__RemoveAudioOutputConfiguration
+#define soap_GET___trt__RemoveAudioOutputConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__RemoveAudioOutputConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__RemoveAudioOutputConfiguration
+#define soap_POST_recv___trt__RemoveAudioOutputConfiguration(soap, data) ( soap_read___trt__RemoveAudioOutputConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
 #ifndef SOAP_TYPE___trt__RemoveVideoSourceConfiguration_DEFINED
 #define SOAP_TYPE___trt__RemoveVideoSourceConfiguration_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__RemoveVideoSourceConfiguration(struct soap*, struct __trt__RemoveVideoSourceConfiguration *);
@@ -5109,6 +6177,241 @@ SOAP_FMAC3 struct __trt__RemoveVideoEncoderConfiguration * SOAP_FMAC4 soap_get__
 
 #ifndef soap_POST_recv___trt__RemoveVideoEncoderConfiguration
 #define soap_POST_recv___trt__RemoveVideoEncoderConfiguration(soap, data) ( soap_read___trt__RemoveVideoEncoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___trt__AddAudioSourceConfiguration_DEFINED
+#define SOAP_TYPE___trt__AddAudioSourceConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__AddAudioSourceConfiguration(struct soap*, struct __trt__AddAudioSourceConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__AddAudioSourceConfiguration(struct soap*, const struct __trt__AddAudioSourceConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__AddAudioSourceConfiguration(struct soap*, const char*, int, const struct __trt__AddAudioSourceConfiguration *, const char*);
+SOAP_FMAC3 struct __trt__AddAudioSourceConfiguration * SOAP_FMAC4 soap_in___trt__AddAudioSourceConfiguration(struct soap*, const char*, struct __trt__AddAudioSourceConfiguration *, const char*);
+
+SOAP_FMAC3 struct __trt__AddAudioSourceConfiguration * SOAP_FMAC4 soap_new___trt__AddAudioSourceConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__AddAudioSourceConfiguration(struct soap*, const struct __trt__AddAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_write___trt__AddAudioSourceConfiguration
+#define soap_write___trt__AddAudioSourceConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__AddAudioSourceConfiguration(soap, data), 0) || soap_put___trt__AddAudioSourceConfiguration(soap, data, "-trt:AddAudioSourceConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__AddAudioSourceConfiguration
+#define soap_PUT___trt__AddAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__AddAudioSourceConfiguration(soap, data), 0) || soap_put___trt__AddAudioSourceConfiguration(soap, data, "-trt:AddAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__AddAudioSourceConfiguration
+#define soap_PATCH___trt__AddAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__AddAudioSourceConfiguration(soap, data), 0) || soap_put___trt__AddAudioSourceConfiguration(soap, data, "-trt:AddAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__AddAudioSourceConfiguration
+#define soap_POST_send___trt__AddAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__AddAudioSourceConfiguration(soap, data), 0) || soap_put___trt__AddAudioSourceConfiguration(soap, data, "-trt:AddAudioSourceConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__AddAudioSourceConfiguration * SOAP_FMAC4 soap_get___trt__AddAudioSourceConfiguration(struct soap*, struct __trt__AddAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_read___trt__AddAudioSourceConfiguration
+#define soap_read___trt__AddAudioSourceConfiguration(soap, data) ( ((data) ? (soap_default___trt__AddAudioSourceConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__AddAudioSourceConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__AddAudioSourceConfiguration
+#define soap_GET___trt__AddAudioSourceConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__AddAudioSourceConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__AddAudioSourceConfiguration
+#define soap_POST_recv___trt__AddAudioSourceConfiguration(soap, data) ( soap_read___trt__AddAudioSourceConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___trt__AddAudioEncoderConfiguration_DEFINED
+#define SOAP_TYPE___trt__AddAudioEncoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__AddAudioEncoderConfiguration(struct soap*, struct __trt__AddAudioEncoderConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__AddAudioEncoderConfiguration(struct soap*, const struct __trt__AddAudioEncoderConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__AddAudioEncoderConfiguration(struct soap*, const char*, int, const struct __trt__AddAudioEncoderConfiguration *, const char*);
+SOAP_FMAC3 struct __trt__AddAudioEncoderConfiguration * SOAP_FMAC4 soap_in___trt__AddAudioEncoderConfiguration(struct soap*, const char*, struct __trt__AddAudioEncoderConfiguration *, const char*);
+
+SOAP_FMAC3 struct __trt__AddAudioEncoderConfiguration * SOAP_FMAC4 soap_new___trt__AddAudioEncoderConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__AddAudioEncoderConfiguration(struct soap*, const struct __trt__AddAudioEncoderConfiguration *, const char*, const char*);
+
+#ifndef soap_write___trt__AddAudioEncoderConfiguration
+#define soap_write___trt__AddAudioEncoderConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__AddAudioEncoderConfiguration(soap, data), 0) || soap_put___trt__AddAudioEncoderConfiguration(soap, data, "-trt:AddAudioEncoderConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__AddAudioEncoderConfiguration
+#define soap_PUT___trt__AddAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__AddAudioEncoderConfiguration(soap, data), 0) || soap_put___trt__AddAudioEncoderConfiguration(soap, data, "-trt:AddAudioEncoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__AddAudioEncoderConfiguration
+#define soap_PATCH___trt__AddAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__AddAudioEncoderConfiguration(soap, data), 0) || soap_put___trt__AddAudioEncoderConfiguration(soap, data, "-trt:AddAudioEncoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__AddAudioEncoderConfiguration
+#define soap_POST_send___trt__AddAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__AddAudioEncoderConfiguration(soap, data), 0) || soap_put___trt__AddAudioEncoderConfiguration(soap, data, "-trt:AddAudioEncoderConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__AddAudioEncoderConfiguration * SOAP_FMAC4 soap_get___trt__AddAudioEncoderConfiguration(struct soap*, struct __trt__AddAudioEncoderConfiguration *, const char*, const char*);
+
+#ifndef soap_read___trt__AddAudioEncoderConfiguration
+#define soap_read___trt__AddAudioEncoderConfiguration(soap, data) ( ((data) ? (soap_default___trt__AddAudioEncoderConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__AddAudioEncoderConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__AddAudioEncoderConfiguration
+#define soap_GET___trt__AddAudioEncoderConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__AddAudioEncoderConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__AddAudioEncoderConfiguration
+#define soap_POST_recv___trt__AddAudioEncoderConfiguration(soap, data) ( soap_read___trt__AddAudioEncoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___trt__AddAudioDecoderConfiguration_DEFINED
+#define SOAP_TYPE___trt__AddAudioDecoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__AddAudioDecoderConfiguration(struct soap*, struct __trt__AddAudioDecoderConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__AddAudioDecoderConfiguration(struct soap*, const struct __trt__AddAudioDecoderConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__AddAudioDecoderConfiguration(struct soap*, const char*, int, const struct __trt__AddAudioDecoderConfiguration *, const char*);
+SOAP_FMAC3 struct __trt__AddAudioDecoderConfiguration * SOAP_FMAC4 soap_in___trt__AddAudioDecoderConfiguration(struct soap*, const char*, struct __trt__AddAudioDecoderConfiguration *, const char*);
+
+SOAP_FMAC3 struct __trt__AddAudioDecoderConfiguration * SOAP_FMAC4 soap_new___trt__AddAudioDecoderConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__AddAudioDecoderConfiguration(struct soap*, const struct __trt__AddAudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_write___trt__AddAudioDecoderConfiguration
+#define soap_write___trt__AddAudioDecoderConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__AddAudioDecoderConfiguration(soap, data), 0) || soap_put___trt__AddAudioDecoderConfiguration(soap, data, "-trt:AddAudioDecoderConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__AddAudioDecoderConfiguration
+#define soap_PUT___trt__AddAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__AddAudioDecoderConfiguration(soap, data), 0) || soap_put___trt__AddAudioDecoderConfiguration(soap, data, "-trt:AddAudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__AddAudioDecoderConfiguration
+#define soap_PATCH___trt__AddAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__AddAudioDecoderConfiguration(soap, data), 0) || soap_put___trt__AddAudioDecoderConfiguration(soap, data, "-trt:AddAudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__AddAudioDecoderConfiguration
+#define soap_POST_send___trt__AddAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__AddAudioDecoderConfiguration(soap, data), 0) || soap_put___trt__AddAudioDecoderConfiguration(soap, data, "-trt:AddAudioDecoderConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__AddAudioDecoderConfiguration * SOAP_FMAC4 soap_get___trt__AddAudioDecoderConfiguration(struct soap*, struct __trt__AddAudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_read___trt__AddAudioDecoderConfiguration
+#define soap_read___trt__AddAudioDecoderConfiguration(soap, data) ( ((data) ? (soap_default___trt__AddAudioDecoderConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__AddAudioDecoderConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__AddAudioDecoderConfiguration
+#define soap_GET___trt__AddAudioDecoderConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__AddAudioDecoderConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__AddAudioDecoderConfiguration
+#define soap_POST_recv___trt__AddAudioDecoderConfiguration(soap, data) ( soap_read___trt__AddAudioDecoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___trt__AddAudioOutputConfiguration_DEFINED
+#define SOAP_TYPE___trt__AddAudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__AddAudioOutputConfiguration(struct soap*, struct __trt__AddAudioOutputConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__AddAudioOutputConfiguration(struct soap*, const struct __trt__AddAudioOutputConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__AddAudioOutputConfiguration(struct soap*, const char*, int, const struct __trt__AddAudioOutputConfiguration *, const char*);
+SOAP_FMAC3 struct __trt__AddAudioOutputConfiguration * SOAP_FMAC4 soap_in___trt__AddAudioOutputConfiguration(struct soap*, const char*, struct __trt__AddAudioOutputConfiguration *, const char*);
+
+SOAP_FMAC3 struct __trt__AddAudioOutputConfiguration * SOAP_FMAC4 soap_new___trt__AddAudioOutputConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__AddAudioOutputConfiguration(struct soap*, const struct __trt__AddAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_write___trt__AddAudioOutputConfiguration
+#define soap_write___trt__AddAudioOutputConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__AddAudioOutputConfiguration(soap, data), 0) || soap_put___trt__AddAudioOutputConfiguration(soap, data, "-trt:AddAudioOutputConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__AddAudioOutputConfiguration
+#define soap_PUT___trt__AddAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__AddAudioOutputConfiguration(soap, data), 0) || soap_put___trt__AddAudioOutputConfiguration(soap, data, "-trt:AddAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__AddAudioOutputConfiguration
+#define soap_PATCH___trt__AddAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__AddAudioOutputConfiguration(soap, data), 0) || soap_put___trt__AddAudioOutputConfiguration(soap, data, "-trt:AddAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__AddAudioOutputConfiguration
+#define soap_POST_send___trt__AddAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__AddAudioOutputConfiguration(soap, data), 0) || soap_put___trt__AddAudioOutputConfiguration(soap, data, "-trt:AddAudioOutputConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__AddAudioOutputConfiguration * SOAP_FMAC4 soap_get___trt__AddAudioOutputConfiguration(struct soap*, struct __trt__AddAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_read___trt__AddAudioOutputConfiguration
+#define soap_read___trt__AddAudioOutputConfiguration(soap, data) ( ((data) ? (soap_default___trt__AddAudioOutputConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__AddAudioOutputConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__AddAudioOutputConfiguration
+#define soap_GET___trt__AddAudioOutputConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__AddAudioOutputConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__AddAudioOutputConfiguration
+#define soap_POST_recv___trt__AddAudioOutputConfiguration(soap, data) ( soap_read___trt__AddAudioOutputConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE___trt__AddMetadataConfiguration_DEFINED
+#define SOAP_TYPE___trt__AddMetadataConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__AddMetadataConfiguration(struct soap*, struct __trt__AddMetadataConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__AddMetadataConfiguration(struct soap*, const struct __trt__AddMetadataConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__AddMetadataConfiguration(struct soap*, const char*, int, const struct __trt__AddMetadataConfiguration *, const char*);
+SOAP_FMAC3 struct __trt__AddMetadataConfiguration * SOAP_FMAC4 soap_in___trt__AddMetadataConfiguration(struct soap*, const char*, struct __trt__AddMetadataConfiguration *, const char*);
+
+SOAP_FMAC3 struct __trt__AddMetadataConfiguration * SOAP_FMAC4 soap_new___trt__AddMetadataConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__AddMetadataConfiguration(struct soap*, const struct __trt__AddMetadataConfiguration *, const char*, const char*);
+
+#ifndef soap_write___trt__AddMetadataConfiguration
+#define soap_write___trt__AddMetadataConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__AddMetadataConfiguration(soap, data), 0) || soap_put___trt__AddMetadataConfiguration(soap, data, "-trt:AddMetadataConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__AddMetadataConfiguration
+#define soap_PUT___trt__AddMetadataConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__AddMetadataConfiguration(soap, data), 0) || soap_put___trt__AddMetadataConfiguration(soap, data, "-trt:AddMetadataConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__AddMetadataConfiguration
+#define soap_PATCH___trt__AddMetadataConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__AddMetadataConfiguration(soap, data), 0) || soap_put___trt__AddMetadataConfiguration(soap, data, "-trt:AddMetadataConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__AddMetadataConfiguration
+#define soap_POST_send___trt__AddMetadataConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__AddMetadataConfiguration(soap, data), 0) || soap_put___trt__AddMetadataConfiguration(soap, data, "-trt:AddMetadataConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__AddMetadataConfiguration * SOAP_FMAC4 soap_get___trt__AddMetadataConfiguration(struct soap*, struct __trt__AddMetadataConfiguration *, const char*, const char*);
+
+#ifndef soap_read___trt__AddMetadataConfiguration
+#define soap_read___trt__AddMetadataConfiguration(soap, data) ( ((data) ? (soap_default___trt__AddMetadataConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__AddMetadataConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__AddMetadataConfiguration
+#define soap_GET___trt__AddMetadataConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__AddMetadataConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__AddMetadataConfiguration
+#define soap_POST_recv___trt__AddMetadataConfiguration(soap, data) ( soap_read___trt__AddMetadataConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
 #endif
 
 #endif
@@ -5348,6 +6651,98 @@ SOAP_FMAC3 struct __trt__CreateProfile * SOAP_FMAC4 soap_get___trt__CreateProfil
 
 #endif
 
+#ifndef SOAP_TYPE___trt__GetAudioOutputs_DEFINED
+#define SOAP_TYPE___trt__GetAudioOutputs_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioOutputs(struct soap*, struct __trt__GetAudioOutputs *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioOutputs(struct soap*, const struct __trt__GetAudioOutputs *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioOutputs(struct soap*, const char*, int, const struct __trt__GetAudioOutputs *, const char*);
+SOAP_FMAC3 struct __trt__GetAudioOutputs * SOAP_FMAC4 soap_in___trt__GetAudioOutputs(struct soap*, const char*, struct __trt__GetAudioOutputs *, const char*);
+
+SOAP_FMAC3 struct __trt__GetAudioOutputs * SOAP_FMAC4 soap_new___trt__GetAudioOutputs(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioOutputs(struct soap*, const struct __trt__GetAudioOutputs *, const char*, const char*);
+
+#ifndef soap_write___trt__GetAudioOutputs
+#define soap_write___trt__GetAudioOutputs(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetAudioOutputs(soap, data), 0) || soap_put___trt__GetAudioOutputs(soap, data, "-trt:GetAudioOutputs", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetAudioOutputs
+#define soap_PUT___trt__GetAudioOutputs(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioOutputs(soap, data), 0) || soap_put___trt__GetAudioOutputs(soap, data, "-trt:GetAudioOutputs", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetAudioOutputs
+#define soap_PATCH___trt__GetAudioOutputs(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioOutputs(soap, data), 0) || soap_put___trt__GetAudioOutputs(soap, data, "-trt:GetAudioOutputs", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetAudioOutputs
+#define soap_POST_send___trt__GetAudioOutputs(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioOutputs(soap, data), 0) || soap_put___trt__GetAudioOutputs(soap, data, "-trt:GetAudioOutputs", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetAudioOutputs * SOAP_FMAC4 soap_get___trt__GetAudioOutputs(struct soap*, struct __trt__GetAudioOutputs *, const char*, const char*);
+
+#ifndef soap_read___trt__GetAudioOutputs
+#define soap_read___trt__GetAudioOutputs(soap, data) ( ((data) ? (soap_default___trt__GetAudioOutputs(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetAudioOutputs(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetAudioOutputs
+#define soap_GET___trt__GetAudioOutputs(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetAudioOutputs(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetAudioOutputs
+#define soap_POST_recv___trt__GetAudioOutputs(soap, data) ( soap_read___trt__GetAudioOutputs(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE___trt__GetAudioSources_DEFINED
+#define SOAP_TYPE___trt__GetAudioSources_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetAudioSources(struct soap*, struct __trt__GetAudioSources *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetAudioSources(struct soap*, const struct __trt__GetAudioSources *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetAudioSources(struct soap*, const char*, int, const struct __trt__GetAudioSources *, const char*);
+SOAP_FMAC3 struct __trt__GetAudioSources * SOAP_FMAC4 soap_in___trt__GetAudioSources(struct soap*, const char*, struct __trt__GetAudioSources *, const char*);
+
+SOAP_FMAC3 struct __trt__GetAudioSources * SOAP_FMAC4 soap_new___trt__GetAudioSources(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetAudioSources(struct soap*, const struct __trt__GetAudioSources *, const char*, const char*);
+
+#ifndef soap_write___trt__GetAudioSources
+#define soap_write___trt__GetAudioSources(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetAudioSources(soap, data), 0) || soap_put___trt__GetAudioSources(soap, data, "-trt:GetAudioSources", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetAudioSources
+#define soap_PUT___trt__GetAudioSources(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioSources(soap, data), 0) || soap_put___trt__GetAudioSources(soap, data, "-trt:GetAudioSources", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetAudioSources
+#define soap_PATCH___trt__GetAudioSources(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioSources(soap, data), 0) || soap_put___trt__GetAudioSources(soap, data, "-trt:GetAudioSources", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetAudioSources
+#define soap_POST_send___trt__GetAudioSources(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetAudioSources(soap, data), 0) || soap_put___trt__GetAudioSources(soap, data, "-trt:GetAudioSources", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetAudioSources * SOAP_FMAC4 soap_get___trt__GetAudioSources(struct soap*, struct __trt__GetAudioSources *, const char*, const char*);
+
+#ifndef soap_read___trt__GetAudioSources
+#define soap_read___trt__GetAudioSources(soap, data) ( ((data) ? (soap_default___trt__GetAudioSources(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetAudioSources(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetAudioSources
+#define soap_GET___trt__GetAudioSources(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetAudioSources(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetAudioSources
+#define soap_POST_recv___trt__GetAudioSources(soap, data) ( soap_read___trt__GetAudioSources(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
 #ifndef SOAP_TYPE___trt__GetVideoSources_DEFINED
 #define SOAP_TYPE___trt__GetVideoSources_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetVideoSources(struct soap*, struct __trt__GetVideoSources *);
@@ -5395,6 +6790,52 @@ SOAP_FMAC3 struct __trt__GetVideoSources * SOAP_FMAC4 soap_get___trt__GetVideoSo
 
 #endif
 
+#ifndef SOAP_TYPE___trt__GetServiceCapabilities_DEFINED
+#define SOAP_TYPE___trt__GetServiceCapabilities_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default___trt__GetServiceCapabilities(struct soap*, struct __trt__GetServiceCapabilities *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___trt__GetServiceCapabilities(struct soap*, const struct __trt__GetServiceCapabilities *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out___trt__GetServiceCapabilities(struct soap*, const char*, int, const struct __trt__GetServiceCapabilities *, const char*);
+SOAP_FMAC3 struct __trt__GetServiceCapabilities * SOAP_FMAC4 soap_in___trt__GetServiceCapabilities(struct soap*, const char*, struct __trt__GetServiceCapabilities *, const char*);
+
+SOAP_FMAC3 struct __trt__GetServiceCapabilities * SOAP_FMAC4 soap_new___trt__GetServiceCapabilities(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put___trt__GetServiceCapabilities(struct soap*, const struct __trt__GetServiceCapabilities *, const char*, const char*);
+
+#ifndef soap_write___trt__GetServiceCapabilities
+#define soap_write___trt__GetServiceCapabilities(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize___trt__GetServiceCapabilities(soap, data), 0) || soap_put___trt__GetServiceCapabilities(soap, data, "-trt:GetServiceCapabilities", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT___trt__GetServiceCapabilities
+#define soap_PUT___trt__GetServiceCapabilities(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetServiceCapabilities(soap, data), 0) || soap_put___trt__GetServiceCapabilities(soap, data, "-trt:GetServiceCapabilities", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH___trt__GetServiceCapabilities
+#define soap_PATCH___trt__GetServiceCapabilities(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetServiceCapabilities(soap, data), 0) || soap_put___trt__GetServiceCapabilities(soap, data, "-trt:GetServiceCapabilities", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send___trt__GetServiceCapabilities
+#define soap_POST_send___trt__GetServiceCapabilities(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize___trt__GetServiceCapabilities(soap, data), 0) || soap_put___trt__GetServiceCapabilities(soap, data, "-trt:GetServiceCapabilities", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct __trt__GetServiceCapabilities * SOAP_FMAC4 soap_get___trt__GetServiceCapabilities(struct soap*, struct __trt__GetServiceCapabilities *, const char*, const char*);
+
+#ifndef soap_read___trt__GetServiceCapabilities
+#define soap_read___trt__GetServiceCapabilities(soap, data) ( ((data) ? (soap_default___trt__GetServiceCapabilities(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get___trt__GetServiceCapabilities(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET___trt__GetServiceCapabilities
+#define soap_GET___trt__GetServiceCapabilities(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read___trt__GetServiceCapabilities(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv___trt__GetServiceCapabilities
+#define soap_POST_recv___trt__GetServiceCapabilities(soap, data) ( soap_read___trt__GetServiceCapabilities(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
 SOAP_FMAC3 void SOAP_FMAC4 soap_default___tmd__GetRelayOutputs(struct soap*, struct __tmd__GetRelayOutputs *);
 SOAP_FMAC3 void SOAP_FMAC4 soap_serialize___tmd__GetRelayOutputs(struct soap*, const struct __tmd__GetRelayOutputs *);
 SOAP_FMAC3 int SOAP_FMAC4 soap_out___tmd__GetRelayOutputs(struct soap*, const char*, int, const struct __tmd__GetRelayOutputs *, const char*);
@@ -14084,6 +15525,52 @@ SOAP_FMAC3 struct _trt__CreateOSD * SOAP_FMAC4 soap_get__trt__CreateOSD(struct s
 #endif
 
 #endif
+#ifndef SOAP_TYPE_tt__G711DecOptions_DEFINED
+#define SOAP_TYPE_tt__G711DecOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__G711DecOptions(struct soap*, struct tt__G711DecOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__G711DecOptions(struct soap*, const struct tt__G711DecOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__G711DecOptions(struct soap*, const char*, int, const struct tt__G711DecOptions *, const char*);
+SOAP_FMAC3 struct tt__G711DecOptions * SOAP_FMAC4 soap_in_tt__G711DecOptions(struct soap*, const char*, struct tt__G711DecOptions *, const char*);
+
+SOAP_FMAC3 struct tt__G711DecOptions * SOAP_FMAC4 soap_new_tt__G711DecOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__G711DecOptions(struct soap*, const struct tt__G711DecOptions *, const char*, const char*);
+
+#ifndef soap_write_tt__G711DecOptions
+#define soap_write_tt__G711DecOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_tt__G711DecOptions(soap, data), 0) || soap_put_tt__G711DecOptions(soap, data, "tt:G711DecOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__G711DecOptions
+#define soap_PUT_tt__G711DecOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__G711DecOptions(soap, data), 0) || soap_put_tt__G711DecOptions(soap, data, "tt:G711DecOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__G711DecOptions
+#define soap_PATCH_tt__G711DecOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__G711DecOptions(soap, data), 0) || soap_put_tt__G711DecOptions(soap, data, "tt:G711DecOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__G711DecOptions
+#define soap_POST_send_tt__G711DecOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__G711DecOptions(soap, data), 0) || soap_put_tt__G711DecOptions(soap, data, "tt:G711DecOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct tt__G711DecOptions * SOAP_FMAC4 soap_get_tt__G711DecOptions(struct soap*, struct tt__G711DecOptions *, const char*, const char*);
+
+#ifndef soap_read_tt__G711DecOptions
+#define soap_read_tt__G711DecOptions(soap, data) ( ((data) ? (soap_default_tt__G711DecOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_tt__G711DecOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__G711DecOptions
+#define soap_GET_tt__G711DecOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__G711DecOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__G711DecOptions
+#define soap_POST_recv_tt__G711DecOptions(soap, data) ( soap_read_tt__G711DecOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
 
 #ifndef SOAP_TYPE__trt__GetOSDOptionsResponse_DEFINED
 #define SOAP_TYPE__trt__GetOSDOptionsResponse_DEFINED
@@ -14884,6 +16371,190 @@ SOAP_FMAC3 struct _trt__GetStreamUri * SOAP_FMAC4 soap_get__trt__GetStreamUri(st
 
 #endif
 
+#ifndef SOAP_TYPE__trt__GetAudioDecoderConfigurationOptionsResponse_DEFINED
+#define SOAP_TYPE__trt__GetAudioDecoderConfigurationOptionsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioDecoderConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioDecoderConfigurationOptionsResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioDecoderConfigurationOptionsResponse(struct soap*, const struct _trt__GetAudioDecoderConfigurationOptionsResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioDecoderConfigurationOptionsResponse(struct soap*, const char*, int, const struct _trt__GetAudioDecoderConfigurationOptionsResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptionsResponse * SOAP_FMAC4 soap_in__trt__GetAudioDecoderConfigurationOptionsResponse(struct soap*, const char*, struct _trt__GetAudioDecoderConfigurationOptionsResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptionsResponse * SOAP_FMAC4 soap_new__trt__GetAudioDecoderConfigurationOptionsResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioDecoderConfigurationOptionsResponse(struct soap*, const struct _trt__GetAudioDecoderConfigurationOptionsResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioDecoderConfigurationOptionsResponse
+#define soap_write__trt__GetAudioDecoderConfigurationOptionsResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioDecoderConfigurationOptionsResponse(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurationOptionsResponse(soap, data, "trt:GetAudioDecoderConfigurationOptionsResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioDecoderConfigurationOptionsResponse
+#define soap_PUT__trt__GetAudioDecoderConfigurationOptionsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfigurationOptionsResponse(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurationOptionsResponse(soap, data, "trt:GetAudioDecoderConfigurationOptionsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioDecoderConfigurationOptionsResponse
+#define soap_PATCH__trt__GetAudioDecoderConfigurationOptionsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfigurationOptionsResponse(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurationOptionsResponse(soap, data, "trt:GetAudioDecoderConfigurationOptionsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioDecoderConfigurationOptionsResponse
+#define soap_POST_send__trt__GetAudioDecoderConfigurationOptionsResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfigurationOptionsResponse(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurationOptionsResponse(soap, data, "trt:GetAudioDecoderConfigurationOptionsResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptionsResponse * SOAP_FMAC4 soap_get__trt__GetAudioDecoderConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioDecoderConfigurationOptionsResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioDecoderConfigurationOptionsResponse
+#define soap_read__trt__GetAudioDecoderConfigurationOptionsResponse(soap, data) ( ((data) ? (soap_default__trt__GetAudioDecoderConfigurationOptionsResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioDecoderConfigurationOptionsResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioDecoderConfigurationOptionsResponse
+#define soap_GET__trt__GetAudioDecoderConfigurationOptionsResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioDecoderConfigurationOptionsResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioDecoderConfigurationOptionsResponse
+#define soap_POST_recv__trt__GetAudioDecoderConfigurationOptionsResponse(soap, data) ( soap_read__trt__GetAudioDecoderConfigurationOptionsResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE__trt__GetAudioDecoderConfigurationOptions_DEFINED
+#define SOAP_TYPE__trt__GetAudioDecoderConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioDecoderConfigurationOptions(struct soap*, struct _trt__GetAudioDecoderConfigurationOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioDecoderConfigurationOptions(struct soap*, const struct _trt__GetAudioDecoderConfigurationOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioDecoderConfigurationOptions(struct soap*, const char*, int, const struct _trt__GetAudioDecoderConfigurationOptions *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptions * SOAP_FMAC4 soap_in__trt__GetAudioDecoderConfigurationOptions(struct soap*, const char*, struct _trt__GetAudioDecoderConfigurationOptions *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptions * SOAP_FMAC4 soap_new__trt__GetAudioDecoderConfigurationOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioDecoderConfigurationOptions(struct soap*, const struct _trt__GetAudioDecoderConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioDecoderConfigurationOptions
+#define soap_write__trt__GetAudioDecoderConfigurationOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioDecoderConfigurationOptions(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurationOptions(soap, data, "trt:GetAudioDecoderConfigurationOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioDecoderConfigurationOptions
+#define soap_PUT__trt__GetAudioDecoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfigurationOptions(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurationOptions(soap, data, "trt:GetAudioDecoderConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioDecoderConfigurationOptions
+#define soap_PATCH__trt__GetAudioDecoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfigurationOptions(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurationOptions(soap, data, "trt:GetAudioDecoderConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioDecoderConfigurationOptions
+#define soap_POST_send__trt__GetAudioDecoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfigurationOptions(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurationOptions(soap, data, "trt:GetAudioDecoderConfigurationOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptions * SOAP_FMAC4 soap_get__trt__GetAudioDecoderConfigurationOptions(struct soap*, struct _trt__GetAudioDecoderConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioDecoderConfigurationOptions
+#define soap_read__trt__GetAudioDecoderConfigurationOptions(soap, data) ( ((data) ? (soap_default__trt__GetAudioDecoderConfigurationOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioDecoderConfigurationOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioDecoderConfigurationOptions
+#define soap_GET__trt__GetAudioDecoderConfigurationOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioDecoderConfigurationOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioDecoderConfigurationOptions
+#define soap_POST_recv__trt__GetAudioDecoderConfigurationOptions(soap, data) ( soap_read__trt__GetAudioDecoderConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfigurationOptionsResponse_DEFINED
+#define SOAP_TYPE__trt__GetAudioOutputConfigurationOptionsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioOutputConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioOutputConfigurationOptionsResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioOutputConfigurationOptionsResponse(struct soap*, const struct _trt__GetAudioOutputConfigurationOptionsResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioOutputConfigurationOptionsResponse(struct soap*, const char*, int, const struct _trt__GetAudioOutputConfigurationOptionsResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptionsResponse * SOAP_FMAC4 soap_in__trt__GetAudioOutputConfigurationOptionsResponse(struct soap*, const char*, struct _trt__GetAudioOutputConfigurationOptionsResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptionsResponse * SOAP_FMAC4 soap_new__trt__GetAudioOutputConfigurationOptionsResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioOutputConfigurationOptionsResponse(struct soap*, const struct _trt__GetAudioOutputConfigurationOptionsResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioOutputConfigurationOptionsResponse
+#define soap_write__trt__GetAudioOutputConfigurationOptionsResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioOutputConfigurationOptionsResponse(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurationOptionsResponse(soap, data, "trt:GetAudioOutputConfigurationOptionsResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioOutputConfigurationOptionsResponse
+#define soap_PUT__trt__GetAudioOutputConfigurationOptionsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfigurationOptionsResponse(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurationOptionsResponse(soap, data, "trt:GetAudioOutputConfigurationOptionsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioOutputConfigurationOptionsResponse
+#define soap_PATCH__trt__GetAudioOutputConfigurationOptionsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfigurationOptionsResponse(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurationOptionsResponse(soap, data, "trt:GetAudioOutputConfigurationOptionsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioOutputConfigurationOptionsResponse
+#define soap_POST_send__trt__GetAudioOutputConfigurationOptionsResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfigurationOptionsResponse(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurationOptionsResponse(soap, data, "trt:GetAudioOutputConfigurationOptionsResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptionsResponse * SOAP_FMAC4 soap_get__trt__GetAudioOutputConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioOutputConfigurationOptionsResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioOutputConfigurationOptionsResponse
+#define soap_read__trt__GetAudioOutputConfigurationOptionsResponse(soap, data) ( ((data) ? (soap_default__trt__GetAudioOutputConfigurationOptionsResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioOutputConfigurationOptionsResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioOutputConfigurationOptionsResponse
+#define soap_GET__trt__GetAudioOutputConfigurationOptionsResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioOutputConfigurationOptionsResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioOutputConfigurationOptionsResponse
+#define soap_POST_recv__trt__GetAudioOutputConfigurationOptionsResponse(soap, data) ( soap_read__trt__GetAudioOutputConfigurationOptionsResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfigurationOptions_DEFINED
+#define SOAP_TYPE__trt__GetAudioOutputConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioOutputConfigurationOptions(struct soap*, struct _trt__GetAudioOutputConfigurationOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioOutputConfigurationOptions(struct soap*, const struct _trt__GetAudioOutputConfigurationOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioOutputConfigurationOptions(struct soap*, const char*, int, const struct _trt__GetAudioOutputConfigurationOptions *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptions * SOAP_FMAC4 soap_in__trt__GetAudioOutputConfigurationOptions(struct soap*, const char*, struct _trt__GetAudioOutputConfigurationOptions *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptions * SOAP_FMAC4 soap_new__trt__GetAudioOutputConfigurationOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioOutputConfigurationOptions(struct soap*, const struct _trt__GetAudioOutputConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioOutputConfigurationOptions
+#define soap_write__trt__GetAudioOutputConfigurationOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioOutputConfigurationOptions(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurationOptions(soap, data, "trt:GetAudioOutputConfigurationOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioOutputConfigurationOptions
+#define soap_PUT__trt__GetAudioOutputConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfigurationOptions(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurationOptions(soap, data, "trt:GetAudioOutputConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioOutputConfigurationOptions
+#define soap_PATCH__trt__GetAudioOutputConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfigurationOptions(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurationOptions(soap, data, "trt:GetAudioOutputConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioOutputConfigurationOptions
+#define soap_POST_send__trt__GetAudioOutputConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfigurationOptions(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurationOptions(soap, data, "trt:GetAudioOutputConfigurationOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptions * SOAP_FMAC4 soap_get__trt__GetAudioOutputConfigurationOptions(struct soap*, struct _trt__GetAudioOutputConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioOutputConfigurationOptions
+#define soap_read__trt__GetAudioOutputConfigurationOptions(soap, data) ( ((data) ? (soap_default__trt__GetAudioOutputConfigurationOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioOutputConfigurationOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioOutputConfigurationOptions
+#define soap_GET__trt__GetAudioOutputConfigurationOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioOutputConfigurationOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioOutputConfigurationOptions
+#define soap_POST_recv__trt__GetAudioOutputConfigurationOptions(soap, data) ( soap_read__trt__GetAudioOutputConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
 #ifndef SOAP_TYPE__trt__GetMetadataConfigurationOptionsResponse_DEFINED
 #define SOAP_TYPE__trt__GetMetadataConfigurationOptionsResponse_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetMetadataConfigurationOptionsResponse(struct soap*, struct _trt__GetMetadataConfigurationOptionsResponse *);
@@ -14974,6 +16645,194 @@ SOAP_FMAC3 struct _trt__GetMetadataConfigurationOptions * SOAP_FMAC4 soap_get__t
 
 #ifndef soap_POST_recv__trt__GetMetadataConfigurationOptions
 #define soap_POST_recv__trt__GetMetadataConfigurationOptions(soap, data) ( soap_read__trt__GetMetadataConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse_DEFINED
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationOptionsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioEncoderConfigurationOptionsResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap*, const struct _trt__GetAudioEncoderConfigurationOptionsResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap*, const char*, int, const struct _trt__GetAudioEncoderConfigurationOptionsResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptionsResponse * SOAP_FMAC4 soap_in__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap*, const char*, struct _trt__GetAudioEncoderConfigurationOptionsResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptionsResponse * SOAP_FMAC4 soap_new__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap*, const struct _trt__GetAudioEncoderConfigurationOptionsResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioEncoderConfigurationOptionsResponse
+#define soap_write__trt__GetAudioEncoderConfigurationOptionsResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioEncoderConfigurationOptionsResponse(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurationOptionsResponse(soap, data, "trt:GetAudioEncoderConfigurationOptionsResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioEncoderConfigurationOptionsResponse
+#define soap_PUT__trt__GetAudioEncoderConfigurationOptionsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfigurationOptionsResponse(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurationOptionsResponse(soap, data, "trt:GetAudioEncoderConfigurationOptionsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioEncoderConfigurationOptionsResponse
+#define soap_PATCH__trt__GetAudioEncoderConfigurationOptionsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfigurationOptionsResponse(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurationOptionsResponse(soap, data, "trt:GetAudioEncoderConfigurationOptionsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioEncoderConfigurationOptionsResponse
+#define soap_POST_send__trt__GetAudioEncoderConfigurationOptionsResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfigurationOptionsResponse(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurationOptionsResponse(soap, data, "trt:GetAudioEncoderConfigurationOptionsResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptionsResponse * SOAP_FMAC4 soap_get__trt__GetAudioEncoderConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioEncoderConfigurationOptionsResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioEncoderConfigurationOptionsResponse
+#define soap_read__trt__GetAudioEncoderConfigurationOptionsResponse(soap, data) ( ((data) ? (soap_default__trt__GetAudioEncoderConfigurationOptionsResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioEncoderConfigurationOptionsResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioEncoderConfigurationOptionsResponse
+#define soap_GET__trt__GetAudioEncoderConfigurationOptionsResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioEncoderConfigurationOptionsResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioEncoderConfigurationOptionsResponse
+#define soap_POST_recv__trt__GetAudioEncoderConfigurationOptionsResponse(soap, data) ( soap_read__trt__GetAudioEncoderConfigurationOptionsResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions_DEFINED
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioEncoderConfigurationOptions(struct soap*, struct _trt__GetAudioEncoderConfigurationOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioEncoderConfigurationOptions(struct soap*, const struct _trt__GetAudioEncoderConfigurationOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioEncoderConfigurationOptions(struct soap*, const char*, int, const struct _trt__GetAudioEncoderConfigurationOptions *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_in__trt__GetAudioEncoderConfigurationOptions(struct soap*, const char*, struct _trt__GetAudioEncoderConfigurationOptions *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_new__trt__GetAudioEncoderConfigurationOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioEncoderConfigurationOptions(struct soap*, const struct _trt__GetAudioEncoderConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioEncoderConfigurationOptions
+#define soap_write__trt__GetAudioEncoderConfigurationOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioEncoderConfigurationOptions(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurationOptions(soap, data, "trt:GetAudioEncoderConfigurationOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioEncoderConfigurationOptions
+#define soap_PUT__trt__GetAudioEncoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfigurationOptions(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurationOptions(soap, data, "trt:GetAudioEncoderConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioEncoderConfigurationOptions
+#define soap_PATCH__trt__GetAudioEncoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfigurationOptions(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurationOptions(soap, data, "trt:GetAudioEncoderConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioEncoderConfigurationOptions
+#define soap_POST_send__trt__GetAudioEncoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfigurationOptions(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurationOptions(soap, data, "trt:GetAudioEncoderConfigurationOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptions * SOAP_FMAC4 soap_get__trt__GetAudioEncoderConfigurationOptions(struct soap*, struct _trt__GetAudioEncoderConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioEncoderConfigurationOptions
+#define soap_read__trt__GetAudioEncoderConfigurationOptions(soap, data) ( ((data) ? (soap_default__trt__GetAudioEncoderConfigurationOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioEncoderConfigurationOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioEncoderConfigurationOptions
+#define soap_GET__trt__GetAudioEncoderConfigurationOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioEncoderConfigurationOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioEncoderConfigurationOptions
+#define soap_POST_recv__trt__GetAudioEncoderConfigurationOptions(soap, data) ( soap_read__trt__GetAudioEncoderConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfigurationOptionsResponse_DEFINED
+#define SOAP_TYPE__trt__GetAudioSourceConfigurationOptionsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioSourceConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioSourceConfigurationOptionsResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioSourceConfigurationOptionsResponse(struct soap*, const struct _trt__GetAudioSourceConfigurationOptionsResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioSourceConfigurationOptionsResponse(struct soap*, const char*, int, const struct _trt__GetAudioSourceConfigurationOptionsResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptionsResponse * SOAP_FMAC4 soap_in__trt__GetAudioSourceConfigurationOptionsResponse(struct soap*, const char*, struct _trt__GetAudioSourceConfigurationOptionsResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptionsResponse * SOAP_FMAC4 soap_new__trt__GetAudioSourceConfigurationOptionsResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioSourceConfigurationOptionsResponse(struct soap*, const struct _trt__GetAudioSourceConfigurationOptionsResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioSourceConfigurationOptionsResponse
+#define soap_write__trt__GetAudioSourceConfigurationOptionsResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioSourceConfigurationOptionsResponse(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurationOptionsResponse(soap, data, "trt:GetAudioSourceConfigurationOptionsResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioSourceConfigurationOptionsResponse
+#define soap_PUT__trt__GetAudioSourceConfigurationOptionsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfigurationOptionsResponse(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurationOptionsResponse(soap, data, "trt:GetAudioSourceConfigurationOptionsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioSourceConfigurationOptionsResponse
+#define soap_PATCH__trt__GetAudioSourceConfigurationOptionsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfigurationOptionsResponse(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurationOptionsResponse(soap, data, "trt:GetAudioSourceConfigurationOptionsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioSourceConfigurationOptionsResponse
+#define soap_POST_send__trt__GetAudioSourceConfigurationOptionsResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfigurationOptionsResponse(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurationOptionsResponse(soap, data, "trt:GetAudioSourceConfigurationOptionsResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptionsResponse * SOAP_FMAC4 soap_get__trt__GetAudioSourceConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioSourceConfigurationOptionsResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioSourceConfigurationOptionsResponse
+#define soap_read__trt__GetAudioSourceConfigurationOptionsResponse(soap, data) ( ((data) ? (soap_default__trt__GetAudioSourceConfigurationOptionsResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioSourceConfigurationOptionsResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioSourceConfigurationOptionsResponse
+#define soap_GET__trt__GetAudioSourceConfigurationOptionsResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioSourceConfigurationOptionsResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioSourceConfigurationOptionsResponse
+#define soap_POST_recv__trt__GetAudioSourceConfigurationOptionsResponse(soap, data) ( soap_read__trt__GetAudioSourceConfigurationOptionsResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfigurationOptions_DEFINED
+#define SOAP_TYPE__trt__GetAudioSourceConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioSourceConfigurationOptions(struct soap*, struct _trt__GetAudioSourceConfigurationOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioSourceConfigurationOptions(struct soap*, const struct _trt__GetAudioSourceConfigurationOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioSourceConfigurationOptions(struct soap*, const char*, int, const struct _trt__GetAudioSourceConfigurationOptions *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptions * SOAP_FMAC4 soap_in__trt__GetAudioSourceConfigurationOptions(struct soap*, const char*, struct _trt__GetAudioSourceConfigurationOptions *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptions * SOAP_FMAC4 soap_new__trt__GetAudioSourceConfigurationOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioSourceConfigurationOptions(struct soap*, const struct _trt__GetAudioSourceConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioSourceConfigurationOptions
+#define soap_write__trt__GetAudioSourceConfigurationOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioSourceConfigurationOptions(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurationOptions(soap, data, "trt:GetAudioSourceConfigurationOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioSourceConfigurationOptions
+#define soap_PUT__trt__GetAudioSourceConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfigurationOptions(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurationOptions(soap, data, "trt:GetAudioSourceConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioSourceConfigurationOptions
+#define soap_PATCH__trt__GetAudioSourceConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfigurationOptions(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurationOptions(soap, data, "trt:GetAudioSourceConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioSourceConfigurationOptions
+#define soap_POST_send__trt__GetAudioSourceConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfigurationOptions(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurationOptions(soap, data, "trt:GetAudioSourceConfigurationOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptions * SOAP_FMAC4 soap_get__trt__GetAudioSourceConfigurationOptions(struct soap*, struct _trt__GetAudioSourceConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioSourceConfigurationOptions
+#define soap_read__trt__GetAudioSourceConfigurationOptions(soap, data) ( ((data) ? (soap_default__trt__GetAudioSourceConfigurationOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioSourceConfigurationOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioSourceConfigurationOptions
+#define soap_GET__trt__GetAudioSourceConfigurationOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioSourceConfigurationOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioSourceConfigurationOptions
+#define soap_POST_recv__trt__GetAudioSourceConfigurationOptions(soap, data) ( soap_read__trt__GetAudioSourceConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
 #endif
 
 #endif
@@ -15166,6 +17025,98 @@ SOAP_FMAC3 struct _trt__GetVideoSourceConfigurationOptions * SOAP_FMAC4 soap_get
 
 #endif
 
+#ifndef SOAP_TYPE__trt__SetAudioOutputConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__SetAudioOutputConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetAudioOutputConfigurationResponse(struct soap*, struct _trt__SetAudioOutputConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__SetAudioOutputConfigurationResponse(struct soap*, const struct _trt__SetAudioOutputConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetAudioOutputConfigurationResponse(struct soap*, const char*, int, const struct _trt__SetAudioOutputConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__SetAudioOutputConfigurationResponse * SOAP_FMAC4 soap_in__trt__SetAudioOutputConfigurationResponse(struct soap*, const char*, struct _trt__SetAudioOutputConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__SetAudioOutputConfigurationResponse * SOAP_FMAC4 soap_new__trt__SetAudioOutputConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__SetAudioOutputConfigurationResponse(struct soap*, const struct _trt__SetAudioOutputConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__SetAudioOutputConfigurationResponse
+#define soap_write__trt__SetAudioOutputConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__SetAudioOutputConfigurationResponse(soap, data), 0) || soap_put__trt__SetAudioOutputConfigurationResponse(soap, data, "trt:SetAudioOutputConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__SetAudioOutputConfigurationResponse
+#define soap_PUT__trt__SetAudioOutputConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioOutputConfigurationResponse(soap, data), 0) || soap_put__trt__SetAudioOutputConfigurationResponse(soap, data, "trt:SetAudioOutputConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__SetAudioOutputConfigurationResponse
+#define soap_PATCH__trt__SetAudioOutputConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioOutputConfigurationResponse(soap, data), 0) || soap_put__trt__SetAudioOutputConfigurationResponse(soap, data, "trt:SetAudioOutputConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__SetAudioOutputConfigurationResponse
+#define soap_POST_send__trt__SetAudioOutputConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioOutputConfigurationResponse(soap, data), 0) || soap_put__trt__SetAudioOutputConfigurationResponse(soap, data, "trt:SetAudioOutputConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__SetAudioOutputConfigurationResponse * SOAP_FMAC4 soap_get__trt__SetAudioOutputConfigurationResponse(struct soap*, struct _trt__SetAudioOutputConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__SetAudioOutputConfigurationResponse
+#define soap_read__trt__SetAudioOutputConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__SetAudioOutputConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__SetAudioOutputConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__SetAudioOutputConfigurationResponse
+#define soap_GET__trt__SetAudioOutputConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__SetAudioOutputConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__SetAudioOutputConfigurationResponse
+#define soap_POST_recv__trt__SetAudioOutputConfigurationResponse(soap, data) ( soap_read__trt__SetAudioOutputConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE__trt__SetAudioOutputConfiguration_DEFINED
+#define SOAP_TYPE__trt__SetAudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetAudioOutputConfiguration(struct soap*, struct _trt__SetAudioOutputConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__SetAudioOutputConfiguration(struct soap*, const struct _trt__SetAudioOutputConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetAudioOutputConfiguration(struct soap*, const char*, int, const struct _trt__SetAudioOutputConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__SetAudioOutputConfiguration * SOAP_FMAC4 soap_in__trt__SetAudioOutputConfiguration(struct soap*, const char*, struct _trt__SetAudioOutputConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__SetAudioOutputConfiguration * SOAP_FMAC4 soap_new__trt__SetAudioOutputConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__SetAudioOutputConfiguration(struct soap*, const struct _trt__SetAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__SetAudioOutputConfiguration
+#define soap_write__trt__SetAudioOutputConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__SetAudioOutputConfiguration(soap, data), 0) || soap_put__trt__SetAudioOutputConfiguration(soap, data, "trt:SetAudioOutputConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__SetAudioOutputConfiguration
+#define soap_PUT__trt__SetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioOutputConfiguration(soap, data), 0) || soap_put__trt__SetAudioOutputConfiguration(soap, data, "trt:SetAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__SetAudioOutputConfiguration
+#define soap_PATCH__trt__SetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioOutputConfiguration(soap, data), 0) || soap_put__trt__SetAudioOutputConfiguration(soap, data, "trt:SetAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__SetAudioOutputConfiguration
+#define soap_POST_send__trt__SetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioOutputConfiguration(soap, data), 0) || soap_put__trt__SetAudioOutputConfiguration(soap, data, "trt:SetAudioOutputConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__SetAudioOutputConfiguration * SOAP_FMAC4 soap_get__trt__SetAudioOutputConfiguration(struct soap*, struct _trt__SetAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__SetAudioOutputConfiguration
+#define soap_read__trt__SetAudioOutputConfiguration(soap, data) ( ((data) ? (soap_default__trt__SetAudioOutputConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__SetAudioOutputConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__SetAudioOutputConfiguration
+#define soap_GET__trt__SetAudioOutputConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__SetAudioOutputConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__SetAudioOutputConfiguration
+#define soap_POST_recv__trt__SetAudioOutputConfiguration(soap, data) ( soap_read__trt__SetAudioOutputConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
 #ifndef SOAP_TYPE__trt__SetMetadataConfigurationResponse_DEFINED
 #define SOAP_TYPE__trt__SetMetadataConfigurationResponse_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetMetadataConfigurationResponse(struct soap*, struct _trt__SetMetadataConfigurationResponse *);
@@ -15350,6 +17301,194 @@ SOAP_FMAC3 struct _trt__SetVideoAnalyticsConfiguration * SOAP_FMAC4 soap_get__tr
 
 #ifndef soap_POST_recv__trt__SetVideoAnalyticsConfiguration
 #define soap_POST_recv__trt__SetVideoAnalyticsConfiguration(soap, data) ( soap_read__trt__SetVideoAnalyticsConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__SetAudioSourceConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__SetAudioSourceConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetAudioSourceConfigurationResponse(struct soap*, struct _trt__SetAudioSourceConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__SetAudioSourceConfigurationResponse(struct soap*, const struct _trt__SetAudioSourceConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetAudioSourceConfigurationResponse(struct soap*, const char*, int, const struct _trt__SetAudioSourceConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__SetAudioSourceConfigurationResponse * SOAP_FMAC4 soap_in__trt__SetAudioSourceConfigurationResponse(struct soap*, const char*, struct _trt__SetAudioSourceConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__SetAudioSourceConfigurationResponse * SOAP_FMAC4 soap_new__trt__SetAudioSourceConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__SetAudioSourceConfigurationResponse(struct soap*, const struct _trt__SetAudioSourceConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__SetAudioSourceConfigurationResponse
+#define soap_write__trt__SetAudioSourceConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__SetAudioSourceConfigurationResponse(soap, data), 0) || soap_put__trt__SetAudioSourceConfigurationResponse(soap, data, "trt:SetAudioSourceConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__SetAudioSourceConfigurationResponse
+#define soap_PUT__trt__SetAudioSourceConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioSourceConfigurationResponse(soap, data), 0) || soap_put__trt__SetAudioSourceConfigurationResponse(soap, data, "trt:SetAudioSourceConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__SetAudioSourceConfigurationResponse
+#define soap_PATCH__trt__SetAudioSourceConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioSourceConfigurationResponse(soap, data), 0) || soap_put__trt__SetAudioSourceConfigurationResponse(soap, data, "trt:SetAudioSourceConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__SetAudioSourceConfigurationResponse
+#define soap_POST_send__trt__SetAudioSourceConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioSourceConfigurationResponse(soap, data), 0) || soap_put__trt__SetAudioSourceConfigurationResponse(soap, data, "trt:SetAudioSourceConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__SetAudioSourceConfigurationResponse * SOAP_FMAC4 soap_get__trt__SetAudioSourceConfigurationResponse(struct soap*, struct _trt__SetAudioSourceConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__SetAudioSourceConfigurationResponse
+#define soap_read__trt__SetAudioSourceConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__SetAudioSourceConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__SetAudioSourceConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__SetAudioSourceConfigurationResponse
+#define soap_GET__trt__SetAudioSourceConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__SetAudioSourceConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__SetAudioSourceConfigurationResponse
+#define soap_POST_recv__trt__SetAudioSourceConfigurationResponse(soap, data) ( soap_read__trt__SetAudioSourceConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__SetAudioSourceConfiguration_DEFINED
+#define SOAP_TYPE__trt__SetAudioSourceConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetAudioSourceConfiguration(struct soap*, struct _trt__SetAudioSourceConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__SetAudioSourceConfiguration(struct soap*, const struct _trt__SetAudioSourceConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetAudioSourceConfiguration(struct soap*, const char*, int, const struct _trt__SetAudioSourceConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__SetAudioSourceConfiguration * SOAP_FMAC4 soap_in__trt__SetAudioSourceConfiguration(struct soap*, const char*, struct _trt__SetAudioSourceConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__SetAudioSourceConfiguration * SOAP_FMAC4 soap_new__trt__SetAudioSourceConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__SetAudioSourceConfiguration(struct soap*, const struct _trt__SetAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__SetAudioSourceConfiguration
+#define soap_write__trt__SetAudioSourceConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__SetAudioSourceConfiguration(soap, data), 0) || soap_put__trt__SetAudioSourceConfiguration(soap, data, "trt:SetAudioSourceConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__SetAudioSourceConfiguration
+#define soap_PUT__trt__SetAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioSourceConfiguration(soap, data), 0) || soap_put__trt__SetAudioSourceConfiguration(soap, data, "trt:SetAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__SetAudioSourceConfiguration
+#define soap_PATCH__trt__SetAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioSourceConfiguration(soap, data), 0) || soap_put__trt__SetAudioSourceConfiguration(soap, data, "trt:SetAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__SetAudioSourceConfiguration
+#define soap_POST_send__trt__SetAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioSourceConfiguration(soap, data), 0) || soap_put__trt__SetAudioSourceConfiguration(soap, data, "trt:SetAudioSourceConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__SetAudioSourceConfiguration * SOAP_FMAC4 soap_get__trt__SetAudioSourceConfiguration(struct soap*, struct _trt__SetAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__SetAudioSourceConfiguration
+#define soap_read__trt__SetAudioSourceConfiguration(soap, data) ( ((data) ? (soap_default__trt__SetAudioSourceConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__SetAudioSourceConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__SetAudioSourceConfiguration
+#define soap_GET__trt__SetAudioSourceConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__SetAudioSourceConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__SetAudioSourceConfiguration
+#define soap_POST_recv__trt__SetAudioSourceConfiguration(soap, data) ( soap_read__trt__SetAudioSourceConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__SetAudioEncoderConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__SetAudioEncoderConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetAudioEncoderConfigurationResponse(struct soap*, struct _trt__SetAudioEncoderConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__SetAudioEncoderConfigurationResponse(struct soap*, const struct _trt__SetAudioEncoderConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetAudioEncoderConfigurationResponse(struct soap*, const char*, int, const struct _trt__SetAudioEncoderConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_in__trt__SetAudioEncoderConfigurationResponse(struct soap*, const char*, struct _trt__SetAudioEncoderConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_new__trt__SetAudioEncoderConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__SetAudioEncoderConfigurationResponse(struct soap*, const struct _trt__SetAudioEncoderConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__SetAudioEncoderConfigurationResponse
+#define soap_write__trt__SetAudioEncoderConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__SetAudioEncoderConfigurationResponse(soap, data), 0) || soap_put__trt__SetAudioEncoderConfigurationResponse(soap, data, "trt:SetAudioEncoderConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__SetAudioEncoderConfigurationResponse
+#define soap_PUT__trt__SetAudioEncoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioEncoderConfigurationResponse(soap, data), 0) || soap_put__trt__SetAudioEncoderConfigurationResponse(soap, data, "trt:SetAudioEncoderConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__SetAudioEncoderConfigurationResponse
+#define soap_PATCH__trt__SetAudioEncoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioEncoderConfigurationResponse(soap, data), 0) || soap_put__trt__SetAudioEncoderConfigurationResponse(soap, data, "trt:SetAudioEncoderConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__SetAudioEncoderConfigurationResponse
+#define soap_POST_send__trt__SetAudioEncoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioEncoderConfigurationResponse(soap, data), 0) || soap_put__trt__SetAudioEncoderConfigurationResponse(soap, data, "trt:SetAudioEncoderConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_get__trt__SetAudioEncoderConfigurationResponse(struct soap*, struct _trt__SetAudioEncoderConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__SetAudioEncoderConfigurationResponse
+#define soap_read__trt__SetAudioEncoderConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__SetAudioEncoderConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__SetAudioEncoderConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__SetAudioEncoderConfigurationResponse
+#define soap_GET__trt__SetAudioEncoderConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__SetAudioEncoderConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__SetAudioEncoderConfigurationResponse
+#define soap_POST_recv__trt__SetAudioEncoderConfigurationResponse(soap, data) ( soap_read__trt__SetAudioEncoderConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__SetAudioEncoderConfiguration_DEFINED
+#define SOAP_TYPE__trt__SetAudioEncoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetAudioEncoderConfiguration(struct soap*, struct _trt__SetAudioEncoderConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__SetAudioEncoderConfiguration(struct soap*, const struct _trt__SetAudioEncoderConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetAudioEncoderConfiguration(struct soap*, const char*, int, const struct _trt__SetAudioEncoderConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfiguration * SOAP_FMAC4 soap_in__trt__SetAudioEncoderConfiguration(struct soap*, const char*, struct _trt__SetAudioEncoderConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfiguration * SOAP_FMAC4 soap_new__trt__SetAudioEncoderConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__SetAudioEncoderConfiguration(struct soap*, const struct _trt__SetAudioEncoderConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__SetAudioEncoderConfiguration
+#define soap_write__trt__SetAudioEncoderConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__SetAudioEncoderConfiguration(soap, data), 0) || soap_put__trt__SetAudioEncoderConfiguration(soap, data, "trt:SetAudioEncoderConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__SetAudioEncoderConfiguration
+#define soap_PUT__trt__SetAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioEncoderConfiguration(soap, data), 0) || soap_put__trt__SetAudioEncoderConfiguration(soap, data, "trt:SetAudioEncoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__SetAudioEncoderConfiguration
+#define soap_PATCH__trt__SetAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioEncoderConfiguration(soap, data), 0) || soap_put__trt__SetAudioEncoderConfiguration(soap, data, "trt:SetAudioEncoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__SetAudioEncoderConfiguration
+#define soap_POST_send__trt__SetAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioEncoderConfiguration(soap, data), 0) || soap_put__trt__SetAudioEncoderConfiguration(soap, data, "trt:SetAudioEncoderConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfiguration * SOAP_FMAC4 soap_get__trt__SetAudioEncoderConfiguration(struct soap*, struct _trt__SetAudioEncoderConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__SetAudioEncoderConfiguration
+#define soap_read__trt__SetAudioEncoderConfiguration(soap, data) ( ((data) ? (soap_default__trt__SetAudioEncoderConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__SetAudioEncoderConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__SetAudioEncoderConfiguration
+#define soap_GET__trt__SetAudioEncoderConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__SetAudioEncoderConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__SetAudioEncoderConfiguration
+#define soap_POST_recv__trt__SetAudioEncoderConfiguration(soap, data) ( soap_read__trt__SetAudioEncoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
 #endif
 
 #endif
@@ -15542,6 +17681,564 @@ SOAP_FMAC3 struct _trt__SetVideoEncoderConfiguration * SOAP_FMAC4 soap_get__trt_
 
 #endif
 
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurationsResponse_DEFINED
+#define SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap*, const struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap*, const char*, int, const struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurationsResponse * SOAP_FMAC4 soap_in__trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap*, const char*, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurationsResponse * SOAP_FMAC4 soap_new__trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap*, const struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetCompatibleAudioDecoderConfigurationsResponse
+#define soap_write__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, data), 0) || soap_put__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, data, "trt:GetCompatibleAudioDecoderConfigurationsResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetCompatibleAudioDecoderConfigurationsResponse
+#define soap_PUT__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, data), 0) || soap_put__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, data, "trt:GetCompatibleAudioDecoderConfigurationsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetCompatibleAudioDecoderConfigurationsResponse
+#define soap_PATCH__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, data), 0) || soap_put__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, data, "trt:GetCompatibleAudioDecoderConfigurationsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetCompatibleAudioDecoderConfigurationsResponse
+#define soap_POST_send__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, data), 0) || soap_put__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, data, "trt:GetCompatibleAudioDecoderConfigurationsResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurationsResponse * SOAP_FMAC4 soap_get__trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetCompatibleAudioDecoderConfigurationsResponse
+#define soap_read__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, data) ( ((data) ? (soap_default__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetCompatibleAudioDecoderConfigurationsResponse
+#define soap_GET__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetCompatibleAudioDecoderConfigurationsResponse
+#define soap_POST_recv__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, data) ( soap_read__trt__GetCompatibleAudioDecoderConfigurationsResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurations_DEFINED
+#define SOAP_TYPE__trt__GetCompatibleAudioDecoderConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetCompatibleAudioDecoderConfigurations(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetCompatibleAudioDecoderConfigurations(struct soap*, const struct _trt__GetCompatibleAudioDecoderConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetCompatibleAudioDecoderConfigurations(struct soap*, const char*, int, const struct _trt__GetCompatibleAudioDecoderConfigurations *, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurations * SOAP_FMAC4 soap_in__trt__GetCompatibleAudioDecoderConfigurations(struct soap*, const char*, struct _trt__GetCompatibleAudioDecoderConfigurations *, const char*);
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurations * SOAP_FMAC4 soap_new__trt__GetCompatibleAudioDecoderConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetCompatibleAudioDecoderConfigurations(struct soap*, const struct _trt__GetCompatibleAudioDecoderConfigurations *, const char*, const char*);
+
+#ifndef soap_write__trt__GetCompatibleAudioDecoderConfigurations
+#define soap_write__trt__GetCompatibleAudioDecoderConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetCompatibleAudioDecoderConfigurations(soap, data), 0) || soap_put__trt__GetCompatibleAudioDecoderConfigurations(soap, data, "trt:GetCompatibleAudioDecoderConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetCompatibleAudioDecoderConfigurations
+#define soap_PUT__trt__GetCompatibleAudioDecoderConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioDecoderConfigurations(soap, data), 0) || soap_put__trt__GetCompatibleAudioDecoderConfigurations(soap, data, "trt:GetCompatibleAudioDecoderConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetCompatibleAudioDecoderConfigurations
+#define soap_PATCH__trt__GetCompatibleAudioDecoderConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioDecoderConfigurations(soap, data), 0) || soap_put__trt__GetCompatibleAudioDecoderConfigurations(soap, data, "trt:GetCompatibleAudioDecoderConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetCompatibleAudioDecoderConfigurations
+#define soap_POST_send__trt__GetCompatibleAudioDecoderConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioDecoderConfigurations(soap, data), 0) || soap_put__trt__GetCompatibleAudioDecoderConfigurations(soap, data, "trt:GetCompatibleAudioDecoderConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurations * SOAP_FMAC4 soap_get__trt__GetCompatibleAudioDecoderConfigurations(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurations *, const char*, const char*);
+
+#ifndef soap_read__trt__GetCompatibleAudioDecoderConfigurations
+#define soap_read__trt__GetCompatibleAudioDecoderConfigurations(soap, data) ( ((data) ? (soap_default__trt__GetCompatibleAudioDecoderConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetCompatibleAudioDecoderConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetCompatibleAudioDecoderConfigurations
+#define soap_GET__trt__GetCompatibleAudioDecoderConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetCompatibleAudioDecoderConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetCompatibleAudioDecoderConfigurations
+#define soap_POST_recv__trt__GetCompatibleAudioDecoderConfigurations(soap, data) ( soap_read__trt__GetCompatibleAudioDecoderConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurationsResponse_DEFINED
+#define SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap*, const struct _trt__GetCompatibleAudioOutputConfigurationsResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap*, const char*, int, const struct _trt__GetCompatibleAudioOutputConfigurationsResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurationsResponse * SOAP_FMAC4 soap_in__trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap*, const char*, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurationsResponse * SOAP_FMAC4 soap_new__trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap*, const struct _trt__GetCompatibleAudioOutputConfigurationsResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetCompatibleAudioOutputConfigurationsResponse
+#define soap_write__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, data), 0) || soap_put__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, data, "trt:GetCompatibleAudioOutputConfigurationsResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetCompatibleAudioOutputConfigurationsResponse
+#define soap_PUT__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, data), 0) || soap_put__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, data, "trt:GetCompatibleAudioOutputConfigurationsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetCompatibleAudioOutputConfigurationsResponse
+#define soap_PATCH__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, data), 0) || soap_put__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, data, "trt:GetCompatibleAudioOutputConfigurationsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetCompatibleAudioOutputConfigurationsResponse
+#define soap_POST_send__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, data), 0) || soap_put__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, data, "trt:GetCompatibleAudioOutputConfigurationsResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurationsResponse * SOAP_FMAC4 soap_get__trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetCompatibleAudioOutputConfigurationsResponse
+#define soap_read__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, data) ( ((data) ? (soap_default__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetCompatibleAudioOutputConfigurationsResponse
+#define soap_GET__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetCompatibleAudioOutputConfigurationsResponse
+#define soap_POST_recv__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, data) ( soap_read__trt__GetCompatibleAudioOutputConfigurationsResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurations_DEFINED
+#define SOAP_TYPE__trt__GetCompatibleAudioOutputConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetCompatibleAudioOutputConfigurations(struct soap*, struct _trt__GetCompatibleAudioOutputConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetCompatibleAudioOutputConfigurations(struct soap*, const struct _trt__GetCompatibleAudioOutputConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetCompatibleAudioOutputConfigurations(struct soap*, const char*, int, const struct _trt__GetCompatibleAudioOutputConfigurations *, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurations * SOAP_FMAC4 soap_in__trt__GetCompatibleAudioOutputConfigurations(struct soap*, const char*, struct _trt__GetCompatibleAudioOutputConfigurations *, const char*);
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurations * SOAP_FMAC4 soap_new__trt__GetCompatibleAudioOutputConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetCompatibleAudioOutputConfigurations(struct soap*, const struct _trt__GetCompatibleAudioOutputConfigurations *, const char*, const char*);
+
+#ifndef soap_write__trt__GetCompatibleAudioOutputConfigurations
+#define soap_write__trt__GetCompatibleAudioOutputConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetCompatibleAudioOutputConfigurations(soap, data), 0) || soap_put__trt__GetCompatibleAudioOutputConfigurations(soap, data, "trt:GetCompatibleAudioOutputConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetCompatibleAudioOutputConfigurations
+#define soap_PUT__trt__GetCompatibleAudioOutputConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioOutputConfigurations(soap, data), 0) || soap_put__trt__GetCompatibleAudioOutputConfigurations(soap, data, "trt:GetCompatibleAudioOutputConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetCompatibleAudioOutputConfigurations
+#define soap_PATCH__trt__GetCompatibleAudioOutputConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioOutputConfigurations(soap, data), 0) || soap_put__trt__GetCompatibleAudioOutputConfigurations(soap, data, "trt:GetCompatibleAudioOutputConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetCompatibleAudioOutputConfigurations
+#define soap_POST_send__trt__GetCompatibleAudioOutputConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioOutputConfigurations(soap, data), 0) || soap_put__trt__GetCompatibleAudioOutputConfigurations(soap, data, "trt:GetCompatibleAudioOutputConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurations * SOAP_FMAC4 soap_get__trt__GetCompatibleAudioOutputConfigurations(struct soap*, struct _trt__GetCompatibleAudioOutputConfigurations *, const char*, const char*);
+
+#ifndef soap_read__trt__GetCompatibleAudioOutputConfigurations
+#define soap_read__trt__GetCompatibleAudioOutputConfigurations(soap, data) ( ((data) ? (soap_default__trt__GetCompatibleAudioOutputConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetCompatibleAudioOutputConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetCompatibleAudioOutputConfigurations
+#define soap_GET__trt__GetCompatibleAudioOutputConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetCompatibleAudioOutputConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetCompatibleAudioOutputConfigurations
+#define soap_POST_recv__trt__GetCompatibleAudioOutputConfigurations(soap, data) ( soap_read__trt__GetCompatibleAudioOutputConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurationsResponse_DEFINED
+#define SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap*, const struct _trt__GetCompatibleAudioSourceConfigurationsResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap*, const char*, int, const struct _trt__GetCompatibleAudioSourceConfigurationsResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurationsResponse * SOAP_FMAC4 soap_in__trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap*, const char*, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurationsResponse * SOAP_FMAC4 soap_new__trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap*, const struct _trt__GetCompatibleAudioSourceConfigurationsResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetCompatibleAudioSourceConfigurationsResponse
+#define soap_write__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, data), 0) || soap_put__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, data, "trt:GetCompatibleAudioSourceConfigurationsResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetCompatibleAudioSourceConfigurationsResponse
+#define soap_PUT__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, data), 0) || soap_put__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, data, "trt:GetCompatibleAudioSourceConfigurationsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetCompatibleAudioSourceConfigurationsResponse
+#define soap_PATCH__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, data), 0) || soap_put__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, data, "trt:GetCompatibleAudioSourceConfigurationsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetCompatibleAudioSourceConfigurationsResponse
+#define soap_POST_send__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, data), 0) || soap_put__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, data, "trt:GetCompatibleAudioSourceConfigurationsResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurationsResponse * SOAP_FMAC4 soap_get__trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetCompatibleAudioSourceConfigurationsResponse
+#define soap_read__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, data) ( ((data) ? (soap_default__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetCompatibleAudioSourceConfigurationsResponse
+#define soap_GET__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetCompatibleAudioSourceConfigurationsResponse
+#define soap_POST_recv__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, data) ( soap_read__trt__GetCompatibleAudioSourceConfigurationsResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurations_DEFINED
+#define SOAP_TYPE__trt__GetCompatibleAudioSourceConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetCompatibleAudioSourceConfigurations(struct soap*, struct _trt__GetCompatibleAudioSourceConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetCompatibleAudioSourceConfigurations(struct soap*, const struct _trt__GetCompatibleAudioSourceConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetCompatibleAudioSourceConfigurations(struct soap*, const char*, int, const struct _trt__GetCompatibleAudioSourceConfigurations *, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurations * SOAP_FMAC4 soap_in__trt__GetCompatibleAudioSourceConfigurations(struct soap*, const char*, struct _trt__GetCompatibleAudioSourceConfigurations *, const char*);
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurations * SOAP_FMAC4 soap_new__trt__GetCompatibleAudioSourceConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetCompatibleAudioSourceConfigurations(struct soap*, const struct _trt__GetCompatibleAudioSourceConfigurations *, const char*, const char*);
+
+#ifndef soap_write__trt__GetCompatibleAudioSourceConfigurations
+#define soap_write__trt__GetCompatibleAudioSourceConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetCompatibleAudioSourceConfigurations(soap, data), 0) || soap_put__trt__GetCompatibleAudioSourceConfigurations(soap, data, "trt:GetCompatibleAudioSourceConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetCompatibleAudioSourceConfigurations
+#define soap_PUT__trt__GetCompatibleAudioSourceConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioSourceConfigurations(soap, data), 0) || soap_put__trt__GetCompatibleAudioSourceConfigurations(soap, data, "trt:GetCompatibleAudioSourceConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetCompatibleAudioSourceConfigurations
+#define soap_PATCH__trt__GetCompatibleAudioSourceConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioSourceConfigurations(soap, data), 0) || soap_put__trt__GetCompatibleAudioSourceConfigurations(soap, data, "trt:GetCompatibleAudioSourceConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetCompatibleAudioSourceConfigurations
+#define soap_POST_send__trt__GetCompatibleAudioSourceConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioSourceConfigurations(soap, data), 0) || soap_put__trt__GetCompatibleAudioSourceConfigurations(soap, data, "trt:GetCompatibleAudioSourceConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurations * SOAP_FMAC4 soap_get__trt__GetCompatibleAudioSourceConfigurations(struct soap*, struct _trt__GetCompatibleAudioSourceConfigurations *, const char*, const char*);
+
+#ifndef soap_read__trt__GetCompatibleAudioSourceConfigurations
+#define soap_read__trt__GetCompatibleAudioSourceConfigurations(soap, data) ( ((data) ? (soap_default__trt__GetCompatibleAudioSourceConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetCompatibleAudioSourceConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetCompatibleAudioSourceConfigurations
+#define soap_GET__trt__GetCompatibleAudioSourceConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetCompatibleAudioSourceConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetCompatibleAudioSourceConfigurations
+#define soap_POST_recv__trt__GetCompatibleAudioSourceConfigurations(soap, data) ( soap_read__trt__GetCompatibleAudioSourceConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurationsResponse_DEFINED
+#define SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap*, const struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap*, const char*, int, const struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurationsResponse * SOAP_FMAC4 soap_in__trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap*, const char*, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurationsResponse * SOAP_FMAC4 soap_new__trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap*, const struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetCompatibleAudioEncoderConfigurationsResponse
+#define soap_write__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, data), 0) || soap_put__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, data, "trt:GetCompatibleAudioEncoderConfigurationsResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetCompatibleAudioEncoderConfigurationsResponse
+#define soap_PUT__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, data), 0) || soap_put__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, data, "trt:GetCompatibleAudioEncoderConfigurationsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetCompatibleAudioEncoderConfigurationsResponse
+#define soap_PATCH__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, data), 0) || soap_put__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, data, "trt:GetCompatibleAudioEncoderConfigurationsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetCompatibleAudioEncoderConfigurationsResponse
+#define soap_POST_send__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, data), 0) || soap_put__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, data, "trt:GetCompatibleAudioEncoderConfigurationsResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurationsResponse * SOAP_FMAC4 soap_get__trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetCompatibleAudioEncoderConfigurationsResponse
+#define soap_read__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, data) ( ((data) ? (soap_default__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetCompatibleAudioEncoderConfigurationsResponse
+#define soap_GET__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetCompatibleAudioEncoderConfigurationsResponse
+#define soap_POST_recv__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, data) ( soap_read__trt__GetCompatibleAudioEncoderConfigurationsResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurations_DEFINED
+#define SOAP_TYPE__trt__GetCompatibleAudioEncoderConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetCompatibleAudioEncoderConfigurations(struct soap*, struct _trt__GetCompatibleAudioEncoderConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetCompatibleAudioEncoderConfigurations(struct soap*, const struct _trt__GetCompatibleAudioEncoderConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetCompatibleAudioEncoderConfigurations(struct soap*, const char*, int, const struct _trt__GetCompatibleAudioEncoderConfigurations *, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurations * SOAP_FMAC4 soap_in__trt__GetCompatibleAudioEncoderConfigurations(struct soap*, const char*, struct _trt__GetCompatibleAudioEncoderConfigurations *, const char*);
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurations * SOAP_FMAC4 soap_new__trt__GetCompatibleAudioEncoderConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetCompatibleAudioEncoderConfigurations(struct soap*, const struct _trt__GetCompatibleAudioEncoderConfigurations *, const char*, const char*);
+
+#ifndef soap_write__trt__GetCompatibleAudioEncoderConfigurations
+#define soap_write__trt__GetCompatibleAudioEncoderConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetCompatibleAudioEncoderConfigurations(soap, data), 0) || soap_put__trt__GetCompatibleAudioEncoderConfigurations(soap, data, "trt:GetCompatibleAudioEncoderConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetCompatibleAudioEncoderConfigurations
+#define soap_PUT__trt__GetCompatibleAudioEncoderConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioEncoderConfigurations(soap, data), 0) || soap_put__trt__GetCompatibleAudioEncoderConfigurations(soap, data, "trt:GetCompatibleAudioEncoderConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetCompatibleAudioEncoderConfigurations
+#define soap_PATCH__trt__GetCompatibleAudioEncoderConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioEncoderConfigurations(soap, data), 0) || soap_put__trt__GetCompatibleAudioEncoderConfigurations(soap, data, "trt:GetCompatibleAudioEncoderConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetCompatibleAudioEncoderConfigurations
+#define soap_POST_send__trt__GetCompatibleAudioEncoderConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetCompatibleAudioEncoderConfigurations(soap, data), 0) || soap_put__trt__GetCompatibleAudioEncoderConfigurations(soap, data, "trt:GetCompatibleAudioEncoderConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurations * SOAP_FMAC4 soap_get__trt__GetCompatibleAudioEncoderConfigurations(struct soap*, struct _trt__GetCompatibleAudioEncoderConfigurations *, const char*, const char*);
+
+#ifndef soap_read__trt__GetCompatibleAudioEncoderConfigurations
+#define soap_read__trt__GetCompatibleAudioEncoderConfigurations(soap, data) ( ((data) ? (soap_default__trt__GetCompatibleAudioEncoderConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetCompatibleAudioEncoderConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetCompatibleAudioEncoderConfigurations
+#define soap_GET__trt__GetCompatibleAudioEncoderConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetCompatibleAudioEncoderConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetCompatibleAudioEncoderConfigurations
+#define soap_POST_recv__trt__GetCompatibleAudioEncoderConfigurations(soap, data) ( soap_read__trt__GetCompatibleAudioEncoderConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE__trt__GetAudioDecoderConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__GetAudioDecoderConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioDecoderConfigurationResponse(struct soap*, struct _trt__GetAudioDecoderConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioDecoderConfigurationResponse(struct soap*, const struct _trt__GetAudioDecoderConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioDecoderConfigurationResponse(struct soap*, const char*, int, const struct _trt__GetAudioDecoderConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_in__trt__GetAudioDecoderConfigurationResponse(struct soap*, const char*, struct _trt__GetAudioDecoderConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_new__trt__GetAudioDecoderConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioDecoderConfigurationResponse(struct soap*, const struct _trt__GetAudioDecoderConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioDecoderConfigurationResponse
+#define soap_write__trt__GetAudioDecoderConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioDecoderConfigurationResponse(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurationResponse(soap, data, "trt:GetAudioDecoderConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioDecoderConfigurationResponse
+#define soap_PUT__trt__GetAudioDecoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfigurationResponse(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurationResponse(soap, data, "trt:GetAudioDecoderConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioDecoderConfigurationResponse
+#define soap_PATCH__trt__GetAudioDecoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfigurationResponse(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurationResponse(soap, data, "trt:GetAudioDecoderConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioDecoderConfigurationResponse
+#define soap_POST_send__trt__GetAudioDecoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfigurationResponse(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurationResponse(soap, data, "trt:GetAudioDecoderConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_get__trt__GetAudioDecoderConfigurationResponse(struct soap*, struct _trt__GetAudioDecoderConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioDecoderConfigurationResponse
+#define soap_read__trt__GetAudioDecoderConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__GetAudioDecoderConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioDecoderConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioDecoderConfigurationResponse
+#define soap_GET__trt__GetAudioDecoderConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioDecoderConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioDecoderConfigurationResponse
+#define soap_POST_recv__trt__GetAudioDecoderConfigurationResponse(soap, data) ( soap_read__trt__GetAudioDecoderConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetAudioDecoderConfiguration_DEFINED
+#define SOAP_TYPE__trt__GetAudioDecoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioDecoderConfiguration(struct soap*, struct _trt__GetAudioDecoderConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioDecoderConfiguration(struct soap*, const struct _trt__GetAudioDecoderConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioDecoderConfiguration(struct soap*, const char*, int, const struct _trt__GetAudioDecoderConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfiguration * SOAP_FMAC4 soap_in__trt__GetAudioDecoderConfiguration(struct soap*, const char*, struct _trt__GetAudioDecoderConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfiguration * SOAP_FMAC4 soap_new__trt__GetAudioDecoderConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioDecoderConfiguration(struct soap*, const struct _trt__GetAudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioDecoderConfiguration
+#define soap_write__trt__GetAudioDecoderConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioDecoderConfiguration(soap, data), 0) || soap_put__trt__GetAudioDecoderConfiguration(soap, data, "trt:GetAudioDecoderConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioDecoderConfiguration
+#define soap_PUT__trt__GetAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfiguration(soap, data), 0) || soap_put__trt__GetAudioDecoderConfiguration(soap, data, "trt:GetAudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioDecoderConfiguration
+#define soap_PATCH__trt__GetAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfiguration(soap, data), 0) || soap_put__trt__GetAudioDecoderConfiguration(soap, data, "trt:GetAudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioDecoderConfiguration
+#define soap_POST_send__trt__GetAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfiguration(soap, data), 0) || soap_put__trt__GetAudioDecoderConfiguration(soap, data, "trt:GetAudioDecoderConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfiguration * SOAP_FMAC4 soap_get__trt__GetAudioDecoderConfiguration(struct soap*, struct _trt__GetAudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioDecoderConfiguration
+#define soap_read__trt__GetAudioDecoderConfiguration(soap, data) ( ((data) ? (soap_default__trt__GetAudioDecoderConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioDecoderConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioDecoderConfiguration
+#define soap_GET__trt__GetAudioDecoderConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioDecoderConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioDecoderConfiguration
+#define soap_POST_recv__trt__GetAudioDecoderConfiguration(soap, data) ( soap_read__trt__GetAudioDecoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__GetAudioOutputConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioOutputConfigurationResponse(struct soap*, struct _trt__GetAudioOutputConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioOutputConfigurationResponse(struct soap*, const struct _trt__GetAudioOutputConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioOutputConfigurationResponse(struct soap*, const char*, int, const struct _trt__GetAudioOutputConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationResponse * SOAP_FMAC4 soap_in__trt__GetAudioOutputConfigurationResponse(struct soap*, const char*, struct _trt__GetAudioOutputConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationResponse * SOAP_FMAC4 soap_new__trt__GetAudioOutputConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioOutputConfigurationResponse(struct soap*, const struct _trt__GetAudioOutputConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioOutputConfigurationResponse
+#define soap_write__trt__GetAudioOutputConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioOutputConfigurationResponse(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurationResponse(soap, data, "trt:GetAudioOutputConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioOutputConfigurationResponse
+#define soap_PUT__trt__GetAudioOutputConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfigurationResponse(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurationResponse(soap, data, "trt:GetAudioOutputConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioOutputConfigurationResponse
+#define soap_PATCH__trt__GetAudioOutputConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfigurationResponse(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurationResponse(soap, data, "trt:GetAudioOutputConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioOutputConfigurationResponse
+#define soap_POST_send__trt__GetAudioOutputConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfigurationResponse(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurationResponse(soap, data, "trt:GetAudioOutputConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationResponse * SOAP_FMAC4 soap_get__trt__GetAudioOutputConfigurationResponse(struct soap*, struct _trt__GetAudioOutputConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioOutputConfigurationResponse
+#define soap_read__trt__GetAudioOutputConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__GetAudioOutputConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioOutputConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioOutputConfigurationResponse
+#define soap_GET__trt__GetAudioOutputConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioOutputConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioOutputConfigurationResponse
+#define soap_POST_recv__trt__GetAudioOutputConfigurationResponse(soap, data) ( soap_read__trt__GetAudioOutputConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfiguration_DEFINED
+#define SOAP_TYPE__trt__GetAudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioOutputConfiguration(struct soap*, struct _trt__GetAudioOutputConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioOutputConfiguration(struct soap*, const struct _trt__GetAudioOutputConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioOutputConfiguration(struct soap*, const char*, int, const struct _trt__GetAudioOutputConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfiguration * SOAP_FMAC4 soap_in__trt__GetAudioOutputConfiguration(struct soap*, const char*, struct _trt__GetAudioOutputConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfiguration * SOAP_FMAC4 soap_new__trt__GetAudioOutputConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioOutputConfiguration(struct soap*, const struct _trt__GetAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioOutputConfiguration
+#define soap_write__trt__GetAudioOutputConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioOutputConfiguration(soap, data), 0) || soap_put__trt__GetAudioOutputConfiguration(soap, data, "trt:GetAudioOutputConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioOutputConfiguration
+#define soap_PUT__trt__GetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfiguration(soap, data), 0) || soap_put__trt__GetAudioOutputConfiguration(soap, data, "trt:GetAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioOutputConfiguration
+#define soap_PATCH__trt__GetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfiguration(soap, data), 0) || soap_put__trt__GetAudioOutputConfiguration(soap, data, "trt:GetAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioOutputConfiguration
+#define soap_POST_send__trt__GetAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfiguration(soap, data), 0) || soap_put__trt__GetAudioOutputConfiguration(soap, data, "trt:GetAudioOutputConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfiguration * SOAP_FMAC4 soap_get__trt__GetAudioOutputConfiguration(struct soap*, struct _trt__GetAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioOutputConfiguration
+#define soap_read__trt__GetAudioOutputConfiguration(soap, data) ( ((data) ? (soap_default__trt__GetAudioOutputConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioOutputConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioOutputConfiguration
+#define soap_GET__trt__GetAudioOutputConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioOutputConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioOutputConfiguration
+#define soap_POST_recv__trt__GetAudioOutputConfiguration(soap, data) ( soap_read__trt__GetAudioOutputConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
 #ifndef SOAP_TYPE__trt__GetMetadataConfigurationResponse_DEFINED
 #define SOAP_TYPE__trt__GetMetadataConfigurationResponse_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetMetadataConfigurationResponse(struct soap*, struct _trt__GetMetadataConfigurationResponse *);
@@ -15726,6 +18423,193 @@ SOAP_FMAC3 struct _trt__GetVideoAnalyticsConfiguration * SOAP_FMAC4 soap_get__tr
 
 #ifndef soap_POST_recv__trt__GetVideoAnalyticsConfiguration
 #define soap_POST_recv__trt__GetVideoAnalyticsConfiguration(soap, data) ( soap_read__trt__GetVideoAnalyticsConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioEncoderConfigurationResponse(struct soap*, struct _trt__GetAudioEncoderConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioEncoderConfigurationResponse(struct soap*, const struct _trt__GetAudioEncoderConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioEncoderConfigurationResponse(struct soap*, const char*, int, const struct _trt__GetAudioEncoderConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_in__trt__GetAudioEncoderConfigurationResponse(struct soap*, const char*, struct _trt__GetAudioEncoderConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_new__trt__GetAudioEncoderConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioEncoderConfigurationResponse(struct soap*, const struct _trt__GetAudioEncoderConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioEncoderConfigurationResponse
+#define soap_write__trt__GetAudioEncoderConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioEncoderConfigurationResponse(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurationResponse(soap, data, "trt:GetAudioEncoderConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioEncoderConfigurationResponse
+#define soap_PUT__trt__GetAudioEncoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfigurationResponse(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurationResponse(soap, data, "trt:GetAudioEncoderConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioEncoderConfigurationResponse
+#define soap_PATCH__trt__GetAudioEncoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfigurationResponse(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurationResponse(soap, data, "trt:GetAudioEncoderConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioEncoderConfigurationResponse
+#define soap_POST_send__trt__GetAudioEncoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfigurationResponse(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurationResponse(soap, data, "trt:GetAudioEncoderConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_get__trt__GetAudioEncoderConfigurationResponse(struct soap*, struct _trt__GetAudioEncoderConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioEncoderConfigurationResponse
+#define soap_read__trt__GetAudioEncoderConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__GetAudioEncoderConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioEncoderConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioEncoderConfigurationResponse
+#define soap_GET__trt__GetAudioEncoderConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioEncoderConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioEncoderConfigurationResponse
+#define soap_POST_recv__trt__GetAudioEncoderConfigurationResponse(soap, data) ( soap_read__trt__GetAudioEncoderConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfiguration_DEFINED
+#define SOAP_TYPE__trt__GetAudioEncoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioEncoderConfiguration(struct soap*, struct _trt__GetAudioEncoderConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioEncoderConfiguration(struct soap*, const struct _trt__GetAudioEncoderConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioEncoderConfiguration(struct soap*, const char*, int, const struct _trt__GetAudioEncoderConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfiguration * SOAP_FMAC4 soap_in__trt__GetAudioEncoderConfiguration(struct soap*, const char*, struct _trt__GetAudioEncoderConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfiguration * SOAP_FMAC4 soap_new__trt__GetAudioEncoderConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioEncoderConfiguration(struct soap*, const struct _trt__GetAudioEncoderConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioEncoderConfiguration
+#define soap_write__trt__GetAudioEncoderConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioEncoderConfiguration(soap, data), 0) || soap_put__trt__GetAudioEncoderConfiguration(soap, data, "trt:GetAudioEncoderConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioEncoderConfiguration
+#define soap_PUT__trt__GetAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfiguration(soap, data), 0) || soap_put__trt__GetAudioEncoderConfiguration(soap, data, "trt:GetAudioEncoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioEncoderConfiguration
+#define soap_PATCH__trt__GetAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfiguration(soap, data), 0) || soap_put__trt__GetAudioEncoderConfiguration(soap, data, "trt:GetAudioEncoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioEncoderConfiguration
+#define soap_POST_send__trt__GetAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfiguration(soap, data), 0) || soap_put__trt__GetAudioEncoderConfiguration(soap, data, "trt:GetAudioEncoderConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfiguration * SOAP_FMAC4 soap_get__trt__GetAudioEncoderConfiguration(struct soap*, struct _trt__GetAudioEncoderConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioEncoderConfiguration
+#define soap_read__trt__GetAudioEncoderConfiguration(soap, data) ( ((data) ? (soap_default__trt__GetAudioEncoderConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioEncoderConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioEncoderConfiguration
+#define soap_GET__trt__GetAudioEncoderConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioEncoderConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioEncoderConfiguration
+#define soap_POST_recv__trt__GetAudioEncoderConfiguration(soap, data) ( soap_read__trt__GetAudioEncoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__GetAudioSourceConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioSourceConfigurationResponse(struct soap*, struct _trt__GetAudioSourceConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioSourceConfigurationResponse(struct soap*, const struct _trt__GetAudioSourceConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioSourceConfigurationResponse(struct soap*, const char*, int, const struct _trt__GetAudioSourceConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationResponse * SOAP_FMAC4 soap_in__trt__GetAudioSourceConfigurationResponse(struct soap*, const char*, struct _trt__GetAudioSourceConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationResponse * SOAP_FMAC4 soap_new__trt__GetAudioSourceConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioSourceConfigurationResponse(struct soap*, const struct _trt__GetAudioSourceConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioSourceConfigurationResponse
+#define soap_write__trt__GetAudioSourceConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioSourceConfigurationResponse(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurationResponse(soap, data, "trt:GetAudioSourceConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioSourceConfigurationResponse
+#define soap_PUT__trt__GetAudioSourceConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfigurationResponse(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurationResponse(soap, data, "trt:GetAudioSourceConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioSourceConfigurationResponse
+#define soap_PATCH__trt__GetAudioSourceConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfigurationResponse(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurationResponse(soap, data, "trt:GetAudioSourceConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioSourceConfigurationResponse
+#define soap_POST_send__trt__GetAudioSourceConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfigurationResponse(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurationResponse(soap, data, "trt:GetAudioSourceConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationResponse * SOAP_FMAC4 soap_get__trt__GetAudioSourceConfigurationResponse(struct soap*, struct _trt__GetAudioSourceConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioSourceConfigurationResponse
+#define soap_read__trt__GetAudioSourceConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__GetAudioSourceConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioSourceConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioSourceConfigurationResponse
+#define soap_GET__trt__GetAudioSourceConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioSourceConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioSourceConfigurationResponse
+#define soap_POST_recv__trt__GetAudioSourceConfigurationResponse(soap, data) ( soap_read__trt__GetAudioSourceConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfiguration_DEFINED
+#define SOAP_TYPE__trt__GetAudioSourceConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioSourceConfiguration(struct soap*, struct _trt__GetAudioSourceConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioSourceConfiguration(struct soap*, const struct _trt__GetAudioSourceConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioSourceConfiguration(struct soap*, const char*, int, const struct _trt__GetAudioSourceConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfiguration * SOAP_FMAC4 soap_in__trt__GetAudioSourceConfiguration(struct soap*, const char*, struct _trt__GetAudioSourceConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfiguration * SOAP_FMAC4 soap_new__trt__GetAudioSourceConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioSourceConfiguration(struct soap*, const struct _trt__GetAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioSourceConfiguration
+#define soap_write__trt__GetAudioSourceConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioSourceConfiguration(soap, data), 0) || soap_put__trt__GetAudioSourceConfiguration(soap, data, "trt:GetAudioSourceConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioSourceConfiguration
+#define soap_PUT__trt__GetAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfiguration(soap, data), 0) || soap_put__trt__GetAudioSourceConfiguration(soap, data, "trt:GetAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioSourceConfiguration
+#define soap_PATCH__trt__GetAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfiguration(soap, data), 0) || soap_put__trt__GetAudioSourceConfiguration(soap, data, "trt:GetAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioSourceConfiguration
+#define soap_POST_send__trt__GetAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfiguration(soap, data), 0) || soap_put__trt__GetAudioSourceConfiguration(soap, data, "trt:GetAudioSourceConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfiguration * SOAP_FMAC4 soap_get__trt__GetAudioSourceConfiguration(struct soap*, struct _trt__GetAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioSourceConfiguration
+#define soap_read__trt__GetAudioSourceConfiguration(soap, data) ( ((data) ? (soap_default__trt__GetAudioSourceConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioSourceConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioSourceConfiguration
+#define soap_GET__trt__GetAudioSourceConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioSourceConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioSourceConfiguration
+#define soap_POST_recv__trt__GetAudioSourceConfiguration(soap, data) ( soap_read__trt__GetAudioSourceConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
 #endif
 
 #endif
@@ -15918,6 +18802,191 @@ SOAP_FMAC3 struct _trt__GetVideoSourceConfiguration * SOAP_FMAC4 soap_get__trt__
 
 #endif
 
+#ifndef SOAP_TYPE__trt__GetAudioDecoderConfigurationsResponse_DEFINED
+#define SOAP_TYPE__trt__GetAudioDecoderConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioDecoderConfigurationsResponse(struct soap*, struct _trt__GetAudioDecoderConfigurationsResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioDecoderConfigurationsResponse(struct soap*, const struct _trt__GetAudioDecoderConfigurationsResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioDecoderConfigurationsResponse(struct soap*, const char*, int, const struct _trt__GetAudioDecoderConfigurationsResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationsResponse * SOAP_FMAC4 soap_in__trt__GetAudioDecoderConfigurationsResponse(struct soap*, const char*, struct _trt__GetAudioDecoderConfigurationsResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationsResponse * SOAP_FMAC4 soap_new__trt__GetAudioDecoderConfigurationsResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioDecoderConfigurationsResponse(struct soap*, const struct _trt__GetAudioDecoderConfigurationsResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioDecoderConfigurationsResponse
+#define soap_write__trt__GetAudioDecoderConfigurationsResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioDecoderConfigurationsResponse(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurationsResponse(soap, data, "trt:GetAudioDecoderConfigurationsResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioDecoderConfigurationsResponse
+#define soap_PUT__trt__GetAudioDecoderConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfigurationsResponse(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurationsResponse(soap, data, "trt:GetAudioDecoderConfigurationsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioDecoderConfigurationsResponse
+#define soap_PATCH__trt__GetAudioDecoderConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfigurationsResponse(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurationsResponse(soap, data, "trt:GetAudioDecoderConfigurationsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioDecoderConfigurationsResponse
+#define soap_POST_send__trt__GetAudioDecoderConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfigurationsResponse(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurationsResponse(soap, data, "trt:GetAudioDecoderConfigurationsResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationsResponse * SOAP_FMAC4 soap_get__trt__GetAudioDecoderConfigurationsResponse(struct soap*, struct _trt__GetAudioDecoderConfigurationsResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioDecoderConfigurationsResponse
+#define soap_read__trt__GetAudioDecoderConfigurationsResponse(soap, data) ( ((data) ? (soap_default__trt__GetAudioDecoderConfigurationsResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioDecoderConfigurationsResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioDecoderConfigurationsResponse
+#define soap_GET__trt__GetAudioDecoderConfigurationsResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioDecoderConfigurationsResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioDecoderConfigurationsResponse
+#define soap_POST_recv__trt__GetAudioDecoderConfigurationsResponse(soap, data) ( soap_read__trt__GetAudioDecoderConfigurationsResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE__trt__GetAudioDecoderConfigurations_DEFINED
+#define SOAP_TYPE__trt__GetAudioDecoderConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioDecoderConfigurations(struct soap*, struct _trt__GetAudioDecoderConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioDecoderConfigurations(struct soap*, const struct _trt__GetAudioDecoderConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioDecoderConfigurations(struct soap*, const char*, int, const struct _trt__GetAudioDecoderConfigurations *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurations * SOAP_FMAC4 soap_in__trt__GetAudioDecoderConfigurations(struct soap*, const char*, struct _trt__GetAudioDecoderConfigurations *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurations * SOAP_FMAC4 soap_new__trt__GetAudioDecoderConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioDecoderConfigurations(struct soap*, const struct _trt__GetAudioDecoderConfigurations *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioDecoderConfigurations
+#define soap_write__trt__GetAudioDecoderConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioDecoderConfigurations(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurations(soap, data, "trt:GetAudioDecoderConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioDecoderConfigurations
+#define soap_PUT__trt__GetAudioDecoderConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfigurations(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurations(soap, data, "trt:GetAudioDecoderConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioDecoderConfigurations
+#define soap_PATCH__trt__GetAudioDecoderConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfigurations(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurations(soap, data, "trt:GetAudioDecoderConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioDecoderConfigurations
+#define soap_POST_send__trt__GetAudioDecoderConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioDecoderConfigurations(soap, data), 0) || soap_put__trt__GetAudioDecoderConfigurations(soap, data, "trt:GetAudioDecoderConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurations * SOAP_FMAC4 soap_get__trt__GetAudioDecoderConfigurations(struct soap*, struct _trt__GetAudioDecoderConfigurations *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioDecoderConfigurations
+#define soap_read__trt__GetAudioDecoderConfigurations(soap, data) ( ((data) ? (soap_default__trt__GetAudioDecoderConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioDecoderConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioDecoderConfigurations
+#define soap_GET__trt__GetAudioDecoderConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioDecoderConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioDecoderConfigurations
+#define soap_POST_recv__trt__GetAudioDecoderConfigurations(soap, data) ( soap_read__trt__GetAudioDecoderConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfigurationsResponse_DEFINED
+#define SOAP_TYPE__trt__GetAudioOutputConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioOutputConfigurationsResponse(struct soap*, struct _trt__GetAudioOutputConfigurationsResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioOutputConfigurationsResponse(struct soap*, const struct _trt__GetAudioOutputConfigurationsResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioOutputConfigurationsResponse(struct soap*, const char*, int, const struct _trt__GetAudioOutputConfigurationsResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationsResponse * SOAP_FMAC4 soap_in__trt__GetAudioOutputConfigurationsResponse(struct soap*, const char*, struct _trt__GetAudioOutputConfigurationsResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationsResponse * SOAP_FMAC4 soap_new__trt__GetAudioOutputConfigurationsResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioOutputConfigurationsResponse(struct soap*, const struct _trt__GetAudioOutputConfigurationsResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioOutputConfigurationsResponse
+#define soap_write__trt__GetAudioOutputConfigurationsResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioOutputConfigurationsResponse(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurationsResponse(soap, data, "trt:GetAudioOutputConfigurationsResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioOutputConfigurationsResponse
+#define soap_PUT__trt__GetAudioOutputConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfigurationsResponse(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurationsResponse(soap, data, "trt:GetAudioOutputConfigurationsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioOutputConfigurationsResponse
+#define soap_PATCH__trt__GetAudioOutputConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfigurationsResponse(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurationsResponse(soap, data, "trt:GetAudioOutputConfigurationsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioOutputConfigurationsResponse
+#define soap_POST_send__trt__GetAudioOutputConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfigurationsResponse(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurationsResponse(soap, data, "trt:GetAudioOutputConfigurationsResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationsResponse * SOAP_FMAC4 soap_get__trt__GetAudioOutputConfigurationsResponse(struct soap*, struct _trt__GetAudioOutputConfigurationsResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioOutputConfigurationsResponse
+#define soap_read__trt__GetAudioOutputConfigurationsResponse(soap, data) ( ((data) ? (soap_default__trt__GetAudioOutputConfigurationsResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioOutputConfigurationsResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioOutputConfigurationsResponse
+#define soap_GET__trt__GetAudioOutputConfigurationsResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioOutputConfigurationsResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioOutputConfigurationsResponse
+#define soap_POST_recv__trt__GetAudioOutputConfigurationsResponse(soap, data) ( soap_read__trt__GetAudioOutputConfigurationsResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE__trt__GetAudioOutputConfigurations_DEFINED
+#define SOAP_TYPE__trt__GetAudioOutputConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioOutputConfigurations(struct soap*, struct _trt__GetAudioOutputConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioOutputConfigurations(struct soap*, const struct _trt__GetAudioOutputConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioOutputConfigurations(struct soap*, const char*, int, const struct _trt__GetAudioOutputConfigurations *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurations * SOAP_FMAC4 soap_in__trt__GetAudioOutputConfigurations(struct soap*, const char*, struct _trt__GetAudioOutputConfigurations *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurations * SOAP_FMAC4 soap_new__trt__GetAudioOutputConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioOutputConfigurations(struct soap*, const struct _trt__GetAudioOutputConfigurations *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioOutputConfigurations
+#define soap_write__trt__GetAudioOutputConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioOutputConfigurations(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurations(soap, data, "trt:GetAudioOutputConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioOutputConfigurations
+#define soap_PUT__trt__GetAudioOutputConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfigurations(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurations(soap, data, "trt:GetAudioOutputConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioOutputConfigurations
+#define soap_PATCH__trt__GetAudioOutputConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfigurations(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurations(soap, data, "trt:GetAudioOutputConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioOutputConfigurations
+#define soap_POST_send__trt__GetAudioOutputConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputConfigurations(soap, data), 0) || soap_put__trt__GetAudioOutputConfigurations(soap, data, "trt:GetAudioOutputConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurations * SOAP_FMAC4 soap_get__trt__GetAudioOutputConfigurations(struct soap*, struct _trt__GetAudioOutputConfigurations *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioOutputConfigurations
+#define soap_read__trt__GetAudioOutputConfigurations(soap, data) ( ((data) ? (soap_default__trt__GetAudioOutputConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioOutputConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioOutputConfigurations
+#define soap_GET__trt__GetAudioOutputConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioOutputConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioOutputConfigurations
+#define soap_POST_recv__trt__GetAudioOutputConfigurations(soap, data) ( soap_read__trt__GetAudioOutputConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
 #ifndef SOAP_TYPE__trt__GetMetadataConfigurationsResponse_DEFINED
 #define SOAP_TYPE__trt__GetMetadataConfigurationsResponse_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetMetadataConfigurationsResponse(struct soap*, struct _trt__GetMetadataConfigurationsResponse *);
@@ -16105,6 +19174,195 @@ SOAP_FMAC3 struct _trt__GetVideoAnalyticsConfigurations * SOAP_FMAC4 soap_get__t
 #endif
 
 #endif
+
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfigurationsResponse_DEFINED
+#define SOAP_TYPE__trt__GetAudioSourceConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioSourceConfigurationsResponse(struct soap*, struct _trt__GetAudioSourceConfigurationsResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioSourceConfigurationsResponse(struct soap*, const struct _trt__GetAudioSourceConfigurationsResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioSourceConfigurationsResponse(struct soap*, const char*, int, const struct _trt__GetAudioSourceConfigurationsResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationsResponse * SOAP_FMAC4 soap_in__trt__GetAudioSourceConfigurationsResponse(struct soap*, const char*, struct _trt__GetAudioSourceConfigurationsResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationsResponse * SOAP_FMAC4 soap_new__trt__GetAudioSourceConfigurationsResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioSourceConfigurationsResponse(struct soap*, const struct _trt__GetAudioSourceConfigurationsResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioSourceConfigurationsResponse
+#define soap_write__trt__GetAudioSourceConfigurationsResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioSourceConfigurationsResponse(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurationsResponse(soap, data, "trt:GetAudioSourceConfigurationsResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioSourceConfigurationsResponse
+#define soap_PUT__trt__GetAudioSourceConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfigurationsResponse(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurationsResponse(soap, data, "trt:GetAudioSourceConfigurationsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioSourceConfigurationsResponse
+#define soap_PATCH__trt__GetAudioSourceConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfigurationsResponse(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurationsResponse(soap, data, "trt:GetAudioSourceConfigurationsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioSourceConfigurationsResponse
+#define soap_POST_send__trt__GetAudioSourceConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfigurationsResponse(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurationsResponse(soap, data, "trt:GetAudioSourceConfigurationsResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationsResponse * SOAP_FMAC4 soap_get__trt__GetAudioSourceConfigurationsResponse(struct soap*, struct _trt__GetAudioSourceConfigurationsResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioSourceConfigurationsResponse
+#define soap_read__trt__GetAudioSourceConfigurationsResponse(soap, data) ( ((data) ? (soap_default__trt__GetAudioSourceConfigurationsResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioSourceConfigurationsResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioSourceConfigurationsResponse
+#define soap_GET__trt__GetAudioSourceConfigurationsResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioSourceConfigurationsResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioSourceConfigurationsResponse
+#define soap_POST_recv__trt__GetAudioSourceConfigurationsResponse(soap, data) ( soap_read__trt__GetAudioSourceConfigurationsResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetAudioSourceConfigurations_DEFINED
+#define SOAP_TYPE__trt__GetAudioSourceConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioSourceConfigurations(struct soap*, struct _trt__GetAudioSourceConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioSourceConfigurations(struct soap*, const struct _trt__GetAudioSourceConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioSourceConfigurations(struct soap*, const char*, int, const struct _trt__GetAudioSourceConfigurations *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurations * SOAP_FMAC4 soap_in__trt__GetAudioSourceConfigurations(struct soap*, const char*, struct _trt__GetAudioSourceConfigurations *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurations * SOAP_FMAC4 soap_new__trt__GetAudioSourceConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioSourceConfigurations(struct soap*, const struct _trt__GetAudioSourceConfigurations *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioSourceConfigurations
+#define soap_write__trt__GetAudioSourceConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioSourceConfigurations(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurations(soap, data, "trt:GetAudioSourceConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioSourceConfigurations
+#define soap_PUT__trt__GetAudioSourceConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfigurations(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurations(soap, data, "trt:GetAudioSourceConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioSourceConfigurations
+#define soap_PATCH__trt__GetAudioSourceConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfigurations(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurations(soap, data, "trt:GetAudioSourceConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioSourceConfigurations
+#define soap_POST_send__trt__GetAudioSourceConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourceConfigurations(soap, data), 0) || soap_put__trt__GetAudioSourceConfigurations(soap, data, "trt:GetAudioSourceConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurations * SOAP_FMAC4 soap_get__trt__GetAudioSourceConfigurations(struct soap*, struct _trt__GetAudioSourceConfigurations *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioSourceConfigurations
+#define soap_read__trt__GetAudioSourceConfigurations(soap, data) ( ((data) ? (soap_default__trt__GetAudioSourceConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioSourceConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioSourceConfigurations
+#define soap_GET__trt__GetAudioSourceConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioSourceConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioSourceConfigurations
+#define soap_POST_recv__trt__GetAudioSourceConfigurations(soap, data) ( soap_read__trt__GetAudioSourceConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurationsResponse_DEFINED
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioEncoderConfigurationsResponse(struct soap*, struct _trt__GetAudioEncoderConfigurationsResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioEncoderConfigurationsResponse(struct soap*, const struct _trt__GetAudioEncoderConfigurationsResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioEncoderConfigurationsResponse(struct soap*, const char*, int, const struct _trt__GetAudioEncoderConfigurationsResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationsResponse * SOAP_FMAC4 soap_in__trt__GetAudioEncoderConfigurationsResponse(struct soap*, const char*, struct _trt__GetAudioEncoderConfigurationsResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationsResponse * SOAP_FMAC4 soap_new__trt__GetAudioEncoderConfigurationsResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioEncoderConfigurationsResponse(struct soap*, const struct _trt__GetAudioEncoderConfigurationsResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioEncoderConfigurationsResponse
+#define soap_write__trt__GetAudioEncoderConfigurationsResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioEncoderConfigurationsResponse(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurationsResponse(soap, data, "trt:GetAudioEncoderConfigurationsResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioEncoderConfigurationsResponse
+#define soap_PUT__trt__GetAudioEncoderConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfigurationsResponse(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurationsResponse(soap, data, "trt:GetAudioEncoderConfigurationsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioEncoderConfigurationsResponse
+#define soap_PATCH__trt__GetAudioEncoderConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfigurationsResponse(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurationsResponse(soap, data, "trt:GetAudioEncoderConfigurationsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioEncoderConfigurationsResponse
+#define soap_POST_send__trt__GetAudioEncoderConfigurationsResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfigurationsResponse(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurationsResponse(soap, data, "trt:GetAudioEncoderConfigurationsResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationsResponse * SOAP_FMAC4 soap_get__trt__GetAudioEncoderConfigurationsResponse(struct soap*, struct _trt__GetAudioEncoderConfigurationsResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioEncoderConfigurationsResponse
+#define soap_read__trt__GetAudioEncoderConfigurationsResponse(soap, data) ( ((data) ? (soap_default__trt__GetAudioEncoderConfigurationsResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioEncoderConfigurationsResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioEncoderConfigurationsResponse
+#define soap_GET__trt__GetAudioEncoderConfigurationsResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioEncoderConfigurationsResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioEncoderConfigurationsResponse
+#define soap_POST_recv__trt__GetAudioEncoderConfigurationsResponse(soap, data) ( soap_read__trt__GetAudioEncoderConfigurationsResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetAudioEncoderConfigurations_DEFINED
+#define SOAP_TYPE__trt__GetAudioEncoderConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioEncoderConfigurations(struct soap*, struct _trt__GetAudioEncoderConfigurations *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioEncoderConfigurations(struct soap*, const struct _trt__GetAudioEncoderConfigurations *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioEncoderConfigurations(struct soap*, const char*, int, const struct _trt__GetAudioEncoderConfigurations *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurations * SOAP_FMAC4 soap_in__trt__GetAudioEncoderConfigurations(struct soap*, const char*, struct _trt__GetAudioEncoderConfigurations *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurations * SOAP_FMAC4 soap_new__trt__GetAudioEncoderConfigurations(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioEncoderConfigurations(struct soap*, const struct _trt__GetAudioEncoderConfigurations *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioEncoderConfigurations
+#define soap_write__trt__GetAudioEncoderConfigurations(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioEncoderConfigurations(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurations(soap, data, "trt:GetAudioEncoderConfigurations", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioEncoderConfigurations
+#define soap_PUT__trt__GetAudioEncoderConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfigurations(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurations(soap, data, "trt:GetAudioEncoderConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioEncoderConfigurations
+#define soap_PATCH__trt__GetAudioEncoderConfigurations(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfigurations(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurations(soap, data, "trt:GetAudioEncoderConfigurations", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioEncoderConfigurations
+#define soap_POST_send__trt__GetAudioEncoderConfigurations(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioEncoderConfigurations(soap, data), 0) || soap_put__trt__GetAudioEncoderConfigurations(soap, data, "trt:GetAudioEncoderConfigurations", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurations * SOAP_FMAC4 soap_get__trt__GetAudioEncoderConfigurations(struct soap*, struct _trt__GetAudioEncoderConfigurations *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioEncoderConfigurations
+#define soap_read__trt__GetAudioEncoderConfigurations(soap, data) ( ((data) ? (soap_default__trt__GetAudioEncoderConfigurations(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioEncoderConfigurations(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioEncoderConfigurations
+#define soap_GET__trt__GetAudioEncoderConfigurations(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioEncoderConfigurations(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioEncoderConfigurations
+#define soap_POST_recv__trt__GetAudioEncoderConfigurations(soap, data) ( soap_read__trt__GetAudioEncoderConfigurations(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
 
 #ifndef SOAP_TYPE__trt__GetVideoSourceConfigurationsResponse_DEFINED
 #define SOAP_TYPE__trt__GetVideoSourceConfigurationsResponse_DEFINED
@@ -16384,6 +19642,946 @@ SOAP_FMAC3 struct _trt__DeleteProfile * SOAP_FMAC4 soap_get__trt__DeleteProfile(
 
 #ifndef soap_POST_recv__trt__DeleteProfile
 #define soap_POST_recv__trt__DeleteProfile(soap, data) ( soap_read__trt__DeleteProfile(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__RemoveAudioSourceConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__RemoveAudioSourceConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveAudioSourceConfigurationResponse(struct soap*, struct _trt__RemoveAudioSourceConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveAudioSourceConfigurationResponse(struct soap*, const struct _trt__RemoveAudioSourceConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveAudioSourceConfigurationResponse(struct soap*, const char*, int, const struct _trt__RemoveAudioSourceConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfigurationResponse * SOAP_FMAC4 soap_in__trt__RemoveAudioSourceConfigurationResponse(struct soap*, const char*, struct _trt__RemoveAudioSourceConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfigurationResponse * SOAP_FMAC4 soap_new__trt__RemoveAudioSourceConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveAudioSourceConfigurationResponse(struct soap*, const struct _trt__RemoveAudioSourceConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__RemoveAudioSourceConfigurationResponse
+#define soap_write__trt__RemoveAudioSourceConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__RemoveAudioSourceConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveAudioSourceConfigurationResponse(soap, data, "trt:RemoveAudioSourceConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__RemoveAudioSourceConfigurationResponse
+#define soap_PUT__trt__RemoveAudioSourceConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioSourceConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveAudioSourceConfigurationResponse(soap, data, "trt:RemoveAudioSourceConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__RemoveAudioSourceConfigurationResponse
+#define soap_PATCH__trt__RemoveAudioSourceConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioSourceConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveAudioSourceConfigurationResponse(soap, data, "trt:RemoveAudioSourceConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__RemoveAudioSourceConfigurationResponse
+#define soap_POST_send__trt__RemoveAudioSourceConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioSourceConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveAudioSourceConfigurationResponse(soap, data, "trt:RemoveAudioSourceConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfigurationResponse * SOAP_FMAC4 soap_get__trt__RemoveAudioSourceConfigurationResponse(struct soap*, struct _trt__RemoveAudioSourceConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__RemoveAudioSourceConfigurationResponse
+#define soap_read__trt__RemoveAudioSourceConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__RemoveAudioSourceConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__RemoveAudioSourceConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__RemoveAudioSourceConfigurationResponse
+#define soap_GET__trt__RemoveAudioSourceConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__RemoveAudioSourceConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__RemoveAudioSourceConfigurationResponse
+#define soap_POST_recv__trt__RemoveAudioSourceConfigurationResponse(soap, data) ( soap_read__trt__RemoveAudioSourceConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__RemoveAudioSourceConfiguration_DEFINED
+#define SOAP_TYPE__trt__RemoveAudioSourceConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveAudioSourceConfiguration(struct soap*, struct _trt__RemoveAudioSourceConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveAudioSourceConfiguration(struct soap*, const struct _trt__RemoveAudioSourceConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveAudioSourceConfiguration(struct soap*, const char*, int, const struct _trt__RemoveAudioSourceConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfiguration * SOAP_FMAC4 soap_in__trt__RemoveAudioSourceConfiguration(struct soap*, const char*, struct _trt__RemoveAudioSourceConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfiguration * SOAP_FMAC4 soap_new__trt__RemoveAudioSourceConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveAudioSourceConfiguration(struct soap*, const struct _trt__RemoveAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__RemoveAudioSourceConfiguration
+#define soap_write__trt__RemoveAudioSourceConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__RemoveAudioSourceConfiguration(soap, data), 0) || soap_put__trt__RemoveAudioSourceConfiguration(soap, data, "trt:RemoveAudioSourceConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__RemoveAudioSourceConfiguration
+#define soap_PUT__trt__RemoveAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioSourceConfiguration(soap, data), 0) || soap_put__trt__RemoveAudioSourceConfiguration(soap, data, "trt:RemoveAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__RemoveAudioSourceConfiguration
+#define soap_PATCH__trt__RemoveAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioSourceConfiguration(soap, data), 0) || soap_put__trt__RemoveAudioSourceConfiguration(soap, data, "trt:RemoveAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__RemoveAudioSourceConfiguration
+#define soap_POST_send__trt__RemoveAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioSourceConfiguration(soap, data), 0) || soap_put__trt__RemoveAudioSourceConfiguration(soap, data, "trt:RemoveAudioSourceConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfiguration * SOAP_FMAC4 soap_get__trt__RemoveAudioSourceConfiguration(struct soap*, struct _trt__RemoveAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__RemoveAudioSourceConfiguration
+#define soap_read__trt__RemoveAudioSourceConfiguration(soap, data) ( ((data) ? (soap_default__trt__RemoveAudioSourceConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__RemoveAudioSourceConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__RemoveAudioSourceConfiguration
+#define soap_GET__trt__RemoveAudioSourceConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__RemoveAudioSourceConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__RemoveAudioSourceConfiguration
+#define soap_POST_recv__trt__RemoveAudioSourceConfiguration(soap, data) ( soap_read__trt__RemoveAudioSourceConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__RemoveAudioDecoderConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__RemoveAudioDecoderConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveAudioDecoderConfigurationResponse(struct soap*, struct _trt__RemoveAudioDecoderConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveAudioDecoderConfigurationResponse(struct soap*, const struct _trt__RemoveAudioDecoderConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveAudioDecoderConfigurationResponse(struct soap*, const char*, int, const struct _trt__RemoveAudioDecoderConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_in__trt__RemoveAudioDecoderConfigurationResponse(struct soap*, const char*, struct _trt__RemoveAudioDecoderConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_new__trt__RemoveAudioDecoderConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveAudioDecoderConfigurationResponse(struct soap*, const struct _trt__RemoveAudioDecoderConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__RemoveAudioDecoderConfigurationResponse
+#define soap_write__trt__RemoveAudioDecoderConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__RemoveAudioDecoderConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveAudioDecoderConfigurationResponse(soap, data, "trt:RemoveAudioDecoderConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__RemoveAudioDecoderConfigurationResponse
+#define soap_PUT__trt__RemoveAudioDecoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioDecoderConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveAudioDecoderConfigurationResponse(soap, data, "trt:RemoveAudioDecoderConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__RemoveAudioDecoderConfigurationResponse
+#define soap_PATCH__trt__RemoveAudioDecoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioDecoderConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveAudioDecoderConfigurationResponse(soap, data, "trt:RemoveAudioDecoderConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__RemoveAudioDecoderConfigurationResponse
+#define soap_POST_send__trt__RemoveAudioDecoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioDecoderConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveAudioDecoderConfigurationResponse(soap, data, "trt:RemoveAudioDecoderConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_get__trt__RemoveAudioDecoderConfigurationResponse(struct soap*, struct _trt__RemoveAudioDecoderConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__RemoveAudioDecoderConfigurationResponse
+#define soap_read__trt__RemoveAudioDecoderConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__RemoveAudioDecoderConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__RemoveAudioDecoderConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__RemoveAudioDecoderConfigurationResponse
+#define soap_GET__trt__RemoveAudioDecoderConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__RemoveAudioDecoderConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__RemoveAudioDecoderConfigurationResponse
+#define soap_POST_recv__trt__RemoveAudioDecoderConfigurationResponse(soap, data) ( soap_read__trt__RemoveAudioDecoderConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__RemoveAudioDecoderConfiguration_DEFINED
+#define SOAP_TYPE__trt__RemoveAudioDecoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveAudioDecoderConfiguration(struct soap*, struct _trt__RemoveAudioDecoderConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveAudioDecoderConfiguration(struct soap*, const struct _trt__RemoveAudioDecoderConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveAudioDecoderConfiguration(struct soap*, const char*, int, const struct _trt__RemoveAudioDecoderConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfiguration * SOAP_FMAC4 soap_in__trt__RemoveAudioDecoderConfiguration(struct soap*, const char*, struct _trt__RemoveAudioDecoderConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfiguration * SOAP_FMAC4 soap_new__trt__RemoveAudioDecoderConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveAudioDecoderConfiguration(struct soap*, const struct _trt__RemoveAudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__RemoveAudioDecoderConfiguration
+#define soap_write__trt__RemoveAudioDecoderConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__RemoveAudioDecoderConfiguration(soap, data), 0) || soap_put__trt__RemoveAudioDecoderConfiguration(soap, data, "trt:RemoveAudioDecoderConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__RemoveAudioDecoderConfiguration
+#define soap_PUT__trt__RemoveAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioDecoderConfiguration(soap, data), 0) || soap_put__trt__RemoveAudioDecoderConfiguration(soap, data, "trt:RemoveAudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__RemoveAudioDecoderConfiguration
+#define soap_PATCH__trt__RemoveAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioDecoderConfiguration(soap, data), 0) || soap_put__trt__RemoveAudioDecoderConfiguration(soap, data, "trt:RemoveAudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__RemoveAudioDecoderConfiguration
+#define soap_POST_send__trt__RemoveAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioDecoderConfiguration(soap, data), 0) || soap_put__trt__RemoveAudioDecoderConfiguration(soap, data, "trt:RemoveAudioDecoderConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfiguration * SOAP_FMAC4 soap_get__trt__RemoveAudioDecoderConfiguration(struct soap*, struct _trt__RemoveAudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__RemoveAudioDecoderConfiguration
+#define soap_read__trt__RemoveAudioDecoderConfiguration(soap, data) ( ((data) ? (soap_default__trt__RemoveAudioDecoderConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__RemoveAudioDecoderConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__RemoveAudioDecoderConfiguration
+#define soap_GET__trt__RemoveAudioDecoderConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__RemoveAudioDecoderConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__RemoveAudioDecoderConfiguration
+#define soap_POST_recv__trt__RemoveAudioDecoderConfiguration(soap, data) ( soap_read__trt__RemoveAudioDecoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__AddAudioSourceConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__AddAudioSourceConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddAudioSourceConfigurationResponse(struct soap*, struct _trt__AddAudioSourceConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddAudioSourceConfigurationResponse(struct soap*, const struct _trt__AddAudioSourceConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddAudioSourceConfigurationResponse(struct soap*, const char*, int, const struct _trt__AddAudioSourceConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__AddAudioSourceConfigurationResponse * SOAP_FMAC4 soap_in__trt__AddAudioSourceConfigurationResponse(struct soap*, const char*, struct _trt__AddAudioSourceConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__AddAudioSourceConfigurationResponse * SOAP_FMAC4 soap_new__trt__AddAudioSourceConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddAudioSourceConfigurationResponse(struct soap*, const struct _trt__AddAudioSourceConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__AddAudioSourceConfigurationResponse
+#define soap_write__trt__AddAudioSourceConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__AddAudioSourceConfigurationResponse(soap, data), 0) || soap_put__trt__AddAudioSourceConfigurationResponse(soap, data, "trt:AddAudioSourceConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__AddAudioSourceConfigurationResponse
+#define soap_PUT__trt__AddAudioSourceConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioSourceConfigurationResponse(soap, data), 0) || soap_put__trt__AddAudioSourceConfigurationResponse(soap, data, "trt:AddAudioSourceConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__AddAudioSourceConfigurationResponse
+#define soap_PATCH__trt__AddAudioSourceConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioSourceConfigurationResponse(soap, data), 0) || soap_put__trt__AddAudioSourceConfigurationResponse(soap, data, "trt:AddAudioSourceConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__AddAudioSourceConfigurationResponse
+#define soap_POST_send__trt__AddAudioSourceConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioSourceConfigurationResponse(soap, data), 0) || soap_put__trt__AddAudioSourceConfigurationResponse(soap, data, "trt:AddAudioSourceConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__AddAudioSourceConfigurationResponse * SOAP_FMAC4 soap_get__trt__AddAudioSourceConfigurationResponse(struct soap*, struct _trt__AddAudioSourceConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__AddAudioSourceConfigurationResponse
+#define soap_read__trt__AddAudioSourceConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__AddAudioSourceConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__AddAudioSourceConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__AddAudioSourceConfigurationResponse
+#define soap_GET__trt__AddAudioSourceConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__AddAudioSourceConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__AddAudioSourceConfigurationResponse
+#define soap_POST_recv__trt__AddAudioSourceConfigurationResponse(soap, data) ( soap_read__trt__AddAudioSourceConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__AddAudioSourceConfiguration_DEFINED
+#define SOAP_TYPE__trt__AddAudioSourceConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddAudioSourceConfiguration(struct soap*, struct _trt__AddAudioSourceConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddAudioSourceConfiguration(struct soap*, const struct _trt__AddAudioSourceConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddAudioSourceConfiguration(struct soap*, const char*, int, const struct _trt__AddAudioSourceConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__AddAudioSourceConfiguration * SOAP_FMAC4 soap_in__trt__AddAudioSourceConfiguration(struct soap*, const char*, struct _trt__AddAudioSourceConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__AddAudioSourceConfiguration * SOAP_FMAC4 soap_new__trt__AddAudioSourceConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddAudioSourceConfiguration(struct soap*, const struct _trt__AddAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__AddAudioSourceConfiguration
+#define soap_write__trt__AddAudioSourceConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__AddAudioSourceConfiguration(soap, data), 0) || soap_put__trt__AddAudioSourceConfiguration(soap, data, "trt:AddAudioSourceConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__AddAudioSourceConfiguration
+#define soap_PUT__trt__AddAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioSourceConfiguration(soap, data), 0) || soap_put__trt__AddAudioSourceConfiguration(soap, data, "trt:AddAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__AddAudioSourceConfiguration
+#define soap_PATCH__trt__AddAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioSourceConfiguration(soap, data), 0) || soap_put__trt__AddAudioSourceConfiguration(soap, data, "trt:AddAudioSourceConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__AddAudioSourceConfiguration
+#define soap_POST_send__trt__AddAudioSourceConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioSourceConfiguration(soap, data), 0) || soap_put__trt__AddAudioSourceConfiguration(soap, data, "trt:AddAudioSourceConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__AddAudioSourceConfiguration * SOAP_FMAC4 soap_get__trt__AddAudioSourceConfiguration(struct soap*, struct _trt__AddAudioSourceConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__AddAudioSourceConfiguration
+#define soap_read__trt__AddAudioSourceConfiguration(soap, data) ( ((data) ? (soap_default__trt__AddAudioSourceConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__AddAudioSourceConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__AddAudioSourceConfiguration
+#define soap_GET__trt__AddAudioSourceConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__AddAudioSourceConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__AddAudioSourceConfiguration
+#define soap_POST_recv__trt__AddAudioSourceConfiguration(soap, data) ( soap_read__trt__AddAudioSourceConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__AddAudioDecoderConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__AddAudioDecoderConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddAudioDecoderConfigurationResponse(struct soap*, struct _trt__AddAudioDecoderConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddAudioDecoderConfigurationResponse(struct soap*, const struct _trt__AddAudioDecoderConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddAudioDecoderConfigurationResponse(struct soap*, const char*, int, const struct _trt__AddAudioDecoderConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_in__trt__AddAudioDecoderConfigurationResponse(struct soap*, const char*, struct _trt__AddAudioDecoderConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_new__trt__AddAudioDecoderConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddAudioDecoderConfigurationResponse(struct soap*, const struct _trt__AddAudioDecoderConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__AddAudioDecoderConfigurationResponse
+#define soap_write__trt__AddAudioDecoderConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__AddAudioDecoderConfigurationResponse(soap, data), 0) || soap_put__trt__AddAudioDecoderConfigurationResponse(soap, data, "trt:AddAudioDecoderConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__AddAudioDecoderConfigurationResponse
+#define soap_PUT__trt__AddAudioDecoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioDecoderConfigurationResponse(soap, data), 0) || soap_put__trt__AddAudioDecoderConfigurationResponse(soap, data, "trt:AddAudioDecoderConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__AddAudioDecoderConfigurationResponse
+#define soap_PATCH__trt__AddAudioDecoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioDecoderConfigurationResponse(soap, data), 0) || soap_put__trt__AddAudioDecoderConfigurationResponse(soap, data, "trt:AddAudioDecoderConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__AddAudioDecoderConfigurationResponse
+#define soap_POST_send__trt__AddAudioDecoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioDecoderConfigurationResponse(soap, data), 0) || soap_put__trt__AddAudioDecoderConfigurationResponse(soap, data, "trt:AddAudioDecoderConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_get__trt__AddAudioDecoderConfigurationResponse(struct soap*, struct _trt__AddAudioDecoderConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__AddAudioDecoderConfigurationResponse
+#define soap_read__trt__AddAudioDecoderConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__AddAudioDecoderConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__AddAudioDecoderConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__AddAudioDecoderConfigurationResponse
+#define soap_GET__trt__AddAudioDecoderConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__AddAudioDecoderConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__AddAudioDecoderConfigurationResponse
+#define soap_POST_recv__trt__AddAudioDecoderConfigurationResponse(soap, data) ( soap_read__trt__AddAudioDecoderConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__AddAudioDecoderConfiguration_DEFINED
+#define SOAP_TYPE__trt__AddAudioDecoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddAudioDecoderConfiguration(struct soap*, struct _trt__AddAudioDecoderConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddAudioDecoderConfiguration(struct soap*, const struct _trt__AddAudioDecoderConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddAudioDecoderConfiguration(struct soap*, const char*, int, const struct _trt__AddAudioDecoderConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfiguration * SOAP_FMAC4 soap_in__trt__AddAudioDecoderConfiguration(struct soap*, const char*, struct _trt__AddAudioDecoderConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfiguration * SOAP_FMAC4 soap_new__trt__AddAudioDecoderConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddAudioDecoderConfiguration(struct soap*, const struct _trt__AddAudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__AddAudioDecoderConfiguration
+#define soap_write__trt__AddAudioDecoderConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__AddAudioDecoderConfiguration(soap, data), 0) || soap_put__trt__AddAudioDecoderConfiguration(soap, data, "trt:AddAudioDecoderConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__AddAudioDecoderConfiguration
+#define soap_PUT__trt__AddAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioDecoderConfiguration(soap, data), 0) || soap_put__trt__AddAudioDecoderConfiguration(soap, data, "trt:AddAudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__AddAudioDecoderConfiguration
+#define soap_PATCH__trt__AddAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioDecoderConfiguration(soap, data), 0) || soap_put__trt__AddAudioDecoderConfiguration(soap, data, "trt:AddAudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__AddAudioDecoderConfiguration
+#define soap_POST_send__trt__AddAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioDecoderConfiguration(soap, data), 0) || soap_put__trt__AddAudioDecoderConfiguration(soap, data, "trt:AddAudioDecoderConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfiguration * SOAP_FMAC4 soap_get__trt__AddAudioDecoderConfiguration(struct soap*, struct _trt__AddAudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__AddAudioDecoderConfiguration
+#define soap_read__trt__AddAudioDecoderConfiguration(soap, data) ( ((data) ? (soap_default__trt__AddAudioDecoderConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__AddAudioDecoderConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__AddAudioDecoderConfiguration
+#define soap_GET__trt__AddAudioDecoderConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__AddAudioDecoderConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__AddAudioDecoderConfiguration
+#define soap_POST_recv__trt__AddAudioDecoderConfiguration(soap, data) ( soap_read__trt__AddAudioDecoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__RemoveAudioEncoderConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__RemoveAudioEncoderConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveAudioEncoderConfigurationResponse(struct soap*, struct _trt__RemoveAudioEncoderConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveAudioEncoderConfigurationResponse(struct soap*, const struct _trt__RemoveAudioEncoderConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveAudioEncoderConfigurationResponse(struct soap*, const char*, int, const struct _trt__RemoveAudioEncoderConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_in__trt__RemoveAudioEncoderConfigurationResponse(struct soap*, const char*, struct _trt__RemoveAudioEncoderConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_new__trt__RemoveAudioEncoderConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveAudioEncoderConfigurationResponse(struct soap*, const struct _trt__RemoveAudioEncoderConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__RemoveAudioEncoderConfigurationResponse
+#define soap_write__trt__RemoveAudioEncoderConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__RemoveAudioEncoderConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveAudioEncoderConfigurationResponse(soap, data, "trt:RemoveAudioEncoderConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__RemoveAudioEncoderConfigurationResponse
+#define soap_PUT__trt__RemoveAudioEncoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioEncoderConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveAudioEncoderConfigurationResponse(soap, data, "trt:RemoveAudioEncoderConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__RemoveAudioEncoderConfigurationResponse
+#define soap_PATCH__trt__RemoveAudioEncoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioEncoderConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveAudioEncoderConfigurationResponse(soap, data, "trt:RemoveAudioEncoderConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__RemoveAudioEncoderConfigurationResponse
+#define soap_POST_send__trt__RemoveAudioEncoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioEncoderConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveAudioEncoderConfigurationResponse(soap, data, "trt:RemoveAudioEncoderConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_get__trt__RemoveAudioEncoderConfigurationResponse(struct soap*, struct _trt__RemoveAudioEncoderConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__RemoveAudioEncoderConfigurationResponse
+#define soap_read__trt__RemoveAudioEncoderConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__RemoveAudioEncoderConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__RemoveAudioEncoderConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__RemoveAudioEncoderConfigurationResponse
+#define soap_GET__trt__RemoveAudioEncoderConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__RemoveAudioEncoderConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__RemoveAudioEncoderConfigurationResponse
+#define soap_POST_recv__trt__RemoveAudioEncoderConfigurationResponse(soap, data) ( soap_read__trt__RemoveAudioEncoderConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__RemoveAudioEncoderConfiguration_DEFINED
+#define SOAP_TYPE__trt__RemoveAudioEncoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveAudioEncoderConfiguration(struct soap*, struct _trt__RemoveAudioEncoderConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveAudioEncoderConfiguration(struct soap*, const struct _trt__RemoveAudioEncoderConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveAudioEncoderConfiguration(struct soap*, const char*, int, const struct _trt__RemoveAudioEncoderConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfiguration * SOAP_FMAC4 soap_in__trt__RemoveAudioEncoderConfiguration(struct soap*, const char*, struct _trt__RemoveAudioEncoderConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfiguration * SOAP_FMAC4 soap_new__trt__RemoveAudioEncoderConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveAudioEncoderConfiguration(struct soap*, const struct _trt__RemoveAudioEncoderConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__RemoveAudioEncoderConfiguration
+#define soap_write__trt__RemoveAudioEncoderConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__RemoveAudioEncoderConfiguration(soap, data), 0) || soap_put__trt__RemoveAudioEncoderConfiguration(soap, data, "trt:RemoveAudioEncoderConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__RemoveAudioEncoderConfiguration
+#define soap_PUT__trt__RemoveAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioEncoderConfiguration(soap, data), 0) || soap_put__trt__RemoveAudioEncoderConfiguration(soap, data, "trt:RemoveAudioEncoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__RemoveAudioEncoderConfiguration
+#define soap_PATCH__trt__RemoveAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioEncoderConfiguration(soap, data), 0) || soap_put__trt__RemoveAudioEncoderConfiguration(soap, data, "trt:RemoveAudioEncoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__RemoveAudioEncoderConfiguration
+#define soap_POST_send__trt__RemoveAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioEncoderConfiguration(soap, data), 0) || soap_put__trt__RemoveAudioEncoderConfiguration(soap, data, "trt:RemoveAudioEncoderConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfiguration * SOAP_FMAC4 soap_get__trt__RemoveAudioEncoderConfiguration(struct soap*, struct _trt__RemoveAudioEncoderConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__RemoveAudioEncoderConfiguration
+#define soap_read__trt__RemoveAudioEncoderConfiguration(soap, data) ( ((data) ? (soap_default__trt__RemoveAudioEncoderConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__RemoveAudioEncoderConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__RemoveAudioEncoderConfiguration
+#define soap_GET__trt__RemoveAudioEncoderConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__RemoveAudioEncoderConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__RemoveAudioEncoderConfiguration
+#define soap_POST_recv__trt__RemoveAudioEncoderConfiguration(soap, data) ( soap_read__trt__RemoveAudioEncoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__RemoveAudioOutputConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__RemoveAudioOutputConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveAudioOutputConfigurationResponse(struct soap*, struct _trt__RemoveAudioOutputConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveAudioOutputConfigurationResponse(struct soap*, const struct _trt__RemoveAudioOutputConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveAudioOutputConfigurationResponse(struct soap*, const char*, int, const struct _trt__RemoveAudioOutputConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfigurationResponse * SOAP_FMAC4 soap_in__trt__RemoveAudioOutputConfigurationResponse(struct soap*, const char*, struct _trt__RemoveAudioOutputConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfigurationResponse * SOAP_FMAC4 soap_new__trt__RemoveAudioOutputConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveAudioOutputConfigurationResponse(struct soap*, const struct _trt__RemoveAudioOutputConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__RemoveAudioOutputConfigurationResponse
+#define soap_write__trt__RemoveAudioOutputConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__RemoveAudioOutputConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveAudioOutputConfigurationResponse(soap, data, "trt:RemoveAudioOutputConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__RemoveAudioOutputConfigurationResponse
+#define soap_PUT__trt__RemoveAudioOutputConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioOutputConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveAudioOutputConfigurationResponse(soap, data, "trt:RemoveAudioOutputConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__RemoveAudioOutputConfigurationResponse
+#define soap_PATCH__trt__RemoveAudioOutputConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioOutputConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveAudioOutputConfigurationResponse(soap, data, "trt:RemoveAudioOutputConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__RemoveAudioOutputConfigurationResponse
+#define soap_POST_send__trt__RemoveAudioOutputConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioOutputConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveAudioOutputConfigurationResponse(soap, data, "trt:RemoveAudioOutputConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfigurationResponse * SOAP_FMAC4 soap_get__trt__RemoveAudioOutputConfigurationResponse(struct soap*, struct _trt__RemoveAudioOutputConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__RemoveAudioOutputConfigurationResponse
+#define soap_read__trt__RemoveAudioOutputConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__RemoveAudioOutputConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__RemoveAudioOutputConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__RemoveAudioOutputConfigurationResponse
+#define soap_GET__trt__RemoveAudioOutputConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__RemoveAudioOutputConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__RemoveAudioOutputConfigurationResponse
+#define soap_POST_recv__trt__RemoveAudioOutputConfigurationResponse(soap, data) ( soap_read__trt__RemoveAudioOutputConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__RemoveAudioOutputConfiguration_DEFINED
+#define SOAP_TYPE__trt__RemoveAudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveAudioOutputConfiguration(struct soap*, struct _trt__RemoveAudioOutputConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveAudioOutputConfiguration(struct soap*, const struct _trt__RemoveAudioOutputConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveAudioOutputConfiguration(struct soap*, const char*, int, const struct _trt__RemoveAudioOutputConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfiguration * SOAP_FMAC4 soap_in__trt__RemoveAudioOutputConfiguration(struct soap*, const char*, struct _trt__RemoveAudioOutputConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfiguration * SOAP_FMAC4 soap_new__trt__RemoveAudioOutputConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveAudioOutputConfiguration(struct soap*, const struct _trt__RemoveAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__RemoveAudioOutputConfiguration
+#define soap_write__trt__RemoveAudioOutputConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__RemoveAudioOutputConfiguration(soap, data), 0) || soap_put__trt__RemoveAudioOutputConfiguration(soap, data, "trt:RemoveAudioOutputConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__RemoveAudioOutputConfiguration
+#define soap_PUT__trt__RemoveAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioOutputConfiguration(soap, data), 0) || soap_put__trt__RemoveAudioOutputConfiguration(soap, data, "trt:RemoveAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__RemoveAudioOutputConfiguration
+#define soap_PATCH__trt__RemoveAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioOutputConfiguration(soap, data), 0) || soap_put__trt__RemoveAudioOutputConfiguration(soap, data, "trt:RemoveAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__RemoveAudioOutputConfiguration
+#define soap_POST_send__trt__RemoveAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveAudioOutputConfiguration(soap, data), 0) || soap_put__trt__RemoveAudioOutputConfiguration(soap, data, "trt:RemoveAudioOutputConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfiguration * SOAP_FMAC4 soap_get__trt__RemoveAudioOutputConfiguration(struct soap*, struct _trt__RemoveAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__RemoveAudioOutputConfiguration
+#define soap_read__trt__RemoveAudioOutputConfiguration(soap, data) ( ((data) ? (soap_default__trt__RemoveAudioOutputConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__RemoveAudioOutputConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__RemoveAudioOutputConfiguration
+#define soap_GET__trt__RemoveAudioOutputConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__RemoveAudioOutputConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__RemoveAudioOutputConfiguration
+#define soap_POST_recv__trt__RemoveAudioOutputConfiguration(soap, data) ( soap_read__trt__RemoveAudioOutputConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__AddAudioEncoderConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__AddAudioEncoderConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddAudioEncoderConfigurationResponse(struct soap*, struct _trt__AddAudioEncoderConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddAudioEncoderConfigurationResponse(struct soap*, const struct _trt__AddAudioEncoderConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddAudioEncoderConfigurationResponse(struct soap*, const char*, int, const struct _trt__AddAudioEncoderConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_in__trt__AddAudioEncoderConfigurationResponse(struct soap*, const char*, struct _trt__AddAudioEncoderConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_new__trt__AddAudioEncoderConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddAudioEncoderConfigurationResponse(struct soap*, const struct _trt__AddAudioEncoderConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__AddAudioEncoderConfigurationResponse
+#define soap_write__trt__AddAudioEncoderConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__AddAudioEncoderConfigurationResponse(soap, data), 0) || soap_put__trt__AddAudioEncoderConfigurationResponse(soap, data, "trt:AddAudioEncoderConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__AddAudioEncoderConfigurationResponse
+#define soap_PUT__trt__AddAudioEncoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioEncoderConfigurationResponse(soap, data), 0) || soap_put__trt__AddAudioEncoderConfigurationResponse(soap, data, "trt:AddAudioEncoderConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__AddAudioEncoderConfigurationResponse
+#define soap_PATCH__trt__AddAudioEncoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioEncoderConfigurationResponse(soap, data), 0) || soap_put__trt__AddAudioEncoderConfigurationResponse(soap, data, "trt:AddAudioEncoderConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__AddAudioEncoderConfigurationResponse
+#define soap_POST_send__trt__AddAudioEncoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioEncoderConfigurationResponse(soap, data), 0) || soap_put__trt__AddAudioEncoderConfigurationResponse(soap, data, "trt:AddAudioEncoderConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfigurationResponse * SOAP_FMAC4 soap_get__trt__AddAudioEncoderConfigurationResponse(struct soap*, struct _trt__AddAudioEncoderConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__AddAudioEncoderConfigurationResponse
+#define soap_read__trt__AddAudioEncoderConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__AddAudioEncoderConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__AddAudioEncoderConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__AddAudioEncoderConfigurationResponse
+#define soap_GET__trt__AddAudioEncoderConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__AddAudioEncoderConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__AddAudioEncoderConfigurationResponse
+#define soap_POST_recv__trt__AddAudioEncoderConfigurationResponse(soap, data) ( soap_read__trt__AddAudioEncoderConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__AddAudioEncoderConfiguration_DEFINED
+#define SOAP_TYPE__trt__AddAudioEncoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddAudioEncoderConfiguration(struct soap*, struct _trt__AddAudioEncoderConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddAudioEncoderConfiguration(struct soap*, const struct _trt__AddAudioEncoderConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddAudioEncoderConfiguration(struct soap*, const char*, int, const struct _trt__AddAudioEncoderConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfiguration * SOAP_FMAC4 soap_in__trt__AddAudioEncoderConfiguration(struct soap*, const char*, struct _trt__AddAudioEncoderConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfiguration * SOAP_FMAC4 soap_new__trt__AddAudioEncoderConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddAudioEncoderConfiguration(struct soap*, const struct _trt__AddAudioEncoderConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__AddAudioEncoderConfiguration
+#define soap_write__trt__AddAudioEncoderConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__AddAudioEncoderConfiguration(soap, data), 0) || soap_put__trt__AddAudioEncoderConfiguration(soap, data, "trt:AddAudioEncoderConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__AddAudioEncoderConfiguration
+#define soap_PUT__trt__AddAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioEncoderConfiguration(soap, data), 0) || soap_put__trt__AddAudioEncoderConfiguration(soap, data, "trt:AddAudioEncoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__AddAudioEncoderConfiguration
+#define soap_PATCH__trt__AddAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioEncoderConfiguration(soap, data), 0) || soap_put__trt__AddAudioEncoderConfiguration(soap, data, "trt:AddAudioEncoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__AddAudioEncoderConfiguration
+#define soap_POST_send__trt__AddAudioEncoderConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioEncoderConfiguration(soap, data), 0) || soap_put__trt__AddAudioEncoderConfiguration(soap, data, "trt:AddAudioEncoderConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfiguration * SOAP_FMAC4 soap_get__trt__AddAudioEncoderConfiguration(struct soap*, struct _trt__AddAudioEncoderConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__AddAudioEncoderConfiguration
+#define soap_read__trt__AddAudioEncoderConfiguration(soap, data) ( ((data) ? (soap_default__trt__AddAudioEncoderConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__AddAudioEncoderConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__AddAudioEncoderConfiguration
+#define soap_GET__trt__AddAudioEncoderConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__AddAudioEncoderConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__AddAudioEncoderConfiguration
+#define soap_POST_recv__trt__AddAudioEncoderConfiguration(soap, data) ( soap_read__trt__AddAudioEncoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__AddAudioOutputConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__AddAudioOutputConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddAudioOutputConfigurationResponse(struct soap*, struct _trt__AddAudioOutputConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddAudioOutputConfigurationResponse(struct soap*, const struct _trt__AddAudioOutputConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddAudioOutputConfigurationResponse(struct soap*, const char*, int, const struct _trt__AddAudioOutputConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__AddAudioOutputConfigurationResponse * SOAP_FMAC4 soap_in__trt__AddAudioOutputConfigurationResponse(struct soap*, const char*, struct _trt__AddAudioOutputConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__AddAudioOutputConfigurationResponse * SOAP_FMAC4 soap_new__trt__AddAudioOutputConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddAudioOutputConfigurationResponse(struct soap*, const struct _trt__AddAudioOutputConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__AddAudioOutputConfigurationResponse
+#define soap_write__trt__AddAudioOutputConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__AddAudioOutputConfigurationResponse(soap, data), 0) || soap_put__trt__AddAudioOutputConfigurationResponse(soap, data, "trt:AddAudioOutputConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__AddAudioOutputConfigurationResponse
+#define soap_PUT__trt__AddAudioOutputConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioOutputConfigurationResponse(soap, data), 0) || soap_put__trt__AddAudioOutputConfigurationResponse(soap, data, "trt:AddAudioOutputConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__AddAudioOutputConfigurationResponse
+#define soap_PATCH__trt__AddAudioOutputConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioOutputConfigurationResponse(soap, data), 0) || soap_put__trt__AddAudioOutputConfigurationResponse(soap, data, "trt:AddAudioOutputConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__AddAudioOutputConfigurationResponse
+#define soap_POST_send__trt__AddAudioOutputConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioOutputConfigurationResponse(soap, data), 0) || soap_put__trt__AddAudioOutputConfigurationResponse(soap, data, "trt:AddAudioOutputConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__AddAudioOutputConfigurationResponse * SOAP_FMAC4 soap_get__trt__AddAudioOutputConfigurationResponse(struct soap*, struct _trt__AddAudioOutputConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__AddAudioOutputConfigurationResponse
+#define soap_read__trt__AddAudioOutputConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__AddAudioOutputConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__AddAudioOutputConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__AddAudioOutputConfigurationResponse
+#define soap_GET__trt__AddAudioOutputConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__AddAudioOutputConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__AddAudioOutputConfigurationResponse
+#define soap_POST_recv__trt__AddAudioOutputConfigurationResponse(soap, data) ( soap_read__trt__AddAudioOutputConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__AddAudioOutputConfiguration_DEFINED
+#define SOAP_TYPE__trt__AddAudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddAudioOutputConfiguration(struct soap*, struct _trt__AddAudioOutputConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddAudioOutputConfiguration(struct soap*, const struct _trt__AddAudioOutputConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddAudioOutputConfiguration(struct soap*, const char*, int, const struct _trt__AddAudioOutputConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__AddAudioOutputConfiguration * SOAP_FMAC4 soap_in__trt__AddAudioOutputConfiguration(struct soap*, const char*, struct _trt__AddAudioOutputConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__AddAudioOutputConfiguration * SOAP_FMAC4 soap_new__trt__AddAudioOutputConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddAudioOutputConfiguration(struct soap*, const struct _trt__AddAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__AddAudioOutputConfiguration
+#define soap_write__trt__AddAudioOutputConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__AddAudioOutputConfiguration(soap, data), 0) || soap_put__trt__AddAudioOutputConfiguration(soap, data, "trt:AddAudioOutputConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__AddAudioOutputConfiguration
+#define soap_PUT__trt__AddAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioOutputConfiguration(soap, data), 0) || soap_put__trt__AddAudioOutputConfiguration(soap, data, "trt:AddAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__AddAudioOutputConfiguration
+#define soap_PATCH__trt__AddAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioOutputConfiguration(soap, data), 0) || soap_put__trt__AddAudioOutputConfiguration(soap, data, "trt:AddAudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__AddAudioOutputConfiguration
+#define soap_POST_send__trt__AddAudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddAudioOutputConfiguration(soap, data), 0) || soap_put__trt__AddAudioOutputConfiguration(soap, data, "trt:AddAudioOutputConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__AddAudioOutputConfiguration * SOAP_FMAC4 soap_get__trt__AddAudioOutputConfiguration(struct soap*, struct _trt__AddAudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__AddAudioOutputConfiguration
+#define soap_read__trt__AddAudioOutputConfiguration(soap, data) ( ((data) ? (soap_default__trt__AddAudioOutputConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__AddAudioOutputConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__AddAudioOutputConfiguration
+#define soap_GET__trt__AddAudioOutputConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__AddAudioOutputConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__AddAudioOutputConfiguration
+#define soap_POST_recv__trt__AddAudioOutputConfiguration(soap, data) ( soap_read__trt__AddAudioOutputConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__RemoveMetadataConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__RemoveMetadataConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveMetadataConfigurationResponse(struct soap*, struct _trt__RemoveMetadataConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveMetadataConfigurationResponse(struct soap*, const struct _trt__RemoveMetadataConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveMetadataConfigurationResponse(struct soap*, const char*, int, const struct _trt__RemoveMetadataConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__RemoveMetadataConfigurationResponse * SOAP_FMAC4 soap_in__trt__RemoveMetadataConfigurationResponse(struct soap*, const char*, struct _trt__RemoveMetadataConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__RemoveMetadataConfigurationResponse * SOAP_FMAC4 soap_new__trt__RemoveMetadataConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveMetadataConfigurationResponse(struct soap*, const struct _trt__RemoveMetadataConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__RemoveMetadataConfigurationResponse
+#define soap_write__trt__RemoveMetadataConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__RemoveMetadataConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveMetadataConfigurationResponse(soap, data, "trt:RemoveMetadataConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__RemoveMetadataConfigurationResponse
+#define soap_PUT__trt__RemoveMetadataConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveMetadataConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveMetadataConfigurationResponse(soap, data, "trt:RemoveMetadataConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__RemoveMetadataConfigurationResponse
+#define soap_PATCH__trt__RemoveMetadataConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveMetadataConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveMetadataConfigurationResponse(soap, data, "trt:RemoveMetadataConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__RemoveMetadataConfigurationResponse
+#define soap_POST_send__trt__RemoveMetadataConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveMetadataConfigurationResponse(soap, data), 0) || soap_put__trt__RemoveMetadataConfigurationResponse(soap, data, "trt:RemoveMetadataConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__RemoveMetadataConfigurationResponse * SOAP_FMAC4 soap_get__trt__RemoveMetadataConfigurationResponse(struct soap*, struct _trt__RemoveMetadataConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__RemoveMetadataConfigurationResponse
+#define soap_read__trt__RemoveMetadataConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__RemoveMetadataConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__RemoveMetadataConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__RemoveMetadataConfigurationResponse
+#define soap_GET__trt__RemoveMetadataConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__RemoveMetadataConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__RemoveMetadataConfigurationResponse
+#define soap_POST_recv__trt__RemoveMetadataConfigurationResponse(soap, data) ( soap_read__trt__RemoveMetadataConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__RemoveMetadataConfiguration_DEFINED
+#define SOAP_TYPE__trt__RemoveMetadataConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__RemoveMetadataConfiguration(struct soap*, struct _trt__RemoveMetadataConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__RemoveMetadataConfiguration(struct soap*, const struct _trt__RemoveMetadataConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__RemoveMetadataConfiguration(struct soap*, const char*, int, const struct _trt__RemoveMetadataConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__RemoveMetadataConfiguration * SOAP_FMAC4 soap_in__trt__RemoveMetadataConfiguration(struct soap*, const char*, struct _trt__RemoveMetadataConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__RemoveMetadataConfiguration * SOAP_FMAC4 soap_new__trt__RemoveMetadataConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__RemoveMetadataConfiguration(struct soap*, const struct _trt__RemoveMetadataConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__RemoveMetadataConfiguration
+#define soap_write__trt__RemoveMetadataConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__RemoveMetadataConfiguration(soap, data), 0) || soap_put__trt__RemoveMetadataConfiguration(soap, data, "trt:RemoveMetadataConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__RemoveMetadataConfiguration
+#define soap_PUT__trt__RemoveMetadataConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveMetadataConfiguration(soap, data), 0) || soap_put__trt__RemoveMetadataConfiguration(soap, data, "trt:RemoveMetadataConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__RemoveMetadataConfiguration
+#define soap_PATCH__trt__RemoveMetadataConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveMetadataConfiguration(soap, data), 0) || soap_put__trt__RemoveMetadataConfiguration(soap, data, "trt:RemoveMetadataConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__RemoveMetadataConfiguration
+#define soap_POST_send__trt__RemoveMetadataConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__RemoveMetadataConfiguration(soap, data), 0) || soap_put__trt__RemoveMetadataConfiguration(soap, data, "trt:RemoveMetadataConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__RemoveMetadataConfiguration * SOAP_FMAC4 soap_get__trt__RemoveMetadataConfiguration(struct soap*, struct _trt__RemoveMetadataConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__RemoveMetadataConfiguration
+#define soap_read__trt__RemoveMetadataConfiguration(soap, data) ( ((data) ? (soap_default__trt__RemoveMetadataConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__RemoveMetadataConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__RemoveMetadataConfiguration
+#define soap_GET__trt__RemoveMetadataConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__RemoveMetadataConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__RemoveMetadataConfiguration
+#define soap_POST_recv__trt__RemoveMetadataConfiguration(soap, data) ( soap_read__trt__RemoveMetadataConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__AddMetadataConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__AddMetadataConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddMetadataConfigurationResponse(struct soap*, struct _trt__AddMetadataConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddMetadataConfigurationResponse(struct soap*, const struct _trt__AddMetadataConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddMetadataConfigurationResponse(struct soap*, const char*, int, const struct _trt__AddMetadataConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__AddMetadataConfigurationResponse * SOAP_FMAC4 soap_in__trt__AddMetadataConfigurationResponse(struct soap*, const char*, struct _trt__AddMetadataConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__AddMetadataConfigurationResponse * SOAP_FMAC4 soap_new__trt__AddMetadataConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddMetadataConfigurationResponse(struct soap*, const struct _trt__AddMetadataConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__AddMetadataConfigurationResponse
+#define soap_write__trt__AddMetadataConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__AddMetadataConfigurationResponse(soap, data), 0) || soap_put__trt__AddMetadataConfigurationResponse(soap, data, "trt:AddMetadataConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__AddMetadataConfigurationResponse
+#define soap_PUT__trt__AddMetadataConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddMetadataConfigurationResponse(soap, data), 0) || soap_put__trt__AddMetadataConfigurationResponse(soap, data, "trt:AddMetadataConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__AddMetadataConfigurationResponse
+#define soap_PATCH__trt__AddMetadataConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddMetadataConfigurationResponse(soap, data), 0) || soap_put__trt__AddMetadataConfigurationResponse(soap, data, "trt:AddMetadataConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__AddMetadataConfigurationResponse
+#define soap_POST_send__trt__AddMetadataConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddMetadataConfigurationResponse(soap, data), 0) || soap_put__trt__AddMetadataConfigurationResponse(soap, data, "trt:AddMetadataConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__AddMetadataConfigurationResponse * SOAP_FMAC4 soap_get__trt__AddMetadataConfigurationResponse(struct soap*, struct _trt__AddMetadataConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__AddMetadataConfigurationResponse
+#define soap_read__trt__AddMetadataConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__AddMetadataConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__AddMetadataConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__AddMetadataConfigurationResponse
+#define soap_GET__trt__AddMetadataConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__AddMetadataConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__AddMetadataConfigurationResponse
+#define soap_POST_recv__trt__AddMetadataConfigurationResponse(soap, data) ( soap_read__trt__AddMetadataConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__AddMetadataConfiguration_DEFINED
+#define SOAP_TYPE__trt__AddMetadataConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__AddMetadataConfiguration(struct soap*, struct _trt__AddMetadataConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__AddMetadataConfiguration(struct soap*, const struct _trt__AddMetadataConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__AddMetadataConfiguration(struct soap*, const char*, int, const struct _trt__AddMetadataConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__AddMetadataConfiguration * SOAP_FMAC4 soap_in__trt__AddMetadataConfiguration(struct soap*, const char*, struct _trt__AddMetadataConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__AddMetadataConfiguration * SOAP_FMAC4 soap_new__trt__AddMetadataConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__AddMetadataConfiguration(struct soap*, const struct _trt__AddMetadataConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__AddMetadataConfiguration
+#define soap_write__trt__AddMetadataConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__AddMetadataConfiguration(soap, data), 0) || soap_put__trt__AddMetadataConfiguration(soap, data, "trt:AddMetadataConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__AddMetadataConfiguration
+#define soap_PUT__trt__AddMetadataConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddMetadataConfiguration(soap, data), 0) || soap_put__trt__AddMetadataConfiguration(soap, data, "trt:AddMetadataConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__AddMetadataConfiguration
+#define soap_PATCH__trt__AddMetadataConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddMetadataConfiguration(soap, data), 0) || soap_put__trt__AddMetadataConfiguration(soap, data, "trt:AddMetadataConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__AddMetadataConfiguration
+#define soap_POST_send__trt__AddMetadataConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__AddMetadataConfiguration(soap, data), 0) || soap_put__trt__AddMetadataConfiguration(soap, data, "trt:AddMetadataConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__AddMetadataConfiguration * SOAP_FMAC4 soap_get__trt__AddMetadataConfiguration(struct soap*, struct _trt__AddMetadataConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__AddMetadataConfiguration
+#define soap_read__trt__AddMetadataConfiguration(soap, data) ( ((data) ? (soap_default__trt__AddMetadataConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__AddMetadataConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__AddMetadataConfiguration
+#define soap_GET__trt__AddMetadataConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__AddMetadataConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__AddMetadataConfiguration
+#define soap_POST_recv__trt__AddMetadataConfiguration(soap, data) ( soap_read__trt__AddMetadataConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
 #endif
 
 #endif
@@ -17046,6 +21244,286 @@ SOAP_FMAC3 struct _trt__CreateProfile * SOAP_FMAC4 soap_get__trt__CreateProfile(
 
 #endif
 
+#ifndef SOAP_TYPE_tt__AudioOutput_DEFINED
+#define SOAP_TYPE_tt__AudioOutput_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioOutput(struct soap*, struct tt__AudioOutput *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AudioOutput(struct soap*, const struct tt__AudioOutput *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioOutput(struct soap*, const char*, int, const struct tt__AudioOutput *, const char*);
+SOAP_FMAC3 struct tt__AudioOutput * SOAP_FMAC4 soap_in_tt__AudioOutput(struct soap*, const char*, struct tt__AudioOutput *, const char*);
+
+SOAP_FMAC3 struct tt__AudioOutput * SOAP_FMAC4 soap_new_tt__AudioOutput(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__AudioOutput(struct soap*, const struct tt__AudioOutput *, const char*, const char*);
+
+#ifndef soap_write_tt__AudioOutput
+#define soap_write_tt__AudioOutput(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_tt__AudioOutput(soap, data), 0) || soap_put_tt__AudioOutput(soap, data, "tt:AudioOutput", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__AudioOutput
+#define soap_PUT_tt__AudioOutput(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioOutput(soap, data), 0) || soap_put_tt__AudioOutput(soap, data, "tt:AudioOutput", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__AudioOutput
+#define soap_PATCH_tt__AudioOutput(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioOutput(soap, data), 0) || soap_put_tt__AudioOutput(soap, data, "tt:AudioOutput", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__AudioOutput
+#define soap_POST_send_tt__AudioOutput(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioOutput(soap, data), 0) || soap_put_tt__AudioOutput(soap, data, "tt:AudioOutput", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct tt__AudioOutput * SOAP_FMAC4 soap_get_tt__AudioOutput(struct soap*, struct tt__AudioOutput *, const char*, const char*);
+
+#ifndef soap_read_tt__AudioOutput
+#define soap_read_tt__AudioOutput(soap, data) ( ((data) ? (soap_default_tt__AudioOutput(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_tt__AudioOutput(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__AudioOutput
+#define soap_GET_tt__AudioOutput(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__AudioOutput(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__AudioOutput
+#define soap_POST_recv_tt__AudioOutput(soap, data) ( soap_read_tt__AudioOutput(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE__trt__GetAudioOutputsResponse_DEFINED
+#define SOAP_TYPE__trt__GetAudioOutputsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioOutputsResponse(struct soap*, struct _trt__GetAudioOutputsResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioOutputsResponse(struct soap*, const struct _trt__GetAudioOutputsResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioOutputsResponse(struct soap*, const char*, int, const struct _trt__GetAudioOutputsResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputsResponse * SOAP_FMAC4 soap_in__trt__GetAudioOutputsResponse(struct soap*, const char*, struct _trt__GetAudioOutputsResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioOutputsResponse * SOAP_FMAC4 soap_new__trt__GetAudioOutputsResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioOutputsResponse(struct soap*, const struct _trt__GetAudioOutputsResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioOutputsResponse
+#define soap_write__trt__GetAudioOutputsResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioOutputsResponse(soap, data), 0) || soap_put__trt__GetAudioOutputsResponse(soap, data, "trt:GetAudioOutputsResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioOutputsResponse
+#define soap_PUT__trt__GetAudioOutputsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputsResponse(soap, data), 0) || soap_put__trt__GetAudioOutputsResponse(soap, data, "trt:GetAudioOutputsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioOutputsResponse
+#define soap_PATCH__trt__GetAudioOutputsResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputsResponse(soap, data), 0) || soap_put__trt__GetAudioOutputsResponse(soap, data, "trt:GetAudioOutputsResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioOutputsResponse
+#define soap_POST_send__trt__GetAudioOutputsResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputsResponse(soap, data), 0) || soap_put__trt__GetAudioOutputsResponse(soap, data, "trt:GetAudioOutputsResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioOutputsResponse * SOAP_FMAC4 soap_get__trt__GetAudioOutputsResponse(struct soap*, struct _trt__GetAudioOutputsResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioOutputsResponse
+#define soap_read__trt__GetAudioOutputsResponse(soap, data) ( ((data) ? (soap_default__trt__GetAudioOutputsResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioOutputsResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioOutputsResponse
+#define soap_GET__trt__GetAudioOutputsResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioOutputsResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioOutputsResponse
+#define soap_POST_recv__trt__GetAudioOutputsResponse(soap, data) ( soap_read__trt__GetAudioOutputsResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetAudioOutputs_DEFINED
+#define SOAP_TYPE__trt__GetAudioOutputs_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioOutputs(struct soap*, struct _trt__GetAudioOutputs *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioOutputs(struct soap*, const struct _trt__GetAudioOutputs *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioOutputs(struct soap*, const char*, int, const struct _trt__GetAudioOutputs *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputs * SOAP_FMAC4 soap_in__trt__GetAudioOutputs(struct soap*, const char*, struct _trt__GetAudioOutputs *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioOutputs * SOAP_FMAC4 soap_new__trt__GetAudioOutputs(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioOutputs(struct soap*, const struct _trt__GetAudioOutputs *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioOutputs
+#define soap_write__trt__GetAudioOutputs(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioOutputs(soap, data), 0) || soap_put__trt__GetAudioOutputs(soap, data, "trt:GetAudioOutputs", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioOutputs
+#define soap_PUT__trt__GetAudioOutputs(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputs(soap, data), 0) || soap_put__trt__GetAudioOutputs(soap, data, "trt:GetAudioOutputs", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioOutputs
+#define soap_PATCH__trt__GetAudioOutputs(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputs(soap, data), 0) || soap_put__trt__GetAudioOutputs(soap, data, "trt:GetAudioOutputs", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioOutputs
+#define soap_POST_send__trt__GetAudioOutputs(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioOutputs(soap, data), 0) || soap_put__trt__GetAudioOutputs(soap, data, "trt:GetAudioOutputs", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioOutputs * SOAP_FMAC4 soap_get__trt__GetAudioOutputs(struct soap*, struct _trt__GetAudioOutputs *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioOutputs
+#define soap_read__trt__GetAudioOutputs(soap, data) ( ((data) ? (soap_default__trt__GetAudioOutputs(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioOutputs(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioOutputs
+#define soap_GET__trt__GetAudioOutputs(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioOutputs(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioOutputs
+#define soap_POST_recv__trt__GetAudioOutputs(soap, data) ( soap_read__trt__GetAudioOutputs(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE_tt__AudioSource_DEFINED
+#define SOAP_TYPE_tt__AudioSource_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioSource(struct soap*, struct tt__AudioSource *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AudioSource(struct soap*, const struct tt__AudioSource *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioSource(struct soap*, const char*, int, const struct tt__AudioSource *, const char*);
+SOAP_FMAC3 struct tt__AudioSource * SOAP_FMAC4 soap_in_tt__AudioSource(struct soap*, const char*, struct tt__AudioSource *, const char*);
+
+SOAP_FMAC3 struct tt__AudioSource * SOAP_FMAC4 soap_new_tt__AudioSource(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__AudioSource(struct soap*, const struct tt__AudioSource *, const char*, const char*);
+
+#ifndef soap_write_tt__AudioSource
+#define soap_write_tt__AudioSource(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_tt__AudioSource(soap, data), 0) || soap_put_tt__AudioSource(soap, data, "tt:AudioSource", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__AudioSource
+#define soap_PUT_tt__AudioSource(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioSource(soap, data), 0) || soap_put_tt__AudioSource(soap, data, "tt:AudioSource", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__AudioSource
+#define soap_PATCH_tt__AudioSource(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioSource(soap, data), 0) || soap_put_tt__AudioSource(soap, data, "tt:AudioSource", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__AudioSource
+#define soap_POST_send_tt__AudioSource(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioSource(soap, data), 0) || soap_put_tt__AudioSource(soap, data, "tt:AudioSource", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct tt__AudioSource * SOAP_FMAC4 soap_get_tt__AudioSource(struct soap*, struct tt__AudioSource *, const char*, const char*);
+
+#ifndef soap_read_tt__AudioSource
+#define soap_read_tt__AudioSource(soap, data) ( ((data) ? (soap_default_tt__AudioSource(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_tt__AudioSource(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__AudioSource
+#define soap_GET_tt__AudioSource(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__AudioSource(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__AudioSource
+#define soap_POST_recv_tt__AudioSource(soap, data) ( soap_read_tt__AudioSource(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetAudioSourcesResponse_DEFINED
+#define SOAP_TYPE__trt__GetAudioSourcesResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioSourcesResponse(struct soap*, struct _trt__GetAudioSourcesResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioSourcesResponse(struct soap*, const struct _trt__GetAudioSourcesResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioSourcesResponse(struct soap*, const char*, int, const struct _trt__GetAudioSourcesResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioSourcesResponse * SOAP_FMAC4 soap_in__trt__GetAudioSourcesResponse(struct soap*, const char*, struct _trt__GetAudioSourcesResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioSourcesResponse * SOAP_FMAC4 soap_new__trt__GetAudioSourcesResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioSourcesResponse(struct soap*, const struct _trt__GetAudioSourcesResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioSourcesResponse
+#define soap_write__trt__GetAudioSourcesResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioSourcesResponse(soap, data), 0) || soap_put__trt__GetAudioSourcesResponse(soap, data, "trt:GetAudioSourcesResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioSourcesResponse
+#define soap_PUT__trt__GetAudioSourcesResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourcesResponse(soap, data), 0) || soap_put__trt__GetAudioSourcesResponse(soap, data, "trt:GetAudioSourcesResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioSourcesResponse
+#define soap_PATCH__trt__GetAudioSourcesResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourcesResponse(soap, data), 0) || soap_put__trt__GetAudioSourcesResponse(soap, data, "trt:GetAudioSourcesResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioSourcesResponse
+#define soap_POST_send__trt__GetAudioSourcesResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSourcesResponse(soap, data), 0) || soap_put__trt__GetAudioSourcesResponse(soap, data, "trt:GetAudioSourcesResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioSourcesResponse * SOAP_FMAC4 soap_get__trt__GetAudioSourcesResponse(struct soap*, struct _trt__GetAudioSourcesResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioSourcesResponse
+#define soap_read__trt__GetAudioSourcesResponse(soap, data) ( ((data) ? (soap_default__trt__GetAudioSourcesResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioSourcesResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioSourcesResponse
+#define soap_GET__trt__GetAudioSourcesResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioSourcesResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioSourcesResponse
+#define soap_POST_recv__trt__GetAudioSourcesResponse(soap, data) ( soap_read__trt__GetAudioSourcesResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetAudioSources_DEFINED
+#define SOAP_TYPE__trt__GetAudioSources_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetAudioSources(struct soap*, struct _trt__GetAudioSources *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetAudioSources(struct soap*, const struct _trt__GetAudioSources *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetAudioSources(struct soap*, const char*, int, const struct _trt__GetAudioSources *, const char*);
+SOAP_FMAC3 struct _trt__GetAudioSources * SOAP_FMAC4 soap_in__trt__GetAudioSources(struct soap*, const char*, struct _trt__GetAudioSources *, const char*);
+
+SOAP_FMAC3 struct _trt__GetAudioSources * SOAP_FMAC4 soap_new__trt__GetAudioSources(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetAudioSources(struct soap*, const struct _trt__GetAudioSources *, const char*, const char*);
+
+#ifndef soap_write__trt__GetAudioSources
+#define soap_write__trt__GetAudioSources(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetAudioSources(soap, data), 0) || soap_put__trt__GetAudioSources(soap, data, "trt:GetAudioSources", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetAudioSources
+#define soap_PUT__trt__GetAudioSources(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSources(soap, data), 0) || soap_put__trt__GetAudioSources(soap, data, "trt:GetAudioSources", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetAudioSources
+#define soap_PATCH__trt__GetAudioSources(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSources(soap, data), 0) || soap_put__trt__GetAudioSources(soap, data, "trt:GetAudioSources", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetAudioSources
+#define soap_POST_send__trt__GetAudioSources(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetAudioSources(soap, data), 0) || soap_put__trt__GetAudioSources(soap, data, "trt:GetAudioSources", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetAudioSources * SOAP_FMAC4 soap_get__trt__GetAudioSources(struct soap*, struct _trt__GetAudioSources *, const char*, const char*);
+
+#ifndef soap_read__trt__GetAudioSources
+#define soap_read__trt__GetAudioSources(soap, data) ( ((data) ? (soap_default__trt__GetAudioSources(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetAudioSources(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetAudioSources
+#define soap_GET__trt__GetAudioSources(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetAudioSources(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetAudioSources
+#define soap_POST_recv__trt__GetAudioSources(soap, data) ( soap_read__trt__GetAudioSources(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
 #ifndef SOAP_TYPE_tt__VideoSource_DEFINED
 #define SOAP_TYPE_tt__VideoSource_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__VideoSource(struct soap*, struct tt__VideoSource *);
@@ -17187,6 +21665,99 @@ SOAP_FMAC3 struct _trt__GetVideoSources * SOAP_FMAC4 soap_get__trt__GetVideoSour
 
 #endif
 
+#ifndef SOAP_TYPE__trt__GetServiceCapabilitiesResponse_DEFINED
+#define SOAP_TYPE__trt__GetServiceCapabilitiesResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetServiceCapabilitiesResponse(struct soap*, struct _trt__GetServiceCapabilitiesResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetServiceCapabilitiesResponse(struct soap*, const struct _trt__GetServiceCapabilitiesResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetServiceCapabilitiesResponse(struct soap*, const char*, int, const struct _trt__GetServiceCapabilitiesResponse *, const char*);
+SOAP_FMAC3 struct _trt__GetServiceCapabilitiesResponse * SOAP_FMAC4 soap_in__trt__GetServiceCapabilitiesResponse(struct soap*, const char*, struct _trt__GetServiceCapabilitiesResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__GetServiceCapabilitiesResponse * SOAP_FMAC4 soap_new__trt__GetServiceCapabilitiesResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetServiceCapabilitiesResponse(struct soap*, const struct _trt__GetServiceCapabilitiesResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__GetServiceCapabilitiesResponse
+#define soap_write__trt__GetServiceCapabilitiesResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetServiceCapabilitiesResponse(soap, data), 0) || soap_put__trt__GetServiceCapabilitiesResponse(soap, data, "trt:GetServiceCapabilitiesResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetServiceCapabilitiesResponse
+#define soap_PUT__trt__GetServiceCapabilitiesResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetServiceCapabilitiesResponse(soap, data), 0) || soap_put__trt__GetServiceCapabilitiesResponse(soap, data, "trt:GetServiceCapabilitiesResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetServiceCapabilitiesResponse
+#define soap_PATCH__trt__GetServiceCapabilitiesResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetServiceCapabilitiesResponse(soap, data), 0) || soap_put__trt__GetServiceCapabilitiesResponse(soap, data, "trt:GetServiceCapabilitiesResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetServiceCapabilitiesResponse
+#define soap_POST_send__trt__GetServiceCapabilitiesResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetServiceCapabilitiesResponse(soap, data), 0) || soap_put__trt__GetServiceCapabilitiesResponse(soap, data, "trt:GetServiceCapabilitiesResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetServiceCapabilitiesResponse * SOAP_FMAC4 soap_get__trt__GetServiceCapabilitiesResponse(struct soap*, struct _trt__GetServiceCapabilitiesResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__GetServiceCapabilitiesResponse
+#define soap_read__trt__GetServiceCapabilitiesResponse(soap, data) ( ((data) ? (soap_default__trt__GetServiceCapabilitiesResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetServiceCapabilitiesResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetServiceCapabilitiesResponse
+#define soap_GET__trt__GetServiceCapabilitiesResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetServiceCapabilitiesResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetServiceCapabilitiesResponse
+#define soap_POST_recv__trt__GetServiceCapabilitiesResponse(soap, data) ( soap_read__trt__GetServiceCapabilitiesResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE__trt__GetServiceCapabilities_DEFINED
+#define SOAP_TYPE__trt__GetServiceCapabilities_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__GetServiceCapabilities(struct soap*, struct _trt__GetServiceCapabilities *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__GetServiceCapabilities(struct soap*, const struct _trt__GetServiceCapabilities *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__GetServiceCapabilities(struct soap*, const char*, int, const struct _trt__GetServiceCapabilities *, const char*);
+SOAP_FMAC3 struct _trt__GetServiceCapabilities * SOAP_FMAC4 soap_in__trt__GetServiceCapabilities(struct soap*, const char*, struct _trt__GetServiceCapabilities *, const char*);
+
+SOAP_FMAC3 struct _trt__GetServiceCapabilities * SOAP_FMAC4 soap_new__trt__GetServiceCapabilities(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__GetServiceCapabilities(struct soap*, const struct _trt__GetServiceCapabilities *, const char*, const char*);
+
+#ifndef soap_write__trt__GetServiceCapabilities
+#define soap_write__trt__GetServiceCapabilities(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__GetServiceCapabilities(soap, data), 0) || soap_put__trt__GetServiceCapabilities(soap, data, "trt:GetServiceCapabilities", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__GetServiceCapabilities
+#define soap_PUT__trt__GetServiceCapabilities(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetServiceCapabilities(soap, data), 0) || soap_put__trt__GetServiceCapabilities(soap, data, "trt:GetServiceCapabilities", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__GetServiceCapabilities
+#define soap_PATCH__trt__GetServiceCapabilities(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetServiceCapabilities(soap, data), 0) || soap_put__trt__GetServiceCapabilities(soap, data, "trt:GetServiceCapabilities", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__GetServiceCapabilities
+#define soap_POST_send__trt__GetServiceCapabilities(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__GetServiceCapabilities(soap, data), 0) || soap_put__trt__GetServiceCapabilities(soap, data, "trt:GetServiceCapabilities", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__GetServiceCapabilities * SOAP_FMAC4 soap_get__trt__GetServiceCapabilities(struct soap*, struct _trt__GetServiceCapabilities *, const char*, const char*);
+
+#ifndef soap_read__trt__GetServiceCapabilities
+#define soap_read__trt__GetServiceCapabilities(soap, data) ( ((data) ? (soap_default__trt__GetServiceCapabilities(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__GetServiceCapabilities(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__GetServiceCapabilities
+#define soap_GET__trt__GetServiceCapabilities(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__GetServiceCapabilities(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__GetServiceCapabilities
+#define soap_POST_recv__trt__GetServiceCapabilities(soap, data) ( soap_read__trt__GetServiceCapabilities(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
 #ifndef SOAP_TYPE_trt__VideoSourceModeExtension_DEFINED
 #define SOAP_TYPE_trt__VideoSourceModeExtension_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_default_trt__VideoSourceModeExtension(struct soap*, struct trt__VideoSourceModeExtension *);
@@ -17277,6 +21848,147 @@ SOAP_FMAC3 struct trt__VideoSourceMode * SOAP_FMAC4 soap_get_trt__VideoSourceMod
 
 #ifndef soap_POST_recv_trt__VideoSourceMode
 #define soap_POST_recv_trt__VideoSourceMode(soap, data) ( soap_read_trt__VideoSourceMode(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_trt__StreamingCapabilities_DEFINED
+#define SOAP_TYPE_trt__StreamingCapabilities_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_trt__StreamingCapabilities(struct soap*, struct trt__StreamingCapabilities *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_trt__StreamingCapabilities(struct soap*, const struct trt__StreamingCapabilities *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_trt__StreamingCapabilities(struct soap*, const char*, int, const struct trt__StreamingCapabilities *, const char*);
+SOAP_FMAC3 struct trt__StreamingCapabilities * SOAP_FMAC4 soap_in_trt__StreamingCapabilities(struct soap*, const char*, struct trt__StreamingCapabilities *, const char*);
+
+SOAP_FMAC3 struct trt__StreamingCapabilities * SOAP_FMAC4 soap_new_trt__StreamingCapabilities(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_trt__StreamingCapabilities(struct soap*, const struct trt__StreamingCapabilities *, const char*, const char*);
+
+#ifndef soap_write_trt__StreamingCapabilities
+#define soap_write_trt__StreamingCapabilities(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_trt__StreamingCapabilities(soap, data), 0) || soap_put_trt__StreamingCapabilities(soap, data, "trt:StreamingCapabilities", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_trt__StreamingCapabilities
+#define soap_PUT_trt__StreamingCapabilities(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_trt__StreamingCapabilities(soap, data), 0) || soap_put_trt__StreamingCapabilities(soap, data, "trt:StreamingCapabilities", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_trt__StreamingCapabilities
+#define soap_PATCH_trt__StreamingCapabilities(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_trt__StreamingCapabilities(soap, data), 0) || soap_put_trt__StreamingCapabilities(soap, data, "trt:StreamingCapabilities", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_trt__StreamingCapabilities
+#define soap_POST_send_trt__StreamingCapabilities(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_trt__StreamingCapabilities(soap, data), 0) || soap_put_trt__StreamingCapabilities(soap, data, "trt:StreamingCapabilities", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct trt__StreamingCapabilities * SOAP_FMAC4 soap_get_trt__StreamingCapabilities(struct soap*, struct trt__StreamingCapabilities *, const char*, const char*);
+
+#ifndef soap_read_trt__StreamingCapabilities
+#define soap_read_trt__StreamingCapabilities(soap, data) ( ((data) ? (soap_default_trt__StreamingCapabilities(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_trt__StreamingCapabilities(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_trt__StreamingCapabilities
+#define soap_GET_trt__StreamingCapabilities(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_trt__StreamingCapabilities(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_trt__StreamingCapabilities
+#define soap_POST_recv_trt__StreamingCapabilities(soap, data) ( soap_read_trt__StreamingCapabilities(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_trt__ProfileCapabilities_DEFINED
+#define SOAP_TYPE_trt__ProfileCapabilities_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_trt__ProfileCapabilities(struct soap*, struct trt__ProfileCapabilities *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_trt__ProfileCapabilities(struct soap*, const struct trt__ProfileCapabilities *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_trt__ProfileCapabilities(struct soap*, const char*, int, const struct trt__ProfileCapabilities *, const char*);
+SOAP_FMAC3 struct trt__ProfileCapabilities * SOAP_FMAC4 soap_in_trt__ProfileCapabilities(struct soap*, const char*, struct trt__ProfileCapabilities *, const char*);
+
+SOAP_FMAC3 struct trt__ProfileCapabilities * SOAP_FMAC4 soap_new_trt__ProfileCapabilities(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_trt__ProfileCapabilities(struct soap*, const struct trt__ProfileCapabilities *, const char*, const char*);
+
+#ifndef soap_write_trt__ProfileCapabilities
+#define soap_write_trt__ProfileCapabilities(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_trt__ProfileCapabilities(soap, data), 0) || soap_put_trt__ProfileCapabilities(soap, data, "trt:ProfileCapabilities", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_trt__ProfileCapabilities
+#define soap_PUT_trt__ProfileCapabilities(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_trt__ProfileCapabilities(soap, data), 0) || soap_put_trt__ProfileCapabilities(soap, data, "trt:ProfileCapabilities", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_trt__ProfileCapabilities
+#define soap_PATCH_trt__ProfileCapabilities(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_trt__ProfileCapabilities(soap, data), 0) || soap_put_trt__ProfileCapabilities(soap, data, "trt:ProfileCapabilities", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_trt__ProfileCapabilities
+#define soap_POST_send_trt__ProfileCapabilities(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_trt__ProfileCapabilities(soap, data), 0) || soap_put_trt__ProfileCapabilities(soap, data, "trt:ProfileCapabilities", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct trt__ProfileCapabilities * SOAP_FMAC4 soap_get_trt__ProfileCapabilities(struct soap*, struct trt__ProfileCapabilities *, const char*, const char*);
+
+#ifndef soap_read_trt__ProfileCapabilities
+#define soap_read_trt__ProfileCapabilities(soap, data) ( ((data) ? (soap_default_trt__ProfileCapabilities(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_trt__ProfileCapabilities(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_trt__ProfileCapabilities
+#define soap_GET_trt__ProfileCapabilities(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_trt__ProfileCapabilities(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_trt__ProfileCapabilities
+#define soap_POST_recv_trt__ProfileCapabilities(soap, data) ( soap_read_trt__ProfileCapabilities(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_trt__Capabilities_DEFINED
+#define SOAP_TYPE_trt__Capabilities_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_trt__Capabilities(struct soap*, struct trt__Capabilities *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_trt__Capabilities(struct soap*, const struct trt__Capabilities *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_trt__Capabilities(struct soap*, const char*, int, const struct trt__Capabilities *, const char*);
+SOAP_FMAC3 struct trt__Capabilities * SOAP_FMAC4 soap_in_trt__Capabilities(struct soap*, const char*, struct trt__Capabilities *, const char*);
+
+SOAP_FMAC3 struct trt__Capabilities * SOAP_FMAC4 soap_new_trt__Capabilities(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_trt__Capabilities(struct soap*, const struct trt__Capabilities *, const char*, const char*);
+
+#ifndef soap_write_trt__Capabilities
+#define soap_write_trt__Capabilities(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_trt__Capabilities(soap, data), 0) || soap_put_trt__Capabilities(soap, data, "trt:Capabilities", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_trt__Capabilities
+#define soap_PUT_trt__Capabilities(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_trt__Capabilities(soap, data), 0) || soap_put_trt__Capabilities(soap, data, "trt:Capabilities", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_trt__Capabilities
+#define soap_PATCH_trt__Capabilities(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_trt__Capabilities(soap, data), 0) || soap_put_trt__Capabilities(soap, data, "trt:Capabilities", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_trt__Capabilities
+#define soap_POST_send_trt__Capabilities(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_trt__Capabilities(soap, data), 0) || soap_put_trt__Capabilities(soap, data, "trt:Capabilities", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct trt__Capabilities * SOAP_FMAC4 soap_get_trt__Capabilities(struct soap*, struct trt__Capabilities *, const char*, const char*);
+
+#ifndef soap_read_trt__Capabilities
+#define soap_read_trt__Capabilities(soap, data) ( ((data) ? (soap_default_trt__Capabilities(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_trt__Capabilities(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_trt__Capabilities
+#define soap_GET_trt__Capabilities(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_trt__Capabilities(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_trt__Capabilities
+#define soap_POST_recv_trt__Capabilities(soap, data) ( soap_read_trt__Capabilities(soap, (data)) || soap_closesock(soap), (soap)->error )
 #endif
 
 #endif
@@ -35040,6 +39752,52 @@ SOAP_FMAC3 struct wsdd__ScopesType * SOAP_FMAC4 soap_get_wsdd__ScopesType(struct
 #endif
 
 #endif
+#ifndef SOAP_TYPE_tt__AudioDecoderConfigurationOptions_DEFINED
+#define SOAP_TYPE_tt__AudioDecoderConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioDecoderConfigurationOptions(struct soap*, struct tt__AudioDecoderConfigurationOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AudioDecoderConfigurationOptions(struct soap*, const struct tt__AudioDecoderConfigurationOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioDecoderConfigurationOptions(struct soap*, const char*, int, const struct tt__AudioDecoderConfigurationOptions *, const char*);
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptions * SOAP_FMAC4 soap_in_tt__AudioDecoderConfigurationOptions(struct soap*, const char*, struct tt__AudioDecoderConfigurationOptions *, const char*);
+
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptions * SOAP_FMAC4 soap_new_tt__AudioDecoderConfigurationOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__AudioDecoderConfigurationOptions(struct soap*, const struct tt__AudioDecoderConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_write_tt__AudioDecoderConfigurationOptions
+#define soap_write_tt__AudioDecoderConfigurationOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_tt__AudioDecoderConfigurationOptions(soap, data), 0) || soap_put_tt__AudioDecoderConfigurationOptions(soap, data, "tt:AudioDecoderConfigurationOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__AudioDecoderConfigurationOptions
+#define soap_PUT_tt__AudioDecoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioDecoderConfigurationOptions(soap, data), 0) || soap_put_tt__AudioDecoderConfigurationOptions(soap, data, "tt:AudioDecoderConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__AudioDecoderConfigurationOptions
+#define soap_PATCH_tt__AudioDecoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioDecoderConfigurationOptions(soap, data), 0) || soap_put_tt__AudioDecoderConfigurationOptions(soap, data, "tt:AudioDecoderConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__AudioDecoderConfigurationOptions
+#define soap_POST_send_tt__AudioDecoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioDecoderConfigurationOptions(soap, data), 0) || soap_put_tt__AudioDecoderConfigurationOptions(soap, data, "tt:AudioDecoderConfigurationOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptions * SOAP_FMAC4 soap_get_tt__AudioDecoderConfigurationOptions(struct soap*, struct tt__AudioDecoderConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_read_tt__AudioDecoderConfigurationOptions
+#define soap_read_tt__AudioDecoderConfigurationOptions(soap, data) ( ((data) ? (soap_default_tt__AudioDecoderConfigurationOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_tt__AudioDecoderConfigurationOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__AudioDecoderConfigurationOptions
+#define soap_GET_tt__AudioDecoderConfigurationOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__AudioDecoderConfigurationOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__AudioDecoderConfigurationOptions
+#define soap_POST_recv_tt__AudioDecoderConfigurationOptions(soap, data) ( soap_read_tt__AudioDecoderConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
 
 #ifndef SOAP_TYPE_wsdd__ResolveMatchType_DEFINED
 #define SOAP_TYPE_wsdd__ResolveMatchType_DEFINED
@@ -35088,6 +39846,52 @@ SOAP_FMAC3 struct wsdd__ResolveMatchType * SOAP_FMAC4 soap_get_wsdd__ResolveMatc
 
 #endif
 
+#ifndef SOAP_TYPE_tt__AudioOutputConfigurationOptions_DEFINED
+#define SOAP_TYPE_tt__AudioOutputConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioOutputConfigurationOptions(struct soap*, struct tt__AudioOutputConfigurationOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AudioOutputConfigurationOptions(struct soap*, const struct tt__AudioOutputConfigurationOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioOutputConfigurationOptions(struct soap*, const char*, int, const struct tt__AudioOutputConfigurationOptions *, const char*);
+SOAP_FMAC3 struct tt__AudioOutputConfigurationOptions * SOAP_FMAC4 soap_in_tt__AudioOutputConfigurationOptions(struct soap*, const char*, struct tt__AudioOutputConfigurationOptions *, const char*);
+
+SOAP_FMAC3 struct tt__AudioOutputConfigurationOptions * SOAP_FMAC4 soap_new_tt__AudioOutputConfigurationOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__AudioOutputConfigurationOptions(struct soap*, const struct tt__AudioOutputConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_write_tt__AudioOutputConfigurationOptions
+#define soap_write_tt__AudioOutputConfigurationOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_tt__AudioOutputConfigurationOptions(soap, data), 0) || soap_put_tt__AudioOutputConfigurationOptions(soap, data, "tt:AudioOutputConfigurationOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__AudioOutputConfigurationOptions
+#define soap_PUT_tt__AudioOutputConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioOutputConfigurationOptions(soap, data), 0) || soap_put_tt__AudioOutputConfigurationOptions(soap, data, "tt:AudioOutputConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__AudioOutputConfigurationOptions
+#define soap_PATCH_tt__AudioOutputConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioOutputConfigurationOptions(soap, data), 0) || soap_put_tt__AudioOutputConfigurationOptions(soap, data, "tt:AudioOutputConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__AudioOutputConfigurationOptions
+#define soap_POST_send_tt__AudioOutputConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioOutputConfigurationOptions(soap, data), 0) || soap_put_tt__AudioOutputConfigurationOptions(soap, data, "tt:AudioOutputConfigurationOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct tt__AudioOutputConfigurationOptions * SOAP_FMAC4 soap_get_tt__AudioOutputConfigurationOptions(struct soap*, struct tt__AudioOutputConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_read_tt__AudioOutputConfigurationOptions
+#define soap_read_tt__AudioOutputConfigurationOptions(soap, data) ( ((data) ? (soap_default_tt__AudioOutputConfigurationOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_tt__AudioOutputConfigurationOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__AudioOutputConfigurationOptions
+#define soap_GET_tt__AudioOutputConfigurationOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__AudioOutputConfigurationOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__AudioOutputConfigurationOptions
+#define soap_POST_recv_tt__AudioOutputConfigurationOptions(soap, data) ( soap_read_tt__AudioOutputConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
 #ifndef SOAP_TYPE_wsdd__ResolveMatchesType_DEFINED
 #define SOAP_TYPE_wsdd__ResolveMatchesType_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_default_wsdd__ResolveMatchesType(struct soap*, struct wsdd__ResolveMatchesType *);
@@ -37814,6 +42618,99 @@ SOAP_FMAC3 struct __saml2__union_EvidenceType * SOAP_FMAC4 soap_get___saml2__uni
 
 #ifndef soap_POST_recv___saml2__union_EvidenceType
 #define soap_POST_recv___saml2__union_EvidenceType(soap, data) ( soap_read___saml2__union_EvidenceType(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+#ifndef SOAP_TYPE_tt__AudioDecoderConfiguration_DEFINED
+#define SOAP_TYPE_tt__AudioDecoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioDecoderConfiguration(struct soap*, struct tt__AudioDecoderConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AudioDecoderConfiguration(struct soap*, const struct tt__AudioDecoderConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioDecoderConfiguration(struct soap*, const char*, int, const struct tt__AudioDecoderConfiguration *, const char*);
+SOAP_FMAC3 struct tt__AudioDecoderConfiguration * SOAP_FMAC4 soap_in_tt__AudioDecoderConfiguration(struct soap*, const char*, struct tt__AudioDecoderConfiguration *, const char*);
+
+SOAP_FMAC3 struct tt__AudioDecoderConfiguration * SOAP_FMAC4 soap_new_tt__AudioDecoderConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__AudioDecoderConfiguration(struct soap*, const struct tt__AudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_write_tt__AudioDecoderConfiguration
+#define soap_write_tt__AudioDecoderConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_tt__AudioDecoderConfiguration(soap, data), 0) || soap_put_tt__AudioDecoderConfiguration(soap, data, "tt:AudioDecoderConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__AudioDecoderConfiguration
+#define soap_PUT_tt__AudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioDecoderConfiguration(soap, data), 0) || soap_put_tt__AudioDecoderConfiguration(soap, data, "tt:AudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__AudioDecoderConfiguration
+#define soap_PATCH_tt__AudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioDecoderConfiguration(soap, data), 0) || soap_put_tt__AudioDecoderConfiguration(soap, data, "tt:AudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__AudioDecoderConfiguration
+#define soap_POST_send_tt__AudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioDecoderConfiguration(soap, data), 0) || soap_put_tt__AudioDecoderConfiguration(soap, data, "tt:AudioDecoderConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct tt__AudioDecoderConfiguration * SOAP_FMAC4 soap_get_tt__AudioDecoderConfiguration(struct soap*, struct tt__AudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_read_tt__AudioDecoderConfiguration
+#define soap_read_tt__AudioDecoderConfiguration(soap, data) ( ((data) ? (soap_default_tt__AudioDecoderConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_tt__AudioDecoderConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__AudioDecoderConfiguration
+#define soap_GET_tt__AudioDecoderConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__AudioDecoderConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__AudioDecoderConfiguration
+#define soap_POST_recv_tt__AudioDecoderConfiguration(soap, data) ( soap_read_tt__AudioDecoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__AudioOutputConfiguration_DEFINED
+#define SOAP_TYPE_tt__AudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioOutputConfiguration(struct soap*, struct tt__AudioOutputConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AudioOutputConfiguration(struct soap*, const struct tt__AudioOutputConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioOutputConfiguration(struct soap*, const char*, int, const struct tt__AudioOutputConfiguration *, const char*);
+SOAP_FMAC3 struct tt__AudioOutputConfiguration * SOAP_FMAC4 soap_in_tt__AudioOutputConfiguration(struct soap*, const char*, struct tt__AudioOutputConfiguration *, const char*);
+
+SOAP_FMAC3 struct tt__AudioOutputConfiguration * SOAP_FMAC4 soap_new_tt__AudioOutputConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__AudioOutputConfiguration(struct soap*, const struct tt__AudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_write_tt__AudioOutputConfiguration
+#define soap_write_tt__AudioOutputConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_tt__AudioOutputConfiguration(soap, data), 0) || soap_put_tt__AudioOutputConfiguration(soap, data, "tt:AudioOutputConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__AudioOutputConfiguration
+#define soap_PUT_tt__AudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioOutputConfiguration(soap, data), 0) || soap_put_tt__AudioOutputConfiguration(soap, data, "tt:AudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__AudioOutputConfiguration
+#define soap_PATCH_tt__AudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioOutputConfiguration(soap, data), 0) || soap_put_tt__AudioOutputConfiguration(soap, data, "tt:AudioOutputConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__AudioOutputConfiguration
+#define soap_POST_send_tt__AudioOutputConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioOutputConfiguration(soap, data), 0) || soap_put_tt__AudioOutputConfiguration(soap, data, "tt:AudioOutputConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct tt__AudioOutputConfiguration * SOAP_FMAC4 soap_get_tt__AudioOutputConfiguration(struct soap*, struct tt__AudioOutputConfiguration *, const char*, const char*);
+
+#ifndef soap_read_tt__AudioOutputConfiguration
+#define soap_read_tt__AudioOutputConfiguration(soap, data) ( ((data) ? (soap_default_tt__AudioOutputConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_tt__AudioOutputConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__AudioOutputConfiguration
+#define soap_GET_tt__AudioOutputConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__AudioOutputConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__AudioOutputConfiguration
+#define soap_POST_recv_tt__AudioOutputConfiguration(soap, data) ( soap_read_tt__AudioOutputConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
 #endif
 
 #endif
@@ -43992,6 +48889,42 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__DeleteProfile(struct soap*, st
 SOAP_FMAC3 struct _trt__DeleteProfile ** SOAP_FMAC4 soap_get_PointerTo_trt__DeleteProfile(struct soap*, struct _trt__DeleteProfile **, const char*, const char*);
 #endif
 
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioSourceConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioSourceConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__RemoveAudioSourceConfigurationResponse(struct soap*, struct _trt__RemoveAudioSourceConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioSourceConfigurationResponse(struct soap*, const char *, int, struct _trt__RemoveAudioSourceConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveAudioSourceConfigurationResponse(struct soap*, const char*, struct _trt__RemoveAudioSourceConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__RemoveAudioSourceConfigurationResponse(struct soap*, struct _trt__RemoveAudioSourceConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__RemoveAudioSourceConfigurationResponse(struct soap*, struct _trt__RemoveAudioSourceConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioSourceConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioSourceConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__RemoveAudioSourceConfiguration(struct soap*, struct _trt__RemoveAudioSourceConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioSourceConfiguration(struct soap*, const char *, int, struct _trt__RemoveAudioSourceConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveAudioSourceConfiguration(struct soap*, const char*, struct _trt__RemoveAudioSourceConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__RemoveAudioSourceConfiguration(struct soap*, struct _trt__RemoveAudioSourceConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioSourceConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__RemoveAudioSourceConfiguration(struct soap*, struct _trt__RemoveAudioSourceConfiguration **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioEncoderConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioEncoderConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__RemoveAudioEncoderConfigurationResponse(struct soap*, struct _trt__RemoveAudioEncoderConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioEncoderConfigurationResponse(struct soap*, const char *, int, struct _trt__RemoveAudioEncoderConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveAudioEncoderConfigurationResponse(struct soap*, const char*, struct _trt__RemoveAudioEncoderConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__RemoveAudioEncoderConfigurationResponse(struct soap*, struct _trt__RemoveAudioEncoderConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__RemoveAudioEncoderConfigurationResponse(struct soap*, struct _trt__RemoveAudioEncoderConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioEncoderConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioEncoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__RemoveAudioEncoderConfiguration(struct soap*, struct _trt__RemoveAudioEncoderConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioEncoderConfiguration(struct soap*, const char *, int, struct _trt__RemoveAudioEncoderConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveAudioEncoderConfiguration(struct soap*, const char*, struct _trt__RemoveAudioEncoderConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__RemoveAudioEncoderConfiguration(struct soap*, struct _trt__RemoveAudioEncoderConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioEncoderConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__RemoveAudioEncoderConfiguration(struct soap*, struct _trt__RemoveAudioEncoderConfiguration **, const char*, const char*);
+#endif
+
 #ifndef SOAP_TYPE_PointerTo_trt__RemoveVideoSourceConfigurationResponse_DEFINED
 #define SOAP_TYPE_PointerTo_trt__RemoveVideoSourceConfigurationResponse_DEFINED
 SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__RemoveVideoSourceConfigurationResponse(struct soap*, struct _trt__RemoveVideoSourceConfigurationResponse *const*);
@@ -44026,6 +48959,41 @@ SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveVideoEncoderConfiguratio
 SOAP_FMAC3 struct _trt__RemoveVideoEncoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveVideoEncoderConfiguration(struct soap*, const char*, struct _trt__RemoveVideoEncoderConfiguration **, const char*);
 SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__RemoveVideoEncoderConfiguration(struct soap*, struct _trt__RemoveVideoEncoderConfiguration *const*, const char*, const char*);
 SOAP_FMAC3 struct _trt__RemoveVideoEncoderConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__RemoveVideoEncoderConfiguration(struct soap*, struct _trt__RemoveVideoEncoderConfiguration **, const char*, const char*);
+#endif
+#ifndef SOAP_TYPE_PointerTo_trt__AddAudioSourceConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__AddAudioSourceConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddAudioSourceConfigurationResponse(struct soap*, struct _trt__AddAudioSourceConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddAudioSourceConfigurationResponse(struct soap*, const char *, int, struct _trt__AddAudioSourceConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__AddAudioSourceConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__AddAudioSourceConfigurationResponse(struct soap*, const char*, struct _trt__AddAudioSourceConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddAudioSourceConfigurationResponse(struct soap*, struct _trt__AddAudioSourceConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__AddAudioSourceConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__AddAudioSourceConfigurationResponse(struct soap*, struct _trt__AddAudioSourceConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__AddAudioSourceConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__AddAudioSourceConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddAudioSourceConfiguration(struct soap*, struct _trt__AddAudioSourceConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddAudioSourceConfiguration(struct soap*, const char *, int, struct _trt__AddAudioSourceConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__AddAudioSourceConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__AddAudioSourceConfiguration(struct soap*, const char*, struct _trt__AddAudioSourceConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddAudioSourceConfiguration(struct soap*, struct _trt__AddAudioSourceConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__AddAudioSourceConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__AddAudioSourceConfiguration(struct soap*, struct _trt__AddAudioSourceConfiguration **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__AddAudioEncoderConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__AddAudioEncoderConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddAudioEncoderConfigurationResponse(struct soap*, struct _trt__AddAudioEncoderConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddAudioEncoderConfigurationResponse(struct soap*, const char *, int, struct _trt__AddAudioEncoderConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__AddAudioEncoderConfigurationResponse(struct soap*, const char*, struct _trt__AddAudioEncoderConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddAudioEncoderConfigurationResponse(struct soap*, struct _trt__AddAudioEncoderConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__AddAudioEncoderConfigurationResponse(struct soap*, struct _trt__AddAudioEncoderConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__AddAudioEncoderConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__AddAudioEncoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddAudioEncoderConfiguration(struct soap*, struct _trt__AddAudioEncoderConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddAudioEncoderConfiguration(struct soap*, const char *, int, struct _trt__AddAudioEncoderConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__AddAudioEncoderConfiguration(struct soap*, const char*, struct _trt__AddAudioEncoderConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddAudioEncoderConfiguration(struct soap*, struct _trt__AddAudioEncoderConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__AddAudioEncoderConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__AddAudioEncoderConfiguration(struct soap*, struct _trt__AddAudioEncoderConfiguration **, const char*, const char*);
 #endif
 
 #ifndef SOAP_TYPE_PointerTo_trt__AddVideoSourceConfigurationResponse_DEFINED
@@ -48318,6 +53286,44 @@ SOAP_FMAC3 struct _tds__Service_Capabilities ** SOAP_FMAC4 soap_in_PointerTo_tds
 SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_tds__Service_Capabilities(struct soap*, struct _tds__Service_Capabilities *const*, const char*, const char*);
 SOAP_FMAC3 struct _tds__Service_Capabilities ** SOAP_FMAC4 soap_get_PointerTo_tds__Service_Capabilities(struct soap*, struct _tds__Service_Capabilities **, const char*, const char*);
 #endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioEncoderConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__SetAudioEncoderConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioEncoderConfigurationResponse(struct soap*, struct _trt__SetAudioEncoderConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioEncoderConfigurationResponse(struct soap*, const char *, int, struct _trt__SetAudioEncoderConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioEncoderConfigurationResponse(struct soap*, const char*, struct _trt__SetAudioEncoderConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioEncoderConfigurationResponse(struct soap*, struct _trt__SetAudioEncoderConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioEncoderConfigurationResponse(struct soap*, struct _trt__SetAudioEncoderConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioEncoderConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__SetAudioEncoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioEncoderConfiguration(struct soap*, struct _trt__SetAudioEncoderConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioEncoderConfiguration(struct soap*, const char *, int, struct _trt__SetAudioEncoderConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioEncoderConfiguration(struct soap*, const char*, struct _trt__SetAudioEncoderConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioEncoderConfiguration(struct soap*, struct _trt__SetAudioEncoderConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__SetAudioEncoderConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioEncoderConfiguration(struct soap*, struct _trt__SetAudioEncoderConfiguration **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioSourceConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__SetAudioSourceConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioSourceConfigurationResponse(struct soap*, struct _trt__SetAudioSourceConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioSourceConfigurationResponse(struct soap*, const char *, int, struct _trt__SetAudioSourceConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__SetAudioSourceConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioSourceConfigurationResponse(struct soap*, const char*, struct _trt__SetAudioSourceConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioSourceConfigurationResponse(struct soap*, struct _trt__SetAudioSourceConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__SetAudioSourceConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioSourceConfigurationResponse(struct soap*, struct _trt__SetAudioSourceConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioSourceConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__SetAudioSourceConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioSourceConfiguration(struct soap*, struct _trt__SetAudioSourceConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioSourceConfiguration(struct soap*, const char *, int, struct _trt__SetAudioSourceConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__SetAudioSourceConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioSourceConfiguration(struct soap*, const char*, struct _trt__SetAudioSourceConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioSourceConfiguration(struct soap*, struct _trt__SetAudioSourceConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__SetAudioSourceConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioSourceConfiguration(struct soap*, struct _trt__SetAudioSourceConfiguration **, const char*, const char*);
+#endif
+
+
 /* wstop__SimpleTopicExpression is a typedef synonym of _QName */
 
 #ifndef SOAP_TYPE_wstop__SimpleTopicExpression_DEFINED
@@ -52798,7 +57804,1132 @@ SOAP_FMAC3 char ** SOAP_FMAC4 soap_get_string(struct soap*, char **, const char*
 #endif
 
 #endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioOutputConfigurationOptionsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(struct soap*, const char *, int, struct _trt__GetAudioOutputConfigurationOptionsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptionsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(struct soap*, const char*, struct _trt__GetAudioOutputConfigurationOptionsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioOutputConfigurationOptionsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptionsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioOutputConfigurationOptionsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioOutputConfigurationOptionsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(struct soap*, const char *, int, struct _trt__GetAudioOutputConfigurationOptionsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptionsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(struct soap*, const char*, struct _trt__GetAudioOutputConfigurationOptionsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioOutputConfigurationOptionsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptionsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioOutputConfigurationOptionsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationOptions_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputConfigurationOptions(struct soap*, struct _trt__GetAudioOutputConfigurationOptions *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputConfigurationOptions(struct soap*, const char *, int, struct _trt__GetAudioOutputConfigurationOptions *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputConfigurationOptions(struct soap*, const char*, struct _trt__GetAudioOutputConfigurationOptions **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputConfigurationOptions(struct soap*, struct _trt__GetAudioOutputConfigurationOptions *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationOptions ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputConfigurationOptions(struct soap*, struct _trt__GetAudioOutputConfigurationOptions **, const char*, const char*);
+#endif
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioOutputConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__SetAudioOutputConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioOutputConfigurationResponse(struct soap*, struct _trt__SetAudioOutputConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioOutputConfigurationResponse(struct soap*, const char *, int, struct _trt__SetAudioOutputConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__SetAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioOutputConfigurationResponse(struct soap*, const char*, struct _trt__SetAudioOutputConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioOutputConfigurationResponse(struct soap*, struct _trt__SetAudioOutputConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__SetAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioOutputConfigurationResponse(struct soap*, struct _trt__SetAudioOutputConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioOutputConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__SetAudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioOutputConfiguration(struct soap*, struct _trt__SetAudioOutputConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioOutputConfiguration(struct soap*, const char *, int, struct _trt__SetAudioOutputConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__SetAudioOutputConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioOutputConfiguration(struct soap*, const char*, struct _trt__SetAudioOutputConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioOutputConfiguration(struct soap*, struct _trt__SetAudioOutputConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__SetAudioOutputConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioOutputConfiguration(struct soap*, struct _trt__SetAudioOutputConfiguration **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap*, const char *, int, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap*, const char*, struct _trt__GetCompatibleAudioOutputConfigurationsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioOutputConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioOutputConfigurationsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioOutputConfigurations_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioOutputConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioOutputConfigurations(struct soap*, struct _trt__GetCompatibleAudioOutputConfigurations *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioOutputConfigurations(struct soap*, const char *, int, struct _trt__GetCompatibleAudioOutputConfigurations *const*, const char *);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioOutputConfigurations(struct soap*, const char*, struct _trt__GetCompatibleAudioOutputConfigurations **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioOutputConfigurations(struct soap*, struct _trt__GetCompatibleAudioOutputConfigurations *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioOutputConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioOutputConfigurations(struct soap*, struct _trt__GetCompatibleAudioOutputConfigurations **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputConfigurationResponse(struct soap*, struct _trt__GetAudioOutputConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputConfigurationResponse(struct soap*, const char *, int, struct _trt__GetAudioOutputConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputConfigurationResponse(struct soap*, const char*, struct _trt__GetAudioOutputConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputConfigurationResponse(struct soap*, struct _trt__GetAudioOutputConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputConfigurationResponse(struct soap*, struct _trt__GetAudioOutputConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputConfiguration(struct soap*, struct _trt__GetAudioOutputConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputConfiguration(struct soap*, const char *, int, struct _trt__GetAudioOutputConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputConfiguration(struct soap*, const char*, struct _trt__GetAudioOutputConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputConfiguration(struct soap*, struct _trt__GetAudioOutputConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputConfiguration(struct soap*, struct _trt__GetAudioOutputConfiguration **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputConfigurationsResponse(struct soap*, struct _trt__GetAudioOutputConfigurationsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputConfigurationsResponse(struct soap*, const char *, int, struct _trt__GetAudioOutputConfigurationsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputConfigurationsResponse(struct soap*, const char*, struct _trt__GetAudioOutputConfigurationsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputConfigurationsResponse(struct soap*, struct _trt__GetAudioOutputConfigurationsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputConfigurationsResponse(struct soap*, struct _trt__GetAudioOutputConfigurationsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurations_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputConfigurations(struct soap*, struct _trt__GetAudioOutputConfigurations *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputConfigurations(struct soap*, const char *, int, struct _trt__GetAudioOutputConfigurations *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputConfigurations(struct soap*, const char*, struct _trt__GetAudioOutputConfigurations **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputConfigurations(struct soap*, struct _trt__GetAudioOutputConfigurations *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputConfigurations(struct soap*, struct _trt__GetAudioOutputConfigurations **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputsResponse(struct soap*, struct _trt__GetAudioOutputsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputsResponse(struct soap*, const char *, int, struct _trt__GetAudioOutputsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioOutputsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputsResponse(struct soap*, const char*, struct _trt__GetAudioOutputsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputsResponse(struct soap*, struct _trt__GetAudioOutputsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputsResponse(struct soap*, struct _trt__GetAudioOutputsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioOutputs_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioOutputs_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioOutputs(struct soap*, struct _trt__GetAudioOutputs *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioOutputs(struct soap*, const char *, int, struct _trt__GetAudioOutputs *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioOutputs ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioOutputs(struct soap*, const char*, struct _trt__GetAudioOutputs **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioOutputs(struct soap*, struct _trt__GetAudioOutputs *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioOutputs ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioOutputs(struct soap*, struct _trt__GetAudioOutputs **, const char*, const char*);
+#endif
+#ifndef SOAP_TYPE_PointerTott__AudioOutputConfigurationOptions_DEFINED
+#define SOAP_TYPE_PointerTott__AudioOutputConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__AudioOutputConfigurationOptions(struct soap*, struct tt__AudioOutputConfigurationOptions *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AudioOutputConfigurationOptions(struct soap*, const char *, int, struct tt__AudioOutputConfigurationOptions *const*, const char *);
+SOAP_FMAC3 struct tt__AudioOutputConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTott__AudioOutputConfigurationOptions(struct soap*, const char*, struct tt__AudioOutputConfigurationOptions **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__AudioOutputConfigurationOptions(struct soap*, struct tt__AudioOutputConfigurationOptions *const*, const char*, const char*);
+SOAP_FMAC3 struct tt__AudioOutputConfigurationOptions ** SOAP_FMAC4 soap_get_PointerTott__AudioOutputConfigurationOptions(struct soap*, struct tt__AudioOutputConfigurationOptions **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTott__AudioOutput_DEFINED
+#define SOAP_TYPE_PointerTott__AudioOutput_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__AudioOutput(struct soap*, struct tt__AudioOutput *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AudioOutput(struct soap*, const char *, int, struct tt__AudioOutput *const*, const char *);
+SOAP_FMAC3 struct tt__AudioOutput ** SOAP_FMAC4 soap_in_PointerTott__AudioOutput(struct soap*, const char*, struct tt__AudioOutput **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__AudioOutput(struct soap*, struct tt__AudioOutput *const*, const char*, const char*);
+SOAP_FMAC3 struct tt__AudioOutput ** SOAP_FMAC4 soap_get_PointerTott__AudioOutput(struct soap*, struct tt__AudioOutput **, const char*, const char*);
+#endif
+#ifndef SOAP_TYPE_PointerTott__AudioOutputConfiguration_DEFINED
+#define SOAP_TYPE_PointerTott__AudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__AudioOutputConfiguration(struct soap*, struct tt__AudioOutputConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AudioOutputConfiguration(struct soap*, const char *, int, struct tt__AudioOutputConfiguration *const*, const char *);
+SOAP_FMAC3 struct tt__AudioOutputConfiguration ** SOAP_FMAC4 soap_in_PointerTott__AudioOutputConfiguration(struct soap*, const char*, struct tt__AudioOutputConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__AudioOutputConfiguration(struct soap*, struct tt__AudioOutputConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct tt__AudioOutputConfiguration ** SOAP_FMAC4 soap_get_PointerTott__AudioOutputConfiguration(struct soap*, struct tt__AudioOutputConfiguration **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioDecoderConfigurationOptionsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse(struct soap*, const char *, int, struct _trt__GetAudioDecoderConfigurationOptionsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptionsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse(struct soap*, const char*, struct _trt__GetAudioDecoderConfigurationOptionsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioDecoderConfigurationOptionsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptionsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioDecoderConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioDecoderConfigurationOptionsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationOptions_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioDecoderConfigurationOptions(struct soap*, struct _trt__GetAudioDecoderConfigurationOptions *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioDecoderConfigurationOptions(struct soap*, const char *, int, struct _trt__GetAudioDecoderConfigurationOptions *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioDecoderConfigurationOptions(struct soap*, const char*, struct _trt__GetAudioDecoderConfigurationOptions **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioDecoderConfigurationOptions(struct soap*, struct _trt__GetAudioDecoderConfigurationOptions *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationOptions ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioDecoderConfigurationOptions(struct soap*, struct _trt__GetAudioDecoderConfigurationOptions **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap*, const char *, int, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap*, const char*, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurations_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurations *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(struct soap*, const char *, int, struct _trt__GetCompatibleAudioDecoderConfigurations *const*, const char *);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(struct soap*, const char*, struct _trt__GetCompatibleAudioDecoderConfigurations **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurations *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurations **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioDecoderConfigurationResponse(struct soap*, struct _trt__GetAudioDecoderConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioDecoderConfigurationResponse(struct soap*, const char *, int, struct _trt__GetAudioDecoderConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioDecoderConfigurationResponse(struct soap*, const char*, struct _trt__GetAudioDecoderConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioDecoderConfigurationResponse(struct soap*, struct _trt__GetAudioDecoderConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioDecoderConfigurationResponse(struct soap*, struct _trt__GetAudioDecoderConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioDecoderConfiguration(struct soap*, struct _trt__GetAudioDecoderConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioDecoderConfiguration(struct soap*, const char *, int, struct _trt__GetAudioDecoderConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioDecoderConfiguration(struct soap*, const char*, struct _trt__GetAudioDecoderConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioDecoderConfiguration(struct soap*, struct _trt__GetAudioDecoderConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioDecoderConfiguration(struct soap*, struct _trt__GetAudioDecoderConfiguration **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioDecoderConfigurationsResponse(struct soap*, struct _trt__GetAudioDecoderConfigurationsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioDecoderConfigurationsResponse(struct soap*, const char *, int, struct _trt__GetAudioDecoderConfigurationsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioDecoderConfigurationsResponse(struct soap*, const char*, struct _trt__GetAudioDecoderConfigurationsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioDecoderConfigurationsResponse(struct soap*, struct _trt__GetAudioDecoderConfigurationsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioDecoderConfigurationsResponse(struct soap*, struct _trt__GetAudioDecoderConfigurationsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurations_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioDecoderConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioDecoderConfigurations(struct soap*, struct _trt__GetAudioDecoderConfigurations *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioDecoderConfigurations(struct soap*, const char *, int, struct _trt__GetAudioDecoderConfigurations *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioDecoderConfigurations(struct soap*, const char*, struct _trt__GetAudioDecoderConfigurations **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioDecoderConfigurations(struct soap*, struct _trt__GetAudioDecoderConfigurations *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioDecoderConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioDecoderConfigurations(struct soap*, struct _trt__GetAudioDecoderConfigurations **, const char*, const char*);
+#endif
+#ifndef SOAP_TYPE_PointerTott__AudioDecoderConfigurationOptions_DEFINED
+#define SOAP_TYPE_PointerTott__AudioDecoderConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__AudioDecoderConfigurationOptions(struct soap*, struct tt__AudioDecoderConfigurationOptions *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AudioDecoderConfigurationOptions(struct soap*, const char *, int, struct tt__AudioDecoderConfigurationOptions *const*, const char *);
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTott__AudioDecoderConfigurationOptions(struct soap*, const char*, struct tt__AudioDecoderConfigurationOptions **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__AudioDecoderConfigurationOptions(struct soap*, struct tt__AudioDecoderConfigurationOptions *const*, const char*, const char*);
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptions ** SOAP_FMAC4 soap_get_PointerTott__AudioDecoderConfigurationOptions(struct soap*, struct tt__AudioDecoderConfigurationOptions **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTott__AudioDecoderConfigurationOptionsExtension_DEFINED
+#define SOAP_TYPE_PointerTott__AudioDecoderConfigurationOptionsExtension_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__AudioDecoderConfigurationOptionsExtension(struct soap*, struct tt__AudioDecoderConfigurationOptionsExtension *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AudioDecoderConfigurationOptionsExtension(struct soap*, const char *, int, struct tt__AudioDecoderConfigurationOptionsExtension *const*, const char *);
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptionsExtension ** SOAP_FMAC4 soap_in_PointerTott__AudioDecoderConfigurationOptionsExtension(struct soap*, const char*, struct tt__AudioDecoderConfigurationOptionsExtension **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__AudioDecoderConfigurationOptionsExtension(struct soap*, struct tt__AudioDecoderConfigurationOptionsExtension *const*, const char*, const char*);
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptionsExtension ** SOAP_FMAC4 soap_get_PointerTott__AudioDecoderConfigurationOptionsExtension(struct soap*, struct tt__AudioDecoderConfigurationOptionsExtension **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTott__AudioDecoderConfiguration_DEFINED
+#define SOAP_TYPE_PointerTott__AudioDecoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__AudioDecoderConfiguration(struct soap*, struct tt__AudioDecoderConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AudioDecoderConfiguration(struct soap*, const char *, int, struct tt__AudioDecoderConfiguration *const*, const char *);
+SOAP_FMAC3 struct tt__AudioDecoderConfiguration ** SOAP_FMAC4 soap_in_PointerTott__AudioDecoderConfiguration(struct soap*, const char*, struct tt__AudioDecoderConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__AudioDecoderConfiguration(struct soap*, struct tt__AudioDecoderConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct tt__AudioDecoderConfiguration ** SOAP_FMAC4 soap_get_PointerTott__AudioDecoderConfiguration(struct soap*, struct tt__AudioDecoderConfiguration **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap*, const char *, int, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap*, const char*, struct _trt__GetCompatibleAudioSourceConfigurationsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioSourceConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioSourceConfigurationsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioSourceConfigurations_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioSourceConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioSourceConfigurations(struct soap*, struct _trt__GetCompatibleAudioSourceConfigurations *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioSourceConfigurations(struct soap*, const char *, int, struct _trt__GetCompatibleAudioSourceConfigurations *const*, const char *);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioSourceConfigurations(struct soap*, const char*, struct _trt__GetCompatibleAudioSourceConfigurations **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioSourceConfigurations(struct soap*, struct _trt__GetCompatibleAudioSourceConfigurations *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioSourceConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioSourceConfigurations(struct soap*, struct _trt__GetCompatibleAudioSourceConfigurations **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap*, const char *, int, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap*, const char*, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioEncoderConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioEncoderConfigurations_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioEncoderConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(struct soap*, struct _trt__GetCompatibleAudioEncoderConfigurations *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(struct soap*, const char *, int, struct _trt__GetCompatibleAudioEncoderConfigurations *const*, const char *);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(struct soap*, const char*, struct _trt__GetCompatibleAudioEncoderConfigurations **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(struct soap*, struct _trt__GetCompatibleAudioEncoderConfigurations *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioEncoderConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioEncoderConfigurations(struct soap*, struct _trt__GetCompatibleAudioEncoderConfigurations **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTott__G711DecOptions_DEFINED
+#define SOAP_TYPE_PointerTott__G711DecOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__G711DecOptions(struct soap*, struct tt__G711DecOptions *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__G711DecOptions(struct soap*, const char *, int, struct tt__G711DecOptions *const*, const char *);
+SOAP_FMAC3 struct tt__G711DecOptions ** SOAP_FMAC4 soap_in_PointerTott__G711DecOptions(struct soap*, const char*, struct tt__G711DecOptions **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__G711DecOptions(struct soap*, struct tt__G711DecOptions *const*, const char*, const char*);
+SOAP_FMAC3 struct tt__G711DecOptions ** SOAP_FMAC4 soap_get_PointerTott__G711DecOptions(struct soap*, struct tt__G711DecOptions **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__AddAudioDecoderConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__AddAudioDecoderConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddAudioDecoderConfigurationResponse(struct soap*, struct _trt__AddAudioDecoderConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddAudioDecoderConfigurationResponse(struct soap*, const char *, int, struct _trt__AddAudioDecoderConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__AddAudioDecoderConfigurationResponse(struct soap*, const char*, struct _trt__AddAudioDecoderConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddAudioDecoderConfigurationResponse(struct soap*, struct _trt__AddAudioDecoderConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__AddAudioDecoderConfigurationResponse(struct soap*, struct _trt__AddAudioDecoderConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__AddAudioDecoderConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__AddAudioDecoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddAudioDecoderConfiguration(struct soap*, struct _trt__AddAudioDecoderConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddAudioDecoderConfiguration(struct soap*, const char *, int, struct _trt__AddAudioDecoderConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__AddAudioDecoderConfiguration(struct soap*, const char*, struct _trt__AddAudioDecoderConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddAudioDecoderConfiguration(struct soap*, struct _trt__AddAudioDecoderConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__AddAudioDecoderConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__AddAudioDecoderConfiguration(struct soap*, struct _trt__AddAudioDecoderConfiguration **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__AddAudioOutputConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__AddAudioOutputConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddAudioOutputConfigurationResponse(struct soap*, struct _trt__AddAudioOutputConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddAudioOutputConfigurationResponse(struct soap*, const char *, int, struct _trt__AddAudioOutputConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__AddAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__AddAudioOutputConfigurationResponse(struct soap*, const char*, struct _trt__AddAudioOutputConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddAudioOutputConfigurationResponse(struct soap*, struct _trt__AddAudioOutputConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__AddAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__AddAudioOutputConfigurationResponse(struct soap*, struct _trt__AddAudioOutputConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__AddAudioOutputConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__AddAudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddAudioOutputConfiguration(struct soap*, struct _trt__AddAudioOutputConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddAudioOutputConfiguration(struct soap*, const char *, int, struct _trt__AddAudioOutputConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__AddAudioOutputConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__AddAudioOutputConfiguration(struct soap*, const char*, struct _trt__AddAudioOutputConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddAudioOutputConfiguration(struct soap*, struct _trt__AddAudioOutputConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__AddAudioOutputConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__AddAudioOutputConfiguration(struct soap*, struct _trt__AddAudioOutputConfiguration **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__AddMetadataConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__AddMetadataConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddMetadataConfigurationResponse(struct soap*, struct _trt__AddMetadataConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddMetadataConfigurationResponse(struct soap*, const char *, int, struct _trt__AddMetadataConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__AddMetadataConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__AddMetadataConfigurationResponse(struct soap*, const char*, struct _trt__AddMetadataConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddMetadataConfigurationResponse(struct soap*, struct _trt__AddMetadataConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__AddMetadataConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__AddMetadataConfigurationResponse(struct soap*, struct _trt__AddMetadataConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__AddMetadataConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__AddMetadataConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__AddMetadataConfiguration(struct soap*, struct _trt__AddMetadataConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__AddMetadataConfiguration(struct soap*, const char *, int, struct _trt__AddMetadataConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__AddMetadataConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__AddMetadataConfiguration(struct soap*, const char*, struct _trt__AddMetadataConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__AddMetadataConfiguration(struct soap*, struct _trt__AddMetadataConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__AddMetadataConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__AddMetadataConfiguration(struct soap*, struct _trt__AddMetadataConfiguration **, const char*, const char*);
+#endif
+
+
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioDecoderConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__SetAudioDecoderConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioDecoderConfigurationResponse(struct soap*, struct _trt__SetAudioDecoderConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioDecoderConfigurationResponse(struct soap*, const char *, int, struct _trt__SetAudioDecoderConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__SetAudioDecoderConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioDecoderConfigurationResponse(struct soap*, const char*, struct _trt__SetAudioDecoderConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioDecoderConfigurationResponse(struct soap*, struct _trt__SetAudioDecoderConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__SetAudioDecoderConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioDecoderConfigurationResponse(struct soap*, struct _trt__SetAudioDecoderConfigurationResponse **, const char*, const char*);
+#endif
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioDecoderConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__SetAudioDecoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioDecoderConfiguration(struct soap*, struct _trt__SetAudioDecoderConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioDecoderConfiguration(struct soap*, const char *, int, struct _trt__SetAudioDecoderConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__SetAudioDecoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioDecoderConfiguration(struct soap*, const char*, struct _trt__SetAudioDecoderConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioDecoderConfiguration(struct soap*, struct _trt__SetAudioDecoderConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__SetAudioDecoderConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioDecoderConfiguration(struct soap*, struct _trt__SetAudioDecoderConfiguration **, const char*, const char*);
+#endif
+
+
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioOutputConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__SetAudioOutputConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioOutputConfigurationResponse(struct soap*, struct _trt__SetAudioOutputConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioOutputConfigurationResponse(struct soap*, const char *, int, struct _trt__SetAudioOutputConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__SetAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioOutputConfigurationResponse(struct soap*, const char*, struct _trt__SetAudioOutputConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioOutputConfigurationResponse(struct soap*, struct _trt__SetAudioOutputConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__SetAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioOutputConfigurationResponse(struct soap*, struct _trt__SetAudioOutputConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__SetAudioOutputConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__SetAudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__SetAudioOutputConfiguration(struct soap*, struct _trt__SetAudioOutputConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__SetAudioOutputConfiguration(struct soap*, const char *, int, struct _trt__SetAudioOutputConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__SetAudioOutputConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__SetAudioOutputConfiguration(struct soap*, const char*, struct _trt__SetAudioOutputConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__SetAudioOutputConfiguration(struct soap*, struct _trt__SetAudioOutputConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__SetAudioOutputConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__SetAudioOutputConfiguration(struct soap*, struct _trt__SetAudioOutputConfiguration **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap*, const char *, int, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap*, const char*, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioDecoderConfigurationsResponse(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurations_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetCompatibleAudioDecoderConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurations *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(struct soap*, const char *, int, struct _trt__GetCompatibleAudioDecoderConfigurations *const*, const char *);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(struct soap*, const char*, struct _trt__GetCompatibleAudioDecoderConfigurations **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurations *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetCompatibleAudioDecoderConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetCompatibleAudioDecoderConfigurations(struct soap*, struct _trt__GetCompatibleAudioDecoderConfigurations **, const char*, const char*);
+#endif
+#ifndef SOAP_TYPE__trt__SetAudioDecoderConfigurationResponse_DEFINED
+#define SOAP_TYPE__trt__SetAudioDecoderConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetAudioDecoderConfigurationResponse(struct soap*, struct _trt__SetAudioDecoderConfigurationResponse *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__SetAudioDecoderConfigurationResponse(struct soap*, const struct _trt__SetAudioDecoderConfigurationResponse *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetAudioDecoderConfigurationResponse(struct soap*, const char*, int, const struct _trt__SetAudioDecoderConfigurationResponse *, const char*);
+SOAP_FMAC3 struct _trt__SetAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_in__trt__SetAudioDecoderConfigurationResponse(struct soap*, const char*, struct _trt__SetAudioDecoderConfigurationResponse *, const char*);
+
+SOAP_FMAC3 struct _trt__SetAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_new__trt__SetAudioDecoderConfigurationResponse(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__SetAudioDecoderConfigurationResponse(struct soap*, const struct _trt__SetAudioDecoderConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_write__trt__SetAudioDecoderConfigurationResponse
+#define soap_write__trt__SetAudioDecoderConfigurationResponse(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__SetAudioDecoderConfigurationResponse(soap, data), 0) || soap_put__trt__SetAudioDecoderConfigurationResponse(soap, data, "trt:SetAudioDecoderConfigurationResponse", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__SetAudioDecoderConfigurationResponse
+#define soap_PUT__trt__SetAudioDecoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioDecoderConfigurationResponse(soap, data), 0) || soap_put__trt__SetAudioDecoderConfigurationResponse(soap, data, "trt:SetAudioDecoderConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__SetAudioDecoderConfigurationResponse
+#define soap_PATCH__trt__SetAudioDecoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioDecoderConfigurationResponse(soap, data), 0) || soap_put__trt__SetAudioDecoderConfigurationResponse(soap, data, "trt:SetAudioDecoderConfigurationResponse", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__SetAudioDecoderConfigurationResponse
+#define soap_POST_send__trt__SetAudioDecoderConfigurationResponse(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioDecoderConfigurationResponse(soap, data), 0) || soap_put__trt__SetAudioDecoderConfigurationResponse(soap, data, "trt:SetAudioDecoderConfigurationResponse", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__SetAudioDecoderConfigurationResponse * SOAP_FMAC4 soap_get__trt__SetAudioDecoderConfigurationResponse(struct soap*, struct _trt__SetAudioDecoderConfigurationResponse *, const char*, const char*);
+
+#ifndef soap_read__trt__SetAudioDecoderConfigurationResponse
+#define soap_read__trt__SetAudioDecoderConfigurationResponse(soap, data) ( ((data) ? (soap_default__trt__SetAudioDecoderConfigurationResponse(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__SetAudioDecoderConfigurationResponse(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__SetAudioDecoderConfigurationResponse
+#define soap_GET__trt__SetAudioDecoderConfigurationResponse(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__SetAudioDecoderConfigurationResponse(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__SetAudioDecoderConfigurationResponse
+#define soap_POST_recv__trt__SetAudioDecoderConfigurationResponse(soap, data) ( soap_read__trt__SetAudioDecoderConfigurationResponse(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
  
+#ifndef SOAP_TYPE__trt__SetAudioDecoderConfiguration_DEFINED
+#define SOAP_TYPE__trt__SetAudioDecoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default__trt__SetAudioDecoderConfiguration(struct soap*, struct _trt__SetAudioDecoderConfiguration *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize__trt__SetAudioDecoderConfiguration(struct soap*, const struct _trt__SetAudioDecoderConfiguration *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out__trt__SetAudioDecoderConfiguration(struct soap*, const char*, int, const struct _trt__SetAudioDecoderConfiguration *, const char*);
+SOAP_FMAC3 struct _trt__SetAudioDecoderConfiguration * SOAP_FMAC4 soap_in__trt__SetAudioDecoderConfiguration(struct soap*, const char*, struct _trt__SetAudioDecoderConfiguration *, const char*);
+
+SOAP_FMAC3 struct _trt__SetAudioDecoderConfiguration * SOAP_FMAC4 soap_new__trt__SetAudioDecoderConfiguration(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put__trt__SetAudioDecoderConfiguration(struct soap*, const struct _trt__SetAudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_write__trt__SetAudioDecoderConfiguration
+#define soap_write__trt__SetAudioDecoderConfiguration(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize__trt__SetAudioDecoderConfiguration(soap, data), 0) || soap_put__trt__SetAudioDecoderConfiguration(soap, data, "trt:SetAudioDecoderConfiguration", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT__trt__SetAudioDecoderConfiguration
+#define soap_PUT__trt__SetAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioDecoderConfiguration(soap, data), 0) || soap_put__trt__SetAudioDecoderConfiguration(soap, data, "trt:SetAudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH__trt__SetAudioDecoderConfiguration
+#define soap_PATCH__trt__SetAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioDecoderConfiguration(soap, data), 0) || soap_put__trt__SetAudioDecoderConfiguration(soap, data, "trt:SetAudioDecoderConfiguration", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send__trt__SetAudioDecoderConfiguration
+#define soap_POST_send__trt__SetAudioDecoderConfiguration(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize__trt__SetAudioDecoderConfiguration(soap, data), 0) || soap_put__trt__SetAudioDecoderConfiguration(soap, data, "trt:SetAudioDecoderConfiguration", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct _trt__SetAudioDecoderConfiguration * SOAP_FMAC4 soap_get__trt__SetAudioDecoderConfiguration(struct soap*, struct _trt__SetAudioDecoderConfiguration *, const char*, const char*);
+
+#ifndef soap_read__trt__SetAudioDecoderConfiguration
+#define soap_read__trt__SetAudioDecoderConfiguration(soap, data) ( ((data) ? (soap_default__trt__SetAudioDecoderConfiguration(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get__trt__SetAudioDecoderConfiguration(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET__trt__SetAudioDecoderConfiguration
+#define soap_GET__trt__SetAudioDecoderConfiguration(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read__trt__SetAudioDecoderConfiguration(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv__trt__SetAudioDecoderConfiguration
+#define soap_POST_recv__trt__SetAudioDecoderConfiguration(soap, data) ( soap_read__trt__SetAudioDecoderConfiguration(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__G726DecOptions_DEFINED
+#define SOAP_TYPE_tt__G726DecOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__G726DecOptions(struct soap*, struct tt__G726DecOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__G726DecOptions(struct soap*, const struct tt__G726DecOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__G726DecOptions(struct soap*, const char*, int, const struct tt__G726DecOptions *, const char*);
+SOAP_FMAC3 struct tt__G726DecOptions * SOAP_FMAC4 soap_in_tt__G726DecOptions(struct soap*, const char*, struct tt__G726DecOptions *, const char*);
+
+SOAP_FMAC3 struct tt__G726DecOptions * SOAP_FMAC4 soap_new_tt__G726DecOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__G726DecOptions(struct soap*, const struct tt__G726DecOptions *, const char*, const char*);
+
+#ifndef soap_write_tt__G726DecOptions
+#define soap_write_tt__G726DecOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_tt__G726DecOptions(soap, data), 0) || soap_put_tt__G726DecOptions(soap, data, "tt:G726DecOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__G726DecOptions
+#define soap_PUT_tt__G726DecOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__G726DecOptions(soap, data), 0) || soap_put_tt__G726DecOptions(soap, data, "tt:G726DecOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__G726DecOptions
+#define soap_PATCH_tt__G726DecOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__G726DecOptions(soap, data), 0) || soap_put_tt__G726DecOptions(soap, data, "tt:G726DecOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__G726DecOptions
+#define soap_POST_send_tt__G726DecOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__G726DecOptions(soap, data), 0) || soap_put_tt__G726DecOptions(soap, data, "tt:G726DecOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct tt__G726DecOptions * SOAP_FMAC4 soap_get_tt__G726DecOptions(struct soap*, struct tt__G726DecOptions *, const char*, const char*);
+
+#ifndef soap_read_tt__G726DecOptions
+#define soap_read_tt__G726DecOptions(soap, data) ( ((data) ? (soap_default_tt__G726DecOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_tt__G726DecOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__G726DecOptions
+#define soap_GET_tt__G726DecOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__G726DecOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__G726DecOptions
+#define soap_POST_recv_tt__G726DecOptions(soap, data) ( soap_read_tt__G726DecOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__G711DecOptions_DEFINED
+#define SOAP_TYPE_tt__G711DecOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__G711DecOptions(struct soap*, struct tt__G711DecOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__G711DecOptions(struct soap*, const struct tt__G711DecOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__G711DecOptions(struct soap*, const char*, int, const struct tt__G711DecOptions *, const char*);
+SOAP_FMAC3 struct tt__G711DecOptions * SOAP_FMAC4 soap_in_tt__G711DecOptions(struct soap*, const char*, struct tt__G711DecOptions *, const char*);
+
+SOAP_FMAC3 struct tt__G711DecOptions * SOAP_FMAC4 soap_new_tt__G711DecOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__G711DecOptions(struct soap*, const struct tt__G711DecOptions *, const char*, const char*);
+
+#ifndef soap_write_tt__G711DecOptions
+#define soap_write_tt__G711DecOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_tt__G711DecOptions(soap, data), 0) || soap_put_tt__G711DecOptions(soap, data, "tt:G711DecOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__G711DecOptions
+#define soap_PUT_tt__G711DecOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__G711DecOptions(soap, data), 0) || soap_put_tt__G711DecOptions(soap, data, "tt:G711DecOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__G711DecOptions
+#define soap_PATCH_tt__G711DecOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__G711DecOptions(soap, data), 0) || soap_put_tt__G711DecOptions(soap, data, "tt:G711DecOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__G711DecOptions
+#define soap_POST_send_tt__G711DecOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__G711DecOptions(soap, data), 0) || soap_put_tt__G711DecOptions(soap, data, "tt:G711DecOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct tt__G711DecOptions * SOAP_FMAC4 soap_get_tt__G711DecOptions(struct soap*, struct tt__G711DecOptions *, const char*, const char*);
+
+#ifndef soap_read_tt__G711DecOptions
+#define soap_read_tt__G711DecOptions(soap, data) ( ((data) ? (soap_default_tt__G711DecOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_tt__G711DecOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__G711DecOptions
+#define soap_GET_tt__G711DecOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__G711DecOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__G711DecOptions
+#define soap_POST_recv_tt__G711DecOptions(soap, data) ( soap_read_tt__G711DecOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__AACDecOptions_DEFINED
+#define SOAP_TYPE_tt__AACDecOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AACDecOptions(struct soap*, struct tt__AACDecOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AACDecOptions(struct soap*, const struct tt__AACDecOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AACDecOptions(struct soap*, const char*, int, const struct tt__AACDecOptions *, const char*);
+SOAP_FMAC3 struct tt__AACDecOptions * SOAP_FMAC4 soap_in_tt__AACDecOptions(struct soap*, const char*, struct tt__AACDecOptions *, const char*);
+
+SOAP_FMAC3 struct tt__AACDecOptions * SOAP_FMAC4 soap_new_tt__AACDecOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__AACDecOptions(struct soap*, const struct tt__AACDecOptions *, const char*, const char*);
+
+#ifndef soap_write_tt__AACDecOptions
+#define soap_write_tt__AACDecOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_tt__AACDecOptions(soap, data), 0) || soap_put_tt__AACDecOptions(soap, data, "tt:AACDecOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__AACDecOptions
+#define soap_PUT_tt__AACDecOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AACDecOptions(soap, data), 0) || soap_put_tt__AACDecOptions(soap, data, "tt:AACDecOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__AACDecOptions
+#define soap_PATCH_tt__AACDecOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AACDecOptions(soap, data), 0) || soap_put_tt__AACDecOptions(soap, data, "tt:AACDecOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__AACDecOptions
+#define soap_POST_send_tt__AACDecOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AACDecOptions(soap, data), 0) || soap_put_tt__AACDecOptions(soap, data, "tt:AACDecOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct tt__AACDecOptions * SOAP_FMAC4 soap_get_tt__AACDecOptions(struct soap*, struct tt__AACDecOptions *, const char*, const char*);
+
+#ifndef soap_read_tt__AACDecOptions
+#define soap_read_tt__AACDecOptions(soap, data) ( ((data) ? (soap_default_tt__AACDecOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_tt__AACDecOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__AACDecOptions
+#define soap_GET_tt__AACDecOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__AACDecOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__AACDecOptions
+#define soap_POST_recv_tt__AACDecOptions(soap, data) ( soap_read_tt__AACDecOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_PointerTott__G726DecOptions_DEFINED
+#define SOAP_TYPE_PointerTott__G726DecOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__G726DecOptions(struct soap*, struct tt__G726DecOptions *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__G726DecOptions(struct soap*, const char *, int, struct tt__G726DecOptions *const*, const char *);
+SOAP_FMAC3 struct tt__G726DecOptions ** SOAP_FMAC4 soap_in_PointerTott__G726DecOptions(struct soap*, const char*, struct tt__G726DecOptions **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__G726DecOptions(struct soap*, struct tt__G726DecOptions *const*, const char*, const char*);
+SOAP_FMAC3 struct tt__G726DecOptions ** SOAP_FMAC4 soap_get_PointerTott__G726DecOptions(struct soap*, struct tt__G726DecOptions **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTott__G711DecOptions_DEFINED
+#define SOAP_TYPE_PointerTott__G711DecOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__G711DecOptions(struct soap*, struct tt__G711DecOptions *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__G711DecOptions(struct soap*, const char *, int, struct tt__G711DecOptions *const*, const char *);
+SOAP_FMAC3 struct tt__G711DecOptions ** SOAP_FMAC4 soap_in_PointerTott__G711DecOptions(struct soap*, const char*, struct tt__G711DecOptions **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__G711DecOptions(struct soap*, struct tt__G711DecOptions *const*, const char*, const char*);
+SOAP_FMAC3 struct tt__G711DecOptions ** SOAP_FMAC4 soap_get_PointerTott__G711DecOptions(struct soap*, struct tt__G711DecOptions **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTott__AACDecOptions_DEFINED
+#define SOAP_TYPE_PointerTott__AACDecOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__AACDecOptions(struct soap*, struct tt__AACDecOptions *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__AACDecOptions(struct soap*, const char *, int, struct tt__AACDecOptions *const*, const char *);
+SOAP_FMAC3 struct tt__AACDecOptions ** SOAP_FMAC4 soap_in_PointerTott__AACDecOptions(struct soap*, const char*, struct tt__AACDecOptions **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__AACDecOptions(struct soap*, struct tt__AACDecOptions *const*, const char*, const char*);
+SOAP_FMAC3 struct tt__AACDecOptions ** SOAP_FMAC4 soap_get_PointerTott__AACDecOptions(struct soap*, struct tt__AACDecOptions **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_tt__IntItems_DEFINED
+#define SOAP_TYPE_tt__IntItems_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__IntItems(struct soap*, struct tt__IntItems *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__IntItems(struct soap*, const struct tt__IntItems *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__IntItems(struct soap*, const char*, int, const struct tt__IntItems *, const char*);
+SOAP_FMAC3 struct tt__IntItems * SOAP_FMAC4 soap_in_tt__IntItems(struct soap*, const char*, struct tt__IntItems *, const char*);
+
+SOAP_FMAC3 struct tt__IntItems * SOAP_FMAC4 soap_new_tt__IntItems(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__IntItems(struct soap*, const struct tt__IntItems *, const char*, const char*);
+
+#ifndef soap_write_tt__IntItems
+#define soap_write_tt__IntItems(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_tt__IntItems(soap, data), 0) || soap_put_tt__IntItems(soap, data, "tt:IntItems", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__IntItems
+#define soap_PUT_tt__IntItems(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__IntItems(soap, data), 0) || soap_put_tt__IntItems(soap, data, "tt:IntItems", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__IntItems
+#define soap_PATCH_tt__IntItems(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__IntItems(soap, data), 0) || soap_put_tt__IntItems(soap, data, "tt:IntItems", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__IntItems
+#define soap_POST_send_tt__IntItems(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__IntItems(soap, data), 0) || soap_put_tt__IntItems(soap, data, "tt:IntItems", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct tt__IntItems * SOAP_FMAC4 soap_get_tt__IntItems(struct soap*, struct tt__IntItems *, const char*, const char*);
+
+#ifndef soap_read_tt__IntItems
+#define soap_read_tt__IntItems(soap, data) ( ((data) ? (soap_default_tt__IntItems(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_tt__IntItems(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__IntItems
+#define soap_GET_tt__IntItems(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__IntItems(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__IntItems
+#define soap_POST_recv_tt__IntItems(soap, data) ( soap_read_tt__IntItems(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_tt__AudioDecoderConfigurationOptionsExtension_DEFINED
+#define SOAP_TYPE_tt__AudioDecoderConfigurationOptionsExtension_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioDecoderConfigurationOptionsExtension(struct soap*, struct tt__AudioDecoderConfigurationOptionsExtension *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AudioDecoderConfigurationOptionsExtension(struct soap*, const struct tt__AudioDecoderConfigurationOptionsExtension *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioDecoderConfigurationOptionsExtension(struct soap*, const char*, int, const struct tt__AudioDecoderConfigurationOptionsExtension *, const char*);
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptionsExtension * SOAP_FMAC4 soap_in_tt__AudioDecoderConfigurationOptionsExtension(struct soap*, const char*, struct tt__AudioDecoderConfigurationOptionsExtension *, const char*);
+
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptionsExtension * SOAP_FMAC4 soap_new_tt__AudioDecoderConfigurationOptionsExtension(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__AudioDecoderConfigurationOptionsExtension(struct soap*, const struct tt__AudioDecoderConfigurationOptionsExtension *, const char*, const char*);
+
+#ifndef soap_write_tt__AudioDecoderConfigurationOptionsExtension
+#define soap_write_tt__AudioDecoderConfigurationOptionsExtension(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_tt__AudioDecoderConfigurationOptionsExtension(soap, data), 0) || soap_put_tt__AudioDecoderConfigurationOptionsExtension(soap, data, "tt:AudioDecoderConfigurationOptionsExtension", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__AudioDecoderConfigurationOptionsExtension
+#define soap_PUT_tt__AudioDecoderConfigurationOptionsExtension(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioDecoderConfigurationOptionsExtension(soap, data), 0) || soap_put_tt__AudioDecoderConfigurationOptionsExtension(soap, data, "tt:AudioDecoderConfigurationOptionsExtension", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__AudioDecoderConfigurationOptionsExtension
+#define soap_PATCH_tt__AudioDecoderConfigurationOptionsExtension(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioDecoderConfigurationOptionsExtension(soap, data), 0) || soap_put_tt__AudioDecoderConfigurationOptionsExtension(soap, data, "tt:AudioDecoderConfigurationOptionsExtension", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__AudioDecoderConfigurationOptionsExtension
+#define soap_POST_send_tt__AudioDecoderConfigurationOptionsExtension(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioDecoderConfigurationOptionsExtension(soap, data), 0) || soap_put_tt__AudioDecoderConfigurationOptionsExtension(soap, data, "tt:AudioDecoderConfigurationOptionsExtension", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct tt__AudioDecoderConfigurationOptionsExtension * SOAP_FMAC4 soap_get_tt__AudioDecoderConfigurationOptionsExtension(struct soap*, struct tt__AudioDecoderConfigurationOptionsExtension *, const char*, const char*);
+
+#ifndef soap_read_tt__AudioDecoderConfigurationOptionsExtension
+#define soap_read_tt__AudioDecoderConfigurationOptionsExtension(soap, data) ( ((data) ? (soap_default_tt__AudioDecoderConfigurationOptionsExtension(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_tt__AudioDecoderConfigurationOptionsExtension(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__AudioDecoderConfigurationOptionsExtension
+#define soap_GET_tt__AudioDecoderConfigurationOptionsExtension(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__AudioDecoderConfigurationOptionsExtension(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__AudioDecoderConfigurationOptionsExtension
+#define soap_POST_recv_tt__AudioDecoderConfigurationOptionsExtension(soap, data) ( soap_read_tt__AudioDecoderConfigurationOptionsExtension(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_PointerTott__IntItems_DEFINED
+#define SOAP_TYPE_PointerTott__IntItems_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTott__IntItems(struct soap*, struct tt__IntItems *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTott__IntItems(struct soap*, const char *, int, struct tt__IntItems *const*, const char *);
+SOAP_FMAC3 struct tt__IntItems ** SOAP_FMAC4 soap_in_PointerTott__IntItems(struct soap*, const char*, struct tt__IntItems **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTott__IntItems(struct soap*, struct tt__IntItems *const*, const char*, const char*);
+SOAP_FMAC3 struct tt__IntItems ** SOAP_FMAC4 soap_get_PointerTott__IntItems(struct soap*, struct tt__IntItems **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioOutputConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__RemoveAudioOutputConfiguration(struct soap*, struct _trt__RemoveAudioOutputConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioOutputConfiguration(struct soap*, const char *, int, struct _trt__RemoveAudioOutputConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveAudioOutputConfiguration(struct soap*, const char*, struct _trt__RemoveAudioOutputConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__RemoveAudioOutputConfiguration(struct soap*, struct _trt__RemoveAudioOutputConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__RemoveAudioOutputConfiguration(struct soap*, struct _trt__RemoveAudioOutputConfiguration **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioDecoderConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioDecoderConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__RemoveAudioDecoderConfigurationResponse(struct soap*, struct _trt__RemoveAudioDecoderConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioDecoderConfigurationResponse(struct soap*, const char *, int, struct _trt__RemoveAudioDecoderConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveAudioDecoderConfigurationResponse(struct soap*, const char*, struct _trt__RemoveAudioDecoderConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__RemoveAudioDecoderConfigurationResponse(struct soap*, struct _trt__RemoveAudioDecoderConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__RemoveAudioDecoderConfigurationResponse(struct soap*, struct _trt__RemoveAudioDecoderConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioDecoderConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioDecoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__RemoveAudioDecoderConfiguration(struct soap*, struct _trt__RemoveAudioDecoderConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioDecoderConfiguration(struct soap*, const char *, int, struct _trt__RemoveAudioDecoderConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveAudioDecoderConfiguration(struct soap*, const char*, struct _trt__RemoveAudioDecoderConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__RemoveAudioDecoderConfiguration(struct soap*, struct _trt__RemoveAudioDecoderConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioDecoderConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__RemoveAudioDecoderConfiguration(struct soap*, struct _trt__RemoveAudioDecoderConfiguration **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioOutputConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioOutputConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__RemoveAudioOutputConfigurationResponse(struct soap*, struct _trt__RemoveAudioOutputConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioOutputConfigurationResponse(struct soap*, const char *, int, struct _trt__RemoveAudioOutputConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveAudioOutputConfigurationResponse(struct soap*, const char*, struct _trt__RemoveAudioOutputConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__RemoveAudioOutputConfigurationResponse(struct soap*, struct _trt__RemoveAudioOutputConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__RemoveAudioOutputConfigurationResponse(struct soap*, struct _trt__RemoveAudioOutputConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__RemoveAudioOutputConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__RemoveAudioOutputConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__RemoveAudioOutputConfiguration(struct soap*, struct _trt__RemoveAudioOutputConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__RemoveAudioOutputConfiguration(struct soap*, const char *, int, struct _trt__RemoveAudioOutputConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__RemoveAudioOutputConfiguration(struct soap*, const char*, struct _trt__RemoveAudioOutputConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__RemoveAudioOutputConfiguration(struct soap*, struct _trt__RemoveAudioOutputConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__RemoveAudioOutputConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__RemoveAudioOutputConfiguration(struct soap*, struct _trt__RemoveAudioOutputConfiguration **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetServiceCapabilitiesResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetServiceCapabilitiesResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetServiceCapabilitiesResponse(struct soap*, struct _trt__GetServiceCapabilitiesResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetServiceCapabilitiesResponse(struct soap*, const char *, int, struct _trt__GetServiceCapabilitiesResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetServiceCapabilitiesResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetServiceCapabilitiesResponse(struct soap*, const char*, struct _trt__GetServiceCapabilitiesResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetServiceCapabilitiesResponse(struct soap*, struct _trt__GetServiceCapabilitiesResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetServiceCapabilitiesResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetServiceCapabilitiesResponse(struct soap*, struct _trt__GetServiceCapabilitiesResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetServiceCapabilities_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetServiceCapabilities_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetServiceCapabilities(struct soap*, struct _trt__GetServiceCapabilities *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetServiceCapabilities(struct soap*, const char *, int, struct _trt__GetServiceCapabilities *const*, const char *);
+SOAP_FMAC3 struct _trt__GetServiceCapabilities ** SOAP_FMAC4 soap_in_PointerTo_trt__GetServiceCapabilities(struct soap*, const char*, struct _trt__GetServiceCapabilities **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetServiceCapabilities(struct soap*, struct _trt__GetServiceCapabilities *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetServiceCapabilities ** SOAP_FMAC4 soap_get_PointerTo_trt__GetServiceCapabilities(struct soap*, struct _trt__GetServiceCapabilities **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTotrt__Capabilities_DEFINED
+#define SOAP_TYPE_PointerTotrt__Capabilities_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTotrt__Capabilities(struct soap*, struct trt__Capabilities *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTotrt__Capabilities(struct soap*, const char *, int, struct trt__Capabilities *const*, const char *);
+SOAP_FMAC3 struct trt__Capabilities ** SOAP_FMAC4 soap_in_PointerTotrt__Capabilities(struct soap*, const char*, struct trt__Capabilities **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTotrt__Capabilities(struct soap*, struct trt__Capabilities *const*, const char*, const char*);
+SOAP_FMAC3 struct trt__Capabilities ** SOAP_FMAC4 soap_get_PointerTotrt__Capabilities(struct soap*, struct trt__Capabilities **, const char*, const char*);
+#endif
+
+
+#ifndef SOAP_TYPE_PointerTotrt__StreamingCapabilities_DEFINED
+#define SOAP_TYPE_PointerTotrt__StreamingCapabilities_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTotrt__StreamingCapabilities(struct soap*, struct trt__StreamingCapabilities *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTotrt__StreamingCapabilities(struct soap*, const char *, int, struct trt__StreamingCapabilities *const*, const char *);
+SOAP_FMAC3 struct trt__StreamingCapabilities ** SOAP_FMAC4 soap_in_PointerTotrt__StreamingCapabilities(struct soap*, const char*, struct trt__StreamingCapabilities **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTotrt__StreamingCapabilities(struct soap*, struct trt__StreamingCapabilities *const*, const char*, const char*);
+SOAP_FMAC3 struct trt__StreamingCapabilities ** SOAP_FMAC4 soap_get_PointerTotrt__StreamingCapabilities(struct soap*, struct trt__StreamingCapabilities **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTotrt__ProfileCapabilities_DEFINED
+#define SOAP_TYPE_PointerTotrt__ProfileCapabilities_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTotrt__ProfileCapabilities(struct soap*, struct trt__ProfileCapabilities *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTotrt__ProfileCapabilities(struct soap*, const char *, int, struct trt__ProfileCapabilities *const*, const char *);
+SOAP_FMAC3 struct trt__ProfileCapabilities ** SOAP_FMAC4 soap_in_PointerTotrt__ProfileCapabilities(struct soap*, const char*, struct trt__ProfileCapabilities **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTotrt__ProfileCapabilities(struct soap*, struct trt__ProfileCapabilities *const*, const char*, const char*);
+SOAP_FMAC3 struct trt__ProfileCapabilities ** SOAP_FMAC4 soap_get_PointerTotrt__ProfileCapabilities(struct soap*, struct trt__ProfileCapabilities **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioSourceConfigurationOptionsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse(struct soap*, const char *, int, struct _trt__GetAudioSourceConfigurationOptionsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptionsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse(struct soap*, const char*, struct _trt__GetAudioSourceConfigurationOptionsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioSourceConfigurationOptionsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptionsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioSourceConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioSourceConfigurationOptionsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationOptions_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioSourceConfigurationOptions(struct soap*, struct _trt__GetAudioSourceConfigurationOptions *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioSourceConfigurationOptions(struct soap*, const char *, int, struct _trt__GetAudioSourceConfigurationOptions *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioSourceConfigurationOptions(struct soap*, const char*, struct _trt__GetAudioSourceConfigurationOptions **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioSourceConfigurationOptions(struct soap*, struct _trt__GetAudioSourceConfigurationOptions *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationOptions ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioSourceConfigurationOptions(struct soap*, struct _trt__GetAudioSourceConfigurationOptions **, const char*, const char*);
+#endif
+
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioEncoderConfigurationResponse(struct soap*, struct _trt__GetAudioEncoderConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioEncoderConfigurationResponse(struct soap*, const char *, int, struct _trt__GetAudioEncoderConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioEncoderConfigurationResponse(struct soap*, const char*, struct _trt__GetAudioEncoderConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioEncoderConfigurationResponse(struct soap*, struct _trt__GetAudioEncoderConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioEncoderConfigurationResponse(struct soap*, struct _trt__GetAudioEncoderConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioEncoderConfiguration(struct soap*, struct _trt__GetAudioEncoderConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioEncoderConfiguration(struct soap*, const char *, int, struct _trt__GetAudioEncoderConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioEncoderConfiguration(struct soap*, const char*, struct _trt__GetAudioEncoderConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioEncoderConfiguration(struct soap*, struct _trt__GetAudioEncoderConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioEncoderConfiguration(struct soap*, struct _trt__GetAudioEncoderConfiguration **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioSourceConfigurationResponse(struct soap*, struct _trt__GetAudioSourceConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioSourceConfigurationResponse(struct soap*, const char *, int, struct _trt__GetAudioSourceConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioSourceConfigurationResponse(struct soap*, const char*, struct _trt__GetAudioSourceConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioSourceConfigurationResponse(struct soap*, struct _trt__GetAudioSourceConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioSourceConfigurationResponse(struct soap*, struct _trt__GetAudioSourceConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioSourceConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioSourceConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioSourceConfiguration(struct soap*, struct _trt__GetAudioSourceConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioSourceConfiguration(struct soap*, const char *, int, struct _trt__GetAudioSourceConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioSourceConfiguration(struct soap*, const char*, struct _trt__GetAudioSourceConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioSourceConfiguration(struct soap*, struct _trt__GetAudioSourceConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioSourceConfiguration(struct soap*, struct _trt__GetAudioSourceConfiguration **, const char*, const char*);
+#endif
+
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioEncoderConfigurationsResponse(struct soap*, struct _trt__GetAudioEncoderConfigurationsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioEncoderConfigurationsResponse(struct soap*, const char *, int, struct _trt__GetAudioEncoderConfigurationsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioEncoderConfigurationsResponse(struct soap*, const char*, struct _trt__GetAudioEncoderConfigurationsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioEncoderConfigurationsResponse(struct soap*, struct _trt__GetAudioEncoderConfigurationsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioEncoderConfigurationsResponse(struct soap*, struct _trt__GetAudioEncoderConfigurationsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurations_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioEncoderConfigurations(struct soap*, struct _trt__GetAudioEncoderConfigurations *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioEncoderConfigurations(struct soap*, const char *, int, struct _trt__GetAudioEncoderConfigurations *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioEncoderConfigurations(struct soap*, const char*, struct _trt__GetAudioEncoderConfigurations **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioEncoderConfigurations(struct soap*, struct _trt__GetAudioEncoderConfigurations *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioEncoderConfigurations(struct soap*, struct _trt__GetAudioEncoderConfigurations **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioSourceConfigurationsResponse(struct soap*, struct _trt__GetAudioSourceConfigurationsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioSourceConfigurationsResponse(struct soap*, const char *, int, struct _trt__GetAudioSourceConfigurationsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioSourceConfigurationsResponse(struct soap*, const char*, struct _trt__GetAudioSourceConfigurationsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioSourceConfigurationsResponse(struct soap*, struct _trt__GetAudioSourceConfigurationsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioSourceConfigurationsResponse(struct soap*, struct _trt__GetAudioSourceConfigurationsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurations_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioSourceConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioSourceConfigurations(struct soap*, struct _trt__GetAudioSourceConfigurations *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioSourceConfigurations(struct soap*, const char *, int, struct _trt__GetAudioSourceConfigurations *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioSourceConfigurations(struct soap*, const char*, struct _trt__GetAudioSourceConfigurations **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioSourceConfigurations(struct soap*, struct _trt__GetAudioSourceConfigurations *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioSourceConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioSourceConfigurations(struct soap*, struct _trt__GetAudioSourceConfigurations **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioSourcesResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioSourcesResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioSourcesResponse(struct soap*, struct _trt__GetAudioSourcesResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioSourcesResponse(struct soap*, const char *, int, struct _trt__GetAudioSourcesResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioSourcesResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioSourcesResponse(struct soap*, const char*, struct _trt__GetAudioSourcesResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioSourcesResponse(struct soap*, struct _trt__GetAudioSourcesResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioSourcesResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioSourcesResponse(struct soap*, struct _trt__GetAudioSourcesResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioSources_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioSources_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioSources(struct soap*, struct _trt__GetAudioSources *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioSources(struct soap*, const char *, int, struct _trt__GetAudioSources *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioSources ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioSources(struct soap*, const char*, struct _trt__GetAudioSources **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioSources(struct soap*, struct _trt__GetAudioSources *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioSources ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioSources(struct soap*, struct _trt__GetAudioSources **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioEncoderConfigurationOptionsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse(struct soap*, const char *, int, struct _trt__GetAudioEncoderConfigurationOptionsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptionsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse(struct soap*, const char*, struct _trt__GetAudioEncoderConfigurationOptionsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioEncoderConfigurationOptionsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptionsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioEncoderConfigurationOptionsResponse(struct soap*, struct _trt__GetAudioEncoderConfigurationOptionsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationOptions_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetAudioEncoderConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetAudioEncoderConfigurationOptions(struct soap*, struct _trt__GetAudioEncoderConfigurationOptions *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetAudioEncoderConfigurationOptions(struct soap*, const char *, int, struct _trt__GetAudioEncoderConfigurationOptions *const*, const char *);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTo_trt__GetAudioEncoderConfigurationOptions(struct soap*, const char*, struct _trt__GetAudioEncoderConfigurationOptions **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetAudioEncoderConfigurationOptions(struct soap*, struct _trt__GetAudioEncoderConfigurationOptions *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetAudioEncoderConfigurationOptions ** SOAP_FMAC4 soap_get_PointerTo_trt__GetAudioEncoderConfigurationOptions(struct soap*, struct _trt__GetAudioEncoderConfigurationOptions **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_tt__AudioEncoderConfigurationOptions_DEFINED
+#define SOAP_TYPE_tt__AudioEncoderConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioEncoderConfigurationOptions(struct soap*, struct tt__AudioEncoderConfigurationOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AudioEncoderConfigurationOptions(struct soap*, const struct tt__AudioEncoderConfigurationOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioEncoderConfigurationOptions(struct soap*, const char*, int, const struct tt__AudioEncoderConfigurationOptions *, const char*);
+SOAP_FMAC3 struct tt__AudioEncoderConfigurationOptions * SOAP_FMAC4 soap_in_tt__AudioEncoderConfigurationOptions(struct soap*, const char*, struct tt__AudioEncoderConfigurationOptions *, const char*);
+
+SOAP_FMAC3 struct tt__AudioEncoderConfigurationOptions * SOAP_FMAC4 soap_new_tt__AudioEncoderConfigurationOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__AudioEncoderConfigurationOptions(struct soap*, const struct tt__AudioEncoderConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_write_tt__AudioEncoderConfigurationOptions
+#define soap_write_tt__AudioEncoderConfigurationOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_tt__AudioEncoderConfigurationOptions(soap, data), 0) || soap_put_tt__AudioEncoderConfigurationOptions(soap, data, "tt:AudioEncoderConfigurationOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__AudioEncoderConfigurationOptions
+#define soap_PUT_tt__AudioEncoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioEncoderConfigurationOptions(soap, data), 0) || soap_put_tt__AudioEncoderConfigurationOptions(soap, data, "tt:AudioEncoderConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__AudioEncoderConfigurationOptions
+#define soap_PATCH_tt__AudioEncoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioEncoderConfigurationOptions(soap, data), 0) || soap_put_tt__AudioEncoderConfigurationOptions(soap, data, "tt:AudioEncoderConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__AudioEncoderConfigurationOptions
+#define soap_POST_send_tt__AudioEncoderConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioEncoderConfigurationOptions(soap, data), 0) || soap_put_tt__AudioEncoderConfigurationOptions(soap, data, "tt:AudioEncoderConfigurationOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct tt__AudioEncoderConfigurationOptions * SOAP_FMAC4 soap_get_tt__AudioEncoderConfigurationOptions(struct soap*, struct tt__AudioEncoderConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_read_tt__AudioEncoderConfigurationOptions
+#define soap_read_tt__AudioEncoderConfigurationOptions(soap, data) ( ((data) ? (soap_default_tt__AudioEncoderConfigurationOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_tt__AudioEncoderConfigurationOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__AudioEncoderConfigurationOptions
+#define soap_GET_tt__AudioEncoderConfigurationOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__AudioEncoderConfigurationOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__AudioEncoderConfigurationOptions
+#define soap_POST_recv_tt__AudioEncoderConfigurationOptions(soap, data) ( soap_read_tt__AudioEncoderConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+
+#ifndef SOAP_TYPE_tt__AudioSourceConfigurationOptions_DEFINED
+#define SOAP_TYPE_tt__AudioSourceConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_default_tt__AudioSourceConfigurationOptions(struct soap*, struct tt__AudioSourceConfigurationOptions *);
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_tt__AudioSourceConfigurationOptions(struct soap*, const struct tt__AudioSourceConfigurationOptions *);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_tt__AudioSourceConfigurationOptions(struct soap*, const char*, int, const struct tt__AudioSourceConfigurationOptions *, const char*);
+SOAP_FMAC3 struct tt__AudioSourceConfigurationOptions * SOAP_FMAC4 soap_in_tt__AudioSourceConfigurationOptions(struct soap*, const char*, struct tt__AudioSourceConfigurationOptions *, const char*);
+
+SOAP_FMAC3 struct tt__AudioSourceConfigurationOptions * SOAP_FMAC4 soap_new_tt__AudioSourceConfigurationOptions(struct soap *soap, int n);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_tt__AudioSourceConfigurationOptions(struct soap*, const struct tt__AudioSourceConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_write_tt__AudioSourceConfigurationOptions
+#define soap_write_tt__AudioSourceConfigurationOptions(soap, data) ( soap_free_temp(soap), soap_begin_send(soap) || (soap_serialize_tt__AudioSourceConfigurationOptions(soap, data), 0) || soap_put_tt__AudioSourceConfigurationOptions(soap, data, "tt:AudioSourceConfigurationOptions", "") || soap_end_send(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_PUT_tt__AudioSourceConfigurationOptions
+#define soap_PUT_tt__AudioSourceConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PUT(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioSourceConfigurationOptions(soap, data), 0) || soap_put_tt__AudioSourceConfigurationOptions(soap, data, "tt:AudioSourceConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_PATCH_tt__AudioSourceConfigurationOptions
+#define soap_PATCH_tt__AudioSourceConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), soap_PATCH(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioSourceConfigurationOptions(soap, data), 0) || soap_put_tt__AudioSourceConfigurationOptions(soap, data, "tt:AudioSourceConfigurationOptions", "") || soap_end_send(soap) || soap_recv_empty_response(soap), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_send_tt__AudioSourceConfigurationOptions
+#define soap_POST_send_tt__AudioSourceConfigurationOptions(soap, URL, data) ( soap_free_temp(soap), ( soap_POST(soap, URL, NULL, "text/xml; charset=utf-8") || (soap_serialize_tt__AudioSourceConfigurationOptions(soap, data), 0) || soap_put_tt__AudioSourceConfigurationOptions(soap, data, "tt:AudioSourceConfigurationOptions", "") || soap_end_send(soap) ) && soap_closesock(soap), (soap)->error )
+#endif
+
+SOAP_FMAC3 struct tt__AudioSourceConfigurationOptions * SOAP_FMAC4 soap_get_tt__AudioSourceConfigurationOptions(struct soap*, struct tt__AudioSourceConfigurationOptions *, const char*, const char*);
+
+#ifndef soap_read_tt__AudioSourceConfigurationOptions
+#define soap_read_tt__AudioSourceConfigurationOptions(soap, data) ( ((data) ? (soap_default_tt__AudioSourceConfigurationOptions(soap, (data)), 0) : 0) || soap_begin_recv(soap) || !soap_get_tt__AudioSourceConfigurationOptions(soap, (data), NULL, NULL) || soap_end_recv(soap), (soap)->error )
+#endif
+
+
+#ifndef soap_GET_tt__AudioSourceConfigurationOptions
+#define soap_GET_tt__AudioSourceConfigurationOptions(soap, URL, data) ( soap_GET(soap, URL, NULL) || soap_read_tt__AudioSourceConfigurationOptions(soap, (data)), soap_closesock(soap) )
+#endif
+
+
+#ifndef soap_POST_recv_tt__AudioSourceConfigurationOptions
+#define soap_POST_recv_tt__AudioSourceConfigurationOptions(soap, data) ( soap_read_tt__AudioSourceConfigurationOptions(soap, (data)) || soap_closesock(soap), (soap)->error )
+#endif
+
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationOptionsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationOptionsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetMetadataConfigurationOptionsResponse(struct soap*, struct _trt__GetMetadataConfigurationOptionsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetMetadataConfigurationOptionsResponse(struct soap*, const char *, int, struct _trt__GetMetadataConfigurationOptionsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetMetadataConfigurationOptionsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetMetadataConfigurationOptionsResponse(struct soap*, const char*, struct _trt__GetMetadataConfigurationOptionsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetMetadataConfigurationOptionsResponse(struct soap*, struct _trt__GetMetadataConfigurationOptionsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetMetadataConfigurationOptionsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetMetadataConfigurationOptionsResponse(struct soap*, struct _trt__GetMetadataConfigurationOptionsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationOptions_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationOptions_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetMetadataConfigurationOptions(struct soap*, struct _trt__GetMetadataConfigurationOptions *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetMetadataConfigurationOptions(struct soap*, const char *, int, struct _trt__GetMetadataConfigurationOptions *const*, const char *);
+SOAP_FMAC3 struct _trt__GetMetadataConfigurationOptions ** SOAP_FMAC4 soap_in_PointerTo_trt__GetMetadataConfigurationOptions(struct soap*, const char*, struct _trt__GetMetadataConfigurationOptions **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetMetadataConfigurationOptions(struct soap*, struct _trt__GetMetadataConfigurationOptions *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetMetadataConfigurationOptions ** SOAP_FMAC4 soap_get_PointerTo_trt__GetMetadataConfigurationOptions(struct soap*, struct _trt__GetMetadataConfigurationOptions **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetMetadataConfigurationResponse(struct soap*, struct _trt__GetMetadataConfigurationResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetMetadataConfigurationResponse(struct soap*, const char *, int, struct _trt__GetMetadataConfigurationResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetMetadataConfigurationResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetMetadataConfigurationResponse(struct soap*, const char*, struct _trt__GetMetadataConfigurationResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetMetadataConfigurationResponse(struct soap*, struct _trt__GetMetadataConfigurationResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetMetadataConfigurationResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetMetadataConfigurationResponse(struct soap*, struct _trt__GetMetadataConfigurationResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetMetadataConfiguration_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetMetadataConfiguration_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetMetadataConfiguration(struct soap*, struct _trt__GetMetadataConfiguration *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetMetadataConfiguration(struct soap*, const char *, int, struct _trt__GetMetadataConfiguration *const*, const char *);
+SOAP_FMAC3 struct _trt__GetMetadataConfiguration ** SOAP_FMAC4 soap_in_PointerTo_trt__GetMetadataConfiguration(struct soap*, const char*, struct _trt__GetMetadataConfiguration **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetMetadataConfiguration(struct soap*, struct _trt__GetMetadataConfiguration *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetMetadataConfiguration ** SOAP_FMAC4 soap_get_PointerTo_trt__GetMetadataConfiguration(struct soap*, struct _trt__GetMetadataConfiguration **, const char*, const char*);
+#endif
+#ifndef SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationsResponse_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetMetadataConfigurationsResponse_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetMetadataConfigurationsResponse(struct soap*, struct _trt__GetMetadataConfigurationsResponse *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetMetadataConfigurationsResponse(struct soap*, const char *, int, struct _trt__GetMetadataConfigurationsResponse *const*, const char *);
+SOAP_FMAC3 struct _trt__GetMetadataConfigurationsResponse ** SOAP_FMAC4 soap_in_PointerTo_trt__GetMetadataConfigurationsResponse(struct soap*, const char*, struct _trt__GetMetadataConfigurationsResponse **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetMetadataConfigurationsResponse(struct soap*, struct _trt__GetMetadataConfigurationsResponse *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetMetadataConfigurationsResponse ** SOAP_FMAC4 soap_get_PointerTo_trt__GetMetadataConfigurationsResponse(struct soap*, struct _trt__GetMetadataConfigurationsResponse **, const char*, const char*);
+#endif
+
+#ifndef SOAP_TYPE_PointerTo_trt__GetMetadataConfigurations_DEFINED
+#define SOAP_TYPE_PointerTo_trt__GetMetadataConfigurations_DEFINED
+SOAP_FMAC3 void SOAP_FMAC4 soap_serialize_PointerTo_trt__GetMetadataConfigurations(struct soap*, struct _trt__GetMetadataConfigurations *const*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_out_PointerTo_trt__GetMetadataConfigurations(struct soap*, const char *, int, struct _trt__GetMetadataConfigurations *const*, const char *);
+SOAP_FMAC3 struct _trt__GetMetadataConfigurations ** SOAP_FMAC4 soap_in_PointerTo_trt__GetMetadataConfigurations(struct soap*, const char*, struct _trt__GetMetadataConfigurations **, const char*);
+SOAP_FMAC3 int SOAP_FMAC4 soap_put_PointerTo_trt__GetMetadataConfigurations(struct soap*, struct _trt__GetMetadataConfigurations *const*, const char*, const char*);
+SOAP_FMAC3 struct _trt__GetMetadataConfigurations ** SOAP_FMAC4 soap_get_PointerTo_trt__GetMetadataConfigurations(struct soap*, struct _trt__GetMetadataConfigurations **, const char*, const char*);
+#endif
+
+
 #endif
 
 

@@ -187,6 +187,22 @@ typedef struct
     
 }onvifVideoSourceInfo_t;
 
+typedef struct
+{
+    char name[ONVIF_TOKEN_LEN];
+    char token[ONVIF_TOKEN_LEN];
+    char sourceToken[ONVIF_TOKEN_LEN];
+    int UseCount;
+}onvifAudioSourceInfo_t;
+typedef struct
+{
+    char name[ONVIF_TOKEN_LEN];
+    char token[ONVIF_TOKEN_LEN];
+    char sourceToken[ONVIF_TOKEN_LEN];
+    int Bitrate;
+    int SampleRate;
+    int useCount;
+}onvifAudioEncoderInfo_t;
 /**
  * @brief 获取streamURI相关的信息
  */
@@ -216,6 +232,8 @@ typedef struct
     onvifVideoSourceInfo_t videoSource;
     onvifStreamUriInfo_t streamUri;
     onvifVideoEncoderOptions_t videoOptions;
+    onvifAudioSourceInfo_t audioSource;
+    onvifAudioEncoderInfo_t audioEncoder;
     
 }onvifProfilesInfo_t;
 

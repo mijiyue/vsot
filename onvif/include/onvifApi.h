@@ -483,6 +483,23 @@ typedef soap_status (*onvifSvrTrtAddVideoEncoderConfigurationFuncPtr)(struct soa
 typedef soap_status (*onvifSvrTrtAddVideoSourceConfigurationFuncPtr)(struct soap *soap, struct _trt__AddVideoSourceConfiguration *request, struct _trt__AddVideoSourceConfigurationResponse *response);
 
 /**
+ * @brief 服务端AddAudioEncoderConfiguration回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtAddAudioEncoderConfigurationFuncPtr)(struct soap* soap, struct _trt__AddAudioEncoderConfiguration *trt__AddAudioEncoderConfiguration, struct _trt__AddAudioEncoderConfigurationResponse *trt__AddAudioEncoderConfigurationResponse);
+/**
+ * @brief 服务端AddAudioSourceConfiguration回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtAddAudioSourceConfigurationFuncPtr)(struct soap* soap, struct _trt__AddAudioSourceConfiguration *trt__AddAudioSourceConfiguration, struct _trt__AddAudioSourceConfigurationResponse *trt__AddAudioSourceConfigurationResponse);
+
+/**
  * @brief 服务端RemoveVideoEncoderConfiguration回掉函数定义
  * @param soap 环境变量
  * @param request 请求消息
@@ -499,6 +516,24 @@ typedef soap_status (*onvifSvrTrtRemoveVideoEncoderConfigurationFuncPtr)(struct 
  * @return soap_status
  */
 typedef soap_status (*onvifSvrTrtRemoveVideoSourceConfigurationFuncPtr)(struct soap *soap, struct _trt__RemoveVideoSourceConfiguration *request, struct _trt__RemoveVideoSourceConfigurationResponse *response);
+/**
+ * @brief 服务端RemoveAudioEncoderConfiguration回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtRemoveAudioEncoderConfigurationFuncPtr)(struct soap *soap, struct _trt__RemoveAudioEncoderConfiguration *trt__RemoveAudioEncoderConfiguration, struct _trt__RemoveAudioEncoderConfigurationResponse *trt__RemoveAudioEncoderConfigurationResponse);
+
+/**
+ * @brief 服务端RemoveAudioSourceConfiguration回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtRemoveAudioSourceConfigurationFuncPtr)(struct soap *soap, struct _trt__RemoveAudioSourceConfiguration *trt__RemoveAudioSourceConfiguration, struct _trt__RemoveAudioSourceConfigurationResponse *trt__RemoveAudioSourceConfigurationResponse);
+
 
 /**
  * @brief 服务端DeleteProfile回掉函数定义
@@ -1245,6 +1280,238 @@ extern struct _trt__CreateOSDResponse *onvifClientTrtCreateOSD(struct soap *soap
  * @return DeleteOSD响应消息，出错返回NULL
  */
 extern struct _trt__DeleteOSDResponse *onvifClientTrtDeleteOSD(struct soap *soap, const char *endpoint, struct _trt__DeleteOSD *request, const char *user, const char *pswd);
+
+/**
+ * @brief 服务端GetAudioOutputConfigurations回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetAudioOutputConfigurationsFuncPtr)(struct soap *s, struct _trt__GetAudioOutputConfigurations *request, struct _trt__GetAudioOutputConfigurationsResponse *response);
+
+/**
+ * @brief 服务端addAudioOutputConfigurations回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtAddAudioOutputConfigurationFuncPtr)(struct soap *s, struct _trt__AddAudioOutputConfiguration *request, struct _trt__AddAudioOutputConfigurationResponse *response);
+
+/**
+ * @brief 服务端GetCompatibleAudioDecoderConfigurations回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetCompatibleAudioDecoderConfigurationsFuncPtr)(struct soap *s, struct _trt__GetCompatibleAudioDecoderConfigurations *request, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *response);
+
+/**
+ * @brief GetAudioDecoderConfigurationOptions
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetAudioDecoderConfigurationOptionsFuncPtr)(struct soap *s, struct _trt__GetAudioDecoderConfigurationOptions *request, struct _trt__GetAudioDecoderConfigurationOptionsResponse *response);
+
+/**
+ * @brief 服务端AddAudioDecoderConfiguration回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtAddAudioDecoderConfigurationFuncPtr)(struct soap *s, struct _trt__AddAudioDecoderConfiguration *request, struct _trt__AddAudioDecoderConfigurationResponse *response);
+
+/**
+ * @brief 服务端GetServiceCapabilities回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetServiceCapabilitiesFuncPtr)(struct soap *soap, struct _trt__GetServiceCapabilities *request, struct _trt__GetServiceCapabilitiesResponse *response);
+
+/**
+ * @brief 服务端GetAudioSources回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetAudioSourcesFuncPtr)(struct soap *soap, struct _trt__GetAudioSources *request, struct _trt__GetAudioSourcesResponse *response);
+
+/**
+ * @brief 服务端GetAudioSourceConfigurations回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetAudioSourceConfigurationsFuncPtr)(struct soap *soap, struct _trt__GetAudioSourceConfigurations *request, struct _trt__GetAudioSourceConfigurationsResponse *response);
+
+/**
+ * @brief 服务端GetAudioSourceConfiguration回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetAudioSourceConfigurationFuncPtr)(struct soap *soap, struct _trt__GetAudioSourceConfiguration *request, struct _trt__GetAudioSourceConfigurationResponse *response);
+
+/**
+ * @brief 服务端GetAudioSourceConfigurationOptions回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetAudioSourceConfigurationOptionsFuncPtr)(struct soap *soap, struct _trt__GetAudioSourceConfigurationOptions *request, struct _trt__GetAudioSourceConfigurationOptionsResponse *response);
+
+/**
+ * @brief 服务端GetAudioEncoderConfigurations回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetAudioEncoderConfigurationsFuncPtr)(struct soap *soap, struct _trt__GetAudioEncoderConfigurations *request, struct _trt__GetAudioEncoderConfigurationsResponse *response);
+/**
+ * @brief 服务端GetAudioEncoderConfigurations回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetAudioEncoderConfigurationFuncPtr)(struct soap *soap, struct _trt__GetAudioEncoderConfiguration *request, struct _trt__GetAudioEncoderConfigurationResponse *response);
+
+/**
+ * @brief 服务端GetAudioEncoderConfigurationOptions回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetAudioEncoderConfigurationOptionsFuncPtr)(struct soap *soap, struct _trt__GetAudioEncoderConfigurationOptions *request, struct _trt__GetAudioEncoderConfigurationOptionsResponse *response);
+
+/**
+ * @brief 服务端GetAudioSourceConfigurations回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetAudioSourceConfigurationsFuncPtr)(struct soap *soap, struct _trt__GetAudioSourceConfigurations *request, struct _trt__GetAudioSourceConfigurationsResponse *response);
+
+/**
+ * @brief 服务端AddAudioSourceConfiguration回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtAddAudioSourceConfigurationFuncPtr)(struct soap *soap, struct _trt__AddAudioSourceConfiguration *request, struct _trt__AddAudioSourceConfigurationResponse *response);
+/**
+ * @brief 服务端AddAudioEncoderConfiguration回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtAddAudioEncoderConfigurationFuncPtr)(struct soap *soap, struct _trt__AddAudioEncoderConfiguration *request, struct _trt__AddAudioEncoderConfigurationResponse *response);
+
+/**
+ * @brief 服务端SetAudioSourceConfiguration回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtSetAudioSourceConfigurationFuncPtr)(struct soap *soap, struct _trt__SetAudioSourceConfiguration *request, struct _trt__SetAudioSourceConfigurationResponse *response);
+
+/**
+ * @brief 服务端SetAudioEncoderConfiguration回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtSetAudioEncoderConfigurationFuncPtr)(struct soap *soap, struct _trt__SetAudioEncoderConfiguration *request, struct _trt__SetAudioEncoderConfigurationResponse *response);
+
+/**
+ * @brief 服务端GetCompatibleAudioEncoderConfigurations回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetCompatibleAudioEncoderConfigurationsFuncPtr)(struct soap *soap, struct _trt__GetCompatibleAudioEncoderConfigurations *request, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *response);
+
+/**
+ * @brief 服务端GetCompatibleAudioEncoderConfigurations回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetMetadataConfigurationOptionsFuncPtr)(struct soap *soap, struct _trt__GetMetadataConfigurationOptions *request, struct _trt__GetMetadataConfigurationOptionsResponse *response);
+
+/**
+ * @brief 服务端GetMetadataConfigurations回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetMetadataConfigurationsFuncPtr)(struct soap *soap, struct _trt__GetMetadataConfigurations *request, struct _trt__GetMetadataConfigurationsResponse *response);
+
+/**
+ * @brief 服务端GetMetadataConfigurations回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtAddMetadataConfigurationFuncPtr)(struct soap *soap, struct _trt__AddMetadataConfiguration *request, struct _trt__AddMetadataConfigurationResponse *response);
+
+/**
+ * @brief 服务端GetAudioDecoderConfigurations回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetAudioDecoderConfigurationsFuncPtr)(struct soap *soap, struct _trt__GetAudioDecoderConfigurations *request, struct _trt__GetAudioDecoderConfigurationsResponse *response);
+
+/**
+ * @brief 服务端GetCompatibleAudioSourceConfigurations回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetCompatibleAudioSourceConfigurationsFuncPtr)(struct soap *soap, struct _trt__GetCompatibleAudioSourceConfigurations *request, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *response);
+
+/**
+ * @brief 服务端GetAudioOutputs回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetAudioOutputsFuncPtr)(struct soap *soap, struct _trt__GetAudioOutputs *request, struct _trt__GetAudioOutputsResponse *response);
+
+/**
+ * @brief 服务端GetCompatibleAudioOutputConfigurations回掉函数定义
+ * @param soap 环境变量
+ * @param request 请求消息
+ * @param response 响应消息
+ * @return soap_status
+ */
+typedef soap_status (*onvifSvrTrtGetCompatibleAudioOutputConfigurationsFuncPtr)(struct soap *soap, struct _trt__GetCompatibleAudioOutputConfigurations *request, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *response);
 
 #ifdef __cplusplus
 }
