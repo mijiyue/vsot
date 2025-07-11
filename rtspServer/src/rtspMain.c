@@ -225,6 +225,10 @@ int32_t cameraResolutionValueGet(int32_t chan, int32_t *width, int32_t *height)
             *width = 1920;
             *height = 1080;
             break;
+        case MM_VIDEO_RESOLUTION_2K:
+            *width = 2560;
+            *height = 1440;
+            break;
         default:
             *width = 1280;
             *height = 720;
