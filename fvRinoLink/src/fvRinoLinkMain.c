@@ -762,12 +762,16 @@ STATIC void sdk_CmdDataCallback(const char *cmdjData,char *response,int *respons
 
     if(0 == strcmp(cmdjData,CMD_TYPE_REG_IFRAME))
     {
+#ifdef __FCMS_CAMERA_SUPPORT__
         cameraVideoRequestIFrame(0,0);
+#endif
         logInfo(fvRinoLinkMainLogName, "[%s] need I frame!\n",__FUNCTION__);
     }
     else if (0 == strcmp(cmdjData,CMD_TYPE_USER_JOIN_CHANNEL))
     {
+#ifdef __FCMS_CAMERA_SUPPORT__
         cameraVideoRequestIFrame(0,0);
+#endif
         logDebug(fvRinoLinkMainLogName, "[%s] remote join channel = [%s]!\n",__FUNCTION__,response);
     }
     else if (0 == strcmp(cmdjData,CMD_TYPE_USER_LEAVE_CHANNEL))
