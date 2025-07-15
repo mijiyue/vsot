@@ -3703,7 +3703,6 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
     egsRelayOpenInfo_t openInfo;
     int32_t multiIndex = -1;
     egsSummaryInfo_t faceInfo;
-
     
     if (NULL == pwdInfo)
     {
@@ -3725,8 +3724,15 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
     logDebug(egsMainLogName, "%s pwd=[%s] result is [ %d ]\n", __FUNCTION__, pwdInfo->pwd, pwdInfo->result);    
     if (duressAlarmConfigCheckPwd(pwdInfo->pwd))
     {
+        memset(&openInfo, 0, sizeof(openInfo));
+        openInfo.result = RELAY_OPEN_SUCCESS;
+        openInfo.relayIndex = RELAY_ALL;
+        openInfo.type = RELAY_OPEN_TYPE_LOCALPWD; 
+        egsRelayOpenProcess(&openInfo);
         uEventRaise(IM_EVENT_DURESS_EVENT, NULL, 0);
+        return OK;
     }
+
     if (gEgsContext.status != EGS_STATUS_CHECK_PWD && egsStatusIsMultiCheck(gEgsContext.status))
     {
         return OK;
