@@ -21,6 +21,11 @@
 #define FRPC_CMD_CONNECT_TIMEOUT 900  //frp无访问超时时间
 #define FRPC_INTERVAL_CHECK_TIME 60  //frp检测周期
 
+#define FRPC_START_CHECK_TASK_NAME              "frpcStartCheckTask"
+#define FRPC_START_CHECK_TASK_PRIORITY          104
+#define FRPC_START_CHECK_TASK_STACK_SIZE        4*1024
+#define FRPC_START_CHECK_MAX_COUNT              5
+
 STATIC int32_t gFrpcDurationCheckTimerId = -1;
 STATIC int32_t gFrpcTimeOutCloseTimerId = -1;
 
@@ -310,6 +315,31 @@ STATIC status_t ipFrpcPayloadUpdate(char* payload)
     return OK;
 }
 
+STATIC void frpcStartCheckTask()
+{
+    int32_t num = 0;
+    int32_t count = 0;
+    ipFrpInfo_t info = {0};
+
+    logDebug(frpLogName, "[%s][%d]xfrpc start!",__FUNCTION__,__LINE__);
+    while (count < FRPC_START_CHECK_MAX_COUNT)
+    {
+        sleep(1);
+        num = ipFrpcNetstatConnectNumGet();
+        if(0 < num)
+        {
+            logDebug(frpLogName, "[%s][%d]xfrpc start ok!",__FUNCTION__,__LINE__);
+            info.mode = 1;
+            break;
+        }
+        count++;
+    }
+
+    ipFrpcIniSubdomainGet(FRPC_CONFIG_PATH, info.subdomain, sizeof(info.subdomain));
+    uEventRaise("FRP_CLINET_BASE_INFO_EVENT", (int32_t *)&info, sizeof(ipFrpInfo_t));
+    return;
+}
+
 STATIC status_t ipFrpcUpdateProcess(char* payload)
 {
     ipFrpInfo_t info;
@@ -320,16 +350,15 @@ STATIC status_t ipFrpcUpdateProcess(char* payload)
     {
         info.mode = 2;
         ipFrpcIniSubdomainGet(FRPC_CONFIG_PATH, info.subdomain, sizeof(info.subdomain));
+        uEventRaise("FRP_CLINET_BASE_INFO_EVENT", (int32_t *)&info, sizeof(ipFrpInfo_t));
     }
     else
     {
-        info.mode = 1;
         ipFrpcPayloadUpdate(payload);
-        ipFrpcIniSubdomainGet(FRPC_CONFIG_PATH, info.subdomain, sizeof(info.subdomain));
         ipFrpcStartProcess();
+        taskSpawn(FRPC_START_CHECK_TASK_NAME, FRPC_START_CHECK_TASK_PRIORITY, 0, FRPC_START_CHECK_TASK_STACK_SIZE, 
+                    (FUNCPTR)frpcStartCheckTask, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     }
-
-    uEventRaise("FRP_CLINET_BASE_INFO_EVENT", (int32_t *)&info, sizeof(ipFrpInfo_t));
 
     return OK;
 }
