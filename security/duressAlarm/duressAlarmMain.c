@@ -63,7 +63,7 @@ STATIC status_t imSecurityDuressAlarmDsskeyTriggerProcess()
 
 status_t imSecurityDuressAlarmTriggerProcess()
 {
-    logWarn(gDuressAlarmLogName, "%s: noice alarm work start", __func__);
+    logWarn(gDuressAlarmLogName, "%s: start", __func__);
     
     if(duressAlarmConfigEnableSmsGet())
     {
