@@ -783,6 +783,9 @@ status_t webModuleInit()
     DB_CreateEntry("LED_DND_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedDndWrite, NULL, 0);
     DB_CreateEntry("LED_DND_Color_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedConfigDndColorRead, NULL, NULL, 0);
     DB_CreateEntry("LED_DND_Color_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedConfigDndColorWrite, NULL, 0);
+    DB_CreateEntry("LED_In_Clean_Mode_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedInCleanModeRead, NULL, NULL, 0);
+    DB_CreateEntry("LED_In_Presence_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedInPresenceRead, NULL, NULL, 0);
+    DB_CreateEntry("LED_In_Trying_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedConfigInTryingRead, NULL, NULL, 0);
 
     DB_CreateEntry("LED_In_Ring_Color_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedInRingColorRead, NULL, NULL, 0);
     DB_CreateEntry("LED_In_Network_Color_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedConfigInNetworkColorRead, NULL, NULL, 0);
@@ -791,6 +794,9 @@ status_t webModuleInit()
     DB_CreateEntry("LED_In_Sip_Sus_Color_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedInSipSusColorRead, NULL, NULL, 0);
     DB_CreateEntry("LED_In_Def_Cfg_Color_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedDefaultColorRead, NULL, NULL, 0);
     DB_CreateEntry("LED_Output_Color_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedConfigOutputColorRead, NULL, NULL, 0);
+    DB_CreateEntry("LED_In_Clean_Mode_Color_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedInCleanModeColorRead, NULL, NULL, 0);
+    DB_CreateEntry("LED_In_Presence_Color_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedInPresenceColorRead, NULL, NULL, 0);
+    DB_CreateEntry("LED_In_Trying_Color_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webLedInTryingColorRead, NULL, NULL, 0);
 
     DB_CreateEntry("LED_In_Ring_Color_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInRingColorWrite, NULL, 0);
     DB_CreateEntry("LED_In_Network_Color_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedConfigInNetworkColorWrite, NULL, 0);
@@ -799,6 +805,9 @@ status_t webModuleInit()
     DB_CreateEntry("LED_In_Sip_Sus_Color_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInSipSusColorWrite, NULL, 0);
     DB_CreateEntry("LED_In_Def_Cfg_Color_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedDefaultColorWrite, NULL, 0);
     DB_CreateEntry("LED_Output_Color_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedConfigOutputColorWrite, NULL, 0);
+    DB_CreateEntry("LED_In_CLean_Mode_Color_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInCleanModeColorWrite, NULL, 0);
+    DB_CreateEntry("LED_In_Presence_Color_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInPresenceColorWrite, NULL, 0);
+    DB_CreateEntry("LED_In_Trying_Color_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInTryingColorWrite, NULL, 0);
 
     DB_CreateEntry("LED_SAVEPOWR_TIME_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webLedSavePowerTimeRead, webLedSavePowerTimeWrite, NULL, 0);
     
@@ -815,6 +824,10 @@ status_t webModuleInit()
     DB_CreateEntry("LED_In_Sip_Sus_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInSipSuccessModeWrite, NULL, 0);
     DB_CreateEntry("LED_In_Def_Cfg_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedDefaultModeWrite, NULL, 0);
     DB_CreateEntry("LED_Output_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedOutputWrite, NULL, 0);
+    DB_CreateEntry("LED_In_CLean_Mode_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInCleanModeWrite, NULL, 0);
+    DB_CreateEntry("LED_In_Presence_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInPresenceWrite, NULL, 0);
+    DB_CreateEntry("LED_In_Trying_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webLedInTryingModeWrite, NULL, 0);
+
 
     DB_CreateEntry("DSP_DisableAEC_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, ReadAECState, WriteAECState, NULL, 0);
 
