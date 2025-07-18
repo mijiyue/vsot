@@ -48,11 +48,15 @@ static onvifSvrTrtAddVideoEncoderConfigurationFuncPtr        trtAddVideoEncoderC
 static onvifSvrTrtAddVideoSourceConfigurationFuncPtr         trtAddVideoSourceConfigurationCb         = NULL;
 static onvifSvrTrtRemoveVideoEncoderConfigurationFuncPtr     trtRemoveVideoEncoderConfigurationCb     = NULL;
 static onvifSvrTrtRemoveVideoSourceConfigurationFuncPtr      trtRemoveVideoSourceConfigurationCb      = NULL;
+static onvifSvrTrtRemoveAudioEncoderConfigurationFuncPtr     trtRemoveAudioEncoderConfigurationCb     = NULL;
+static onvifSvrTrtRemoveAudioSourceConfigurationFuncPtr      trtRemoveAudioSourceConfigurationCb      = NULL;
 static onvifSvrTrtDeleteProfileFuncPtr                       trtDeleteProfileCb                       = NULL;
 static onvifSvrTrtGetVideoSourceConfigurationsFuncPtr        trtGetVideoSourceConfigurationsCb        = NULL;
 static onvifSvrTrtGetVideoEncoderConfigurationsFuncPtr       trtGetVideoEncoderConfigurationsCb       = NULL;
 static onvifSvrTrtSetVideoSourceConfigurationFuncPtr         trtSetVideoSourceConfigurationCb         = NULL;
 static onvifSvrTrtSetVideoEncoderConfigurationFuncPtr        trtSetVideoEncoderConfigurationCb        = NULL;
+static onvifSvrTrtSetAudioSourceConfigurationFuncPtr         trtSetAudioSourceConfigurationCb         = NULL;
+static onvifSvrTrtSetAudioEncoderConfigurationFuncPtr        trtSetAudioEncoderConfigurationCb        = NULL;
 static onvifSvrTrtGetVideoSourceConfigurationFuncPtr         trtGetVideoSourceConfigurationCb         = NULL;
 static onvifSvrTrtGetVideoEncoderConfigurationFuncPtr        trtGetVideoEncoderConfigurationCb        = NULL;
 static onvifSvrTrtGetVideoSourceConfigurationOptionsFuncPtr  trtGetVideoSourceConfigurationOptionsCb  = NULL;
@@ -69,6 +73,31 @@ static onvifGetRelayOutputsFuncPtr                           tdsGetRelayOutputsC
 static onvifSetRelayOutputsFuncPtr                           tdsSetRelayOutputsCb                     = NULL;
 static onvifSetRelayOutputsStatusFuncPtr                     tdsSetRelayOutputsStateCb                = NULL;
 static onvifSvrTanGetRulesFuncPtr                            tanGetRulesCb                            = NULL;
+static onvifSvrTrtGetAudioOutputConfigurationsFuncPtr        trtGetAudioOutputConfigurationsCb        = NULL;
+static onvifSvrTrtAddAudioOutputConfigurationFuncPtr         trtAddAudioOutputConfigurationCb         = NULL;
+static onvifSvrTrtGetCompatibleAudioDecoderConfigurationsFuncPtr         trtGetCompatibleAudioDecoderConfigurationsCb        = NULL;
+static onvifSvrTrtGetAudioDecoderConfigurationOptionsFuncPtr       trtGetAudioDecoderConfigurationOptionsCb        = NULL;
+static onvifSvrTrtAddAudioDecoderConfigurationFuncPtr       trtAddAudioDecoderConfigurationCb        = NULL;
+static onvifSvrTrtGetServiceCapabilitiesFuncPtr              trtGetServiceCapabilitiesCb              = NULL;
+static onvifSvrTrtGetAudioSourcesFuncPtr                     trtGetAudioSourcesCb                     = NULL;
+static onvifSvrTrtGetAudioEncoderConfigurationsFuncPtr       trtGetAudioEncoderConfigurationsCb       = NULL;
+static onvifSvrTrtGetAudioEncoderConfigurationFuncPtr        trtGetAudioEncoderConfigurationCb       = NULL;
+static onvifSvrTrtGetAudioEncoderConfigurationOptionsFuncPtr trtGetAudioEncoderConfigurationOptionsCb       = NULL;
+static onvifSvrTrtGetAudioSourceConfigurationsFuncPtr        trtGetAudioSourceConfigurationsCb       = NULL;
+static onvifSvrTrtAddAudioSourceConfigurationFuncPtr        trtAddAudioSourceConfigurationCb       = NULL;
+static onvifSvrTrtAddAudioEncoderConfigurationFuncPtr        trtAddAudioEncoderConfigurationCb       = NULL;
+static onvifSvrTrtGetCompatibleAudioEncoderConfigurationsFuncPtr        trtGetCompatibleAudioEncoderConfigurationsCb       = NULL;
+static onvifSvrTrtGetMetadataConfigurationOptionsFuncPtr        trtGetMetadataConfigurationOptionsCb       = NULL;
+static onvifSvrTrtGetMetadataConfigurationsFuncPtr           trtGetMetadataConfigurationsCb       = NULL;
+static onvifSvrTrtAddMetadataConfigurationFuncPtr           trtAddMetadataConfigurationCb       = NULL;
+static onvifSvrTrtGetAudioDecoderConfigurationsFuncPtr       trtGetAudioDecoderConfigurationsCb       = NULL;
+static onvifSvrTrtGetCompatibleAudioSourceConfigurationsFuncPtr       trtGetCompatibleAudioSourceConfigurationsCb       = NULL;
+static onvifSvrTrtGetAudioOutputsFuncPtr                     trtGetAudioOutputsCb       = NULL;
+static onvifSvrTrtGetCompatibleAudioOutputConfigurationsFuncPtr       trtGetCompatibleAudioOutputConfigurationsCb       = NULL;
+static onvifSvrTrtGetAudioSourceConfigurationFuncPtr        trtGetAudioSourceConfigurationCb       = NULL;
+static onvifSvrTrtGetAudioSourceConfigurationOptionsFuncPtr trtGetAudioSourceConfigurationOptionsCb       = NULL;
+
+
 
 void onvifSvrSetAuthInfoFuncRegister(onvifSvrSoapAuthInfoFuncPtr func)
 {
@@ -221,7 +250,10 @@ void onvifSvrTevGetServiceCapabilitiesFuncRegister(onvifSvrTevGetServiceCapabili
 {
     tevGetServiceCapabilitiesCb = func;
 }
-
+void onvifSvrTrtGetServiceCapabilitiesFuncRegister(onvifSvrTrtGetServiceCapabilitiesFuncPtr func)
+{
+    trtGetServiceCapabilitiesCb = func;
+}
 void onvifSvrTevCreatePullPointSubscriptionFuncRegister(onvifSvrTevCreatePullPointSubscriptionFuncPtr func)
 {
     tevCreatePullPointSubscriptionCb = func;
@@ -321,7 +353,15 @@ void onvifSvrTrtRemoveVideoSourceConfigurationFuncRegister(onvifSvrTrtRemoveVide
 {
     trtRemoveVideoSourceConfigurationCb = func;
 }
+void onvifSvrTrtRemoveAudioEncoderConfigurationFuncRegister(onvifSvrTrtRemoveAudioEncoderConfigurationFuncPtr func)
+{
+    trtRemoveAudioEncoderConfigurationCb = func;
+}
 
+void onvifSvrTrtRemoveAudioSourceConfigurationFuncRegister(onvifSvrTrtRemoveAudioSourceConfigurationFuncPtr func)
+{
+    trtRemoveAudioSourceConfigurationCb = func;
+}
 void onvifSvrTrtDeleteProfileFuncRegister(onvifSvrTrtDeleteProfileFuncPtr func)
 {
     trtDeleteProfileCb = func;
@@ -345,6 +385,16 @@ void onvifSvrTrtSetVideoSourceConfigurationFuncRegister(onvifSvrTrtSetVideoSourc
 void onvifSvrTrtSetVideoEncoderConfigurationFuncRegister(onvifSvrTrtSetVideoEncoderConfigurationFuncPtr func)
 {
     trtSetVideoEncoderConfigurationCb = func;
+}
+
+void onvifSvrTrtSetAudioSourceConfigurationFuncRegister(onvifSvrTrtSetAudioSourceConfigurationFuncPtr func)
+{
+    trtSetAudioSourceConfigurationCb = func;
+}
+
+void onvifSvrTrtSetAudioEncoderConfigurationFuncRegister(onvifSvrTrtSetAudioEncoderConfigurationFuncPtr func)
+{
+    trtSetAudioEncoderConfigurationCb = func;
 }
 
 void onvifSvrTrtGetVideoSourceConfigurationFuncRegister(onvifSvrTrtGetVideoSourceConfigurationFuncPtr func)
@@ -405,6 +455,116 @@ void onvifSvrTrtCreateOSDFuncRegister(onvifSvrTrtCreateOSDFuncPtr func)
 void onvifSvrTrtDeleteOSDFuncRegister(onvifSvrTrtDeleteOSDFuncPtr func)
 {
     trtDeleteOSDCb = func;
+}
+
+void onvifSvrTrtGetAudioOutputConfigurationsFuncRegister(onvifSvrTrtGetAudioOutputConfigurationsFuncPtr func)
+{
+    trtGetAudioOutputConfigurationsCb = func;
+}
+
+void onvifSvrTrtAddAudioOutputConfigurationFuncRegister(onvifSvrTrtAddAudioOutputConfigurationFuncPtr func)
+{
+    trtAddAudioOutputConfigurationCb = func;
+}
+
+void onvifSvrTrtGetCompatibleAudioDecoderConfigurationsFuncRegister(onvifSvrTrtGetCompatibleAudioDecoderConfigurationsFuncPtr func)
+{
+    trtGetCompatibleAudioDecoderConfigurationsCb = func;
+}
+
+void onvifSvrTrtGetAudioDecoderConfigurationOptionsFuncRegister(onvifSvrTrtGetAudioDecoderConfigurationOptionsFuncPtr func)
+{
+    trtGetAudioDecoderConfigurationOptionsCb = func;
+}
+
+void onvifSvrTrtAddAudioDecoderConfigurationFuncRegister(onvifSvrTrtAddAudioDecoderConfigurationFuncPtr func)
+{
+    trtAddAudioDecoderConfigurationCb = func;
+}
+
+void onvifSvrTrtGetAudioSourcesFuncRegister(onvifSvrTrtGetAudioSourcesFuncPtr func)
+{
+    trtGetAudioSourcesCb = func;
+}
+
+void onvifSvrTrtGetAudioEncoderConfigurationsFuncRegister(onvifSvrTrtGetAudioEncoderConfigurationsFuncPtr func)
+{
+    trtGetAudioEncoderConfigurationsCb = func;
+}
+
+void onvifSvrTrtGetAudioEncoderConfigurationFuncRegister(onvifSvrTrtGetAudioEncoderConfigurationFuncPtr func)
+{
+    trtGetAudioEncoderConfigurationCb = func;
+}
+
+void onvifSvrTrtGetAudioEncoderConfigurationOptionsFuncRegister(onvifSvrTrtGetAudioEncoderConfigurationOptionsFuncPtr func)
+{
+    trtGetAudioEncoderConfigurationOptionsCb = func;
+}
+
+void onvifSvrTrtGetAudioSourceConfigurationsFuncRegister(onvifSvrTrtGetAudioSourceConfigurationsFuncPtr func)
+{
+    trtGetAudioSourceConfigurationsCb = func;
+}
+
+void onvifSvrTrtGetAudioSourceConfigurationFuncRegister(onvifSvrTrtGetAudioSourceConfigurationFuncPtr func)
+{
+    trtGetAudioSourceConfigurationCb = func;
+}
+
+void onvifSvrTrtGetAudioSourceConfigurationOptionsFuncRegister(onvifSvrTrtGetAudioSourceConfigurationOptionsFuncPtr func)
+{
+    trtGetAudioSourceConfigurationOptionsCb = func;
+}
+
+void onvifSvrTrtAddAudioSourceConfigurationFuncRegister(onvifSvrTrtAddAudioSourceConfigurationFuncPtr func)
+{
+    trtAddAudioSourceConfigurationCb = func;
+}
+
+void onvifSvrTrtAddAudioEncoderConfigurationFuncRegister(onvifSvrTrtAddAudioEncoderConfigurationFuncPtr func)
+{
+    trtAddAudioEncoderConfigurationCb = func;
+}
+
+void onvifSvrTrtGetCompatibleAudioEncoderConfigurationsFuncRegister(onvifSvrTrtGetCompatibleAudioEncoderConfigurationsFuncPtr func)
+{
+    trtGetCompatibleAudioEncoderConfigurationsCb = func;
+}
+
+void onvifSvrTrtGetMetadataConfigurationOptionsFuncRegister(onvifSvrTrtGetMetadataConfigurationOptionsFuncPtr func)
+{
+    trtGetMetadataConfigurationOptionsCb = func;
+}
+
+void onvifSvrTrtGetMetadataConfigurationsFuncRegister(onvifSvrTrtGetMetadataConfigurationsFuncPtr func)
+{
+    trtGetMetadataConfigurationsCb = func;
+}
+
+void onvifSvrTrtAddMetadataConfigurationFuncRegister(onvifSvrTrtAddMetadataConfigurationFuncPtr func)
+{
+    trtAddMetadataConfigurationCb = func;
+}
+
+void onvifSvrTrtGetAudioDecoderConfigurationsFuncRegister(onvifSvrTrtGetAudioDecoderConfigurationsFuncPtr func)
+{
+    trtGetAudioDecoderConfigurationsCb = func;
+}
+
+void onvifSvrTrtGetCompatibleAudioSourceConfigurationsFuncRegister(onvifSvrTrtGetCompatibleAudioSourceConfigurationsFuncPtr func)
+{
+    trtGetCompatibleAudioSourceConfigurationsCb = func;
+}
+
+void onvifSvrTrtGetAudioOutputsFuncRegister(onvifSvrTrtGetAudioOutputsFuncPtr func)
+{
+    trtGetAudioOutputsCb = func;
+}
+
+void onvifSvrTrtGetCompatibleAudioOutputConfigurationsFuncRegister(onvifSvrTrtGetCompatibleAudioOutputConfigurationsFuncPtr func)
+{
+    trtGetCompatibleAudioOutputConfigurationsCb = func;
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __tds__SetSoapAuthInfo(struct soap *soap)
@@ -1117,7 +1277,6 @@ SOAP_FMAC5 int SOAP_FMAC6 __tev__GetServiceCapabilities(struct soap *soap, struc
     {
         return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
     }
-
     return tevGetServiceCapabilitiesCb(soap, tev__GetServiceCapabilities, tev__GetServiceCapabilitiesResponse);
 }
 
@@ -1319,7 +1478,11 @@ SOAP_FMAC5 int SOAP_FMAC6 __timg__SetCurrentPreset(struct soap *s, struct _timg_
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetServiceCapabilities(struct soap *s, struct _trt__GetServiceCapabilities *trt__GetServiceCapabilities, struct _trt__GetServiceCapabilitiesResponse *trt__GetServiceCapabilitiesResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetServiceCapabilitiesCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtGetServiceCapabilitiesCb(s, trt__GetServiceCapabilities, trt__GetServiceCapabilitiesResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetVideoSources(struct soap *soap, struct _trt__GetVideoSources *trt__GetVideoSources, struct _trt__GetVideoSourcesResponse *trt__GetVideoSourcesResponse)
@@ -1334,12 +1497,20 @@ SOAP_FMAC5 int SOAP_FMAC6 __trt__GetVideoSources(struct soap *soap, struct _trt_
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioSources(struct soap *s, struct _trt__GetAudioSources *trt__GetAudioSources, struct _trt__GetAudioSourcesResponse *trt__GetAudioSourcesResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetAudioSourcesCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtGetAudioSourcesCb(s, trt__GetAudioSources, trt__GetAudioSourcesResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioOutputs(struct soap *s, struct _trt__GetAudioOutputs *trt__GetAudioOutputs, struct _trt__GetAudioOutputsResponse *trt__GetAudioOutputsResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetAudioOutputsCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtGetAudioOutputsCb(s, trt__GetAudioOutputs, trt__GetAudioOutputsResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__CreateProfile(struct soap *soap, struct _trt__CreateProfile *trt__CreateProfile, struct _trt__CreateProfileResponse *trt__CreateProfileResponse)
@@ -1394,12 +1565,20 @@ SOAP_FMAC5 int SOAP_FMAC6 __trt__AddVideoSourceConfiguration(struct soap *soap, 
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__AddAudioEncoderConfiguration(struct soap *s, struct _trt__AddAudioEncoderConfiguration *trt__AddAudioEncoderConfiguration, struct _trt__AddAudioEncoderConfigurationResponse *trt__AddAudioEncoderConfigurationResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtAddAudioEncoderConfigurationCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtAddAudioEncoderConfigurationCb(s, trt__AddAudioEncoderConfiguration, trt__AddAudioEncoderConfigurationResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__AddAudioSourceConfiguration(struct soap *s, struct _trt__AddAudioSourceConfiguration *trt__AddAudioSourceConfiguration, struct _trt__AddAudioSourceConfigurationResponse *trt__AddAudioSourceConfigurationResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtAddAudioSourceConfigurationCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtAddAudioSourceConfigurationCb(s, trt__AddAudioSourceConfiguration, trt__AddAudioSourceConfigurationResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__AddPTZConfiguration(struct soap *s, struct _trt__AddPTZConfiguration *trt__AddPTZConfiguration, struct _trt__AddPTZConfigurationResponse *trt__AddPTZConfigurationResponse)
@@ -1414,17 +1593,30 @@ SOAP_FMAC5 int SOAP_FMAC6 __trt__AddVideoAnalyticsConfiguration(struct soap *s, 
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__AddMetadataConfiguration(struct soap *s, struct _trt__AddMetadataConfiguration *trt__AddMetadataConfiguration, struct _trt__AddMetadataConfigurationResponse *trt__AddMetadataConfigurationResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtAddMetadataConfigurationCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtAddMetadataConfigurationCb(s, trt__AddMetadataConfiguration, trt__AddMetadataConfigurationResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__AddAudioOutputConfiguration(struct soap *s, struct _trt__AddAudioOutputConfiguration *trt__AddAudioOutputConfiguration, struct _trt__AddAudioOutputConfigurationResponse *trt__AddAudioOutputConfigurationResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtAddAudioOutputConfigurationCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    
+    return trtAddAudioOutputConfigurationCb(s, trt__AddAudioOutputConfiguration, trt__AddAudioOutputConfigurationResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__AddAudioDecoderConfiguration(struct soap *s, struct _trt__AddAudioDecoderConfiguration *trt__AddAudioDecoderConfiguration, struct _trt__AddAudioDecoderConfigurationResponse *trt__AddAudioDecoderConfigurationResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtAddAudioDecoderConfigurationCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtAddAudioDecoderConfigurationCb(s, trt__AddAudioDecoderConfiguration, trt__AddAudioDecoderConfigurationResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__RemoveVideoEncoderConfiguration(struct soap *soap, struct _trt__RemoveVideoEncoderConfiguration *trt__RemoveVideoEncoderConfiguration, struct _trt__RemoveVideoEncoderConfigurationResponse *trt__RemoveVideoEncoderConfigurationResponse)
@@ -1447,14 +1639,24 @@ SOAP_FMAC5 int SOAP_FMAC6 __trt__RemoveVideoSourceConfiguration(struct soap *soa
     return trtRemoveVideoSourceConfigurationCb(soap, trt__RemoveVideoSourceConfiguration, trt__RemoveVideoSourceConfigurationResponse);
 }
 
-SOAP_FMAC5 int SOAP_FMAC6 __trt__RemoveAudioEncoderConfiguration(struct soap *s, struct _trt__RemoveAudioEncoderConfiguration *trt__RemoveAudioEncoderConfiguration, struct _trt__RemoveAudioEncoderConfigurationResponse *trt__RemoveAudioEncoderConfigurationResponse)
+SOAP_FMAC5 int SOAP_FMAC6 __trt__RemoveAudioEncoderConfiguration(struct soap *soap, struct _trt__RemoveAudioEncoderConfiguration *trt__RemoveAudioEncoderConfiguration, struct _trt__RemoveAudioEncoderConfigurationResponse *trt__RemoveAudioEncoderConfigurationResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtRemoveAudioEncoderConfigurationCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
+    }
+
+    return trtRemoveAudioEncoderConfigurationCb(soap, trt__RemoveAudioEncoderConfiguration, trt__RemoveAudioEncoderConfigurationResponse);
 }
 
-SOAP_FMAC5 int SOAP_FMAC6 __trt__RemoveAudioSourceConfiguration(struct soap *s, struct _trt__RemoveAudioSourceConfiguration *trt__RemoveAudioSourceConfiguration, struct _trt__RemoveAudioSourceConfigurationResponse *trt__RemoveAudioSourceConfigurationResponse)
+SOAP_FMAC5 int SOAP_FMAC6 __trt__RemoveAudioSourceConfiguration(struct soap *soap, struct _trt__RemoveAudioSourceConfiguration *trt__RemoveAudioSourceConfiguration, struct _trt__RemoveAudioSourceConfigurationResponse *trt__RemoveAudioSourceConfigurationResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtRemoveAudioSourceConfigurationCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
+    }
+
+    return trtRemoveAudioSourceConfigurationCb(soap, trt__RemoveAudioSourceConfiguration, trt__RemoveAudioSourceConfigurationResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__RemovePTZConfiguration(struct soap *s, struct _trt__RemovePTZConfiguration *trt__RemovePTZConfiguration, struct _trt__RemovePTZConfigurationResponse *trt__RemovePTZConfigurationResponse)
@@ -1514,12 +1716,21 @@ SOAP_FMAC5 int SOAP_FMAC6 __trt__GetVideoEncoderConfigurations(struct soap *soap
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioSourceConfigurations(struct soap *s, struct _trt__GetAudioSourceConfigurations *trt__GetAudioSourceConfigurations, struct _trt__GetAudioSourceConfigurationsResponse *trt__GetAudioSourceConfigurationsResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetAudioSourceConfigurationsCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtGetAudioSourceConfigurationsCb(s, trt__GetAudioSourceConfigurations, trt__GetAudioSourceConfigurationsResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioEncoderConfigurations(struct soap *s, struct _trt__GetAudioEncoderConfigurations *trt__GetAudioEncoderConfigurations, struct _trt__GetAudioEncoderConfigurationsResponse *trt__GetAudioEncoderConfigurationsResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetAudioEncoderConfigurationsCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+
+    return trtGetAudioEncoderConfigurationsCb(s, trt__GetAudioEncoderConfigurations, trt__GetAudioEncoderConfigurationsResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetVideoAnalyticsConfigurations(struct soap *s, struct _trt__GetVideoAnalyticsConfigurations *trt__GetVideoAnalyticsConfigurations, struct _trt__GetVideoAnalyticsConfigurationsResponse *trt__GetVideoAnalyticsConfigurationsResponse)
@@ -1529,17 +1740,29 @@ SOAP_FMAC5 int SOAP_FMAC6 __trt__GetVideoAnalyticsConfigurations(struct soap *s,
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetMetadataConfigurations(struct soap *s, struct _trt__GetMetadataConfigurations *trt__GetMetadataConfigurations, struct _trt__GetMetadataConfigurationsResponse *trt__GetMetadataConfigurationsResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetMetadataConfigurationsCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtGetMetadataConfigurationsCb(s, trt__GetMetadataConfigurations, trt__GetMetadataConfigurationsResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioOutputConfigurations(struct soap *s, struct _trt__GetAudioOutputConfigurations *trt__GetAudioOutputConfigurations, struct _trt__GetAudioOutputConfigurationsResponse *trt__GetAudioOutputConfigurationsResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetAudioOutputConfigurationsCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtGetAudioOutputConfigurationsCb(s, trt__GetAudioOutputConfigurations, trt__GetAudioOutputConfigurationsResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioDecoderConfigurations(struct soap *s, struct _trt__GetAudioDecoderConfigurations *trt__GetAudioDecoderConfigurations, struct _trt__GetAudioDecoderConfigurationsResponse *trt__GetAudioDecoderConfigurationsResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetAudioDecoderConfigurationsCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtGetAudioDecoderConfigurationsCb(s, trt__GetAudioDecoderConfigurations, trt__GetAudioDecoderConfigurationsResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetVideoSourceConfiguration(struct soap *soap, struct _trt__GetVideoSourceConfiguration *trt__GetVideoSourceConfiguration, struct _trt__GetVideoSourceConfigurationResponse *trt__GetVideoSourceConfigurationResponse)
@@ -1564,12 +1787,20 @@ SOAP_FMAC5 int SOAP_FMAC6 __trt__GetVideoEncoderConfiguration(struct soap *soap,
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioSourceConfiguration(struct soap *s, struct _trt__GetAudioSourceConfiguration *trt__GetAudioSourceConfiguration, struct _trt__GetAudioSourceConfigurationResponse *trt__GetAudioSourceConfigurationResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetAudioSourceConfigurationCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtGetAudioSourceConfigurationCb(s, trt__GetAudioSourceConfiguration, trt__GetAudioSourceConfigurationResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioEncoderConfiguration(struct soap *s, struct _trt__GetAudioEncoderConfiguration *trt__GetAudioEncoderConfiguration, struct _trt__GetAudioEncoderConfigurationResponse *trt__GetAudioEncoderConfigurationResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetAudioEncoderConfigurationCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtGetAudioEncoderConfigurationCb(s, trt__GetAudioEncoderConfiguration, trt__GetAudioEncoderConfigurationResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetVideoAnalyticsConfiguration(struct soap* s, struct _trt__GetVideoAnalyticsConfiguration *trt__GetVideoAnalyticsConfiguration, struct _trt__GetVideoAnalyticsConfigurationResponse *trt__GetVideoAnalyticsConfigurationResponse)
@@ -1604,12 +1835,20 @@ SOAP_FMAC5 int SOAP_FMAC6 __trt__GetCompatibleVideoSourceConfigurations(struct s
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetCompatibleAudioEncoderConfigurations(struct soap* s, struct _trt__GetCompatibleAudioEncoderConfigurations *trt__GetCompatibleAudioEncoderConfigurations, struct _trt__GetCompatibleAudioEncoderConfigurationsResponse *trt__GetCompatibleAudioEncoderConfigurationsResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetCompatibleAudioEncoderConfigurationsCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtGetCompatibleAudioEncoderConfigurationsCb(s, trt__GetCompatibleAudioEncoderConfigurations, trt__GetCompatibleAudioEncoderConfigurationsResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetCompatibleAudioSourceConfigurations(struct soap* s, struct _trt__GetCompatibleAudioSourceConfigurations *trt__GetCompatibleAudioSourceConfigurations, struct _trt__GetCompatibleAudioSourceConfigurationsResponse *trt__GetCompatibleAudioSourceConfigurationsResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetCompatibleAudioSourceConfigurationsCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtGetCompatibleAudioSourceConfigurationsCb(s, trt__GetCompatibleAudioSourceConfigurations, trt__GetCompatibleAudioSourceConfigurationsResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetCompatibleVideoAnalyticsConfigurations(struct soap* s, struct _trt__GetCompatibleVideoAnalyticsConfigurations *trt__GetCompatibleVideoAnalyticsConfigurations, struct _trt__GetCompatibleVideoAnalyticsConfigurationsResponse *trt__GetCompatibleVideoAnalyticsConfigurationsResponse)
@@ -1624,12 +1863,21 @@ SOAP_FMAC5 int SOAP_FMAC6 __trt__GetCompatibleMetadataConfigurations(struct soap
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetCompatibleAudioOutputConfigurations(struct soap *s, struct _trt__GetCompatibleAudioOutputConfigurations *trt__GetCompatibleAudioOutputConfigurations, struct _trt__GetCompatibleAudioOutputConfigurationsResponse *trt__GetCompatibleAudioOutputConfigurationsResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetCompatibleAudioOutputConfigurationsCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtGetCompatibleAudioOutputConfigurationsCb(s, trt__GetCompatibleAudioOutputConfigurations, trt__GetCompatibleAudioOutputConfigurationsResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetCompatibleAudioDecoderConfigurations(struct soap *s, struct _trt__GetCompatibleAudioDecoderConfigurations *trt__GetCompatibleAudioDecoderConfigurations, struct _trt__GetCompatibleAudioDecoderConfigurationsResponse *trt__GetCompatibleAudioDecoderConfigurationsResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetCompatibleAudioDecoderConfigurationsCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    
+    return trtGetCompatibleAudioDecoderConfigurationsCb(s, trt__GetCompatibleAudioDecoderConfigurations, trt__GetCompatibleAudioDecoderConfigurationsResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__SetVideoSourceConfiguration(struct soap *soap, struct _trt__SetVideoSourceConfiguration *trt__SetVideoSourceConfiguration, struct _trt__SetVideoSourceConfigurationResponse *trt__SetVideoSourceConfigurationResponse)
@@ -1652,14 +1900,24 @@ SOAP_FMAC5 int SOAP_FMAC6 __trt__SetVideoEncoderConfiguration(struct soap *soap,
     return trtSetVideoEncoderConfigurationCb(soap, trt__SetVideoEncoderConfiguration, trt__SetVideoEncoderConfigurationResponse);
 }
 
-SOAP_FMAC5 int SOAP_FMAC6 __trt__SetAudioSourceConfiguration(struct soap *s, struct _trt__SetAudioSourceConfiguration *trt__SetAudioSourceConfiguration, struct _trt__SetAudioSourceConfigurationResponse *trt__SetAudioSourceConfigurationResponse)
+SOAP_FMAC5 int SOAP_FMAC6 __trt__SetAudioSourceConfiguration(struct soap *soap, struct _trt__SetAudioSourceConfiguration *trt__SetAudioSourceConfiguration, struct _trt__SetAudioSourceConfigurationResponse *trt__SetAudioSourceConfigurationResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtSetAudioSourceConfigurationCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
+    }
+
+    return trtSetAudioSourceConfigurationCb(soap, trt__SetAudioSourceConfiguration, trt__SetAudioSourceConfigurationResponse);
 }
 
-SOAP_FMAC5 int SOAP_FMAC6 __trt__SetAudioEncoderConfiguration(struct soap *s, struct _trt__SetAudioEncoderConfiguration *trt__SetAudioEncoderConfiguration, struct _trt__SetAudioEncoderConfigurationResponse *trt__SetAudioEncoderConfigurationResponse)
+SOAP_FMAC5 int SOAP_FMAC6 __trt__SetAudioEncoderConfiguration(struct soap *soap, struct _trt__SetAudioEncoderConfiguration *trt__SetAudioEncoderConfiguration, struct _trt__SetAudioEncoderConfigurationResponse *trt__SetAudioEncoderConfigurationResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtSetAudioEncoderConfigurationCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(soap);
+    }
+
+    return trtSetAudioEncoderConfigurationCb(soap, trt__SetAudioEncoderConfiguration, trt__SetAudioEncoderConfigurationResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__SetVideoAnalyticsConfiguration(struct soap *s, struct _trt__SetVideoAnalyticsConfiguration *trt__SetVideoAnalyticsConfiguration, struct _trt__SetVideoAnalyticsConfigurationResponse *trt__SetVideoAnalyticsConfigurationResponse)
@@ -1704,17 +1962,29 @@ SOAP_FMAC5 int SOAP_FMAC6 __trt__GetVideoEncoderConfigurationOptions(struct soap
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioSourceConfigurationOptions(struct soap *s, struct _trt__GetAudioSourceConfigurationOptions *trt__GetAudioSourceConfigurationOptions, struct _trt__GetAudioSourceConfigurationOptionsResponse *trt__GetAudioSourceConfigurationOptionsResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetAudioSourceConfigurationOptionsCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s); 
+    }
+    return trtGetAudioSourceConfigurationOptionsCb(s, trt__GetAudioSourceConfigurationOptions,trt__GetAudioSourceConfigurationOptionsResponse );
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioEncoderConfigurationOptions(struct soap *s, struct _trt__GetAudioEncoderConfigurationOptions *trt__GetAudioEncoderConfigurationOptions, struct _trt__GetAudioEncoderConfigurationOptionsResponse *trt__GetAudioEncoderConfigurationOptionsResponse)
 {
-    return SOAP_OK;
+    if (NULL == trtGetAudioEncoderConfigurationOptionsCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtGetAudioEncoderConfigurationOptionsCb(s, trt__GetAudioEncoderConfigurationOptions, trt__GetAudioEncoderConfigurationOptionsResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetMetadataConfigurationOptions(struct soap *s, struct _trt__GetMetadataConfigurationOptions *trt__GetMetadataConfigurationOptions, struct _trt__GetMetadataConfigurationOptionsResponse *trt__GetMetadataConfigurationOptionsResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetMetadataConfigurationOptionsCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    return trtGetMetadataConfigurationOptionsCb(s, trt__GetMetadataConfigurationOptions, trt__GetMetadataConfigurationOptionsResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioOutputConfigurationOptions(struct soap *s, struct _trt__GetAudioOutputConfigurationOptions *trt__GetAudioOutputConfigurationOptions, struct _trt__GetAudioOutputConfigurationOptionsResponse *trt__GetAudioOutputConfigurationOptionsResponse)
@@ -1724,7 +1994,12 @@ SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioOutputConfigurationOptions(struct soap 
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetAudioDecoderConfigurationOptions(struct soap *s, struct _trt__GetAudioDecoderConfigurationOptions *trt__GetAudioDecoderConfigurationOptions, struct _trt__GetAudioDecoderConfigurationOptionsResponse *trt__GetAudioDecoderConfigurationOptionsResponse)
 {
-    return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    if (NULL == trtGetAudioDecoderConfigurationOptionsCb)
+    {
+        return ONVIF_ACTION_NOT_SUPPORTED_FUNC(s);
+    }
+    
+    return trtGetAudioDecoderConfigurationOptionsCb(s, trt__GetAudioDecoderConfigurationOptions, trt__GetAudioDecoderConfigurationOptionsResponse);
 }
 
 SOAP_FMAC5 int SOAP_FMAC6 __trt__GetGuaranteedNumberOfVideoEncoderInstances(struct soap *s, struct _trt__GetGuaranteedNumberOfVideoEncoderInstances *trt__GetGuaranteedNumberOfVideoEncoderInstances, struct _trt__GetGuaranteedNumberOfVideoEncoderInstancesResponse *trt__GetGuaranteedNumberOfVideoEncoderInstancesResponse)
