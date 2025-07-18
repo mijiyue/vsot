@@ -316,6 +316,11 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT_SMS_RESET      "SMS Reset Code    :"
 #define CONFIG_VSOT_OUTPUT_CALL_ENABLE    "Call Trigger Enable:"
 
+#define CONFIG_VSOT_OUTPUT_SIP_REGISTER_FAIL "Sip Reister Fail:"
+#define CONFIG_VSOT_OUTPUT_LINES          "Sip Line           :"
+#define CONFIG_VSOT_OUTPUT_WAITING_TIME   "Waiting Time       :"
+#define CONFIG_VSOT_OUTPUT_RESET_MODE     "Sip Reset Code     :"
+
 #define CONFIG_VSOT_OUTPUT_CALL_STATE     "Trigger By Call State:"
 #define CONFIG_VSOT_OUTPUT_IN_ENABLE      "Trigger By Input  :"
 #define CONFIG_VSOT_OUTPUT_DSSKEY_ENABLE  "Trigger By DssKey :"

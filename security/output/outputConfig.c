@@ -21,6 +21,7 @@
 
 #define OUTPUT_CONFIG_DURATION_MIN  0   /*单位秒*/
 #define OUTPUT_CONFIG_DURATION_MAX  600 /*单位秒*/
+#define OUTPUT_CONFIG_WAITING_TIME_MAX  900 /*单位秒*/
 #define OUTPUT_CONFIG_DURATION_DEFAULT  5 /*单位秒*/
 #define OUTPUT_CONFIG_INPUT_ALWAYS  "always"
 #define OUTPUT_TRIGGER_DTMF_CODE_DEFAULT  "1234"
@@ -55,6 +56,10 @@ typedef struct
     char *smsReset;     /**< 短消息复位码*/
     int32_t humanoidEnable;          /**< 是否启用人形触发*/
     int32_t interlockEnable;          /**< 是否启用互锁*/
+    int32_t sipRegisterFail;    /**< sip是否注册失败 */
+    char *lines;        /**< line线 */
+    int32_t waitingTime;    /**< sip注册检测时间 */
+    outputSipRegisterRestMode_e resetMode;     /**< sip注册失败 复位方式 */
 
 }vSotOutputConfig_t;
 
@@ -65,6 +70,9 @@ STATIC configErrNo_e outputTriggerCodeErrorCheckCB(const char *value);
 STATIC configErrNo_e outputTriggerValueErrorCheckCB(const char *value);
 STATIC configErrNo_e outputDtmfResetModeErrorCheckCB(const char *value);
 STATIC configErrNo_e outputDsskeyConditionErrorCheckCB(const char *value);
+STATIC configErrNo_e outputSipRestModeErrorCheckCB(const char *value);
+STATIC configErrNo_e outputSipLinesErrorCheckCB(const char *value);
+STATIC configErrNo_e outputSipWaitingTimeErrorCheckCB(const char *value);
 
 STATIC char *outputConfigLogName = "vsot.output.config";
 STATIC bool_t gOutputEnableChanged[OUTPUT_NUMS_MAX];
@@ -74,6 +82,12 @@ STATIC bool_t gOutputByCallChanged[OUTPUT_NUMS_MAX];
 STATIC bool_t gOutputByInputChanged[OUTPUT_NUMS_MAX];
 STATIC bool_t gOutputByDsskeyChanged[OUTPUT_NUMS_MAX];
 STATIC bool_t gOutputPowerModeChanged[OUTPUT_NUMS_MAX];
+
+/*sip line*/
+STATIC bool_t gOutputEnableSipLineChanged[OUTPUT_NUMS_MAX];
+STATIC bool_t gOutputSipLineChanged[OUTPUT_NUMS_MAX];
+STATIC bool_t gOutputWaitingTimeChanged[OUTPUT_NUMS_MAX];
+STATIC bool_t gOutputResetCodeChanged[OUTPUT_NUMS_MAX];
 
 STATIC vSotOutputConfig_t gOutputConfig[OUTPUT_NUMS_MAX];
 STATIC int32_t gOutputConfDateTotalNum = OUTPUT_NUMS_MAX;
@@ -105,6 +119,11 @@ STATIC configItem_t gOutputConfigTable[] =
 {CONFIG_VSOT_OUTPUT_POWER_MODE,     (addr_t)&gOutputConfig[0].outputPowerMode,    CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,   outputStateErrorCheckCB,           NULL,          0},
 {CONFIG_VSOT_OUTPUT_KEYWORD_ENABLE, (addr_t)&gOutputConfig[0].keywordEnable,      CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
 {CONFIG_VSOT_OUTPUT_ENABLE_INTERLOCK,(addr_t)&gOutputConfig[0].interlockEnable,   CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
+/*SIP 注册失败*/
+{CONFIG_VSOT_OUTPUT_SIP_REGISTER_FAIL,(addr_t)&gOutputConfig[0].sipRegisterFail,  CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,              NULL,          0},
+{CONFIG_VSOT_OUTPUT_LINES,          (addr_t)&gOutputConfig[0].lines,              CONFIG_ITEM_DATA_STRING,    OUTPUT_TRIGGER_CODE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   outputSipLinesErrorCheckCB,        NULL,          0},
+{CONFIG_VSOT_OUTPUT_WAITING_TIME,   (addr_t)&gOutputConfig[0].waitingTime,        CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,   outputSipWaitingTimeErrorCheckCB,  NULL,          0},
+{CONFIG_VSOT_OUTPUT_RESET_MODE,     (addr_t)&gOutputConfig[0].resetMode,          CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,   outputSipRestModeErrorCheckCB,     NULL,          0},
 
 };
 
@@ -160,6 +179,36 @@ STATIC configErrNo_e outputDurationErrorCheckCB(const char *value)
     return CONF_EVAL_OUT_OF_RANGE;
 }
 
+STATIC configErrNo_e outputSipRestModeErrorCheckCB(const char *value)
+{
+    if ((atoi(value)>=OUTPUT_SIP_RESET_BY_LINE) && (atoi(value)<=OUTPUT_SIP_RESET_BY_MAX))
+    {
+        return CONF_OK;
+    }
+
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e outputSipLinesErrorCheckCB(const char *value)
+{
+    if (strlen(value) > OUTPUT_CONFIG_DURATION_MIN)
+    {
+        return CONF_OK;
+    }
+
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e outputSipWaitingTimeErrorCheckCB(const char *value)
+{
+    if ((atoi(value)>OUTPUT_CONFIG_DURATION_MIN) && (atoi(value)<OUTPUT_CONFIG_WAITING_TIME_MAX))
+    {
+        return CONF_OK;
+    }
+
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
 STATIC configErrNo_e outputTriggerCodeErrorCheckCB(const char *value)
 {
     if (strlen(value) >= OUTPUT_TRIGGER_CODE_MAX)
@@ -210,6 +259,7 @@ STATIC status_t outputConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
     imOutputStatus_e outputState = IM_OUTPUT_STATE_UNAVAILABLE;
     imOutputPowerMode_e outputPowerMode = IM_OUTPUT_EXTERNAL_MODE;
+    imOutputLineRegConfigEvent_t lineConfig;
 
     if (dataTableIndex<0 || dataTableIndex>=gOutputConfDateTotalNum)
     {
@@ -262,6 +312,18 @@ STATIC status_t outputConfigGroupPostModifyCb(int32_t dataTableIndex)
     {
     }
 
+    if (TRUE==gOutputEnableSipLineChanged[dataTableIndex] || TRUE==gOutputSipLineChanged[dataTableIndex]
+      || TRUE==gOutputWaitingTimeChanged[dataTableIndex] || TRUE==gOutputResetCodeChanged[dataTableIndex])
+    {
+        memset(&lineConfig, 0, sizeof(imOutputLineRegConfigEvent_t));
+        lineConfig.index = dataTableIndex;
+        lineConfig.enableSipLineChanged = gOutputEnableSipLineChanged[dataTableIndex];
+        lineConfig.sipLineChanged = gOutputSipLineChanged[dataTableIndex];
+        lineConfig.waitingTimeChanged = gOutputWaitingTimeChanged[dataTableIndex];
+        lineConfig.resetCodeChanged = gOutputResetCodeChanged[dataTableIndex];
+
+        imSecurityOutputLineConfigChangeProcess(lineConfig);
+    }
 
     
     return OK;
@@ -291,6 +353,10 @@ STATIC status_t outputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     gOutputByInputChanged[dataTableIndex] = FALSE;
     gOutputByDsskeyChanged[dataTableIndex] = FALSE;
     gOutputPowerModeChanged[dataTableIndex] = FALSE;
+    gOutputEnableSipLineChanged[dataTableIndex] = FALSE;
+    gOutputSipLineChanged[OUTPUT_NUMS_MAX] = FALSE;
+    gOutputWaitingTimeChanged[OUTPUT_NUMS_MAX] = FALSE;
+    gOutputResetCodeChanged[OUTPUT_NUMS_MAX] = FALSE;
 
     callState = (group->callState != NULL) ? group->callState : "";
     inputNo = (group->inputNo != NULL) ? group->inputNo : "";
@@ -324,7 +390,23 @@ STATIC status_t outputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     {
         gOutputPowerModeChanged[dataTableIndex] = TRUE;
     }
-    
+    if (group->sipRegisterFail != gOutputConfig[dataTableIndex].sipRegisterFail)
+    {
+        gOutputEnableSipLineChanged[dataTableIndex] = TRUE;
+    }
+    if (group->waitingTime != gOutputConfig[dataTableIndex].waitingTime)
+    {
+        gOutputWaitingTimeChanged[OUTPUT_NUMS_MAX] = TRUE;
+    }
+    if (NULL!=gOutputConfig[dataTableIndex].lines && 0!=strcasecmp(group->lines, gOutputConfig[dataTableIndex].lines))
+    {
+        gOutputSipLineChanged[OUTPUT_NUMS_MAX] = TRUE;
+    }
+    if (group->resetMode != gOutputConfig[dataTableIndex].resetMode)
+    {
+        gOutputResetCodeChanged[OUTPUT_NUMS_MAX] = TRUE;
+    }
+
     return OK;
 }
 
@@ -362,7 +444,12 @@ STATIC void outputConfigInitByDefault()
         gOutputConfig[i].humanoidEnable = 0;
         gOutputConfig[i].keywordEnable = 0;
         gOutputConfig[i].dsskeyCondition = OUTPUT_DSSKEY_TRIGGER_BY_NONE;
+        gOutputConfig[i].sipRegisterFail = 0;
+        gOutputConfig[i].waitingTime = 3;
+        gOutputConfig[i].resetMode = OUTPUT_SIP_RESET_BY_LINE;
 
+
+        gOutputConfig[i].lines = uStrGetCopy("1");
         gOutputConfig[i].dtmfCode = uStrGetCopy(OUTPUT_TRIGGER_DTMF_CODE_DEFAULT);
         gOutputConfig[i].dtmfReset = uStrGetCopy(OUTPUT_TRIGGER_DTMF_RESET_DEFAULT);
         gOutputConfig[i].smsCode = uStrGetCopy(sOutputTriggerSMSDefault[i]);
@@ -383,6 +470,7 @@ STATIC void outputConfigInitByDefault()
     memset(gOutputByInputChanged, 0, sizeof(gOutputByInputChanged));
     memset(gOutputByDsskeyChanged, 0, sizeof(gOutputByDsskeyChanged));
     memset(gOutputPowerModeChanged, 0, sizeof(gOutputPowerModeChanged));
+    memset(gOutputEnableSipLineChanged, 0, sizeof(gOutputEnableSipLineChanged));
 }
 
 STATIC addr_t outputConfigTableCopyCb(int32_t groupId, int32_t index)
@@ -403,6 +491,7 @@ STATIC addr_t outputConfigTableCopyCb(int32_t groupId, int32_t index)
             dataTable->callState = uStrGetCopy(gOutputConfig[index].callState);
             dataTable->inputNo = uStrGetCopy(gOutputConfig[index].inputNo);
             dataTable->dsskey = uStrGetCopy(gOutputConfig[index].dsskey);
+            dataTable->lines = uStrGetCopy(gOutputConfig[index].lines);
         }
     }
 
@@ -425,6 +514,7 @@ STATIC void outputConfigTableDestroyCb(addr_t dataTable)
         uFree(tmp->callState);
         uFree(tmp->inputNo);
         uFree(tmp->dsskey);
+        uFree(tmp->lines);
         uFree(tmp);
     }
 }
@@ -984,3 +1074,46 @@ int32_t outputConfigGetOutputByInterlockEnable(int32_t index)
     return gOutputConfig[index].interlockEnable;
 }
 
+int32_t outputConfigGetSipRegisterFailEnable(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+    
+    return gOutputConfig[index].sipRegisterFail;
+}
+
+int32_t outputConfigGetWaitingTime(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+    
+    return gOutputConfig[index].waitingTime;
+}
+
+char* outputConfigCheckOutputBySipLine(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return NULL;
+    }
+    
+    return gOutputConfig[index].lines;
+}
+
+outputSipRegisterRestMode_e outputConfigGetResetMode(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+    
+    return gOutputConfig[index].resetMode;
+}

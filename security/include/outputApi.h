@@ -39,6 +39,15 @@ typedef enum
 
 }outputDsskeyCondition_e;
 
+typedef enum
+{
+    OUTPUT_SIP_RESET_BY_LINE = 0,  /**< 注册成功后重置*/
+    OUTPUT_SIP_RESET_BY_DURATION = 1,      /**< 持续一段时间后重置*/
+
+    OUTPUT_SIP_RESET_BY_MAX,
+
+}outputSipRegisterRestMode_e;
+
 /**
  * @brief 输出口的状态定义
  */
@@ -56,7 +65,15 @@ typedef enum
     OUTPUT_TRIGGER_BY_ONVIF,
     OUTPUT_TRIGGER_BY_AI_DETECT,
     OUTPUT_TRIGGER_BY_KEYWORD,
+    OUTPUT_TRIGGER_BY_SIP_LINE,
 }outputTriggerMode_e;
+
+typedef enum
+{
+    OUTPUT_STATE_ERROR = -1,
+    OUTPUT_STATE_TRIGGER = 0,
+    OUTPUT_STATE_RESET,
+}outputState_e;
 
 /**
  * @brief DM上报输出口状态发生变化
@@ -137,6 +154,14 @@ status_t imSecurityOutputTriggerByHumanoidProcess();
  * @return OK/ERROR
  */
 status_t imSecurityOutputTriggerByKeywordProcess(int32_t index);
+
+/**
+ * @brief sip注册状态触发输出口
+ * @param index 输出口索引，从0开始
+ * @return OK/ERROR
+ */
+status_t imSecurityOutputTriggerBySipLineProcess(int32_t index);
+
 /**
  * @brief 初始化输出口的电平状态
  */

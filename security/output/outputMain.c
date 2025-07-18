@@ -31,6 +31,8 @@
 #define IM_SECURITY_OUTPUT_URI_TIME_PREFIX    "time"
 #define MAX_TRIGGER_STATE_NUM       16
 #define MAX_TRIGGER_STATE_LEN       32
+#define OUTPUT_LINE_REG_ALL         "all"
+#define OUTPUT_LINE_REG_ANY         "any"
 
 typedef struct
 {
@@ -38,6 +40,7 @@ typedef struct
     outputTriggerMode_e triggerBy[OUTPUT_NUMS_MAX];
     uint32_t outputTimerId[OUTPUT_NUMS_MAX];
     bool_t isHighPriority[OUTPUT_NUMS_MAX];
+    uint32_t outputDelayTimerId[OUTPUT_NUMS_MAX];
     uint32_t ringTimerId;
     uint32_t ledTimerId;
     uint32_t hangupTimerId;
@@ -135,6 +138,61 @@ status_t imSecurityOutputParseKeyValue(char *token, imOutputKeyValue_t *kv)
     uStrSafeCopy(kv->value, sizeof(kv->value), equalSign + 1);
     
     return OK;
+}
+
+STATIC bool_t imSecurityOutputNumIsTrigger(int32_t index, outputTriggerMode_e mode)
+{
+    imOutputStatus_e triggerState = 0;
+
+    triggerState = outputConfigGetOutputDefaultState(index);
+    triggerState = abs(triggerState-1);
+    if (triggerState == gOutputInfo.outputStatus[index])
+    {
+        vSotInfo(imOutputLogName, "state=[%d] already triggered!\n", triggerState);
+
+        if (mode == gOutputInfo.triggerBy[index])
+        {
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
+STATIC bool_t imSecurityOutputSipLineIsAllRegFail()
+{
+    int32_t i = 0;
+    int32_t sipState = 0;
+
+    for(i = 1; i <= pmGetProtocolTotalInstances(SIP_PROTOCOL); i++)
+    {
+        pmGetRegisterStatebyProtocol(SIP_PROTOCOL, i, &sipState, NULL);
+        if (sipState != REGISTER_FAILED)
+        {
+            vSotDebug(imOutputLogName, "Sip Line [ %d ] Not Reg Fail !", i);
+            return FALSE;
+        }
+    }
+
+    return TRUE;
+}
+
+STATIC bool_t imSecurityOutputSipLineIsExistRegFail()
+{
+    int32_t i = 0;
+    int32_t sipState = 0;
+
+    for(i = 1; i <= pmGetProtocolTotalInstances(SIP_PROTOCOL); i++)
+    {
+        pmGetRegisterStatebyProtocol(SIP_PROTOCOL, i, &sipState, NULL);
+        if (sipState == REGISTER_FAILED)
+        {
+            vSotDebug(imOutputLogName, "Sip Line [ %d ] Reg Fail !", i);
+            return TRUE;
+        }
+    }
+
+    return FALSE;
 }
 
 
@@ -481,7 +539,8 @@ STATIC imOutputTriggerResult_e imSecurityOutputTriggerProcess(int32_t index, out
 
     if ((OUTPUT_TRIGGER_BY_SMS==mode) || (OUTPUT_TRIGGER_BY_URI==mode) || (OUTPUT_TRIGGER_BY_INPUT==mode)
             || (OUTPUT_TRIGGER_BY_DSSKEY==mode) || ((OUTPUT_TRIGGER_BY_DTMF==mode) && (OUTPUT_DTMF_RESET_BY_DURATION==outputConfigGetOutputDtmfResetMode(index)))
-            || (OUTPUT_TRIGGER_BY_ONVIF==mode) || (OUTPUT_TRIGGER_BY_AI_DETECT==mode) || (OUTPUT_TRIGGER_BY_KEYWORD==mode))
+            || (OUTPUT_TRIGGER_BY_ONVIF==mode) || (OUTPUT_TRIGGER_BY_AI_DETECT==mode) || (OUTPUT_TRIGGER_BY_KEYWORD==mode) 
+            || ((OUTPUT_TRIGGER_BY_SIP_LINE==mode)&&(OUTPUT_SIP_RESET_BY_DURATION==outputConfigGetResetMode(index))))
     {
         /*起定时器复位*/
         if (gOutputResetTimeValue[index] >= 0)
@@ -731,6 +790,211 @@ status_t imSecurityOutputTriggerBySmsWithIndex(int32_t index, char *message, boo
     return ret;
 }
 
+STATIC outputState_e outputTriggerOrResetStateByIndex(int32_t index, imSecurityLineRegState_t lineState)
+{
+    char *line = NULL;
+
+    if (outputConfigGetOutputEnable(index) && outputConfigGetSipRegisterFailEnable(index))
+    {
+        line = outputConfigCheckOutputBySipLine(index);
+        if (PFM_LINE_REG_FAILED == lineState.state)
+        {
+            if ((0==strcmp(line, OUTPUT_LINE_REG_ANY)) || ((0==strcmp(line, OUTPUT_LINE_REG_ALL) && (TRUE==imSecurityOutputSipLineIsAllRegFail())))
+            || (lineState.line == atoi(line)))
+            {
+                return OUTPUT_STATE_TRIGGER;
+            }
+        }
+        else
+        {
+            if ((0==strcmp(line, OUTPUT_LINE_REG_ALL) || ((0==strcmp(line, OUTPUT_LINE_REG_ANY)&&(FALSE==imSecurityOutputSipLineIsExistRegFail()))))
+            || (lineState.line == atoi(line)))
+            {
+                return OUTPUT_STATE_RESET;
+            }
+        }
+    }
+    else
+    {
+        vSotDebug(imOutputLogName, "output[%d] not enable or not enable Sip Register Check", index);
+    }
+
+    return OUTPUT_STATE_ERROR;
+}
+
+status_t imSecurityOutputResetBySipLineRegStateProcess(int32_t index)
+{
+    if ((OUTPUT_TRIGGER_BY_SIP_LINE==gOutputInfo.triggerBy[index])
+            && (OUTPUT_SIP_RESET_BY_LINE==outputConfigGetResetMode(index)))
+    {
+        imSecurityOutputResetProcess(index, OUTPUT_TRIGGER_BY_SIP_LINE);
+    }
+
+    return OK;
+}
+
+status_t imSecurityOutputTriggerTimeOutBySipLineProcess(int32_t index)
+{
+    relayOpenResult_e openResult = RELAY_OPEN_SUCCESS;
+    relayReason_e reason = RELAY_REASON_NONE;
+
+    if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_SIP_LINE))
+    {
+        openResult = RELAY_OPEN_FAILED;
+        reason = RELAY_REASON_INTERLOCK_RULE_ERROR;
+    }
+    else
+    {
+        openResult = RELAY_OPEN_SUCCESS;
+        reason = RELAY_REASON_NONE;
+    }
+
+    if (securityConfigGetEnableLogs())
+    {
+        relayLogsInfo_t logsInfo;
+        
+        memset(&logsInfo, 0, sizeof(relayLogsInfo_t));
+        logsInfo.relay = index;
+        logsInfo.openResult = openResult;
+        logsInfo.reason = reason;
+        logsInfo.openType = RELAY_OPEN_TYPE_INPUT;
+        logsInfo.openTime = time(NULL);
+        relayLogsInfoAdd(&logsInfo);
+    }
+
+    return OK;
+}
+
+status_t imSecurityOutputTriggerByLineRegProcess(imSecurityLineRegState_t lineState)
+{
+    int32_t outputNums = 0;
+    outputState_e state = OUTPUT_STATE_ERROR;
+    int32_t time = 0;
+    int32_t i = 0;
+
+    outputNums = outputConfigGetOutputNums();
+    for (i=0; i<outputNums; i++)
+    {
+        if (0 < gOutputInfo.outputDelayTimerId[i])
+        {
+            uTimerDel(gOutputInfo.outputDelayTimerId[i]);
+            gOutputInfo.outputDelayTimerId[i] = 0;
+        }
+
+        state = outputTriggerOrResetStateByIndex(i, lineState);
+        if (OUTPUT_STATE_TRIGGER == state)
+        {
+            time = outputConfigGetWaitingTime(i);
+                        
+            gOutputInfo.outputDelayTimerId[i] = uTimerAdd((void*)imSecurityOutputTriggerTimeOutBySipLineProcess, (void*)i, time);            
+        }
+        else if (OUTPUT_STATE_RESET == state)
+        {
+            imSecurityOutputResetBySipLineRegStateProcess(i);
+        }
+        else
+        {
+            /*do nothing*/
+        }
+    }
+}
+
+status_t imSecurityOutputTriggerByLineConfigChangeProcess(imOutputLineRegConfigEvent_t info)
+{
+    int32_t sipState = 0;
+    char *line = NULL;
+    int32_t lineNum = 0;
+    int32_t time = 0;
+    bool_t isTrigger = FALSE;
+    int32_t outputDuration = 0;
+
+    if (0 > info.index || info.index >= OUTPUT_NUMS_MAX)
+    {
+        return ERROR;
+    }
+
+    if (info.enableSipLineChanged || info.sipLineChanged || info.resetCodeChanged)
+    {
+        if (0 < gOutputInfo.outputDelayTimerId[info.index])
+        {
+            uTimerDel(gOutputInfo.outputDelayTimerId[info.index]);
+            gOutputInfo.outputDelayTimerId[info.index] = 0;
+        }
+
+        if (0 < gOutputInfo.outputTimerId[info.index])
+        {
+            uTimerDel(gOutputInfo.outputTimerId[info.index]);
+            gOutputInfo.outputTimerId[info.index] = 0;
+        }
+    }
+
+    if (outputConfigGetSipRegisterFailEnable(info.index))
+    {
+        if (info.waitingTimeChanged && FALSE==info.enableSipLineChanged &&
+            FALSE==info.sipLineChanged && FALSE==info.resetCodeChanged)
+        {
+            /*只有waiting time发生改变，不做处理*/
+            return OK;
+        }
+
+        if (info.resetCodeChanged && FALSE==info.enableSipLineChanged && FALSE==info.sipLineChanged)
+        {
+            if (imSecurityOutputNumIsTrigger(info.index, OUTPUT_TRIGGER_BY_SIP_LINE) && 
+                OUTPUT_SIP_RESET_BY_DURATION==outputConfigGetResetMode(info.index))
+            {
+                outputDuration = outputConfigGetOutputDuration(info.index) * 1000;
+                if (0 < outputDuration)
+                {
+                    if (gOutputInfo.outputTimerId[info.index] <= 0)
+                    {
+                        gOutputInfo.outputTimerId[info.index] = uTimerAdd((void*)imSecurityOutputResetTimeOutProcess, (void*)info.index, outputDuration);
+                    }
+                }
+            }
+            return OK;
+        }
+
+        if (info.enableSipLineChanged || info.sipLineChanged)
+        {
+            line = outputConfigCheckOutputBySipLine(info.index);
+
+            if ((0==strcmp(line, OUTPUT_LINE_REG_ALL))&&(TRUE==imSecurityOutputSipLineIsAllRegFail()))
+            {
+                isTrigger = TRUE;
+            }
+            else if ((0==strcmp(line, OUTPUT_LINE_REG_ANY))&&(TRUE==imSecurityOutputSipLineIsExistRegFail()))
+            {
+                isTrigger = TRUE;
+            }
+            else
+            {
+                lineNum = atoi(line);
+                pmGetRegisterStatebyProtocol(SIP_PROTOCOL, lineNum, &sipState, NULL);
+                if (sipState == REGISTER_FAILED)
+                {
+                    isTrigger = TRUE;
+                }
+            }
+
+            if (isTrigger)
+            {
+                time = outputConfigGetWaitingTime(info.index);
+                
+                gOutputInfo.outputDelayTimerId[info.index] = uTimerAdd((void*)imSecurityOutputTriggerTimeOutBySipLineProcess, (void*)info.index, time);
+            }
+        }
+    }
+    else if (info.enableSipLineChanged)
+    {
+        imSecurityOutputResetBySipLineRegStateProcess(info.index);
+    }
+    else
+    {
+        /*do nothing*/
+    }
+
+    return OK;
+}
 
 status_t imSecurityOutputTriggerBySmsProcess(imSecuritySmsEvent_t smsReceived)
 {
@@ -1326,7 +1590,6 @@ status_t imSecurityOutputTriggerByEgsProcess(int32_t on, egsRelayOpenInfo_t *ope
     
     return OK;
 }
-
 
 void imSecurityOutputStatusInit()
 {
