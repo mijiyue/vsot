@@ -475,10 +475,10 @@ char *fvRegisterMsgCreate()
     if (0 >= strlen(mode))
     {
         configItemValueGet(CONFIG_MODULE_PROP, "", CONFIG_PROP_MODEL_INFO, mode);
-    }
-    else
-    {
-        configItemValueGet(CONFIG_MODULE_PROP, "", CONFIG_PROP_MODEL_INFO, "unknown");
+        if(0 >= strlen(mode))
+        {
+            snprintf(mode, MODEL_LEN_MAX, "unknown");
+        }
     }
     cJSON_AddStringToObject(data, FV_JSON_KEY_MODEL, mode);
     fvProductIdGet(pid,sizeof(pid));
