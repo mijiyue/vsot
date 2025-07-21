@@ -261,7 +261,7 @@ status_t imToneAndRingStop()
 status_t imTonePlay(cfmToneType_e toneType)
 {
     imToneAndRingStop();
-
+    
     gRingToneType = IM_TONE_TONE;
     
     cfmPlayTone(toneType);
@@ -292,15 +292,7 @@ status_t imRingTonePlayWithReason(imToneType_e type, char *name, char *path, int
         }
         else
         {
-            if(0 <= imRingCheckPriorityByReason(reason))
-            {
-                cfmStopRingWithReason(reason);//相同优先级Ring需要播放新的 T56959
-            }
-            else
-            {
-                vSotWarn(imToneLogName, "High priority ring is playing.\n");
-                return ERROR;
-            }
+            cfmStopRingWithReason(reason);//相同优先级Ring需要播放新的 T56959
         }
     }
     
@@ -357,7 +349,6 @@ status_t imRingTonePlayWithReason(imToneType_e type, char *name, char *path, int
         }
 
         gRingToneType = type;
-
         uStrSafeCopy(gRingName, sizeof(gRingName), pathStr);
 
         vSotDebug(imToneLogName, "play ring ringName=[%s], times=[%d]\n", pathStr, times);
@@ -377,24 +368,15 @@ status_t imRingToneStopWithReason(imToneType_e type, cfmRingReason_e reason)
     vSotDebug(imToneLogName, "current ring type=[%s], stop ring [%s]!\n", 
             imCoreRingType2String(gRingToneType), imCoreRingType2String(type));
     
-    if (IM_TONE_NONE==gRingToneType)
+    if (IM_TONE_TONE == gRingToneType)
     {
-        /*do nothing*/
-    }
-    else if (IM_TONE_TONE == gRingToneType)
-    {
-        cfmStopTone();
         gRingToneType = IM_TONE_NONE;
-    }
-    else if (type !=gRingToneType)
-    {
-        /*高优先级在播，低优先级发起停止，需要将待恢复的音乐删除*/
-        imRingRestoreRingDelByReason(reason);
+        cfmStopTone();
     }
     else
     {
-        cfmStopRingWithReason(reason);
         gRingToneType = IM_TONE_NONE;
+        cfmStopRingWithReason(reason);
     }
 
     return OK;

@@ -16,175 +16,306 @@
 #define IMRING_MSG_NUM_MAX          128
 #define IMRING_FILE_SIZE            128
 
+#define IMRING_RESTORE_LIST_SIZE   2
 
-typedef struct imRingInfo
+
+typedef enum
 {
-    char data1[IMRING_FILE_SIZE];
-    char data2[IMRING_FILE_SIZE];
-    char *cur_name;
-    int cur_times;
-    cfmRingReason_e cur_reason;
-    char *restore_name;
-    int restore_times;
-    cfmRingReason_e restore_reason;
+    PLAY_TYPE_RING,
+    PLAY_TYPE_TONE,
+}imRingPlayType_e;
+
+typedef struct // RING信息
+{
+    char name[IMRING_FILE_SIZE];
+    cfmRingReason_e reason;
+    int playTimes;
+}imPlayRingInfo_t;
+
+typedef struct // tone 信息
+{
+    cfmToneType_e toneType;
+}imPlayToneInfo_t;
+
+typedef struct
+{              
+    imRingPlayType_e playType;
+    imPlayRingInfo_t ringInfo;
+    imPlayToneInfo_t toneInfo;
+    // union {
+    //     imPlayRingInfo_t ringInfo;
+    //     imPlayToneInfo_t toneInfo;
+    // } info;
+}imPlayInfo_t;
+
+typedef struct
+{
+    imRingPlayType_e type;
+    int32_t id;          // RingReason或ToneType值
+    int32_t priority;  
+}imRingTonePriorityInfo_t;
+
+typedef struct
+{
+    imPlayInfo_t curPlayInfo;
+    uint32_t curPriority;
+    // imPlayInfo_t restore_Info;
+    ulist_t *restoreInfoList; //可能要存储多个信息，比如通话打断前一个timeplan铃声，通话中又播了开门提示音，提示音播完通话铃声要恢复,通话结束后要恢复timeplan铃声
     int is_start;
     int need_restore;
+    SEM_ID restoreListLock;
 }imRingInfo_t;
 
 STATIC char *imRingLogName = "vsot.imCore.ringMain";
-STATIC imRingInfo_t gImRingInfo;
-const char reason_priority_tab[][2] = {{CFM_RING_REASON_DEFAULT,     2},
-                                        {CFM_RING_REASON_INCOMING,    12},
-                                        {CFM_RING_REASON_TIMEPLAN,    8},
-                                        {CFM_RING_REASON_AUDITION,    5},
-                                        {CFM_RING_REASON_ACTIVE_URI,  7},
-                                        {CFM_RING_REASON_HTTP_API,    6},
-                                        {CFM_RING_REASON_ATE,         3},
-                                        {CFM_RING_REASON_DSSKEY,      9},
-                                        {CFM_RING_REASON_IO,          4},
-                                        {CFM_RING_REASON_TAMPER,      11},
-                                        {CFM_RING_REASON_433,         10},
-                                        {CFM_RING_REASON_MAX,         1},};
+STATIC imRingInfo_t gImRingInfo = {0};
 
-STATIC int imRingCheckPriority(cfmRingReason_e src, cfmRingReason_e dst)
+STATIC imRingTonePriorityInfo_t g_priorityTable[]={
+                                        {PLAY_TYPE_RING,CFM_RING_REASON_DEFAULT,     2},
+                                        {PLAY_TYPE_RING,CFM_RING_REASON_INCOMING,    12},
+                                        {PLAY_TYPE_RING,CFM_RING_REASON_TIMEPLAN,    8},
+                                        {PLAY_TYPE_RING,CFM_RING_REASON_AUDITION,    5},
+                                        {PLAY_TYPE_RING,CFM_RING_REASON_ACTIVE_URI,  7},
+                                        {PLAY_TYPE_RING,CFM_RING_REASON_HTTP_API,    6},
+                                        {PLAY_TYPE_RING,CFM_RING_REASON_ATE,         3},
+                                        {PLAY_TYPE_RING,CFM_RING_REASON_DSSKEY,      9},
+                                        {PLAY_TYPE_RING,CFM_RING_REASON_IO,          7},
+                                        {PLAY_TYPE_RING,CFM_RING_REASON_TAMPER,      11},
+                                        {PLAY_TYPE_RING,CFM_RING_REASON_433,         10},
+                                        {PLAY_TYPE_RING,CFM_RING_REASON_MAX,         1}, //各种提示音的reason，比如开门等
+                                        /*tone*/
+                                        {PLAY_TYPE_TONE,TONE_NONE,                   12},//特殊指代停止tone时候的类型(0)，方便参数统一处理 
+                                        {PLAY_TYPE_TONE,TONE_ALERTING,               12},    
+                                        {PLAY_TYPE_TONE,TONE_CALLWAITING,            12},  
+                                        {PLAY_TYPE_TONE,TONE_BUSY,                   12},    
+                                       };
+
+STATIC status_t imRingTransferProcess(imRingInfo_t *imRingInfo);
+
+STATIC void restoreListUnLock()
 {
-    int i = 0;
-    char src_priority = 0;
-    char dst_priority = 0;
-
-    for (i = 0; i < sizeof(reason_priority_tab) / sizeof(reason_priority_tab[0]); i++)
+    if (gImRingInfo.restoreListLock)
     {
-        if (reason_priority_tab[i][0] == src)
-        {
-            src_priority = reason_priority_tab[i][1];
-        }
-        if (reason_priority_tab[i][0] == dst)
-        {
-            dst_priority = reason_priority_tab[i][1];
-        }
+        semGive(gImRingInfo.restoreListLock);
+    }
+}
 
-        if (src_priority != 0 && dst_priority != 0)
+STATIC void restoreListLock()
+{
+    if (gImRingInfo.restoreListLock)
+    {
+        semTake(gImRingInfo.restoreListLock, WAIT_FOREVER);
+    }
+}
+
+
+STATIC int imRingGetEventPriority(imPlayInfo_t *playInfo)
+{
+    int32_t i = 0;
+    int32_t tableSize = sizeof(g_priorityTable)/sizeof(imRingTonePriorityInfo_t);
+    
+    if (playInfo == NULL)
+    {
+        vSotError(imRingLogName, "playInfo is null.\n");
+        return 0;
+    }
+    switch (playInfo->playType)
+    {
+        case PLAY_TYPE_RING:
+        {
+            for(i = 0; i < tableSize; i++)
+            {
+                if(g_priorityTable[i].type == playInfo->playType && g_priorityTable[i].id == playInfo->ringInfo.reason)
+                {
+                    return g_priorityTable[i].priority;
+                }
+            }
+            break;
+        }
+        case PLAY_TYPE_TONE:
+        {
+            for(i = 0; i < tableSize; i++)
+            {
+                if(g_priorityTable[i].type == playInfo->playType && g_priorityTable[i].id == playInfo->toneInfo.toneType)
+                {
+                    return g_priorityTable[i].priority;
+                }
+            }
+            break;
+        }
+        default:
         {
             break;
         }
     }
 
-    return dst_priority - src_priority;
+    return 0;
 }
+
+
 
 STATIC status_t imRingRestore(imRingInfo_t *imRingInfo)
 {
     int32_t curCallChan = imCallCallInfoGetCurrentChan();
     cfmCallState_e curCallState = imCallCallInfoGetCallState(curCallChan);
-
-    if (curCallState != CALL_STATE_IDLE)    /*这里应该检查声卡是不是空闲状态*/
+    int32_t lastPos = 0;
+    imPlayInfo_t *tempPlayInfo = NULL;
+    imPlayInfo_t backupPlayInfo = {0};
+    int32_t shouldRestore = FALSE;
+    if (imRingInfo == NULL)
     {
-        vSotInfo(imRingLogName, "curCallState is not idle.\n");
+        vSotError(imRingLogName, "playInfo is null.\n");
         return ERROR;
     }
 
     if (imRingInfo->need_restore == TRUE && imRingInfo->is_start == FALSE)
     {
-        imRingInfo->need_restore = FALSE;
-        if (imRingInfo->restore_name != NULL && strlen(imRingInfo->restore_name) != 0)
+        restoreListLock();
+        lastPos = uListSize(imRingInfo->restoreInfoList);
+        if (lastPos > 0)
         {
-            vSotInfo(imRingLogName, "restore_name = [%s] : restore_times = [%d] : restore_reason = [%d].\n",
-                imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
-            //cfmPlayRingWithReason(imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
-            if(CFM_RING_REASON_TAMPER == imRingInfo->restore_reason)
+            tempPlayInfo = uListGet(imRingInfo->restoreInfoList, lastPos-1);
+            if (tempPlayInfo)
             {
-                // imRingTonePlayWithReason(IM_TONE_TAMPER_TRIGGER, NULL, imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
-                cfmPlayRingWithReason(imRingInfo->restore_name,0,CFM_RING_REASON_TAMPER);
+                switch (curCallState)  /*判断哪些要恢复，哪些不恢复*/
+                {
+                    case CALL_STATE_IDLE:
+                    {
+                        shouldRestore = TRUE;
+                        break;
+                    }
+                    case CALL_STATE_INCOMING:
+                    case CALL_STATE_DIALING:
+                    case CALL_STATE_TRYING:
+                    case CALL_STATE_ALERTING:
+                    case CALL_STATE_RING:
+                    {
+                        if((PLAY_TYPE_RING == tempPlayInfo->playType && CFM_RING_REASON_INCOMING == tempPlayInfo->ringInfo.reason) || PLAY_TYPE_TONE == tempPlayInfo->playType)
+                        {
+                            shouldRestore = TRUE;
+                        }
+                        break;
+
+                    }
+                    default:
+                    {
+                        break;
+                    }
+                }
+            }
+
+            if (shouldRestore)
+            {
+                memcpy(&backupPlayInfo, tempPlayInfo, sizeof(imPlayInfo_t));
+
+                uListRemoveAndFree(imRingInfo->restoreInfoList, lastPos-1, NULL);
+                if (uListSize(imRingInfo->restoreInfoList) == 0)
+                {
+                    imRingInfo->need_restore = FALSE;
+                }
+                restoreListUnLock();
+
+                if(PLAY_TYPE_RING == backupPlayInfo.playType && 0 != strlen(backupPlayInfo.ringInfo.name))
+                {
+                    vSotInfo(imRingLogName, "restore_name = [%s] : restore_times = [%d] : restore_reason = [%d],restore_size=[%d].\n",
+                        backupPlayInfo.ringInfo.name, backupPlayInfo.ringInfo.playTimes, backupPlayInfo.ringInfo.reason, lastPos);
+                    cfmPlayRingWithReason(backupPlayInfo.ringInfo.name, backupPlayInfo.ringInfo.playTimes, backupPlayInfo.ringInfo.reason);
+                }
+                else if (PLAY_TYPE_TONE == backupPlayInfo.playType && TONE_NONE != backupPlayInfo.toneInfo.toneType)
+                {
+                    cfmPlayTone(backupPlayInfo.toneInfo.toneType);
+                }
+
             }
             else
             {
-                if(CFM_RING_REASON_IO == imRingInfo->restore_reason)    /*T76212 输入口触发拨号，警报声被打断后恢复铃声不能停止*/
-                {
-                    imRingTonePlayWithReason(IM_TONE_INPUT_TRIGGER, NULL, imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
-                }else
-                {
-                    imRingTonePlayWithReason(IM_TONE_RING, NULL, imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
-                }
+                restoreListUnLock();
+                vSotInfo(imRingLogName, "curCallState [%d] do not restore.\n",curCallState);
+
             }
+
+
         }
         else
-        {
+        {   
+            restoreListUnLock();
             imLineoutControlProcess(curCallChan, curCallState);
         }
+
     }
     return OK;
 }
 
-STATIC status_t imRingStartProcess(imRingInfo_t *imRingInfo, const char *ring_path, int times, cfmRingReason_e reason)
+STATIC status_t imRingStartProcess(imRingInfo_t *imRingInfo, imPlayInfo_t *playInfo, uint32_t newPriority) //用来更新全局变量
 {
     int32_t status = TRUE;
     int32_t curCallChan = imCallCallInfoGetCurrentChan();
     cfmCallState_e curCallState = imCallCallInfoGetCallState(curCallChan);
-    
-    if (imRingInfo == NULL)
+    imPlayInfo_t *restoreInfo = NULL;
+    if (imRingInfo == NULL || playInfo == NULL)
     {
         return ERROR;
     }
 
+    memset(&imRingInfo->curPlayInfo, 0 ,sizeof(imPlayInfo_t));
+    memcpy(&imRingInfo->curPlayInfo, playInfo, sizeof(imPlayInfo_t));
+    imRingInfo->curPriority = newPriority;
     imRingInfo->is_start = TRUE;
-    uStrSafeCopy(imRingInfo->cur_name, IMRING_FILE_SIZE, ring_path);
-    imRingInfo->cur_times = times;
-    imRingInfo->cur_reason = reason;
 
     imLineoutControlProcess(curCallChan, curCallState);
 
     uEventRaise("IM_EVENT_RING_CHANGED", &status, sizeof(int32_t));
 
-    vSotInfo(imRingLogName, "cur_name = [%s] : cur_times = [%d] : cur_reason = [%d].\n",
-        imRingInfo->cur_name, imRingInfo->cur_times, imRingInfo->cur_reason);
+    vSotInfo(imRingLogName, "cur_type = [%d] : cur_id = [%d]. is_start=%d\n",
+        imRingInfo->curPlayInfo.playType, (imRingInfo->curPlayInfo.playType == PLAY_TYPE_RING) ? imRingInfo->curPlayInfo.ringInfo.reason : imRingInfo->curPlayInfo.toneInfo.toneType, imRingInfo->is_start);
     return OK;
 }
 
-status_t imRingRestoreRingDelByReason(cfmRingReason_e reason)
-{
-    if(gImRingInfo.restore_reason == reason)
-    {
-        gImRingInfo.need_restore = FALSE;
-        gImRingInfo.restore_reason = -1;
-        memset(gImRingInfo.restore_name, 0, IMRING_FILE_SIZE);
-    }
-    
-    return OK;
-}
 
 STATIC status_t imRingTransferProcess(imRingInfo_t *imRingInfo)
 {
-    char *temp = NULL;
-
+    imPlayInfo_t *restoreInfo = NULL;
+ 
     if (imRingInfo == NULL || imRingInfo->is_start == FALSE)
     {
         return ERROR;
     }
-
+    if(imRingInfo->curPlayInfo.playType == PLAY_TYPE_RING && imRingInfo->curPlayInfo.ringInfo.reason == CFM_RING_REASON_MAX)//提示音不恢复
+    {
+        return ERROR;
+    }
     imRingInfo->need_restore = TRUE;            /*把当前铃声转移成需要恢复的*/
     imRingInfo->is_start = FALSE;               /*所以状态变成需要恢复且没有正在播放*/
 
-    temp = imRingInfo->restore_name;
-    imRingInfo->restore_name = imRingInfo->cur_name;
-    imRingInfo->restore_times = imRingInfo->cur_times;
-    imRingInfo->restore_reason = imRingInfo->cur_reason;
+    restoreListLock();
+    if (uListSize(imRingInfo->restoreInfoList) > IMRING_RESTORE_LIST_SIZE)
+    {
+        vSotError(imRingLogName, "restoreInfoList is full .\n");
+        return ERROR;
+    }
 
-    imRingInfo->cur_name = temp;
-    imRingInfo->cur_reason = -1;
-    memset(imRingInfo->cur_name, 0, IMRING_FILE_SIZE);
-
+    restoreInfo = uMalloc(sizeof(imPlayInfo_t));
+    if (!restoreInfo)
+    {
+        vSotError(imRingLogName, "playInfo malloc error .\n");
+        return ERROR;
+    }
+    memcpy(restoreInfo, &imRingInfo->curPlayInfo, sizeof(imPlayInfo_t));
+    uListAppend(imRingInfo->restoreInfoList, restoreInfo);
+    restoreListUnLock();
+    memset(&imRingInfo->curPlayInfo, 0, sizeof(imPlayInfo_t));
     //mmDeviceRingStop(MM_DEV_AUDIO_HANDSFREE);   /*确保当前真的没有正在播放*/
 
-    vSotInfo(imRingLogName, "restore_name = [%s] : restore_times = [%d] : restore_reason = [%d].\n",
-        imRingInfo->restore_name, imRingInfo->restore_times, imRingInfo->restore_reason);
+    vSotInfo(imRingLogName, "restore_type = [%d] : restore_name = [%s] : restore_id = [%d].\n",
+        restoreInfo->playType, restoreInfo->ringInfo.name, (restoreInfo->playType == PLAY_TYPE_RING) ? restoreInfo->ringInfo.reason : restoreInfo->toneInfo.toneType);
     return OK;
 }
 
-STATIC status_t imRingStopProcess(imRingInfo_t *imRingInfo, const char *ring_path, int times, cfmRingReason_e reason)
+STATIC status_t imRingStopProcess(imRingInfo_t *imRingInfo, imPlayInfo_t *playInfo)
 {
     int32_t status = FALSE;
-
-    if (imRingInfo == NULL)
+    int32_t pos = 0;
+    imPlayInfo_t *tempPlayInfo = NULL;
+    if (imRingInfo == NULL || playInfo == NULL)
     {
         vSotInfo(imRingLogName, "imRingInfo is null.\n");
         return ERROR;
@@ -192,20 +323,58 @@ STATIC status_t imRingStopProcess(imRingInfo_t *imRingInfo, const char *ring_pat
 
     if (imRingInfo->need_restore)
     {
-        if (reason == imRingInfo->restore_reason)
+
+        if (PLAY_TYPE_RING == playInfo->playType)
+        {   
+            restoreListLock();
+            while (!uListEol(imRingInfo->restoreInfoList, pos))
+            {
+                tempPlayInfo = uListGet(imRingInfo->restoreInfoList, pos);
+                if (tempPlayInfo && tempPlayInfo->playType==playInfo->playType &&tempPlayInfo->ringInfo.reason == playInfo->ringInfo.reason)
+                {
+                    uListRemoveAndFree(imRingInfo->restoreInfoList, pos, NULL);
+                    continue;
+                }
+                pos++;
+            }
+            restoreListUnLock();
+        }
+        else
         {
-            vSotInfo(imRingLogName, "clean need restore ring.\n");
-            imRingInfo->need_restore = FALSE;
-            imRingInfo->restore_reason = -1;    /*这样用是不规范的,但是cfmRingReason_e枚举没有空闲项,暂时这么处理*/
+            restoreListLock();
+            while (!uListEol(imRingInfo->restoreInfoList, pos))
+            {
+                tempPlayInfo = uListGet(imRingInfo->restoreInfoList, pos);
+                if (tempPlayInfo && tempPlayInfo->playType==playInfo->playType)  //tone stop没有类型，暂时全部删除
+                {
+                    uListRemoveAndFree(imRingInfo->restoreInfoList, pos, NULL);
+                    continue;
+                }
+                pos++;
+            }
+            restoreListUnLock();
         }
     }
 
-    if (reason == imRingInfo->cur_reason || strcmp(ring_path, imRingInfo->cur_name) == 0)
+    if (playInfo->playType == imRingInfo->curPlayInfo.playType)
     {
-        vSotInfo(imRingLogName, "stop current ring.\n");
-        imRingInfo->is_start = FALSE;
-        imRingInfo->cur_reason = -1;
-        memset(imRingInfo->cur_name, 0, IMRING_FILE_SIZE);
+        if (playInfo->playType == PLAY_TYPE_RING)
+        {
+            if (playInfo->ringInfo.reason == imRingInfo->curPlayInfo.ringInfo.reason || strcmp(playInfo->ringInfo.name, imRingInfo->curPlayInfo.ringInfo.name) == 0)
+            {
+                vSotInfo(imRingLogName, "stop current ring.\n");
+                imRingInfo->is_start = FALSE;
+                memset(&imRingInfo->curPlayInfo, 0, sizeof(imPlayInfo_t));
+                imRingInfo->curPriority = 0;
+            }
+        }
+        else
+        {   
+            vSotInfo(imRingLogName, "stop current tone.\n");
+            imRingInfo->is_start = FALSE;
+            memset(&imRingInfo->curPlayInfo, 0, sizeof(imPlayInfo_t));
+            imRingInfo->curPriority = 0;
+        }
     }
 
     if(imRingInfo->need_restore == FALSE && imRingInfo->is_start == FALSE)
@@ -217,44 +386,50 @@ STATIC status_t imRingStopProcess(imRingInfo_t *imRingInfo, const char *ring_pat
     return OK;
 }
 
-STATIC status_t imRingInterruptProcess(imRingInfo_t *imRingInfo, const char *ring_path, int times, cfmRingReason_e reason)
-{
-    if (imRingInfo == NULL)
-    {
-        return ERROR;
-    }
-    vSotInfo(imRingLogName, "Interrupt.\n");
-
-    imRingTransferProcess(&imRingInfo);
-    mmDeviceRingStop(MM_DEV_AUDIO_HANDSFREE);
-    imRingStartProcess(imRingInfo, ring_path, times, reason);
-    return OK;
-}
 
 status_t imRingStopWithEvent(char *name)
 {
-    imRingStopProcess(&gImRingInfo, name, 0, -1);
+    if(name == NULL)
+    {
+        vSotError(imRingLogName, "playInfo is null.\n");
+        return ERROR;
+    }
+    vSotInfo(imRingLogName, "stop_ring_name = [%s]\n", name);
+    imPlayInfo_t playInfo = {0};
+    playInfo.playType = PLAY_TYPE_RING;
+    uStrSafeCopy(playInfo.ringInfo.name, sizeof(playInfo.ringInfo.name), name);
+    playInfo.ringInfo.reason = 0;
+    playInfo.ringInfo.playTimes = -1;
+    imRingStopProcess(&gImRingInfo, &playInfo);
     return OK;
 }
 
-status_t imRingCheckPriorityByReason(cfmRingReason_e reason)
-{
-    return imRingCheckPriority(gImRingInfo.cur_reason, reason);
-}
 
-STATIC bool_t imRingPriorityCheckProcess(const char *ringName, int32_t playTimes, cfmRingReason_e reason)
+STATIC bool_t imRingTonePriorityCheckProcess(imPlayInfo_t * playInfo)
 {
-    if (ringName == NULL)
+    int32_t newPriority;
+    if (playInfo == NULL)
     {
+        vSotError(imRingLogName, "playInfo is null.\n");
         return FALSE;
     }
-    vSotInfo(imRingLogName, "ring_name = [%s] : play_times = [%d] : reason = [%d].\n", ringName, playTimes, reason);
+    vSotInfo(imRingLogName, "play_type = [%d],ring_name = [%s] : play_times = [%d] : id = [%d] .\n", playInfo->playType, playInfo->ringInfo.name, playInfo->ringInfo.playTimes, (playInfo->playType == PLAY_TYPE_RING) ? playInfo->ringInfo.reason : playInfo->toneInfo.toneType);
 
+    newPriority = imRingGetEventPriority(playInfo);
     if (gImRingInfo.is_start)                       /*当前正在播铃声*/
     {
-        if (imRingCheckPriority(gImRingInfo.cur_reason, reason) > 0)
+        if (newPriority > gImRingInfo.curPriority || (playInfo->playType == PLAY_TYPE_RING && (playInfo->ringInfo.reason == CFM_RING_REASON_MAX || playInfo->ringInfo.reason == CFM_RING_REASON_TAMPER) )) //高优先级打断，要保存当前信息到待恢复链表
         {
-            imRingInterruptProcess(&gImRingInfo, ringName, playTimes, reason);
+            vSotInfo(imRingLogName, "Interrupt.\n");
+
+            imRingTransferProcess(&gImRingInfo);
+            mmDeviceRingStop(MM_DEV_AUDIO_HANDSFREE);
+            imRingStartProcess(&gImRingInfo, playInfo, newPriority);
+        }
+        else if (newPriority == gImRingInfo.curPriority) //相同优先级覆盖
+        {
+            mmDeviceRingStop(MM_DEV_AUDIO_HANDSFREE);
+            imRingStartProcess(&gImRingInfo, playInfo, newPriority);
         }
         else
         {
@@ -264,59 +439,39 @@ STATIC bool_t imRingPriorityCheckProcess(const char *ringName, int32_t playTimes
     }
     else                                            /*当前没有播铃声*/
     {
-        imRingStartProcess(&gImRingInfo, ringName, playTimes, reason);
+        imRingStartProcess(&gImRingInfo, playInfo, newPriority); //更新新的信息到全局变量
     }
 
     return TRUE;
 }
 
-status_t imRingNeedStopCheckByAlertingCallAndTryingCall()
+STATIC bool_t imRingPriorityCheckProcess(const char *ringName, int32_t playTimes, cfmRingReason_e reason)
 {
-    if (gImRingInfo.is_start && gImRingInfo.cur_reason == CFM_RING_REASON_TAMPER)
-    {
-        imRingTransferProcess(&gImRingInfo);
-    }
-    return OK;
+    imPlayInfo_t playInfo = {0};
+    playInfo.playType = PLAY_TYPE_RING;
+    uStrSafeCopy(playInfo.ringInfo.name, sizeof(playInfo.ringInfo.name), ringName);
+    playInfo.ringInfo.reason = reason;
+    playInfo.ringInfo.playTimes = playTimes;
+
+    return imRingTonePriorityCheckProcess(&playInfo);
 }
 
-bool_t imRingNeedStopCheckByImcomingCall(int32_t chan)
+STATIC bool_t imTonePriorityCheckProcess(cfmToneType_e toneType, cfmAudioDev_e audioDev)
 {
-    if (gImRingInfo.is_start && gImRingInfo.cur_reason != CFM_RING_REASON_INCOMING)
-    {
-        if (TRUE == cfmCallGetLocalPlay(chan, MM_STREAM_AUDIO))
-        {
-            imRingTransferProcess(&gImRingInfo);
-            return FALSE;
-        }
-        else
-        {
-            /* T56745 解决 按键组播播音乐(remote only) 打断 按键 audioPlay 播音乐, 组播播音乐结束, audioPlay 未恢复播放音乐的问题. */
-            if (gImRingInfo.cur_reason == CFM_RING_REASON_DSSKEY || gImRingInfo.cur_reason == CFM_RING_REASON_433)
-            {
-                return FALSE;
-            }
-            else
-            {
-                return TRUE;
-            }
-        }
-    }
-    else if (FALSE == gImRingInfo.is_start && TRUE == gImRingInfo.need_restore)
-    {
-        return TRUE;
-    }
-    else
-    {
-        return FALSE;
-    }
+    imPlayInfo_t playInfo = {0};
+    playInfo.playType = PLAY_TYPE_TONE;
+    playInfo.toneInfo.toneType = toneType;
+    return imRingTonePriorityCheckProcess(&playInfo);
 }
+
+
 
 bool_t imRingStateGet()
 {
     return gImRingInfo.is_start;
 }
 
-STATIC bool_t imRingStopCheckProcess(cfmRingReason_e reason)
+STATIC bool_t imRingToneStopCheckProcess(imPlayInfo_t * playInfo)
 {
     // int32_t curCallChan = imCallCallInfoGetCurrentChan();
     // cfmCallState_e curCallState = imCallCallInfoGetCallState(curCallChan);
@@ -334,44 +489,73 @@ STATIC bool_t imRingStopCheckProcess(cfmRingReason_e reason)
         //vSotInfo(imRingLogName, "the call is ringing,can not stop.\n");
         //return FALSE;
     //}
-
-    vSotInfo(imRingLogName, "stop reason = [%d].\n", reason);
+    int32_t newPriority = 0;
+    if (playInfo == NULL)
+    {
+        vSotError(imRingLogName, "playInfo is null.\n");
+        return FALSE;
+    }
+    vSotInfo(imRingLogName, "stopType = [%d],stopId=[%d]\n", playInfo->playType,(playInfo->playType == PLAY_TYPE_RING) ? playInfo->ringInfo.reason : playInfo->toneInfo.toneType);
     
+
+
     if (gImRingInfo.is_start)
     {
-        if (imRingCheckPriority(gImRingInfo.cur_reason, reason) < 0)
+        newPriority = imRingGetEventPriority(playInfo);
+        if (newPriority < gImRingInfo.curPriority)
         {
-            imRingStopProcess(&gImRingInfo, "", 0, reason);
+            imRingStopProcess(&gImRingInfo, playInfo);
             vSotWarn(imRingLogName, "High priority ring is playing,can not stop.\n");
             return FALSE;
         }
         else
         {
-            imRingStopProcess(&gImRingInfo, "", 0, reason);
-
-            if (gImRingInfo.cur_reason != CFM_RING_REASON_MAX)
-            {
-                imRingTransferProcess(&gImRingInfo);
-            }
+            imRingStopProcess(&gImRingInfo, playInfo);
         }
     }
     else
     {
-        imRingStopProcess(&gImRingInfo, "", 0, reason);
+        imRingStopProcess(&gImRingInfo, playInfo);
     }
 
     return TRUE;
 }
 
+STATIC bool_t imRingStopCheckProcess(cfmRingReason_e reason)
+{
+
+    imPlayInfo_t playInfo = {0};
+    playInfo.playType = PLAY_TYPE_RING;
+    playInfo.ringInfo.reason = reason;
+    return imRingToneStopCheckProcess(&playInfo);
+}
+
+
+
+STATIC bool_t imToneStopCheckProcess(cfmAudioDev_e audioDev)
+{
+    imPlayInfo_t playInfo = {0};
+    playInfo.playType = PLAY_TYPE_TONE;
+    playInfo.toneInfo.toneType = TONE_NONE;
+    return imRingToneStopCheckProcess(&playInfo);
+}
+
+
 status_t imRingModuleInit()
 {
     memset(&gImRingInfo, 0, sizeof(imRingInfo_t));
-    gImRingInfo.cur_name = gImRingInfo.data1;
-    gImRingInfo.restore_name = gImRingInfo.data2;
+    if (NULL == gImRingInfo.restoreInfoList)
+    {
+        gImRingInfo.restoreInfoList = uListInit(0);
+    }
+    gImRingInfo.restoreListLock = semMCreate(SEM_Q_FIFO);
 
     //uEventCare(PFM_EVENT_REPORT_NAME, imRingStopWithEvent, NULL);
     cfmRingPriorityCheckCbRegister(imRingPriorityCheckProcess);
     cfmRingStopCheckCbRegister(imRingStopCheckProcess);
+    cfmTonePriorityCheckCbRegister(imTonePriorityCheckProcess);
+    cfmToneStopCheckCbRegister(imToneStopCheckProcess);
+
     return OK;
 }
 

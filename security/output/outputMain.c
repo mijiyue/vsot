@@ -79,9 +79,10 @@ STATIC status_t imSecurityOutputLedTimeOutProcess(int32_t index)
 
 STATIC status_t imSecurityOutputRingToneTimeOutProcess(int32_t index)
 {
+
     gOutputInfo.ringTimerId = 0;
     
-    imRingToneStop(IM_TONE_OUTPUT_TRIGGER);
+    imRingToneStopWithReason(IM_TONE_OUTPUT_TRIGGER, CFM_RING_REASON_IO);
 
     vSotDebug(imOutputLogName, "output index=[%d] ring timeout \n", index);
 
@@ -450,13 +451,15 @@ STATIC imOutputTriggerResult_e imSecurityOutputTriggerProcess(int32_t index, out
         if (gOutputInfo.ringTimerId <= 0)
         {
             gOutputInfo.ringTimerId = uTimerAddSec((void*)imSecurityOutputRingToneTimeOutProcess, (void*)index, ringDuration);
-            imRingTonePlay(IM_TONE_OUTPUT_TRIGGER, ringName, NULL);
+            imRingTonePlayWithReason(IM_TONE_OUTPUT_TRIGGER, ringName, NULL, 0, CFM_RING_REASON_IO);
+
         }
         else
         {
             /*已经在播了，先停掉，播自己的*/
-            imRingToneStop(IM_TONE_OUTPUT_TRIGGER);
-            imRingTonePlay(IM_TONE_OUTPUT_TRIGGER, ringName, NULL);
+            imRingToneStopWithReason(IM_TONE_OUTPUT_TRIGGER, CFM_RING_REASON_IO);
+
+            imRingTonePlayWithReason(IM_TONE_OUTPUT_TRIGGER, ringName, NULL, 0, CFM_RING_REASON_IO);
             uTimerRefreshSec(gOutputInfo.ringTimerId, ringDuration);
         }
     }

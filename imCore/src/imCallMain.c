@@ -518,12 +518,8 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
         imCoreSetEnableLineIn(LINEIN_DISABLE_ONLY);
     }
 
-    //作为主叫没有接通挂断和拒接需要恢复防拆报警铃声
-    if(state == CALL_STATE_ALERTING || state == CALL_STATE_TRYING)
-    {
-        imRingNeedStopCheckByAlertingCallAndTryingCall();
-    }
-    else if (state == CALL_STATE_IDLE)
+
+    if (state == CALL_STATE_IDLE)
     {
         // IDLE 状态下ring不静音
         if(getPhoneSilentState())
@@ -534,10 +530,9 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
 
     if (imAppGetCurrentState() == IMCORE_APP_STATE_IDLE)    /*通话时状态是IDLE,其它状态下的call change不处理*/
     {
-         if ((state == CALL_STATE_IDLE || state == CALL_STATE_TALKING || state == CALL_STATE_RING || state == CALL_STATE_DIALING || state == CALL_STATE_ENDING)
-            && TRUE==imRingNeedStopCheckByImcomingCall(chan))/*来电或者挂断时,stop铃声*/
+        if ((state == CALL_STATE_IDLE || state == CALL_STATE_TALKING || state == CALL_STATE_RING || state == CALL_STATE_DIALING || state == CALL_STATE_ENDING))
         {
-            cfmStopRingWithReason(CFM_RING_REASON_INCOMING);
+            cfmStopRingWithReason(CFM_RING_REASON_INCOMING); //在idle情况下stop来触发恢复逻辑
         }
     }
 
