@@ -824,8 +824,7 @@ STATIC outputState_e outputTriggerOrResetStateByIndex(int32_t index, imSecurityL
 
 status_t imSecurityOutputResetBySipLineRegStateProcess(int32_t index)
 {
-    if ((OUTPUT_TRIGGER_BY_SIP_LINE==gOutputInfo.triggerBy[index])
-            && (OUTPUT_SIP_RESET_BY_LINE==outputConfigGetResetMode(index)))
+    if (OUTPUT_TRIGGER_BY_SIP_LINE==gOutputInfo.triggerBy[index])
     {
         imSecurityOutputResetProcess(index, OUTPUT_TRIGGER_BY_SIP_LINE);
     }
@@ -857,7 +856,7 @@ status_t imSecurityOutputTriggerTimeOutBySipLineProcess(int32_t index)
         logsInfo.relay = index;
         logsInfo.openResult = openResult;
         logsInfo.reason = reason;
-        logsInfo.openType = RELAY_OPEN_TYPE_INPUT;
+        logsInfo.openType = RELAY_OPEN_TYPE_LINE_REG_FAIL;
         logsInfo.openTime = time(NULL);
         relayLogsInfoAdd(&logsInfo);
     }
@@ -885,8 +884,8 @@ status_t imSecurityOutputTriggerByLineRegProcess(imSecurityLineRegState_t lineSt
         if (OUTPUT_STATE_TRIGGER == state)
         {
             time = outputConfigGetWaitingTime(i);
-                        
-            gOutputInfo.outputDelayTimerId[i] = uTimerAdd((void*)imSecurityOutputTriggerTimeOutBySipLineProcess, (void*)i, time);            
+
+            gOutputInfo.outputDelayTimerId[i] = uTimerAddSec((void*)imSecurityOutputTriggerTimeOutBySipLineProcess, (void*)i, time);            
         }
         else if (OUTPUT_STATE_RESET == state)
         {
@@ -980,7 +979,7 @@ status_t imSecurityOutputTriggerByLineConfigChangeProcess(imOutputLineRegConfigE
             {
                 time = outputConfigGetWaitingTime(info.index);
                 
-                gOutputInfo.outputDelayTimerId[info.index] = uTimerAdd((void*)imSecurityOutputTriggerTimeOutBySipLineProcess, (void*)info.index, time);
+                gOutputInfo.outputDelayTimerId[info.index] = uTimerAddSec((void*)imSecurityOutputTriggerTimeOutBySipLineProcess, (void*)info.index, time);
             }
         }
     }

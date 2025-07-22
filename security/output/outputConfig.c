@@ -354,9 +354,9 @@ STATIC status_t outputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     gOutputByDsskeyChanged[dataTableIndex] = FALSE;
     gOutputPowerModeChanged[dataTableIndex] = FALSE;
     gOutputEnableSipLineChanged[dataTableIndex] = FALSE;
-    gOutputSipLineChanged[OUTPUT_NUMS_MAX] = FALSE;
-    gOutputWaitingTimeChanged[OUTPUT_NUMS_MAX] = FALSE;
-    gOutputResetCodeChanged[OUTPUT_NUMS_MAX] = FALSE;
+    gOutputSipLineChanged[dataTableIndex] = FALSE;
+    gOutputWaitingTimeChanged[dataTableIndex] = FALSE;
+    gOutputResetCodeChanged[dataTableIndex] = FALSE;
 
     callState = (group->callState != NULL) ? group->callState : "";
     inputNo = (group->inputNo != NULL) ? group->inputNo : "";
@@ -396,15 +396,15 @@ STATIC status_t outputConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     }
     if (group->waitingTime != gOutputConfig[dataTableIndex].waitingTime)
     {
-        gOutputWaitingTimeChanged[OUTPUT_NUMS_MAX] = TRUE;
+        gOutputWaitingTimeChanged[dataTableIndex] = TRUE;
     }
     if (NULL!=gOutputConfig[dataTableIndex].lines && 0!=strcasecmp(group->lines, gOutputConfig[dataTableIndex].lines))
     {
-        gOutputSipLineChanged[OUTPUT_NUMS_MAX] = TRUE;
+        gOutputSipLineChanged[dataTableIndex] = TRUE;
     }
     if (group->resetMode != gOutputConfig[dataTableIndex].resetMode)
     {
-        gOutputResetCodeChanged[OUTPUT_NUMS_MAX] = TRUE;
+        gOutputResetCodeChanged[dataTableIndex] = TRUE;
     }
 
     return OK;
@@ -471,6 +471,9 @@ STATIC void outputConfigInitByDefault()
     memset(gOutputByDsskeyChanged, 0, sizeof(gOutputByDsskeyChanged));
     memset(gOutputPowerModeChanged, 0, sizeof(gOutputPowerModeChanged));
     memset(gOutputEnableSipLineChanged, 0, sizeof(gOutputEnableSipLineChanged));
+    memset(gOutputSipLineChanged, 0, sizeof(gOutputSipLineChanged));
+    memset(gOutputWaitingTimeChanged, 0, sizeof(gOutputWaitingTimeChanged));
+    memset(gOutputResetCodeChanged, 0, sizeof(gOutputResetCodeChanged));
 }
 
 STATIC addr_t outputConfigTableCopyCb(int32_t groupId, int32_t index)
@@ -482,6 +485,7 @@ STATIC addr_t outputConfigTableCopyCb(int32_t groupId, int32_t index)
         dataTable = (vSotOutputConfig_t *)uMalloc(sizeof(vSotOutputConfig_t));
         if (NULL != dataTable)
         {
+            *dataTable = gOutputConfig[index];
             dataTable->dtmfCode = uStrGetCopy(gOutputConfig[index].dtmfCode);
             dataTable->dtmfReset = uStrGetCopy(gOutputConfig[index].dtmfReset);
             dataTable->uriCode = uStrGetCopy(gOutputConfig[index].uriCode);

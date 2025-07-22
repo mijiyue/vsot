@@ -93,6 +93,7 @@ typedef enum
     RELAY_OPEN_TYPE_ONVIF,        /*onvif*/
     RELAY_OPEN_TYPE_MQTT,         /*mqtt*/
     RELAY_OPEN_TYPE_BLUETOOTH,    /*蓝牙*/
+    RELAY_OPEN_TYPE_LINE_REG_FAIL,     /*line线注册失败*/
 
     /*多重认证*/
     RELAY_OPEN_TYPE_CARD_AND_PWD = 30,  /*卡与本地密码*/
