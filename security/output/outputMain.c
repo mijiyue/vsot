@@ -37,6 +37,7 @@ typedef struct
     int32_t outputStatus[OUTPUT_NUMS_MAX];
     outputTriggerMode_e triggerBy[OUTPUT_NUMS_MAX];
     uint32_t outputTimerId[OUTPUT_NUMS_MAX];
+    bool_t isHighPriority[OUTPUT_NUMS_MAX];
     uint32_t ringTimerId;
     uint32_t ledTimerId;
     uint32_t hangupTimerId;
@@ -326,6 +327,14 @@ status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode)
         //return ERROR;
     }
 
+    if (gOutputInfo.isHighPriority[index])
+    {
+        vSotInfo(imOutputLogName, "index=[%d] triggedBy=[%d] isHighPriority[%d]\n", 
+            index, gOutputInfo.triggerBy[index], gOutputInfo.isHighPriority[index]);
+
+        return ERROR;
+    }
+
     if (gOutputInfo.outputTimerId[index] > 0)
     {
         uTimerDel(gOutputInfo.outputTimerId[index]);
@@ -543,6 +552,25 @@ status_t imSecurityOutputStateChangedProcess(imOutputStatus_e state, int32_t ind
     return OK;
 }
 
+status_t imSecurityOutputResetByInputProcess(bool_t inputTrigger, char *inputStr)
+{
+    int32_t outputNums = 0;
+    int32_t i = 0;
+
+    outputNums = outputConfigGetOutputNums();
+    for (i=0; i<outputNums; i++)
+    {
+        if (outputConfigGetOutputEnable(i) && outputConfigGetOutputByInputEnable(i))
+        {
+            if (TRUE==outputConfigCheckOutputByInputAlways(i, inputStr))
+            {
+                gOutputInfo.isHighPriority[i] = FALSE;
+                imSecurityOutputResetProcess(i, OUTPUT_TRIGGER_BY_INPUT);
+            }
+        }
+    }
+}
+
 status_t imSecurityOutputTriggerByInputProcess(bool_t inputTrigger, char *inputStr)
 {
     int32_t outputNums = 0;
@@ -557,9 +585,13 @@ status_t imSecurityOutputTriggerByInputProcess(bool_t inputTrigger, char *inputS
         {
             if (TRUE==outputConfigCheckOutputByInput(i, inputStr))
             {
+                if (TRUE==outputConfigCheckOutputByInputAlways(i, inputStr))
+                {
+                    gOutputInfo.isHighPriority[i] = TRUE;
+                }
+
                 if (TRUE==inputTrigger)
                 {
-
                     if (OUTPUT_TRIGGER_INTERLOCK_ERROR == imSecurityOutputTriggerProcess(i, OUTPUT_TRIGGER_BY_INPUT))
                     {
                         openResult = RELAY_OPEN_FAILED;

@@ -451,21 +451,23 @@ status_t imSecurityInputStateChangedProcess(imInputStatus_e state, int32_t index
     InputDuration = inputConfigGetInputDuration(index);
     if (InputDuration == 0)
     {       
+        /*输出口处理*/
+        memset(inputStr, 0, sizeof(inputStr));
+        snprintf(inputStr, sizeof(inputStr), "%s%d", IM_SECURITY_OUTPUT_INPUT_PREFIX, index+1);
+
         /*输入口处理*/
         if (state == inputConfigGetInputTriggerMode(index))
         {
             inputTrigger = TRUE;
             imSecurityInputTriggerProcess(index);
+            imSecurityOutputTriggerByInputProcess(inputTrigger, inputStr);
         }
         else
         {
             inputTrigger = FALSE;
             imSecurityInputResetProcess(index);
+            imSecurityOutputResetByInputProcess(inputTrigger, inputStr);
         }
-        /*输出口处理*/
-        memset(inputStr, 0, sizeof(inputStr));
-        snprintf(inputStr, sizeof(inputStr), "%s%d", IM_SECURITY_OUTPUT_INPUT_PREFIX, index+1);
-        imSecurityOutputTriggerByInputProcess(inputTrigger, inputStr);
     }
     else
     {
@@ -495,7 +497,7 @@ status_t imSecurityInputStateChangedProcess(imInputStatus_e state, int32_t index
             inputTrigger = FALSE;
             memset(inputStr, 0, sizeof(inputStr));
             snprintf(inputStr, sizeof(inputStr), "%s%d", IM_SECURITY_OUTPUT_INPUT_PREFIX, index+1);
-            imSecurityOutputTriggerByInputProcess(inputTrigger, inputStr);
+            imSecurityOutputResetByInputProcess(inputTrigger, inputStr);
         }
     }
    

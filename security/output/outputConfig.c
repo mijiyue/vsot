@@ -22,6 +22,7 @@
 #define OUTPUT_CONFIG_DURATION_MIN  0   /*单位秒*/
 #define OUTPUT_CONFIG_DURATION_MAX  600 /*单位秒*/
 #define OUTPUT_CONFIG_DURATION_DEFAULT  5 /*单位秒*/
+#define OUTPUT_CONFIG_INPUT_ALWAYS  "always"
 #define OUTPUT_TRIGGER_DTMF_CODE_DEFAULT  "1234"
 #define OUTPUT_TRIGGER_DTMF_RESET_DEFAULT "4321"
 #define OUTPUT_TRIGGER_CALL_STATE_DEFAULT "Calling,Ringing,Talking(Calling),Talking(Called),Talking(Intercom),Talking(Mcast),"
@@ -681,6 +682,37 @@ bool_t outputConfigCheckOutputByInput(int32_t index, char *input)
         return FALSE;
     }
     
+}
+
+bool_t outputConfigCheckOutputByInputAlways(int32_t index, char *input)
+{
+    char inputStr[32];
+
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return FALSE;
+    }
+
+    if (NULL==input || 0==strlen(input))
+    {
+        return FALSE;
+    }
+
+    if (NULL==gOutputConfig[index].inputNo || 0==strlen(gOutputConfig[index].inputNo))
+    {
+        return FALSE;
+    }
+
+    memset(inputStr, 0, sizeof(inputStr));
+    snprintf(inputStr, sizeof(inputStr), "%s-%s", input, OUTPUT_CONFIG_INPUT_ALWAYS);
+
+    if (strstr(gOutputConfig[index].inputNo, inputStr))
+    {
+        return TRUE;
+    }
+
+    return FALSE;
 }
 
 /**

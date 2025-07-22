@@ -68,6 +68,11 @@ status_t imSecurityOutputStateChangedProcess(imOutputStatus_e state, int32_t ind
  */
 status_t imSecurityOutputTriggerByInputProcess(bool_t inputTrigger, char *inputStr);
 
+/** 
+ * @brief 输入口恢复输出口
+*/
+status_t imSecurityOutputResetByInputProcess(bool_t inputTrigger, char *inputStr);
+
 /**
  * @brief 短消息触发输出口
  */
