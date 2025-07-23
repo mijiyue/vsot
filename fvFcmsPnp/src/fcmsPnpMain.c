@@ -469,7 +469,7 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
                     memset(&baseInfo,0,sizeof(pnpMqttBaseInfoChangeInfo_t));
                 }
                 else
-                {
+                {   
                     uStrSafeCopy(dbInfo.mac,sizeof(dbInfo.mac),groupMemberInfo->mac);
                     uStrSafeCopy(dbInfo.sip,sizeof(dbInfo.sip),groupMemberInfo->sipNumber);
                     uStrSafeCopy(dbInfo.ip,sizeof(dbInfo.ip),groupMemberInfo->ip);
@@ -497,7 +497,7 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
             deviceManageInfo->groupMemberList = NULL;
         }
         else if(PNP_DEVICE_CLIENT_INDOORS == deviceType)
-        {
+        {   
             id = fcmsPnpGetIdByMac(deviceManageInfo->mac);
             if(0 < id)
             {
@@ -530,6 +530,8 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
                 {
                     fcmsPnpBindCallInfoGet(&bindInfo,&dbInfo);
                     uStrSafeCopy(bindInfo.newName,sizeof(bindInfo.newName),deviceManageInfo->name);
+                    bindInfo.deviceType = deviceManageInfo->type;
+                    bindInfo.appType = deviceManageInfo->appType;
                     gfcmsPnpBindHandle.onFcmsPnpContactHandleCb(FCMS_PNP_SET,&bindInfo);
                     uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),bindInfo.location);
                     uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
@@ -560,8 +562,6 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
                         uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
                         memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
                     }
-
-                    
                 }
                 fcmsPnpInfoSetById(dbInfo.id,&dbInfo);
                 memset(&dbInfo,0,sizeof(fcmsPnpDbInfo_t));

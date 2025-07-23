@@ -96,6 +96,8 @@
 #define FV_JSON_KEY_DEVICE_TYPE   "deviceType"
 #define FV_JSON_KEY_RELAY_TOTAL   "relayTotal"
 #define FV_JSON_KEY_RTSP_STREAM   "rtspStream"
+#define FV_JSON_KEY_APP_TYPE      "appType"
+
 
 #define FV_JSON_KEY_UPLOAD_URL     "uploadUrl"
 #define FV_JSON_KEY_LOG_LEVEL      "level"
@@ -2346,6 +2348,11 @@ STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list)
         if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_DOOR_PASSWORD))
         {
             uStrSafeCopy(listItem->doorPassword,sizeof(listItem->doorPassword),jsonItem->valuestring);
+        }
+
+        if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_APP_TYPE))
+        {
+            listItem->appType = jsonItem->valueint;
         }
 
         if(membersArray = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_GROUP_MEMBERS))

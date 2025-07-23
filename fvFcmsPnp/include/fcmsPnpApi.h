@@ -46,6 +46,12 @@ typedef enum
     PNP_PNP_DEVICE_CLIENT_H501X = 100,
 }pnpMqttClientDeviceType_e;
 
+typedef enum
+{
+    PNP_PNP_APP_CLIEN_NORMAL_USER = 1,
+    PNP_PNP_APP_CLIEN_PROPERTY_MANAGER = 2,
+}pnpMqttClientAppType_e;
+
 /**
  * @brief 数据绑定结构体
 */
@@ -57,6 +63,7 @@ typedef struct
     char oldName[FCMS_PNP_BIND_NAME_LEN];
     char location[FCMS_PNP_BIND_LOCATION_LEN];
     pnpMqttClientDeviceType_e deviceType;
+    pnpMqttClientAppType_e appType;
 }fcmsPnpBindInfo_t;
 
 typedef status_t (*fcmsPnpContactHandleCb)(fcmsPnpAction_e action,fcmsPnpBindInfo_t *info);
@@ -73,7 +80,6 @@ typedef struct
     fcmsPnpRtspHandleCb onFcmsPnpRtspHandleCb;
     fcmsPnpOpenDoorHandleCb onFcmsPnpOpenDoorHandleCb;
     fcmsPnpConferenceHandleCb onFcmsPnpConferenceHandleCb;
-
 }fcmsPnpBindHandleCbRegistry_t;
 
 /**

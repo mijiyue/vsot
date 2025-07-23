@@ -53,6 +53,7 @@ typedef struct
     ulist_t *groupMemberList;
     char doorUsername[PNP_MQTT_BUFFER_SIZE_32];
     char doorPassword[PNP_MQTT_BUFFER_SIZE_64];
+    pnpMqttClientAppType_e appType;
 }pnpMqttDeviceManagerInfo_t;
 
 typedef enum

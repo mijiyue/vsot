@@ -87,6 +87,12 @@ typedef enum
     DEVICE_CLIENT_APP = 4,
 }mqttClientDeviceType_e;
 
+typedef enum
+{
+    APP_CLIEN_NORMAL_USER = 1,
+    APP_CLIEN_PROPERTY_MANAGER = 2,
+}mqttClientAppType_e;
+
 typedef struct
 {
     char url[URL_LEN_MAX];
@@ -136,6 +142,7 @@ typedef struct
     ulist_t *groupMemberList;
     char doorUsername[MQTT_BUFFER_SIZE_32];
     char doorPassword[MQTT_BUFFER_SIZE_64];
+    mqttClientAppType_e appType;
 }mqttDeviceManagerInfo_t;
 
 typedef struct
