@@ -403,7 +403,6 @@ STATIC status_t bcastSipConvertMcast(int32_t chan, int32_t listIndex)
 
     mmStreamParam.direction = MM_DIR_SENDONLY;
     mmStreamParam.type = MM_STREAM_AUDIO;
-    mmStreamParam.media.audio.localMute = TRUE;
 
     memset(&ipAddr, 0, sizeof(ipAddr));
     sockIpAddrPton(destInfo->macstAddr, &ipAddr);
@@ -432,6 +431,7 @@ STATIC status_t bcastSipConvertMcast(int32_t chan, int32_t listIndex)
     mmCodecFmtpGet(curDevId, codec, fmtp);
     mmStreamParamInitWithFmtp(curDevId, &mmStreamParam, codec, fmtp);
 
+
     mcastStreamId = mmStreamCreate(&mmStreamParam);
     mmStreamParamResouceRls(&mmStreamParam);
     if (mcastStreamId < 0)
@@ -454,7 +454,9 @@ STATIC status_t bcastSipConvertMcast(int32_t chan, int32_t listIndex)
         mmStreamDestroy(mcastStreamId);
         return ERROR;
     }
-    
+  
+    cfmConfAudioBanMicSet(callStreamId, TRUE);
+
     sipContext.sipMcast = uMalloc(sizeof(bcastSipMcast_t));
     if (!sipContext.sipMcast)
     {
@@ -471,7 +473,7 @@ STATIC status_t bcastSipConvertMcast(int32_t chan, int32_t listIndex)
         sipContext.sipMcast->mcastStreamId = mcastStreamId;
 
         mmAudioDeviceMicMute(MM_DEV_AUDIO_HANDSFREE, 1);
-        
+
         if (sipInfo->direction == BCAST_DIR_REMOTE)
         {
             //mmAudioDeviceSpkSilent(MM_DEV_AUDIO_HANDSFREE, 1);
