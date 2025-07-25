@@ -21,6 +21,7 @@
 #include "sysInfoApi.h"
 #include "fcmsPnpFddp.h"
 #include "fcmsPnpMain.h"
+#include "lb.h"
 
 #include <curl/curl_md5.h>
 #define FLS_JSON_KEY_DATA          "data"
@@ -173,12 +174,12 @@ STATIC status_t sipAdapterConfigSet()
     char port[PORT_LEN] = {0};
     char itemName[NAME_LEN_MAX] = {0};
 
-    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PROXY_ADDR);
-    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, SIP_SERVER_REGISTER_ADDR);
+    // snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PROXY_ADDR);
+    // configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, SIP_SERVER_REGISTER_ADDR);
 
-    snprintf(port,sizeof(port),"%d",SIP_SERVER_REGISTER_PORT);
-    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PROXY_PORT);
-    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, port);
+    // snprintf(port,sizeof(port),"%d",SIP_SERVER_REGISTER_PORT);
+    // snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PROXY_PORT);
+    // configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, port);
 
     snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);
     configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, SIP_SERVER_SERVER_TYPE);
@@ -439,8 +440,16 @@ STATIC void devConnectFlsAccServerStart()
     return;
 }
 
+/**
+ * 回环模块不需要在上电的时候来检查配置决定是否初始化
+ * 上电会设置sipAdapterConfigReset函数
+ * 然后连接上fcms以后会更改sip相关配置
+ * 配置改变会检查代理服务器地址
+*/
 STATIC status_t fcmsSipServerConfigChangeCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
 {
+    int32_t port = 0;
+    int32_t ret = ERROR;
     char value[MAC_LEN_MAX] = {0};
     char itemName[NAME_LEN_MAX] = {0};
     configChangeEvent_t *newEventParam = (configChangeEvent_t*)eventParam;
@@ -450,7 +459,7 @@ STATIC status_t fcmsSipServerConfigChangeCb(char *eventName, void *handle, int32
     {
         snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PROXY_ADDR);
         configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD,itemName,value,sizeof(value));
-        if(0 == strlen(value) || 0 != strncmp(value,SIP_SERVER_REGISTER_ADDR,strlen(SIP_SERVER_REGISTER_ADDR)))
+        if(0 == strlen(value) || 0 != strcmp(value,SIP_SERVER_REGISTER_ADDR))
         {
             memset(value,0,sizeof(value));
             snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);
@@ -462,6 +471,41 @@ STATIC status_t fcmsSipServerConfigChangeCb(char *eventName, void *handle, int32
                 configApply();
                 logInfo(connectFlsLogName, "%s sip server type set default", __FUNCTION__);
             }
+            lbUnInit();
+        }
+        else if(0 == strcmp(value,SIP_SERVER_REGISTER_ADDR))
+        {
+            memset(value,0,sizeof(value));
+            snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_PROXY_PORT);
+            configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD,itemName,value,sizeof(value));
+            if(0 != strlen(value) && TRUE == uStrIsDigit(value))
+            {
+                port = atoi(value);
+                ret = lbInit(port);
+                if(ret != OK)
+                {
+                    logError(connectFlsLogName, "%s lbInit error!", __FUNCTION__);
+                }
+            }
+            else
+            {
+                logError(connectFlsLogName, "%s value error[%s]!", __FUNCTION__,value);
+            }
+
+            memset(value,0,sizeof(value));
+            snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);
+            configItemValueGetWithLen(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD,itemName,value,sizeof(value));
+            if(0 != strcmp(value,SIP_SERVER_SERVER_TYPE))
+            {
+                snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);
+                configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName, "43");
+                configApply();
+                logInfo(connectFlsLogName, "%s sip server type set default", __FUNCTION__);
+            }
+        }
+        else
+        {
+            //do nothing
         }
     }
     return OK;
@@ -495,7 +539,7 @@ status_t fcmsDeviceMoudleInit()
     logInfo(connectFlsLogName, "%s", __FUNCTION__);
     fvRinoLinkMoudleInit();
     fcmsMqttReconnectCbRegister(devConnectFlsAccServerStart);
-    mqttClientMoudleInit(SIP_SERVER_REGISTER_PORT);
+    mqttClientMoudleInit();
     platformType = configItemValueGetInteger(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_SERVER_TYPE);
     configItemValueGetWithLen(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_URL,platformUrl,URL_LEN_MAX);
     if(PLATFORM_ACCESS_SERVER_TYPE_FLS == platformType && 0 != strlen(platformUrl))/*FLS*/
