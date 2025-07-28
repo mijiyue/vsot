@@ -148,7 +148,7 @@ funcExit:
     return ret;
 }
 
-void mtGetHEXDigestByMemory(char *address,long int length, char *digest)
+void fcmsGetHEXDigestByMemory(char *address,long int length, char *digest)
 {
     unsigned char md[DIGEST_LENGTH];
     int32_t i = 0;
@@ -353,7 +353,7 @@ STATIC status_t devGetMqttClientInfo(char *platformUrl)
                     memset(mac, 0, sizeof(mac));
                     nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
                     ret = sprintf(cmd, "%s%s%s", info.password, mac, MQTT_FANVIL_MAGIC);
-                    mtGetHEXDigestByMemory(cmd, ret, digestStr);
+                    fcmsGetHEXDigestByMemory(cmd, ret, digestStr);
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_PWD, digestStr);
                     configApply();
 

@@ -1781,7 +1781,7 @@ STATIC int32_t imSecurityPfmEventProcessCb(char *eventName, void *handle,int32_t
     return OK;
 }
 
-STATIC bool_t equipmentCapabilityInit(void)
+STATIC bool_t securityEquipmentCapabilityInit(void)
 {
     ulist_t *capabilityList = NULL;
     equipmentSkill_t *capabilityDate = NULL;
@@ -1920,7 +1920,7 @@ status_t securityModuleInit()
               0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
     securityConfigModuleInit();
-    equipmentCapabilityInit();
+    securityEquipmentCapabilityInit();
     inputModuleInit();
     inputModuleAlarmInit();
     outputModuleInit();
