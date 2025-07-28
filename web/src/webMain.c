@@ -627,6 +627,11 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_OutputState_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webOutputStateWrite, NULL, 0);
     DB_CreateEntry("VSOT_OutputDur_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputDurationRead, webOutputDurationWrite, NULL, 0);
 
+    DB_CreateEntry("VSOT_Output_SipRegisterFail_Enable_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputEnableSipRegisterFailRead, webOutputEnableSipRegisterFailWrite, NULL, 0);
+    DB_CreateEntry("VSOT_OutputWaitingTime_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputWaitingTimeRead, webOutputWaitingTimeWrite, NULL, 0);
+    DB_CreateEntry("VSOT_OutputResetCode_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputSipResetCodeRead, webOutputSipResetCodeWrite, NULL, 0);
+    DB_CreateEntry("VSOT_OutputSipLine_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webOutputSipLineRead, webOutputSipLineWrite, NULL, 0);
+
     DB_CreateEntry("VSOT_OutputTrigByDTMF_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputDtmfEnableRead, webOutputDtmfEnableWrite, NULL, 0);
     DB_CreateEntry("VSOT_OutputDTMFCode_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputDtmfCodeRead, webOutputDtmfCodeWrite, NULL, 0);
     DB_CreateEntry("VSOT_OutputDTMFReset_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputDtmfResetRead, webOutputDtmfResetWrite, NULL, 0);

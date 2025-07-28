@@ -380,6 +380,7 @@ STATIC addr_t inputConfigTableCopyCb(int32_t groupId, int32_t index)
         dataTable = (vSotInputConfig_t *)uMalloc(sizeof(vSotInputConfig_t));
         if (NULL != dataTable)
         {
+            *dataTable = gInputConfig[index];
             dataTable->inputAction = uStrGetCopy(gInputConfig[index].inputAction);
             dataTable->inputRing = uStrGetCopy(gInputConfig[index].inputRing);
             dataTable->deviceName = uStrGetCopy(gInputConfig[index].deviceName);

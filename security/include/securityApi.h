@@ -7,6 +7,7 @@
 #define _VSOT_SECURITY_API_H_
 
 #include "coreBaseTypes.h"
+#include "pfmEvent.h"
 
 #ifdef __cplusplus
 extern "C"
@@ -92,6 +93,7 @@ typedef enum
     RELAY_OPEN_TYPE_ONVIF,        /*onvif*/
     RELAY_OPEN_TYPE_MQTT,         /*mqtt*/
     RELAY_OPEN_TYPE_BLUETOOTH,    /*蓝牙*/
+    RELAY_OPEN_TYPE_LINE_REG_FAIL,     /*line线注册失败*/
 
     /*多重认证*/
     RELAY_OPEN_TYPE_CARD_AND_PWD = 30,  /*卡与本地密码*/
@@ -161,6 +163,13 @@ typedef struct
     bool_t relayStatus;
 }imSecurityOnvifEvent_t;
 
+typedef struct 
+{
+    int32_t line;
+    pfmLineState_e state;
+
+}imSecurityLineRegState_t;
+
 /**
  *@brief 传感器类型的定义
  */
@@ -228,6 +237,15 @@ typedef struct
     char content[IM_SECURITY_SMS_LEN];
     
 }imSecuritySmsEvent_t;
+
+typedef struct
+{
+    int32_t index;
+    bool_t enableSipLineChanged;
+    bool_t sipLineChanged;
+    bool_t waitingTimeChanged;
+    bool_t resetCodeChanged;
+}imOutputLineRegConfigEvent_t;
 
 /**
  * @brief 检查铃声名字是否合法

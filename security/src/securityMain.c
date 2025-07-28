@@ -86,6 +86,8 @@ typedef enum
     IM_SECURITY_EVENT_VMD,          /*收到移动侦测事件*/
     IM_SECURITY_EVENT_ONVIF,        /*收到ONVIF事件*/
     IM_SECURITY_EVENT_DURESS_ALARM, /*收到胁迫报警事件*/
+    IM_SECURITY_EVENT_LINEREG_STATE,/*收到line线注册的事件*/
+    IM_SECURITY_EVENT_LINEREG_CONFIG, /*收到输出口line线配置发生改变事件*/
 }imSecurityEventType_e;
 
 /**
@@ -231,8 +233,6 @@ typedef struct
     int32_t value;        /*距离*/
 }imSecurityVMDEvent_t;
 
-
-
 /**
  * @brief imSecurity接收事件的参数定义 
  */
@@ -257,6 +257,8 @@ typedef struct
         imSecurityEgsEvent_t egsReceived;      /*收到egs模块事件*/
         imSecurityVMDEvent_t vmdReceived;      /*收到移动侦测事件*/
         imSecurityOnvifEvent_t onvifReceived;      /*收到onvif事件*/
+        imSecurityLineRegState_t  lineRegState;     /*收到sip注册事件*/
+        imOutputLineRegConfigEvent_t outputLineConfig;  /*收到line线配置发生改变事件*/
     }u;
     
 }imSecurityMsg_t;
@@ -395,6 +397,22 @@ status_t imSecurityOutputHangupTimeOutInform()
     return OK;
 }
 
+status_t imSecurityOutputLineConfigChangeProcess(imOutputLineRegConfigEvent_t info)
+{
+    imSecurityMsg_t msg;
+
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_LINEREG_CONFIG;
+    msg.u.outputLineConfig.index = info.index;
+    msg.u.outputLineConfig.enableSipLineChanged = info.enableSipLineChanged;
+    msg.u.outputLineConfig.sipLineChanged = info.sipLineChanged;
+    msg.u.outputLineConfig.waitingTimeChanged = info.waitingTimeChanged;
+    msg.u.outputLineConfig.resetCodeChanged = info.resetCodeChanged;
+
+    imSecurityMsgSend(&msg);
+
+    return OK;
+}
 
 bool_t imSecurityCheckRingNameIsValid(char *ringName)
 {
@@ -839,7 +857,6 @@ STATIC status_t imSecurityVmdProcess(imSecurityVMDEvent_t *event)
     return OK;
 }
 
-
 STATIC char *imSecurityEventToString(imSecurityEventType_e event)
 {    
     switch(event)
@@ -1005,6 +1022,14 @@ STATIC void imSecurityTaskCenter()
         else if(IM_SECURITY_EVENT_DURESS_ALARM == msg.event)
         {
             imSecurityDuressAlarmTriggerProcess(msg.u.onvifReceived);
+        }
+        else if (IM_SECURITY_EVENT_LINEREG_STATE == msg.event)
+        {
+            imSecurityOutputTriggerByLineRegProcess(msg.u.lineRegState);
+        }
+        else if (IM_SECURITY_EVENT_LINEREG_CONFIG == msg.event)
+        {
+            imSecurityOutputTriggerByLineConfigChangeProcess(msg.u.outputLineConfig);
         }
         else
         {
@@ -1729,6 +1754,33 @@ STATIC activeUriErr_e imSecurityActiveUriProcess(char* message)
     return ret;
 }
 
+STATIC int32_t imSecurityPfmEventProcessCb(char *eventName, void *handle,int32_t *eventParam, size_t  paramSize)
+{
+    pfmEventChanged_t *pfmEvent = NULL;
+    imSecurityMsg_t msg;
+    
+    pfmEvent = (pfmEventChanged_t*)eventParam;
+    if (NULL == pfmEvent)
+    {
+        vSotDebug(imsecurityLogName, "param invalid\n");
+        return -1;
+    }
+
+    vSotInfo(imsecurityLogName, "pfmEvent=[%d]\n", pfmEvent->type);
+    
+    if (PFM_LINE_REG_STATE == pfmEvent->type)
+    {
+        memset(&msg, 0, sizeof(imSecurityMsg_t));
+        msg.event = IM_SECURITY_EVENT_LINEREG_STATE;
+        msg.u.lineRegState.line = pfmEvent->u.lineReg.line;
+        msg.u.lineRegState.state = pfmEvent->u.lineReg.state;
+
+        imSecurityMsgSend(&msg);
+    }
+
+    return OK;
+}
+
 STATIC bool_t equipmentCapabilityInit(void)
 {
     ulist_t *capabilityList = NULL;
@@ -1887,6 +1939,7 @@ status_t securityModuleInit()
     uEventCare(IM_DEVICE_INPUT_STATE, (EVENTPROCESS)imSecurityInputStateChangedCb, NULL);
     uEventCare(IM_DEVICE_OUTPUT_STATE, (EVENTPROCESS)imSecurityOutputStateChangedCb, NULL);
     uEventCare(IM_DEVICE_TAMPER_STATE, (EVENTPROCESS)imSecurityTamperStateChangedCb, NULL);
+    uEventCare(PFM_EVENT_REPORT_NAME, (EVENTPROCESS)imSecurityPfmEventProcessCb, NULL);
 
     uEventCare("IM_EVENT_NOISE_CHANGED", (EVENTPROCESS)imSecurityNoiseAlarmStateChangedCb, NULL);
     uEventCare(IM_DEVICE_KEYWORD_STATE, (EVENTPROCESS)imSecurityKeywordStateChangedCb, NULL);

@@ -74,7 +74,14 @@ void webOutputCallEnableRead(environment *pEnv, void *pOutputBuf, void *pObject,
 RLSTATUS webOutputCallEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
 void webOutputInterlockEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webOutputInterlockEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
-
+void webOutputEnableSipRegisterFailRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webOutputEnableSipRegisterFailWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
+void webOutputWaitingTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webOutputWaitingTimeWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs);
+void webOutputSipResetCodeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webOutputSipResetCodeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webOutputSipLineRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webOutputSipLineWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 
 void webDssKeyConditionRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webDssKeyConditionWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);
