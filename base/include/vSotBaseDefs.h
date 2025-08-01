@@ -28,6 +28,11 @@ extern "C" {
 #define VSOT_ITEM_NAME_MAX_LEN 64
 #define VSOT_VALUE_MAX_LEN 32
 #define RANDOM_MAC "00:00:00"
+#define SDEV_USB_DEVICE_PATH "/sys/class/scsi_device/"
+#define SDEV_USB_MOUNT_PATH "/mnt/udisk"
+
+bool_t imVerifyPathHasFile(char *path);
+
 
 #ifdef __cplusplus
 }

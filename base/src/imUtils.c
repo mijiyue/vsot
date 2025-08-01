@@ -15,6 +15,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
+#include <dirent.h>
 
 
 /**
@@ -316,3 +317,34 @@ void imTimetoStr(char *pOutputBuf, time_t date, int size)
     strftime(pOutputBuf, size, "%Y/%m/%d %X", tm);
 }
 
+bool_t imVerifyPathHasFile(char *path)
+{
+    DIR *dir = NULL;
+    struct dirent *result = NULL;
+
+    if(!path)
+    {
+        return FALSE;
+    }
+    
+    dir = opendir(path);
+    if(NULL != dir)
+    {
+        while((result = readdir(dir)) != NULL)
+        {
+            if(strcmp(result->d_name, ".") == 0 || strcmp(result->d_name, "..") == 0)
+            {
+                continue;
+            }
+            else
+            {
+                closedir(dir);
+                return OK;
+            }
+        }
+       
+        closedir(dir);   
+    }
+   
+    return ERROR;
+}
