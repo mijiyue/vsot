@@ -166,6 +166,8 @@ AC_CONFIG_FILES([Makefile
                  broadcast/include/Makefile
                  rtspServer/Makefile
                  rtspServer/include/Makefile
+                 serial/Makefile
+                 serial/include/Makefile
                  test/Makefile
                  test/demo/Makefile])
 AC_OUTPUT

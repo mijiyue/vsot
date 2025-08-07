@@ -634,6 +634,13 @@ extern "C" {
 #define CONFIG_BCAST_KEY_PATTERN       "Pattern  :"
 #define CONFIG_BCAST_KEY_PROMPTTONE    "Prompt Tone  :"
 
+/*serial globle*/
+#define CONFIG_SERIAL_MODE           "<SERIAL CONFIG MODULE>"
+#define CONFIG_SERIAL_ALIAS          "serialConf"
+#define CONFIG_SERIAL_TYPE_MODE      "Peripheral Type   :"
+#define CONFIG_SERIAL_BAUD_RATE      "Baud Rate         :"
+#define CONFIG_SERIAL_INTERVAL       "Command Interval  :"
+
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */

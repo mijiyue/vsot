@@ -24,6 +24,7 @@ STATIC void imCtiConfigTableDestroy(addr_t dataTable);
 STATIC char *imCtiConfigLogName = "vsot.imCti.config";
 STATIC imCtiConfig_t gImCtiConfig;
 STATIC int32_t gImCtiConfDateTotalNum = 1;
+STATIC bool_t gImCtiUartUrlChanged = FALSE;
 
 STATIC configItem_t gImCtiConfigTable[] =
 {
@@ -53,6 +54,67 @@ STATIC configErrNo_e imCtiConfigUrlErrorCheckCb(const char *url)
     return CONF_OK;
 }
 
+STATIC status_t imCtiConfigGroupPreModifyCb(int32_t dataTableIndex)
+{
+    return OK;
+}
+
+STATIC status_t imCtiConfigGroupPostModifyCb(int32_t dataTableIndex)
+{
+    if (dataTableIndex<0 || dataTableIndex>=gImCtiConfDateTotalNum)
+    {
+        vSotInfo(imCtiConfigLogName, "index=[%d] error.", dataTableIndex);
+        return ERROR;
+    }
+
+    if (TRUE == gImCtiUartUrlChanged)
+    {
+        uEventRaise(IM_EVENT_UART_URL_CHANGE_EVENT, NULL, NULL);
+    }
+
+    return OK;
+}
+
+STATIC status_t imCtiConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCacheAddr, addr_t result)
+{
+    imCtiConfig_t *group = (imCtiConfig_t *)groupCacheAddr;
+
+    if (dataTableIndex<0 || dataTableIndex>=gImCtiConfDateTotalNum)
+    {
+        vSotInfo(imCtiConfigLogName, "index=[%d] error.", dataTableIndex);
+        return ERROR;
+    }
+
+    if (NULL == group)
+    {
+        vSotInfo(imCtiConfigLogName, "param error!\n");
+        return ERROR;
+    }
+
+    gImCtiUartUrlChanged = FALSE;
+
+    if (NULL!=group->uart && NULL!=gImCtiConfig.uart && 0!=strcasecmp(group->uart, gImCtiConfig.uart))
+    {
+        gImCtiUartUrlChanged = TRUE;
+    }
+
+    return OK;
+}
+
+STATIC configGroup_t imCtiConfigGroupTable[] = 
+{
+    {0, FALSE, 
+    (configGroupModifyCb)imCtiConfigGroupModifyCb, 
+    (configGroupPreModifyCb)imCtiConfigGroupPreModifyCb, 
+    (configGroupPostModifyCb)imCtiConfigGroupPostModifyCb, 
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    },
+};
+
+
 status_t imCtiConfigModuleInit()
 {
     moduleConfigRegistry_t registry;
@@ -74,8 +136,8 @@ status_t imCtiConfigModuleInit()
     registry.dataTableTotal = &gImCtiConfDateTotalNum;
     registry.itemTable = gImCtiConfigTable;
     registry.itemTotal = IM_CTI_CONFIG_ITEM_NUM;
-    registry.groupTable = NULL;
-    registry.groupTotal = 0;
+    registry.groupTable = imCtiConfigGroupTable;
+    registry.groupTotal = sizeof(imCtiConfigGroupTable)/sizeof(configGroup_t);
 
     registry.initState = MODULE_CONFIG_INIT_NONE;
     registry.dataTableCopyCb = imCtiConfigTableCopy;

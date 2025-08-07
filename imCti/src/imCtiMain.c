@@ -19,6 +19,7 @@
 STATIC char *imCtiLogName = "vsot.imCti.main";
 STATIC imCtiGetCbRegister_t gImCtiCb;
 STATIC imCtiOutputTriggerCb gImCtiOutputCb = NULL;
+STATIC imCtiSerialSendByModeFuncPtr gImCtiSerialSendByModeFunc = NULL;
 
 status_t imCtiInit()
 {
@@ -41,6 +42,33 @@ status_t imCtiUninit()
     imCtiActiveUriUnInit();
     
     return OK;
+}
+
+bool_t imCtiSerialIsRegister()
+{
+    if (gImCtiSerialSendByModeFunc)
+    {
+        return TRUE;
+    }
+    
+    return FALSE;
+}
+
+status_t imCtiSerialSendByModeFuncRegisterCb(imCtiSerialSendByModeFuncPtr func)
+{
+    gImCtiSerialSendByModeFunc = func;
+}
+
+status_t imCtiSerialSendByMode(imCtiSerialSendInfo_t* info)
+{
+    status_t ret = ERROR;
+
+    if (gImCtiSerialSendByModeFunc)
+    {
+        ret = gImCtiSerialSendByModeFunc(info);
+    }
+
+    return ret;
 }
 
 status_t propImCtiGetRegisterCb(imCtiGetCbRegister_t *imCtiCbRegister)

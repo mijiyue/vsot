@@ -24,6 +24,7 @@
 #include "sysInfoStatus.h"
 #include "webUnit.h"
 #include "rtspMainApi.h"
+#include "webSerial.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -932,7 +933,6 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_TotalDssKeyNum_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webInputDssKeyNumRead, NULL, NULL, 0);
 
     DB_CreateEntry("SBC_ProvisonUrl_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, ReadSBCProvisionUrl, WriteSBCProvisionUrl, NULL, 0);
-    vSotDebug(imWebLogName, "web module init finished!");
 
     /*input module*/
     DB_CreateEntry("VSOT_pageModeBtn_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webInputModulePageModeRead, webInputModulePageModeWrite, NULL, 0);
@@ -959,6 +959,12 @@ status_t webModuleInit()
     /* UI CONFIG MODULE */
     DB_CreateEntry("UI_StandbyMode_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webUiDefaultStandbyModeRead, webUiDefaultStandbyModeWrite, NULL, 0);
 
+    /*serial module*/
+    DB_CreateEntry("VSOT_SerialType_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webEnableTypeRead, webEnableTypeWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SerialBaudRate_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webBaudRateRead, webBaudRateWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SerialInterval_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webIntervalRead, webIntervalWrite, NULL, 0);
+
+    vSotDebug(imWebLogName, "web module init finished!");
     return OK;
 }
 

@@ -31,6 +31,7 @@ STATIC int32_t imCtiNoiseEventProcess(char *eventName, void *handle,int32_t *eve
 STATIC int32_t imCtiVMDEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 STATIC int32_t imCtiPersonDetectEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 STATIC int32_t imCtiKeywordEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
+STATIC int32_t imCtiUartHttpSendEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 
 STATIC char *imCtiEvtListenerLogName = "vsot.imCti.evt-listener";
 
@@ -41,6 +42,7 @@ status_t imCtiEventListenerInit()
     uEventCare(IM_SECURITY_TAMPER_TRIGGER, (EVENTPROCESS)imCtiTamperChangedEventProcess, NULL);
     uEventCare(IM_SECURITY_DOOR_SENSOR_TRIGGER, (EVENTPROCESS)imCtiDoorSensorChangedEventProcess, NULL);
     uEventCare(IM_EVENT_UART_ACTION_URI_EVENT, (EVENTPROCESS)imCtiUartEventProcess, NULL);
+    uEventCare(IM_EVENT_SERIAL_UART_HTTP_SEND_EVENT, (EVENTPROCESS)imCtiUartHttpSendEventProcess, NULL);
     uEventCare("IM_EVENT_NOISE_CHANGED", (EVENTPROCESS)imCtiNoiseEventProcess, NULL);
     uEventCare(IM_SECURITY_VMD_TRIGGER, (EVENTPROCESS)imCtiVMDEventProcess, NULL);
     uEventCare(IM_SECURITY_PERSON_DETECT_TRIGGER, (EVENTPROCESS)imCtiPersonDetectEventProcess, NULL);
@@ -56,6 +58,7 @@ status_t imCtiEventListenerUninit()
     uEventClear(IM_SECURITY_DOOR_SENSOR_TRIGGER, (EVENTPROCESS)imCtiDoorSensorChangedEventProcess, NULL);
     uEventClear(IM_EVENT_UART_ACTION_URI_EVENT, (EVENTPROCESS)imCtiUartEventProcess, NULL);
     uEventClear(IM_SECURITY_VMD_TRIGGER, (EVENTPROCESS)imCtiVMDEventProcess, NULL);
+    uEventClear(IM_EVENT_SERIAL_UART_HTTP_SEND_EVENT, (EVENTPROCESS)imCtiUartHttpSendEventProcess, NULL);
     
     return OK;
 }
@@ -223,9 +226,26 @@ STATIC int32_t imCtiUartEventProcess(char *eventName, void *handle,int32_t *even
         return -1;
     }
 
-    uStrSafeCopy(uartMsg, paramSize, (char *)eventParam);
+    memcpy(uartMsg, (char *)eventParam, paramSize);
 
-    imCtiActionUrlUartAlarmReport(VSOT_ACTION_URL_UART, 0, (void *)uartMsg);
+    imCtiActionUrlUartAlarmReport(VSOT_ACTION_URL_UART, 0, (void *)uartMsg, paramSize);
+    return 0;
+}
+
+STATIC int32_t imCtiUartHttpSendEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
+{
+    imCtiSerialSendInfo_t *info = NULL;
+
+    info = (imCtiSerialSendInfo_t *)eventParam;
+
+    if (NULL == info)
+    {
+        vSotError(imCtiEvtListenerLogName, "param invalid.\n");
+        return -1;
+    }
+
+    imCtiActionUrlUartAlarmSendByHttp(info, 0);
+
     return 0;
 }
 

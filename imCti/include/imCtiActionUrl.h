@@ -12,6 +12,7 @@
 #include "curlService.h"
 #include "ctiApi.h"
 #include "tamperApi.h"
+#include "imCtiApi.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -95,6 +96,7 @@ typedef struct
     ctiActionUrlCommonEvent_e eventType;
     char url[URL_LEN_MAX];
     char *data;
+    int32_t dataLen;
     curlClientUserCb resultNotify;
     char *contentType;
     int32_t index;
@@ -144,7 +146,9 @@ status_t imCtiActionUrlInit();
 
 status_t imCtiActionUrlUninit();
 
-void imCtiActionUrlUartAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommonEvent_e event, void * data);
+void imCtiActionUrlUartAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommonEvent_e event, void * data, int32_t dataLen);
+
+void imCtiActionUrlUartAlarmSendByHttp(imCtiSerialSendInfo_t *info, ctiActionUrlCommonEvent_e event);
 
 #ifdef __cplusplus
 }
