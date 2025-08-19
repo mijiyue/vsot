@@ -69,6 +69,7 @@ STATIC char *egsHttpApiLogName = "egs.httpapi";
 #define EGS_JSON_KEY_TYPE          "type"
 #define EGS_JSON_KEY_EXTRA         "extra"
 #define EGS_JSON_KEY_NAME          "name"
+#define EGS_JSON_KEY_USER_ID      "userId"
 #define EGS_JSON_KEY_RELAY         "relay"
 #define EGS_JSON_KEY_TIME          "time"
 
@@ -4494,6 +4495,7 @@ STATIC char *egsRelayLogReportMsgCreate(char *mac,egsReportInfo_t* reportInfo,ti
         cJSON_AddNumberToObject(root, EGS_JSON_KEY_RESULT, FCMS_RELAY_OPEN_FAIL);
     }
     cJSON_AddStringToObject(root, EGS_JSON_KEY_NAME, reportInfo->u.openInfo.userName);
+    cJSON_AddStringToObject(root, EGS_JSON_KEY_USER_ID, reportInfo->u.openInfo.ownerId);
     cJSON_AddNumberToObject(root, EGS_JSON_KEY_TYPE, reportInfo->u.openInfo.type);
     cJSON_AddStringToObject(root, EGS_JSON_KEY_EXTRA, reportInfo->u.openInfo.extra);
     cJSON_AddNumberToObject(root, EGS_JSON_KEY_REASON, reportInfo->u.openInfo.reason);

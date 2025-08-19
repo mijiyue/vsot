@@ -357,6 +357,7 @@ typedef struct
     char facePic[FILE_PATH_LEN_MAX];
     relayReason_e reason;
     char refID[IM_EXTRA_DATA_LEN];
+    char ownerId[EGS_NUMBER_MAX_LEN];
     char multiCheckItem[DOMAIN_LEN_MAX];
     double faceSimilarity;
     egsFaceRectInfo_t faceRect;

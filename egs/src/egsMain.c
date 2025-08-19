@@ -3164,6 +3164,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
             egsRelayExtraItemCopy(recvInfo->cardId, openInfo.extra, EGS_CARD_HEADER, IM_EXTRA_DATA_LEN);
         }
 
+        uStrSafeCopy(openInfo.ownerId, EGS_NUMBER_MAX_LEN, info.ownerId);
         egsRelayOpenProcess(&openInfo);
    }
    if (egsStatusIsMultiCheck(gEgsContext.status))
@@ -3510,6 +3511,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     openInfo.faceSimilarity = recvInfo->faceSimilarity;
     openInfo.faceRect = recvInfo->faceRect;
 
+    uStrSafeCopy(openInfo.ownerId, EGS_NUMBER_MAX_LEN, info.ownerId);
     egsRelayOpenProcess(&openInfo);
 
     if (egsStatusIsMultiCheck(gEgsContext.status))
@@ -3951,6 +3953,8 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
 
     logDebug(egsMainLogName, "%s openResult %d \n", __FUNCTION__, openResult); 
 
+    
+    uStrSafeCopy(openInfo.ownerId, EGS_NUMBER_MAX_LEN, info.ownerId);
     egsRelayOpenProcess(&openInfo);
 
     if (egsStatusIsMultiCheck(gEgsContext.status))
