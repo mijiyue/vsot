@@ -7,7 +7,8 @@ DEFS+=-DMMI_CONFIG
 include $(top_srcdir)/common.mk
 
 
-AM_CPPFLAGS = -I$(top_srcdir)/serial/include \
+AM_CPPFLAGS = -I$(top_srcdir)/base/include \
+              -I$(top_srcdir)/serial/include \
               -I$(top_srcdir)/imCti/include \
               -I$(top_srcdir)/external/linux/$(CHIP)/include \
               -I$(top_srcdir)/platform/$(CHIP)/include 
