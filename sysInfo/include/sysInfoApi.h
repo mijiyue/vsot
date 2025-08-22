@@ -30,6 +30,10 @@ extern "C" {
 #define SYSINFO_SD_DEVICE_PATH     "/dev/sdcard"       /*SD卡的设备路径*/
 #define SYSINFO_SD_MOUNT_PATH      "/mnt/sd"           /*SD卡的挂载路径*/
 #define CAMERA_CAPTURE_PATH        "/mnt/sd/capture"   /*SD卡中存储抓拍图片的路径*/
+#define AV_RECORD_SD_PATH         "/mnt/sd/video"     /*SD卡中存储录制视频的路径*/
+#define SYSINFO_USB_MOUNT_PATH     "/mnt/udisk"       /*USB设备的挂载路径*/
+#define AV_RECORD_USB_PATH         "/mnt/udisk/video"  /*USB设备中存储录制视频的路径*/
+#define AV_RECORD_LOCAL_PATH      "/userdata/etc/user/avRecord"     /*本地存储录制视频的路径*/
 
 #define EXPORT_FILE_BUF_MAX_SIZE          128
 #define EXPORT_FILE_MAX_FD_READ_SIZE      1024
