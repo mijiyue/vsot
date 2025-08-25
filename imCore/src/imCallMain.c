@@ -866,7 +866,7 @@ STATIC int32_t imCallGetOutputVolume()
     char value[24];
 
     memset(value, 0, sizeof(value));
-    
+
     if (IM_VOLUME_RING == type)
     {
         switch(mode)
@@ -906,12 +906,12 @@ STATIC int32_t imCallGetOutputVolume()
                 {
                     return (int)strtol(value, NULL, 10);
                 }
-                
+
                 break;
             }
             case AUDIO_DEV_HANDSET:
             {
-                if (OK == configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_GENERAL_SPKVOL, value))
+                if (OK == configItemValueGet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDSET_VOL, value))
                 {
                     return (int)strtol(value, NULL, 10);
                 }
@@ -1014,7 +1014,7 @@ STATIC status_t imCallSetOutputVolume(int32_t volume)
             }
             case AUDIO_DEV_HANDSET:
             {
-                return configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_GENERAL_SPKVOL, value);
+                return configItemValueSet(CONFIG_PFM_MODULE, CONFIG_PFM_VOICE, CONFIG_PFM_HANDSET_VOL, value);
             }
             case AUDIO_DEV_HANDFREE:
             {
