@@ -176,7 +176,7 @@ void imCmdReadIpTimerProcess()
         len = strlen(gCmdStrIp)-1;
         memmove(gCmdStrIp, gCmdStrIp+1, len);
         gCmdStrIp[len] = '\0';
-        gCmdReadNumTimerId = uTimerAdd(imCmdReadIpTimerOutCb, NULL, 700);
+        gCmdReadNumTimerId = uTimerAdd(imCmdReadIpTimerOutCb, NULL, 1000);
         
     }
     else
