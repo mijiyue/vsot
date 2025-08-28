@@ -43,6 +43,7 @@ typedef enum
     PNP_DEVICE_CLIENT_DOOR_PHONE,
     //暂定话机 = 3
     PNP_PNP_DEVICE_CLIENT_APP = 4,
+    PNP_PNP_DEVICE_CLIENT_MANAGEMENT_MACHINE = 5,
     PNP_PNP_DEVICE_CLIENT_H501X = 100,
 }pnpMqttClientDeviceType_e;
 
