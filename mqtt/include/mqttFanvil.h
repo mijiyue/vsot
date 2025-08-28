@@ -85,6 +85,7 @@ typedef enum
     DEVICE_CLIENT_DOOR_PHONE,
     //暂定话机 = 3
     DEVICE_CLIENT_APP = 4,
+    DEVICE_CLIENT_MANAGEMENT_MACHINE = 5
 }mqttClientDeviceType_e;
 
 typedef enum

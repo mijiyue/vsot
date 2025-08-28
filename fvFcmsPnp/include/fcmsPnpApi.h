@@ -97,6 +97,13 @@ extern status_t fcmsPnpBindHandleCbRegistry(fcmsPnpBindHandleCbRegistry_t *infoH
  */
 extern status_t fcmsPnpFdpsStarSend(char *mac);
 
+/**
+ * @brief 设置是否受FCMS下发的call Type控制
+ * @param  
+ * @return OK/ERROR
+ */
+extern status_t setFcmsPnpCallTypeControl(bool_t enableControl);
+
 #ifdef __cplusplus
 }
 #endif

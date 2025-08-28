@@ -39,6 +39,7 @@ STATIC fcmsPnpBindHandleCbRegistry_t gfcmsPnpBindHandle = {.onFcmsPnpContactHand
                                                         };
 
 STATIC fcmsPnpDialCallType_e gDialCallType = FCMS_PNP_DIAL_CALL_NOROMAL;
+STATIC bool_t gFcmsPnpCallTypeControl = TRUE;
 
 STATIC status_t fcmsPnpMsgSend(fcmsPnpMsgInfo_t *msg);
 
@@ -2235,6 +2236,13 @@ STATIC status_t fcmsPnpSysStartProcess(const char *eventName, void *handle, int3
     return OK;
 }
 
+status_t setFcmsPnpCallTypeControl(bool_t enableControl)
+{
+    gFcmsPnpCallTypeControl = enableControl;
+    return OK;
+}
+
+
 ulist_t *fcmsPnpDialCallListGetCb(ulist_t * numberList)
 {
     ulist_t *callGroupList = NULL;
@@ -2243,6 +2251,10 @@ ulist_t *fcmsPnpDialCallListGetCb(ulist_t * numberList)
     pnpMqttClientDeviceType_e deviceType = 0;
     int32_t pos = 0;
     char *callNumber = NULL;
+
+    if(FALSE == gFcmsPnpCallTypeControl){
+        return NULL;
+    }
 
     if(NULL == numberList || FCMS_PNP_DIAL_CALL_NOROMAL == gDialCallType)
     {
