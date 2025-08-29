@@ -87,6 +87,7 @@ AC_ARG_ENABLE([rv1109],
 esac],[rv1109=false])
 AM_CONDITIONAL([RV1109], [test x$rv1109 = xtrue])
 
+
 AC_ARG_ENABLE([ssd20x_Platform4],
 [  --enable-ssd20x_Platform4    Build ssd20x_Platform4],
 [case "${enableval}" in
@@ -96,6 +97,14 @@ AC_ARG_ENABLE([ssd20x_Platform4],
 esac],[ssd20x_Platform4=false])
 AM_CONDITIONAL([SSD20X_PLATFORM4], [test x$ssd20x_Platform4 = xtrue])
 
+AC_ARG_ENABLE([ssc377d],
+[  --enable-ssc377d    Build ssc377d],
+[case "${enableval}" in
+  yes) ssc377d=true ;;
+  no)  ssc377d=false ;;
+  *) AC_MSG_ERROR([bad value ${enableval} for --enable-ssc377d]) ;;
+esac],[ssc377d=false])
+AM_CONDITIONAL([RV1109], [test x$ssc377d = xtrue])
 
 if test "x$fh8632" = "xtrue"; then
     CHIP=fh8632
@@ -115,6 +124,8 @@ elif test "x$rv1109" = "xtrue"; then
     CHIP=rv1109
 elif test "x$ssd20x_Platform4" = "xtrue"; then
     CHIP=ssd20x_Platform4
+elif test "x$ssc377d" = "xtrue"; then
+    CHIP=ssc377d
 else
     CHIP=x86
 fi

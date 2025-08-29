@@ -9,6 +9,8 @@ USAGE="Useage:\n\t ./"$(basename $0)" [-p product] [-t type] [-v vcore]\n\t
 4) ssd21x_glibc \n\t\t
 5) rv1109 \n\t\t
 6) ssd20x-awtk \n\t
+7) ssc377d \n\t
+
 <type> option:\n\t\t
 1) all \n\t\t
 2) make \n\t
@@ -131,6 +133,10 @@ function set_product_info()
     ENGIN_BASH=fv_app/x_app_2.0/xapp/vsot/
     ENGIN_PLATFORM_BASH=fv_app/x_app_2.0/xapp/platform/embed
     PRODUCT_NAME=ssd20x_Platform4
+    ;;
+    "ssc377d")
+    COMPILE_PREFIX=arm-sigmastar-linux-uclibcgnueabihf
+    ENGIN_BASH=I10V/platform/$1
     ;;
     esac
 } 
