@@ -365,7 +365,9 @@ STATIC status_t ipFrpcUpdateProcess(char* payload)
 
 status_t ipFrpcModuleInit()
 {
+    #ifdef __MQTT_SUPPORT__
     frpStatusCbRegister(ipFrpcUpdateProcess);
+    #endif
 
     return OK;
 }

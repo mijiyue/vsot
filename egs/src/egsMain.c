@@ -6044,7 +6044,9 @@ status_t egsMoudleInit()
     mqttInfo.onEgsBluetoothInfoGetById = egsBluetoothInfoGetById;
     mqttInfo.onEgsFacePicRemove = egsFacePicRemove;
     mqttInfo.onEgsFacePictureSave = egsFacePictureSave;
+    #ifdef __MQTT_SUPPORT__
     mqttSetEgsCbRegister(&mqttInfo);
+    #endif
 
     tr069GetVendorObjFuncRegister(egsTr069SpecificInit);
 
@@ -6164,8 +6166,9 @@ status_t egsMoudleInitKeyProcessAsr()
     mqttInfo.onEgsBluetoothInfoGetById = egsBluetoothInfoGetById;
     mqttInfo.onEgsFacePicRemove = egsFacePicRemove;
     mqttInfo.onEgsFacePictureSave = egsFacePictureSave;
+    #ifdef __MQTT_SUPPORT__
     mqttSetEgsCbRegister(&mqttInfo);
-
+    #endif
     memset(&proc, 0, sizeof(pfmTimePlanProc_t));
     proc.planType = PFM_TIMEPLAN_AUTO_OPEN_DOOR;
     proc.startCb = egsTimePlanOpenStart;
