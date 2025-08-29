@@ -498,6 +498,9 @@ extern "C" {
 //fcms套装设置
 #define CONFIG_UI_KIT_MODE                          "Kit Mode:"    //设置解锁模式
 
+//家庭广播是否开启
+#define CONFIG_UI_FAMILY_CALL_ENABLED               "Family Call Enabled:"    
+
 /*人脸设置*/
 #define CONFIG_VSOT_FACE_SETTING               "--FACE SETTING CONFIG--:"
 #define CONFIG_VSOT_FACE_SETTING_ALIAS         "faceSetting"
