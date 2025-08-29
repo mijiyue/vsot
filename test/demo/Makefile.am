@@ -31,6 +31,11 @@ EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/rv1109
 PLATFORM_DIR_LIB = $(top_srcdir)/platform/rv1109
 endif
 
+if SSD20X_PLATFORM4
+EXTERNAL_DIR_LIB = $(top_srcdir)/external/linux/ssd20x_Platform4
+PLATFORM_DIR_LIB = $(top_srcdir)/platform/ssd20x_Platform4
+endif
+
 VSOT_LDADD= \
                $(PLATFORM_DIR_LIB)/lib/libvcore_init.a \
                $(PLATFORM_DIR_LIB)/lib/libplatform_ate.a \

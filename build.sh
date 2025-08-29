@@ -110,7 +110,7 @@ function set_product_info()
     COMPILE_PREFIX=arm-linux-gnueabihf
     ENGIN_BASH=fv_app/x_app/platform/$1
     ;;
-	"ssd21x_uclibc")
+    "ssd21x_uclibc")
     COMPILE_PREFIX=arm-sigmastar-linux-uclibcgnueabihf
     ENGIN_BASH=fv_app/x_app/platform/$1
     ;;
@@ -124,6 +124,13 @@ function set_product_info()
     ENGIN_BASH=fv_app/x_app_2.0/xapp/vsot/
     ENGIN_PLATFORM_BASH=fv_app/x_app_2.0/xapp/platform/embed
     PRODUCT_NAME=ssd20x
+    ;;
+    "ssd20x_Platform4")
+    COMPILE_PREFIX=arm-linux-gnueabihf
+    INDEX=8.2.1_Platform4.0
+    ENGIN_BASH=fv_app/x_app_2.0/xapp/vsot/
+    ENGIN_PLATFORM_BASH=fv_app/x_app_2.0/xapp/platform/embed
+    PRODUCT_NAME=ssd20x_Platform4
     ;;
     esac
 } 
