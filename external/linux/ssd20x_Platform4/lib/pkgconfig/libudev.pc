@@ -1,0 +1,11 @@
+prefix=/home/sun/share/sunshine/install
+exec_prefix=/home/sun/share/sunshine/install
+libdir=${exec_prefix}/lib
+includedir=/home/sun/share/sunshine/install/include
+
+Name: libudev
+Description: Library to access udev device information
+Version: 160
+Libs: -L${libdir} -ludev
+Libs.private: 
+Cflags: -I${includedir}
