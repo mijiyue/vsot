@@ -153,9 +153,14 @@ STATIC status_t keywordTriggerListConfigGroupModifyCb(int32_t dataTableIndex, ad
 
 STATIC status_t keywordTriggerListConfigGroupPreModifyCb(int32_t dataTableIndex)
 {
+    if (dataTableIndex < 0 || IM_KEYWORD_ALERT_MAX <= dataTableIndex)
+    {
+        return ERROR;
+    }
+
     if (NULL == keywordTriggerListTable[dataTableIndex])
     {
-        return OK;
+        return ERROR;
     }
 
     return OK;
@@ -163,6 +168,11 @@ STATIC status_t keywordTriggerListConfigGroupPreModifyCb(int32_t dataTableIndex)
 
 STATIC status_t keywordTriggerListConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    if (dataTableIndex < 0 || IM_KEYWORD_ALERT_MAX <= dataTableIndex)
+    {
+        return ERROR;
+    }
+
     if (NULL == keywordTriggerListTable[dataTableIndex])
     {
         return ERROR;

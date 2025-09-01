@@ -715,6 +715,11 @@ STATIC status_t bcastTimePlanConfigGroupModifyCb(int32_t dataTableIndex, addr_t 
 
 STATIC status_t bcastTimePlanConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    if (dataTableIndex>=timePlanEntryNum || dataTableIndex<0)
+    {
+        return ERROR;
+    }
+
     if (timePlanTable[dataTableIndex])
     {
         bcastScheduleConfChange(dataTableIndex+1);
@@ -866,6 +871,11 @@ STATIC status_t bcastTimePlanPauseConfigGroupModifyCb(int32_t dataTableIndex, ad
 
 STATIC status_t bcastTimePlanPauseConfigGroupPreModifyCb(int32_t dataTableIndex)
 {
+    if (dataTableIndex>=timePlanPauseEntryNum || dataTableIndex<0)
+    {
+        return ERROR;
+    }
+
     if (NULL == timePlanPauseTable[dataTableIndex])
     {
         return OK;
@@ -881,6 +891,11 @@ STATIC status_t bcastTimePlanPauseConfigGroupPreModifyCb(int32_t dataTableIndex)
 
 STATIC status_t bcastTimePlanPauseConfigGroupPostModifyCb(int32_t dataTableIndex)
 {
+    if (dataTableIndex>=timePlanPauseEntryNum || dataTableIndex<0)
+    {
+        return ERROR;
+    }
+    
     if (NULL == timePlanPauseTable[dataTableIndex])
     {
         return ERROR;

@@ -1112,6 +1112,12 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
 {
     vSotCameraConfig_t *group = (vSotCameraConfig_t *)groupCacheAddr;
 
+    if (dataTableIndex<0 || dataTableIndex>=gCameraConfDateTotalNum)
+    {
+        vSotInfo(cameraConfigLogName, "index=[%d] error.", dataTableIndex);
+        return ERROR;
+    }
+
     if (NULL == group)
     {
         vSotInfo(cameraConfigLogName, "param error!\n");
