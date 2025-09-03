@@ -623,7 +623,7 @@ void imCtiActionUrlUartAlarmSendByHttp(imCtiSerialSendInfo_t *info, ctiActionUrl
     alarmReportMsg->resultNotify = imCtiActionUrlAlarmResultNotify;
     alarmReportMsg->contentType = uStrGetCopy("text/plain");
 
-    cfmActionUrlVarParseUrl(info->url, alarmReportMsg->url, MAX_IMCTI_URL_LEN-1, -1, 0, "", TRUE);
+    cfmActionUrlVarParseUrl(info->url, alarmReportMsg->url, MAX_IMCTI_URL_LEN-1, -1, 0, "", TRUE, NULL);
 
     alarmReportMsg->data = info->data;
     alarmReportMsg->dataLen = info->dataLen;
@@ -794,11 +794,11 @@ void imCtiActionUrlMsgSendByType(imCtiActionUrlType_e type, int32_t outputMode)
     {
         line = cfmFirstVaildLineGet();
         uStrReplaceKey(url, sizeof(url), "\\r\\n", "\r\n");
-        cfmActionUrlVarReplace(url, ' ', newUrl, sizeof(newUrl), -1, line, NULL, FALSE);
+        cfmActionUrlVarReplace(url, ' ', newUrl, sizeof(newUrl), -1, line, NULL, FALSE, NULL);
     }
     else if (CTI_ACTION_REPORT_URL == reportType)
     {
-        cfmActionUrlVarParseUrl(url, newUrl, MAX_IMCTI_URL_LEN-1, -1, 0, "", TRUE);
+        cfmActionUrlVarParseUrl(url, newUrl, MAX_IMCTI_URL_LEN-1, -1, 0, "", TRUE, NULL);
     }
 
     ctiActionUrlWithoutParseMsgSend(newUrl);
