@@ -232,12 +232,12 @@ void webCameraOnvifUsrnameRead(environment *pEnv, void *pOutputBuf, void *pObjec
 
 RLSTATUS webCameraOnvifUsrnameWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    if(NULL == pInputBuf || strlen(pInputBuf) == 0)
-    {
-        VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -60020, NULL);
-        return ERROR;
-    }
+    // if(NULL == pInputBuf || strlen(pInputBuf) == 0)
+    // {
+    //     VD_ERROR_ClearError("IP");
+    //     VD_ERROR_RegisterError("IP", -60020, NULL);
+    //     return ERROR;
+    // }
 
     if (ERROR == configItemValueSet(CONFIG_VSOT_ONVIF_MODULE, "", CONFIG_VSOT_ONVIF_SERVER_USER, (char *)pInputBuf))
     {
@@ -256,12 +256,12 @@ void webCameraOnvifPasswdRead(environment *pEnv, void *pOutputBuf, void *pObject
 
 RLSTATUS webCameraOnvifPasswdWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
-    if(NULL == pInputBuf || strlen(pInputBuf) == 0)
-    {
-        VD_ERROR_ClearError("IP");
-        VD_ERROR_RegisterError("IP", -60020, NULL);
-        return ERROR;
-    }
+    // if(NULL == pInputBuf || strlen(pInputBuf) == 0)
+    // {
+    //     VD_ERROR_ClearError("IP");
+    //     VD_ERROR_RegisterError("IP", -60020, NULL);
+    //     return ERROR;
+    // }
 
     if (ERROR == configItemValueSet(CONFIG_VSOT_ONVIF_MODULE, "", CONFIG_VSOT_ONVIF_SERVER_PASSWD, (char *)pInputBuf))
     {
