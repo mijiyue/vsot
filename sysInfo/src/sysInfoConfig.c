@@ -74,6 +74,7 @@ typedef struct
     int32_t supportBlueTooth;
     int32_t supportAiDetectlogsNums;
     int32_t supportKeywordLogsNums;
+    char* keywordField;
 }productConfig_t;
 
 STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
@@ -139,6 +140,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_AI_DETECT_LOGS_NUMS, (addr_t)&gSysInfoConfig.supportAiDetectlogsNums,        CONFIG_ITEM_DATA_INT32,               8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_KEYWORD_SUPPORT,  (addr_t)&gSysInfoConfig.supportKeyword,         CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,          NULL,         0},
 {CONFIG_VSOT_SYSINFO_KEYWORD_LOGS_NUMS,(addr_t)&gSysInfoConfig.supportKeywordLogsNums, CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,          NULL,         0},
+{CONFIG_VSOT_SYSINFO_KEYWORD_FIELD,    (addr_t)&gSysInfoConfig.keywordField,           CONFIG_ITEM_DATA_STRING,   SYSINFO_FDMS_INFO_LEN_MAX,    CONFIG_ITEM_ACCESS_ONLY_IMPORT,    NULL,          NULL,         0},
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))
@@ -186,6 +188,7 @@ STATIC void sysInfoConfigInitByDefault(int32_t groupId)
     gSysInfoConfig.supportKeywordLogsNums = 10000;
 
     gSysInfoConfig.hardVersion = uStrGetCopy("V1.0");
+    gSysInfoConfig.keywordField = uStrGetCopy("报警,救命,着火,别打我,打架,打人,抢劫");
 }
 
 STATIC addr_t sysInfoConfigTableCopyCb(int32_t groupId, int32_t index)
@@ -204,6 +207,7 @@ STATIC addr_t sysInfoConfigTableCopyCb(int32_t groupId, int32_t index)
         dataTable->productId = uStrGetCopy(gSysInfoConfig.productId);
         dataTable->address = uStrGetCopy(gSysInfoConfig.address);
         dataTable->groupId = uStrGetCopy(gSysInfoConfig.groupId);
+        dataTable->keywordField = uStrGetCopy(gSysInfoConfig.keywordField);
     }
 
     return (addr_t)dataTable;
@@ -224,6 +228,7 @@ STATIC void sysInfoConfigTableDestroyCb(addr_t dataTable)
         uFree(tmp->productId);
         uFree(tmp->address);
         uFree(tmp->groupId);
+        uFree(tmp->keywordField);
         uFree(tmp);
     }
     

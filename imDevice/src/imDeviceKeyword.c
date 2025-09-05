@@ -36,11 +36,11 @@ status_t imDeviceKeywordRegister(imKeywordDeviceInfo_t *param)
 }
 
 /* 通知产品开始或者关闭关键字识别 */
-status_t imSecurityKeywordEnableSet(bool_t enable)
+status_t imSecurityKeywordEnableSet(bool_t enable, char* keywordList, int32_t size)
 {
     if (gKeywordEnableCb)
     {
-        return gKeywordEnableCb(enable);
+        return gKeywordEnableCb(enable, keywordList, size);
     }
 
     return ERROR;
@@ -62,7 +62,7 @@ status_t imSecurityKeywordParamSet(int32_t keywordLevel)
  * @param keyword 识别到的关键字
  * @return OK/ERROR
  */
-status_t imDeviceKeywordStatusNotify(imKeywordAlertType_e KeywordAlertType)
+status_t imDeviceKeywordStatusNotify(int32_t KeywordAlertType)
 {
     dmKeywordRaiseInfo_t raiseInfo;
 

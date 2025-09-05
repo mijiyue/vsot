@@ -141,7 +141,7 @@ typedef float (*imDeviceNoiseDecibelGet)();
 /*
  * @brief 关键字识别开关回调函数
  */
-typedef status_t (*imDeviceKeywordEnable)(int32_t enable);
+typedef status_t (*imDeviceKeywordEnable)(int32_t enable, char* keywordList, int32_t size);
 
 /*
  * @brief 关键字识别参数设置回调函数
@@ -296,7 +296,7 @@ typedef struct
  */
 typedef struct
 {
-    imKeywordAlertType_e keywordAlertType;
+    int32_t keywordAlertType;
 }dmKeywordRaiseInfo_t;
 
 /**
@@ -362,7 +362,7 @@ status_t imDeviceNoiseRegister(imNoiseDeviceInfo_t *param);
  * @param enable 要设置的开启关闭的状态
  * @return OK/ERROR
  */
-status_t imSecurityKeywordEnableSet(bool_t enable);
+status_t imSecurityKeywordEnableSet(bool_t enable, char *keywordList, int32_t size);
 
 /**
  * @brief 通知产品设置关键字识别参数
