@@ -91,6 +91,23 @@ STATIC imRingTonePriorityInfo_t g_priorityTable[]={
 
 STATIC status_t imRingTransferProcess(imRingInfo_t *imRingInfo);
 
+STATIC status_t isToneTypeForRestore(cfmToneType_e toneType)
+{
+    switch (toneType)
+    {
+        case TONE_ALERTING:
+        case TONE_CALLWAITING:
+        {
+            return TRUE;
+        }
+        default:
+        {
+            return FALSE;
+        }
+    }
+
+
+}
 STATIC void restoreListUnLock()
 {
     if (gImRingInfo.restoreListLock)
@@ -280,6 +297,10 @@ STATIC status_t imRingTransferProcess(imRingInfo_t *imRingInfo)
         return ERROR;
     }
     if(imRingInfo->curPlayInfo.playType == PLAY_TYPE_RING && imRingInfo->curPlayInfo.ringInfo.reason == CFM_RING_REASON_MAX)//提示音不恢复
+    {
+        return ERROR;
+    }
+    else if (imRingInfo->curPlayInfo.playType == PLAY_TYPE_TONE && !isToneTypeForRestore(imRingInfo->curPlayInfo.toneInfo.toneType))
     {
         return ERROR;
     }
