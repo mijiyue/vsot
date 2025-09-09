@@ -1355,7 +1355,7 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
     pstSdkEnvVar.maxdataspace = 256*3*1024;/*最小不低于512*1024*/  
     pstSdkEnvVar.maxframesize = 256*1024;/*最大单帧大小*/   
     pstSdkEnvVar.deviceparamterbuff="{\"properties\":{\"basic_device_volume\":44},\"sw_version\":\"1.0.1\"}"; 
-    uStrSafeCopy(pstSdkEnvVar.country,sizeof(pstSdkEnvVar.country), "86");
+    // uStrSafeCopy(pstSdkEnvVar.country,sizeof(pstSdkEnvVar.country), "86");
     uStrSafeCopy(pstSdkEnvVar.mqttserverurl,sizeof(pstSdkEnvVar.mqttserverurl), rinoMqrrUrl); 
     uStrSafeCopy(pstSdkEnvVar.configfilePath,sizeof(pstSdkEnvVar.configfilePath), FV_RINO_INFO_PATH_USER);/**< SDK内部配置文件存放路径，要求可读写，掉电不丢失 */
 
