@@ -963,6 +963,11 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_SerialType_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webEnableTypeRead, webEnableTypeWrite, NULL, 0);
     DB_CreateEntry("VSOT_SerialBaudRate_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webBaudRateRead, webBaudRateWrite, NULL, 0);
     DB_CreateEntry("VSOT_SerialInterval_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webIntervalRead, webIntervalWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SerialUrlInfo_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webSerialUrlInfoWrite, NULL, 0);
+    DB_CreateEntry("VSOT_SerialAgreement_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webSerialAgreementRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_SerialIP_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webSerialIpRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_SerialPort_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webSerialPortRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_SerialHttpInfo_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webSerialHttpInfoRead, NULL, NULL, 0);
 
     vSotDebug(imWebLogName, "web module init finished!");
     return OK;

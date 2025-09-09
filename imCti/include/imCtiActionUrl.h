@@ -148,8 +148,6 @@ status_t imCtiActionUrlUninit();
 
 void imCtiActionUrlUartAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommonEvent_e event, void * data, int32_t dataLen);
 
-void imCtiActionUrlUartAlarmSendByHttp(imCtiSerialSendInfo_t *info, ctiActionUrlCommonEvent_e event);
-
 #ifdef __cplusplus
 }
 #endif

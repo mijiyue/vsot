@@ -2,20 +2,12 @@
 #define _SERIAL_CONFIG_H_
 
 #include "coreBaseTypes.h"
+#include "serialApi.h"
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
-
-typedef enum
-{
-    VSOT_SERIAL_TYPE_INVILD = -1,
-    VSOT_SERIAL_TYPE_DISABLE = 0,
-    VSOT_SERIAL_TYPE_TRANSPARENT,
-    VSOT_SERIAL_TYPE_MAX,
-
-}vSotSerialType_e;
 
 typedef struct
 {
