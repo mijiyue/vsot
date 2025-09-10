@@ -44,6 +44,7 @@ typedef struct
 STATIC keywordInfo_t gKeywordInfo;
 STATIC char *gKeywordLogName = "vsot.keyword.main";
 #define KEYWORD_KEY_MAX_NUMBER 10
+#define KEYWORD_ACTION_NUMBER_MAX 5
 
 STATIC status_t imSecurityKeywordTriggerSendSms()
 {
@@ -277,22 +278,22 @@ STATIC void imSecurityKeywordKeywordTriggerActionParse(const char *keywordTrigge
 {
     int32_t duration = 0;
     int32_t keywordTriggerActionNum = 0;
-    char keywordTriggerActionList[IM_KEYWORD_ALERT_MAX][16];
+    char keywordTriggerActionList[KEYWORD_ACTION_NUMBER_MAX][16];
 
     if (keywordTriggerAction == NULL || action == NULL)
     {
         return;
     }
 
-    keywordTriggerActionNum = uStrListGet(keywordTriggerAction, keywordTriggerActionList, IM_KEYWORD_ALERT_MAX, 16, ';');
+    keywordTriggerActionNum = uStrListGet(keywordTriggerAction, keywordTriggerActionList, KEYWORD_ACTION_NUMBER_MAX, 16, ';');
 
     if (strcmp(keywordTriggerActionList[0], "sms") == 0)
     {
         action->smsEnable = 1;
     }
 
-    action->dsskeyName = strdup(keywordTriggerActionList[1]);
-    action->ringName = strdup(keywordTriggerActionList[2]);
+    action->dsskeyName = uStrGetCopy(keywordTriggerActionList[1]);
+    action->ringName = uStrGetCopy(keywordTriggerActionList[2]);
 
     duration = atoi(keywordTriggerActionList[3]);
     if (duration > 0)
@@ -322,7 +323,7 @@ char* imSecurityConfigToTriggerAction(const char *keywordTriggerAction)
 {
     if (NULL == keywordTriggerAction || strlen(keywordTriggerAction) == 0)
     {
-        return strdup("");
+        return uStrGetCopy("");
     }
 
     int firstAction = 1;
@@ -358,7 +359,7 @@ char* imSecurityConfigToTriggerAction(const char *keywordTriggerAction)
         firstAction = 0;
     }
 
-    return strdup(triggerAction);
+    return uStrGetCopy(triggerAction);
 }
 
 status_t imSecurityKeywordStateChangedProcess(int32_t keywordAlertType)
@@ -392,7 +393,7 @@ status_t imSecurityKeywordStateChangedProcess(int32_t keywordAlertType)
                 if (triggerAction)
                 {
                     snprintf(logsInfo.triggerAction, sizeof(logsInfo.triggerAction), "%s", triggerAction);
-                    free(triggerAction);
+                    uFree(triggerAction);
                     triggerAction = NULL;
                 }
                 logsInfo.issuingTime = time(NULL);
@@ -409,12 +410,12 @@ status_t imSecurityKeywordStateChangedProcess(int32_t keywordAlertType)
 
     if (action.dsskeyName)
     {
-        free(action.dsskeyName);
+        uFree(action.dsskeyName);
         action.dsskeyName = NULL;
     }
     if (action.ringName)
     {
-        free(action.ringName);
+        uFree(action.ringName);
         action.ringName = NULL;
     }
 
