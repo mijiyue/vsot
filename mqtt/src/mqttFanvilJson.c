@@ -2008,7 +2008,7 @@ STATIC status_t mqttEgsFaceGetProcess(char *url,egsSummaryInfo_t *egsInfo)
 
     logInfo(mqttFvJsonLogName, "%s url = %s", __FUNCTION__, url);
 
-#ifdef __PLATFORM_MASTAR_V4__
+#ifdef __PLATFORM_MASTER_V4__
     urlFd = curlClientReadOpen(url, 5, NULL, NULL, NULL, NULL, NULL, NULL);
 #else
     urlFd = curlClientReadOpen(url, 5, NULL, NULL, NULL, NULL, NULL);

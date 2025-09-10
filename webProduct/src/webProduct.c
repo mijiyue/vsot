@@ -271,7 +271,6 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
             cJSON_AddStringToObject(cardDataItem, "status", searchResult->result[i+9]);
             cJSON_AddStringToObject(cardDataItem, "reason", searchResult->result[i+10]);
             cJSON_AddItemToArray(dataItem, cardDataItem);
-            
         }
         
         relayLogsSearchResultFree(searchResult);
@@ -691,7 +690,7 @@ STATIC void webConnectionStateJsonDataCreat(cJSON *responseData)
     activeIp = nmGetActiveIp(NULL);
     imInetNtoa(activeIp, buf, sizeof(buf));
     snprintf(url, sizeof(url), "http://%s:8888/v1/api/mqtt_status",buf);
-#ifdef __PLATFORM_MASTAR_V4__
+#ifdef __PLATFORM_MASTER_V4__
     fd = curlClientReadOpen((const char *)url, NULL, NULL, NULL, NULL, NULL, NULL, NULL);
 #else
     fd = curlClientReadOpen((const char *)url, NULL, NULL, NULL, NULL, NULL, NULL);
