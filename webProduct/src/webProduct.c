@@ -2013,6 +2013,54 @@ status_t webDeleteSelectItem(cJSON *array, FUNCPTR deleteSelectItemCb)
     return OK;    
 }
 
+/*--------根据表的类型删除不同的门禁日志-----------*/ 
+status_t webDeleteRelayLogSelectItem(cJSON *array, const char *tableName, FUNCPTR deleteSelectItemCb)
+{
+    char itemStr[400] = {0};
+    char *tmp = NULL;
+    char *pColon = NULL;
+    int32_t i = 0;
+    cJSON *item = NULL;
+
+    if (NULL == array || NULL == tableName)
+    {
+        return -1408;
+    }
+
+    // 处理数组类型：遍历数组中的所有元素
+    if (cJSON_Array == array->type)
+    {
+        cJSON_ArrayForEach(item, array)
+        {
+            status_t status = webDeleteRelayLogSelectItem(item, tableName, deleteSelectItemCb);
+            if (OK != status)
+            {
+                return status; // 如果有错误立即返回
+            }
+        }
+        return OK;
+    }
+
+    // 处理对象类型
+    getItemValueFromObject("selectItem", itemStr, sizeof(itemStr), array);
+    if(strlen(itemStr) <= 0)
+    {
+        return -1408;
+    }
+
+    // 处理分号分隔的ID列表
+    pColon = strtok_r(itemStr, ";", &tmp);
+    while(pColon)
+    {
+        // 传递表名和ID给回调函数
+        deleteSelectItemCb(tableName, atoi(pColon));
+        i++;
+        pColon = strtok_r(NULL, ";", &tmp);
+    }
+
+    return OK;    
+}
+
 status_t webConfigGroupDeleteSelectItem(cJSON *array, FUNCPTR deleteSelectItemCb)
 {
     int32_t i = 0;
@@ -2094,15 +2142,15 @@ STATIC void webDeleteProcessFromJson(int32_t sock, char *data)
         }
 		else if (0 == strcmp(item->valuestring, "doorLogs"))
 		{
-            status = webDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)relayLogsInfoDelById);
+            status = webDeleteRelayLogSelectItem(cJSON_GetArrayItem(root, 1), NORMAL_RELAY_LOGS_TABLE_NAME_STR, (FUNCPTR)relayLogsInfoDelById);
         }
 		else if (0 == strcmp(item->valuestring, "passLogs"))
 		{
-            status = webDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)relayLogsInfoDelById);
+            status = webDeleteRelayLogSelectItem(cJSON_GetArrayItem(root, 1), PASS_FACE_RELAY_LOGS_TABLE_NAME_STR, (FUNCPTR)relayLogsInfoDelById);
         }
 		else if (0 == strcmp(item->valuestring, "strangerLogs"))
 		{
-            status = webDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)relayLogsInfoDelById);
+            status = webDeleteRelayLogSelectItem(cJSON_GetArrayItem(root, 1), STRANGER_FACE_RELAY_LOGS_TABLE_NAME_STR, (FUNCPTR)relayLogsInfoDelById);
         }
 		else if (0 == strcmp(item->valuestring, "egsFace"))
 		{
