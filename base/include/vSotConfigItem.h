@@ -37,6 +37,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_SKIP_BOOTTONE "Skip Boottone     :"
 #define CONFIG_VSOT_SYSINFO_TEMPER_SUPPORT "Support Temper    :"
 #define CONFIG_VSOT_SYSINFO_KEYWORD_SUPPORT "Support Keyword   :"
+#define CONFIG_VSOT_SYSINFO_KEYWORD_FIELD     "Keyword Field    :"
 #define CONFIG_VSOT_SYSINFO_DETECTION_DISTANCE     "Detection Distance Ctl Button :"
 #define CONFIG_VSOT_SYSINFO_ADDRESS           "Address           :" //楼栋;单元;楼层;房间
 #define CONFIG_VSOT_SYSINFO_CARD_NUMS         "Card Nums         :"

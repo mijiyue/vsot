@@ -21,11 +21,24 @@
 #include <string.h>
 #include <math.h>
 
+#define KEYWORD_FILED_NUM_MAX 64
+#define KEYWORD_FILED_LEN_MAX 8
+
+typedef struct 
+{
+    char **keywordList;
+    char *keywordField;
+    int32_t keywordNums;
+
+}keyWordContext_t;
+
+
 typedef struct
 {
     int32_t ringTimerId;
     int32_t intervalTimerId; 
     imKeywordStatus_e keywordStatus;
+    keyWordContext_t keywordContext;
 }keywordInfo_t;
 
 STATIC keywordInfo_t gKeywordInfo;
@@ -234,7 +247,7 @@ STATIC status_t imSecurityKeywordTriggerOutputProcess(char *triggerActionConfig)
     return OK;
 }
 
-STATIC bool_t imSecurityKeywordTriggerTypeCheck(const char *keywordTriggerType, imKeywordAlertType_e type)
+STATIC bool_t imSecurityKeywordTriggerTypeCheck(const char *keywordTriggerType, int32_t type)
 {
     int32_t i = 0;
     int32_t triggerType = 0;
@@ -295,23 +308,11 @@ STATIC void imSecurityKeywordKeywordTriggerActionParse(const char *keywordTrigge
  * @return const char* 对应的中文关键词字符串
  *         如果输入无效枚举值，返回""
  */
-const char* imSecurityEnumToTriggerKeyword(imKeywordAlertType_e keywordAlertType)
+const char* imSecurityEnumToTriggerKeyword(int32_t keywordAlertType)
 {
-    // 枚举值到中文关键词的映射
-    static const char* const KEYWORD_MAP[] = 
+    if (keywordAlertType < gKeywordInfo.keywordContext.keywordNums && 0 <= keywordAlertType)
     {
-        [IM_KEYWORD_ALERT_REPORT] = "报警",
-        [IM_KEYWORD_ALERT_HELP] = "救命",
-        [IM_KEYWORD_ALERT_FIRE] = "着火",
-        [IM_KEYWORD_ALERT_DONT_HIT_ME] = "别打我",
-        [IM_KEYWORD_ALERT_FIGHT] = "打架",
-        [IM_KEYWORD_ALERT_ATTACK] = "打人",
-        [IM_KEYWORD_ALERT_ROBBERY] = "抢劫"
-    };
-
-    if (keywordAlertType >= IM_KEYWORD_ALERT_REPORT && keywordAlertType <= IM_KEYWORD_ALERT_ROBBERY)
-    {
-        return KEYWORD_MAP[keywordAlertType];
+        return gKeywordInfo.keywordContext.keywordList[keywordAlertType];
     }
 
     return "";
@@ -360,7 +361,7 @@ char* imSecurityConfigToTriggerAction(const char *keywordTriggerAction)
     return strdup(triggerAction);
 }
 
-status_t imSecurityKeywordStateChangedProcess(imKeywordAlertType_e keywordAlertType)
+status_t imSecurityKeywordStateChangedProcess(int32_t keywordAlertType)
 {
     int32_t i = 0;
     char language[64] = {0};
@@ -423,13 +424,13 @@ status_t imSecurityKeywordStateChangedProcess(imKeywordAlertType_e keywordAlertT
 STATIC status_t imSecurityKeywordStartProcess()
 {
     gKeywordInfo.keywordStatus = IM_KEYWORD_STATE_START;
-    imSecurityKeywordEnableSet(TRUE);
+    imSecurityKeywordEnableSet(TRUE, gKeywordInfo.keywordContext.keywordList, gKeywordInfo.keywordContext.keywordNums);
     return OK;
 }
 
 STATIC status_t imSecurityKeywordCloseProcess()
 {
-    imSecurityKeywordEnableSet(FALSE);
+    imSecurityKeywordEnableSet(FALSE, NULL, 0);
 
     gKeywordInfo.keywordStatus = IM_KEYWORD_STATE_STOP;
     if(gKeywordInfo.ringTimerId > 0)
@@ -457,6 +458,12 @@ void imSecurityKeywordStartWork()
 {
     if(FALSE == keywordConfigEnableGet())
     {
+        return;
+    }
+
+    if (gKeywordInfo.keywordContext.keywordNums <= 0)
+    {
+        vSotError(gKeywordLogName, "keyword context num error!\n");
         return;
     }
 
@@ -495,6 +502,12 @@ void imSecurityKeywordEnableByCfg(bool_t enable)
 {
     if(enable)
     {
+        if (gKeywordInfo.keywordContext.keywordNums <= 0)
+        {
+            vSotError(gKeywordLogName, "keyword context init error!\n");
+            return ;
+        }
+
         if (gKeywordInfo.keywordStatus == IM_KEYWORD_STATE_STOP)
         {
             imSecurityKeywordStartProcess();
@@ -506,8 +519,92 @@ void imSecurityKeywordEnableByCfg(bool_t enable)
     }
 }
 
+/**
+ * 将字符串按逗号分割成字符串数组
+ * @param str 输入字符串
+ * @param count 返回分割后的字符串数量
+ * @return 字符串数组指针，使用后需要手动释放
+ */
+char** keywordSplitString(const char* str, int* count) 
+{
+    char *copy = NULL;
+    char *ptr = NULL;
+    char **result = NULL;
+
+    // 1. 检查输入参数
+    if (str == NULL || 0 == strlen(str) || count == NULL) 
+    {
+        return NULL;
+    }
+
+    // 2. 复制原始字符串（因为strtok会修改输入字符串）
+    copy = uStrGetCopy(str);
+    if (copy == NULL) 
+    {
+        return NULL;
+    }
+
+    // 3. 第一次遍历：计算分割后的字符串数量
+    *count = 1;  // 至少有一个字段
+    ptr = copy;
+    while (*ptr) 
+    {
+        if (*ptr == ',') 
+        {
+            (*count)++;
+        }
+        ptr++;
+    }
+
+    // 4. 分配字符串数组内存
+    result = (char**)uMalloc((*count) * sizeof(char*));
+    if (result == NULL) 
+    {
+        uFree(copy);
+        return NULL;
+    }
+
+    // 5. 第二次遍历：分割字符串并存储
+    int index = 0;
+    char* token = strtok(copy, ",");
+    while (token != NULL) 
+    {
+        result[index] = uStrGetCopy(token);  // 复制每个子字符串
+        if (result[index] == NULL) 
+        {
+            // 内存分配失败，清理已分配的内存
+            for (int i = 0; i < index; i++) 
+            {
+                uFree(result[i]);
+            }
+            uFree(result);
+            uFree(copy);
+            return NULL;
+        }
+        index++;
+        token = strtok(NULL, ",");
+    }
+
+    // 6. 释放复制的字符串
+    uFree(copy);
+    return result;
+}
+
+
 STATIC int32_t imSecurityKeywordInitProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
+    char value[512] = {'\0'};
+
+    configItemValueGet(CONFIG_VSOT_MODULE_SYSINFO, NULL, CONFIG_VSOT_SYSINFO_KEYWORD_FIELD, value);
+    gKeywordInfo.keywordContext.keywordField = uStrGetCopy(value);
+    gKeywordInfo.keywordContext.keywordList = keywordSplitString(value, &gKeywordInfo.keywordContext.keywordNums);
+
+    if (gKeywordInfo.keywordContext.keywordNums <= 0)
+    {
+        vSotError(gKeywordLogName, "keyword context init error!\n");
+        return ERROR;
+    }
+
     if (keywordConfigEnableGet())
     {
         imSecurityKeywordStartProcess();

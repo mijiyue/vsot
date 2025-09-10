@@ -149,7 +149,7 @@ typedef struct
  */
 typedef struct
 {
-    imKeywordAlertType_e keywordAlertType;
+    int32_t keywordAlertType;
 }imKeywordReceivedEvent_t;
 
 /**
