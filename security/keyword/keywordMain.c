@@ -531,6 +531,7 @@ char** keywordSplitString(const char* str, int* count)
     char *copy = NULL;
     char *ptr = NULL;
     char **result = NULL;
+    int i = 0;
 
     // 1. 检查输入参数
     if (str == NULL || 0 == strlen(str) || count == NULL) 
@@ -574,7 +575,7 @@ char** keywordSplitString(const char* str, int* count)
         if (result[index] == NULL) 
         {
             // 内存分配失败，清理已分配的内存
-            for (int i = 0; i < index; i++) 
+            for (i = 0; i < index; i++) 
             {
                 uFree(result[i]);
             }
