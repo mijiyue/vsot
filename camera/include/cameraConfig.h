@@ -73,6 +73,7 @@ typedef struct
     char *snapUser;           /*服务器的用户名*/
     char *snapPwd;           /*服务器的密码*/
     int32_t snapServerType;  /*服务器类型 0:通用 1:fcms*/
+    int32_t lightSensorTime; /*光敏电阻时间*/
 }vSotCameraGlobal_t;
 
 /*

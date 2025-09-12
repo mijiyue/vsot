@@ -140,6 +140,7 @@ STATIC bool_t gCameraMainInitialized = FALSE;
 STATIC ulist_t *gCameraCbRegistryList = NULL;
 STATIC MSG_Q_ID gCameraMsgQ = NULL;
 STATIC int32_t gDetectionLightStatus = -1;
+STATIC vSotCameraLightSensorTimeSetCb gCameraLightSensorTimeSetCb = NULL;
 
 char *cameraOutputModeEventToString(outputTriggerMode_e outputMode)
 {
@@ -587,6 +588,22 @@ mmVideoResolution_e cameraVideoResolutionValueGetByIndex(int32_t devId, int32_t 
     {
         return MM_VIDEO_RESOLUTION_CIF;
     }
+}
+
+status_t cameraLightSensorTimeSet(int32_t time)
+{
+    if (gCameraLightSensorTimeSetCb)
+    {
+        return gCameraLightSensorTimeSetCb(time);
+    }
+    
+    return ERROR;
+}
+
+status_t cameraLightSensorTimeSetCbRegister(vSotCameraLightSensorTimeSetCb cb)
+{
+    gCameraLightSensorTimeSetCb = cb;
+    return OK;
 }
 
 int32_t cameraDevCbRegister(cameraCbRegistry_t *camCbRegistry)

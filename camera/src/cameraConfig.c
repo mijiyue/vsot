@@ -93,6 +93,7 @@ STATIC bool_t gFillLightChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gCallStreamChanged = FALSE;
 STATIC bool_t gCaptureByInputChanged = FALSE;
 STATIC bool_t gCaptureByCallChanged = FALSE;
+STATIC bool_t gCameraLightSensorTimeChanged = FALSE;
 
 STATIC vSotCameraGlobal_t gCameraGlobal;
 STATIC int32_t gCameraGlobalTotalNum = 1;
@@ -116,6 +117,7 @@ STATIC configItem_t gCameraGlobalTable[] =
     {CONFIG_VSOT_HTTP_PREVIEW_PASSWORD,     (addr_t)&gCameraGlobal.httpPwd,            CONFIG_ITEM_DATA_STRING,              8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCapturePasswordErrorCheckCb,   NULL,          0},
     {CONFIG_VSOT_HTTP_PREVIEW_RESOLUTION,   (addr_t)&gCameraGlobal.httpPreviewResolution,CONFIG_ITEM_DATA_INT32,             8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraCaptureResolutionErrorCheckCb, NULL,          0},
     {CONFIG_VSOT_CAMERA_SERVER_TYPE,        (addr_t)&gCameraGlobal.snapServerType,     CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_CAMERA_LIGHT_SENSOR_TIME,  (addr_t)&gCameraGlobal.lightSensorTime,     CONFIG_ITEM_DATA_INT32,              8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
 };
 
 STATIC vSotCameraConfig_t gCameraConfig[CAMERA_NUMS_MAX];
@@ -898,6 +900,11 @@ STATIC status_t cameraConfigGlobalGroupPostModifyCb(int32_t dataTableIndex)
         /*do nothing*/
     }
 
+    if (TRUE == gCameraLightSensorTimeChanged)
+    {
+        cameraLightSensorTimeSet(gCameraGlobal.lightSensorTime);
+    }
+
     return OK;
     
 }
@@ -922,6 +929,7 @@ STATIC status_t cameraConfigGlobalGroupModifyCb(int32_t dataTableIndex, addr_t g
     gCallStreamChanged = FALSE;
     gCaptureByInputChanged = FALSE;
     gCaptureByCallChanged = FALSE;
+    gCameraLightSensorTimeChanged = FALSE;
 
     snapState = (group->snapState != NULL) ? group->snapState : "";
     snapInputNo = (group->snapInputNo != NULL) ? group->snapInputNo : "";
@@ -929,6 +937,11 @@ STATIC status_t cameraConfigGlobalGroupModifyCb(int32_t dataTableIndex, addr_t g
     if (group->callStream != gCameraGlobal.callStream)
     {
         gCallStreamChanged = TRUE;
+    }
+
+    if (group->lightSensorTime != gCameraGlobal.lightSensorTime)
+    {
+        gCameraLightSensorTimeChanged = TRUE;
     }
     
     if (NULL != gCameraGlobal.snapInputNo && 0 != strcasecmp(snapInputNo, gCameraGlobal.snapInputNo))
@@ -1521,6 +1534,7 @@ STATIC void cameraConfigGlobalInitByDefault()
     gCameraGlobal.enableHttpPreview = 1;
     gCameraGlobal.snapKeyword = 0;
     gCameraGlobal.snapHumanoid = 0;
+    gCameraGlobal.lightSensorTime = 10;
 
     gCameraGlobal.httpName = uStrGetCopy(CAMERA_HTTP_PREVIEW_NAME);
     gCameraGlobal.httpPwd = uStrGetCopy(CAMERA_HTTP_PREVIEW_PASSWORD);
