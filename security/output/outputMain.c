@@ -118,7 +118,13 @@ STATIC status_t imSecurityOutputHangupTimeOutProcess()
 
 status_t imSecurityOutputHangupProcess()
 {
-    dmKeyGenerateJob(KEY_RELEASE); /* 有点暴力     后面优化*/
+    cfmPhoneState_e phone = PHONE_STATE_IDLE;
+
+    phone = getPhoneState();
+    if (PHONE_STATE_IDLE != phone)
+    {
+        dmKeyGenerateJob(KEY_RELEASE); /* 有点暴力     后面优化*/
+    }
     return OK;
 }
 
@@ -433,6 +439,10 @@ STATIC imOutputTriggerResult_e imSecurityOutputTriggerProcess(int32_t index, out
     char ringName[40];
     int32_t ringDuration;
     int32_t outputDuration;
+    cfmPhoneState_e phone = PHONE_STATE_IDLE;
+
+    phone = getPhoneState();
+
     if (0>index || index>=outputConfigGetOutputNums())
     {
         vSotDebug(imOutputLogName, "index=[%d] error\n", index);
@@ -471,7 +481,7 @@ STATIC imOutputTriggerResult_e imSecurityOutputTriggerProcess(int32_t index, out
 
     vSotInfo(imOutputLogName, "output[%d] triggered by [%d], newstate=[%d]\n", index, mode, triggerState);
 
-    if (outputConfigGetOutputHangupEnable(index))
+    if (outputConfigGetOutputHangupEnable(index) &&  PHONE_STATE_IDLE != phone)
     {
         int32_t hangupDelay = outputConfigGetOutputHangupDelay(index);
         
