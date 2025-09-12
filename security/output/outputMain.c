@@ -762,7 +762,7 @@ status_t imSecurityOutputTriggerBySmsWithIndex(int32_t index, char *message, boo
                 openResult = RELAY_OPEN_FAILED;
                 reason = RELAY_REASON_INTERLOCK_RULE_ERROR;
             }
-            
+            ret = OK;
             if (securityConfigGetEnableLogs())
             {
                 relayLogsInfo_t logsInfo;

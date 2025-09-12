@@ -13,7 +13,7 @@ STATIC void outputSendSmsResult(int32_t line, char* number, char* sessionId, cJS
     char msgLenStr[256] = {0}; //平台数组大小 512
     cJSON *responseData = NULL;
     char *strData = NULL;
-    
+    cJSON *dataCopy  = NULL;
     if (!data || !sessionId || !number)
     {
         vSotError(imOutputJsonLogName,"param is NULL !\n");
@@ -29,14 +29,14 @@ STATIC void outputSendSmsResult(int32_t line, char* number, char* sessionId, cJS
     uParaAddString(&responseData, "type", "response");
     uParaAddString(&responseData, "sessionId", sessionId);
     uParaAddString(&responseData, "command", "relayCtrl");
-    uParaAddObject(&responseData, "data", &data);
+    dataCopy = cJSON_Duplicate(data, 1);  // 拷贝一份，data谁申请的谁释放
+    uParaAddObject(&responseData, "data", &dataCopy);
 
     strData = cJSON_Print(responseData);
     
     if (strData == NULL)
     {
         cJSON_Delete(responseData);
-        outputSendSmsResult(line, number, sessionId, data);
         return ;
     }
     
