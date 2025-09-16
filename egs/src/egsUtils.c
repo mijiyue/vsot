@@ -11,23 +11,12 @@
 
 STATIC char *egsUtilsLogName = "egs.utils";
 
-/**
- * @brief 保存图片到指定目录，文件名根据时间自动生成
- * @param data  图片内容
- * @param dataSize  图片大小
- * @param savePath  保存路径
- * @param fullName  返回保存的完整路径包括名字
- * @return OK/ERROR 
- */
-status_t egsPicSave(char *data, int32_t dataSize, char *savePath, char *fullName)
+void  egsPicNameGet(char *savePath, char* fullPath, int32_t len)
 {
-    char fullPath[FILE_PATH_LEN_MAX];
     char cmd[FILE_PATH_LEN_MAX];
-    FILE *file = NULL;
-    char timeStr[64];
     time_t now;
     struct tm tmNow;
-    int32_t size = 0;
+    char timeStr[64];
 
     if (0 != access(savePath, 0))
     {
@@ -36,14 +25,29 @@ status_t egsPicSave(char *data, int32_t dataSize, char *savePath, char *fullName
         vSystem(cmd);
         logInfo(egsUtilsLogName, "%s creat %s !\n", __FUNCTION__, savePath);
     }
-    
+
     time(&now);
     localtime_r(&now, &tmNow);
     memset(&timeStr, 0, sizeof(timeStr));
     strftime(timeStr, sizeof(timeStr), "%Y%m%d%H%M%S", &tmNow);
 
     memset(fullPath, 0, sizeof(fullPath));
-    sprintf(fullPath, "%s/%s.jpg", savePath, timeStr);
+    snprintf(fullPath, len-1, "%s/%s.jpg", savePath, timeStr);
+}
+
+/**
+ * @brief 保存图片到指定文件
+ * @param data  图片内容
+ * @param dataSize  图片大小
+ * @param fullPath  保存路径
+ * @return OK/ERROR 
+ */
+status_t egsPicSave(char *data, int32_t dataSize, char *fullPath)
+{
+    char cmd[FILE_PATH_LEN_MAX];
+    FILE *file = NULL;
+    int32_t size = 0;
+
     file = fopen(fullPath, "w+");
     if (file == NULL)
     {
@@ -64,10 +68,6 @@ status_t egsPicSave(char *data, int32_t dataSize, char *savePath, char *fullName
 
     fclose(file);
 
-    if (fullName)
-    {
-        strcpy(fullName, fullPath);
-    }
     return OK;
 }
 

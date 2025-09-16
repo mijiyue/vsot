@@ -171,8 +171,8 @@ typedef struct
 typedef struct
 {
     uint64_t faceId;
-    char picPath[FILE_PATH_LEN_MAX];
-    char scenePicPath[FILE_PATH_LEN_MAX];
+    void *featurePoints;
+    void *image;
     int32_t temperature;
     int32_t masks;
     double faceSimilarity;
