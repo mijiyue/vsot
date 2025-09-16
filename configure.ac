@@ -104,7 +104,7 @@ AC_ARG_ENABLE([ssc377d],
   no)  ssc377d=false ;;
   *) AC_MSG_ERROR([bad value ${enableval} for --enable-ssc377d]) ;;
 esac],[ssc377d=false])
-AM_CONDITIONAL([RV1109], [test x$ssc377d = xtrue])
+AM_CONDITIONAL([SSC377D], [test x$ssc377d = xtrue])
 
 if test "x$fh8632" = "xtrue"; then
     CHIP=fh8632

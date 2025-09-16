@@ -8,7 +8,7 @@ USAGE="Useage:\n\t ./"$(basename $0)" [-p product] [-t type] [-v vcore]\n\t
 3) ssd21x_uclibc \n\t\t
 4) ssd21x_glibc \n\t\t
 5) rv1109 \n\t\t
-6) ssd20x-awtk \n\t
+6) ssd20x-awtk \n\t\t
 7) ssc377d \n\t
 
 <type> option:\n\t\t
