@@ -118,6 +118,10 @@ typedef struct Rinolink_SdkEnvVar_t_
     
     unsigned char        quickstartinfo[4096];//快起时候推流信息
     unsigned int         domain_limit;//是否开启狱限制。        
+    unsigned int         min_bwe_bitrate;
+    unsigned int         max_bwe_bitrate;
+    unsigned int         start_bwe_bitrate;
+    unsigned int         enable_ag_log;
 	char                 unuse[64];//预留
 }Rinolink_SdkEnvVar_t;
 #pragma pack()
