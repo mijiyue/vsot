@@ -373,6 +373,7 @@ void *readAudioBackChannelDataFromSocket(void *arg)
     rtspSessionInfo_t *sessionInfo = NULL;
     udpInfo_t *udpInfo = NULL;
     char buffer[2*1024] = {0};
+    int32_t size = sizeof(buffer);
     fd_set readfds; 
     struct timeval timeout;
     int activity = 0;
@@ -445,6 +446,7 @@ void *readAudioBackChannelDataFromSocket(void *arg)
         maxFd = sockfd + 1;
     }
     data = buffer+4;
+    size -= 4;
     port = mmRtpPortGet();
     rtspAudioBackDataRelayFdCreat(&rtpSendFd, &rtcpSendFd, port);
  
@@ -508,9 +510,10 @@ void *readAudioBackChannelDataFromSocket(void *arg)
             continue;
         }
 
+        memset(data, 0, size);
         if (FD_ISSET(sockfd, &readfds))
         {
-            len = recvfrom(sockfd, data, 2*1024, 0, (struct sockaddr *)&client_addr, &addr_len);
+            len = recvfrom(sockfd, data, size, 0, (struct sockaddr *)&client_addr, &addr_len);
             if (len > 0)
             {
                 if ((time(NULL) - sessionInfo->rtspMcastInfo.rtpRecvTimestamp) > sessionInfo->rtspMcastInfo.timeout)
@@ -531,9 +534,10 @@ void *readAudioBackChannelDataFromSocket(void *arg)
 
         }
 
+        memset(data, 0, size);
         if (FD_ISSET(sockfdRtcpFd, &readfds))
         {
-            len = recvfrom(sockfdRtcpFd, data, 2*1024, 0, (struct sockaddr *)&client_addr, &addr_len);
+            len = recvfrom(sockfdRtcpFd, data, size, 0, (struct sockaddr *)&client_addr, &addr_len);
             if (len > 0)
             {
                 bytes_sent = sendto(rtcpSendFd, data, len, 0, (const struct sockaddr *)&rtcpOutPeer, sizeof(struct sockaddr_in));
@@ -579,6 +583,7 @@ void *readAudioFromSocket(void)
     struct sockaddr_in srcaddr = {0};
     socklen_t addr_len = sizeof(client_addr);
     char buffer[2*1024] = {0};
+    int32_t size = sizeof(buffer);
     rtspSessionInfo_t *sessionInfo = NULL;
     ulist_t *sessionList = NULL;
     int32_t pos = 0;
@@ -681,9 +686,10 @@ void *readAudioFromSocket(void)
             continue;
         }
 
+        memset(data, 0, size);
         if (FD_ISSET(sockfd, &readfds))
         {
-            len = recvfrom(sockfd, data, 2*1024, 0, (struct sockaddr *)&client_addr, &addr_len);
+            len = recvfrom(sockfd, data, size, 0, (struct sockaddr *)&client_addr, &addr_len);
             if (len > 0)
             {
                 data[len] = '\0';
@@ -799,9 +805,10 @@ void *readAudioFromSocket(void)
             memset(buffer, 0, sizeof(buffer));
         }
         
+        memset(data, 0, size);
         if (FD_ISSET(sockfdRtcpFd, &readfds))
         {
-            len = recvfrom(sockfdRtcpFd, data, 1024, 0, (struct sockaddr *)&client_addr, &addr_len);
+            len = recvfrom(sockfdRtcpFd, data, size, 0, (struct sockaddr *)&client_addr, &addr_len);
             if (len > 0)
             {
                 data[len] = '\0';
@@ -901,6 +908,7 @@ void *readVideoFromSocket(void *arg)
     bool_t playVideo = FALSE;
     uint16_t len = 0, networkOrder = 0;
     char *data = NULL;
+    int32_t size = sizeof(buffer);
     ssize_t bytes_sent = 0;
     struct timeval timeout;
     FILE *yuv_file = NULL;
@@ -986,6 +994,7 @@ void *readVideoFromSocket(void *arg)
        maxFd = sockfd + 1;
     }
     data = buffer + 4;
+    size -= 4;
     while (1) 
     {
         timeout.tv_sec = 5;
@@ -1034,9 +1043,10 @@ void *readVideoFromSocket(void *arg)
             }
         }
 
+        memset(data, 0, size);
         if (FD_ISSET(sockfd, &readfds))
         {
-            len = recvfrom(sockfd, data, 2*1024, 0, (struct sockaddr *)&client_addr, &addr_len);
+            len = recvfrom(sockfd, data, size, 0, (struct sockaddr *)&client_addr, &addr_len);
             if (len > 0)
             {
                 data[len] = '\0';
@@ -1159,9 +1169,10 @@ void *readVideoFromSocket(void *arg)
             memset(buffer, 0, sizeof(buffer));
         }
         
+        memset(data, 0, size);
         if (FD_ISSET(sockfdRtcpFd, &readfds))
         {
-            len = recvfrom(sockfdRtcpFd, data, 1024, 0, (struct sockaddr *)&client_addr, &addr_len);
+            len = recvfrom(sockfdRtcpFd, data, size, 0, (struct sockaddr *)&client_addr, &addr_len);
             if (len > 0)
             {
                 data[len] = '\0';
