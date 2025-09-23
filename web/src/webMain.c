@@ -949,6 +949,8 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_InputAlarmDelay_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webInputModuleAlarmDelayWrite, NULL, 0);
     DB_CreateEntry("VSOT_INPUT_ALARM_NAME_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webInputModuleNameRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_InputZoneSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webInputModuleRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_InputArmedDelaySelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webInputModuleArmedDelayRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_InputArmedDelay_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webInputModuleArmedDelayWrite, NULL, 0);
 
     /*input zone*/
     DB_CreateEntry("VSOT_InputZoneTypeSelect_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webInputZoneTypeRead, NULL, NULL, 0);

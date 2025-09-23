@@ -244,6 +244,7 @@ STATIC status_t securityConfigGroupPostModifyCb(int32_t dataTableIndex)
     else
     {
         securityAlarmZoneChangeProcess(alarmZoneMode);
+        inputModuleArmedDelayTimeUpdate();
     }
 
     return OK;

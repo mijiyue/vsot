@@ -1115,6 +1115,13 @@ STATIC int32_t imSecurityInputStateChangedCb(char * eventName, void * handle, in
                     vSotWarn(imsecurityLogName, "input[%d] not enable\n", inputInfo->index-index-1);
                     return 0;
                 }
+
+                if(imSecurityArmedDelayHdl(inputAlarmMode, inputInfo->index-index-1) == ERROR)
+                {
+                    vSotWarn(imsecurityLogName, "input[%d] alarm delay not effect\n", inputInfo->index-index-1);
+                    return 0;
+                }
+
             }
         }
     }

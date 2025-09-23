@@ -83,6 +83,9 @@ RLSTATUS webInputModuleEnableWrite(environment *pEnv, void *pObject, void *pInpu
 void webInputModulePageModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webInputModulePageModeWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
 
+void webInputModuleArmedDelayRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+RLSTATUS webInputModuleArmedDelayWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+
 /*input zone*/
 void webInputAlarmModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webInputAlarmModeWrite(environment * pEnv, void * pObject, void *pInputBuf, sbyte * pArgs);

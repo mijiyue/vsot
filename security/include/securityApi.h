@@ -319,6 +319,11 @@ status_t securityStateInit();
  */
 status_t securityModuleUnInit();
 
+/**
+ * @brief security模块的布防延迟处理函数
+ */
+status_t imSecurityArmedDelayHdl(imAlarmMode_e mode, int32_t index);
+
 #ifdef __cplusplus
 }
 #endif

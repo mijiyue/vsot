@@ -290,6 +290,7 @@ extern "C" {
 #define CONFIG_VSOT_INPUTMODULE_PREFIX    "InputModule"
 #define CONFIG_VSOT_INPUTMODULE_ENABLE    "Enabled            :"
 #define CONFIG_VSOT_INPUTMODULE_DEVICE_ALARM_DELAY "Alarm Delay      :"
+#define CONFIG_VSOT_INPUTMODULE_DEVICE_ARMED_DELAY "Armed Delay      :"
 
 /*security output*/
 #define CONFIG_VSOT_OUTPUT_ALIAS          "voutput"

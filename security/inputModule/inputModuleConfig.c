@@ -27,6 +27,7 @@ typedef struct
 {
     imAlarmStatus_e inputModuleEnable;                            /**< 是否启用输入口触发*/
     int32_t inputModuleAlarmDelay;                        /**< 延迟报警时间*/
+    int32_t inputModuleArmedDelay;                        /**< 布防延迟时间*/
 }vSotInputModuleConfig_t;
 
 typedef struct
@@ -41,6 +42,7 @@ STATIC configErrNo_e inputModuleAlarmDelayErrorCheckCB(const char *value);
 
 STATIC char *inputModuleConfigLogName = "vsot.inputModule.config";
 STATIC bool_t inputModuleEnableChanged[IM_SECURITY_MODE_NUM][INPUT_NUMS_MAX];
+STATIC struct timespec gInputModuleArmedTime[INPUT_NUMS_MAX] = {0};/*更新Alarm Mode模式或者更新布防延迟时间的时间戳*/
 
 STATIC SEM_ID gInputModuleSem = NULL;
 STATIC vSotInputModuleData_t inputModuleData;
@@ -50,18 +52,21 @@ STATIC configItem_t inputModuleConfigTable0[] =
     /*name                        address                                type                       length                         level                    error check                dscp         group id  */
     {CONFIG_VSOT_INPUTMODULE_ENABLE,      (addr_t)&inputModuleData.inputModuleConfig[0][0].inputModuleEnable,     CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,           NULL,          0},
     {CONFIG_VSOT_INPUTMODULE_DEVICE_ALARM_DELAY, (addr_t)&inputModuleData.inputModuleConfig[0][0].inputModuleAlarmDelay, CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputModuleAlarmDelayErrorCheckCB,     NULL,          0},
+    {CONFIG_VSOT_INPUTMODULE_DEVICE_ARMED_DELAY, (addr_t)&inputModuleData.inputModuleConfig[0][0].inputModuleArmedDelay, CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputModuleAlarmDelayErrorCheckCB,     NULL,          0},
 };
 
 STATIC configItem_t inputModuleConfigTable1[] = 
 {
     {CONFIG_VSOT_INPUTMODULE_ENABLE,      (addr_t)&inputModuleData.inputModuleConfig[1][0].inputModuleEnable,     CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,           NULL,          1},
     {CONFIG_VSOT_INPUTMODULE_DEVICE_ALARM_DELAY, (addr_t)&inputModuleData.inputModuleConfig[1][0].inputModuleAlarmDelay, CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputModuleAlarmDelayErrorCheckCB,     NULL,          1},
+    {CONFIG_VSOT_INPUTMODULE_DEVICE_ARMED_DELAY, (addr_t)&inputModuleData.inputModuleConfig[1][0].inputModuleArmedDelay, CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputModuleAlarmDelayErrorCheckCB,     NULL,          1},
 };
 
 STATIC configItem_t inputModuleConfigTable2[] = 
 {
     {CONFIG_VSOT_INPUTMODULE_ENABLE,      (addr_t)&inputModuleData.inputModuleConfig[2][0].inputModuleEnable,     CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,           NULL,          2},
     {CONFIG_VSOT_INPUTMODULE_DEVICE_ALARM_DELAY, (addr_t)&inputModuleData.inputModuleConfig[2][0].inputModuleAlarmDelay, CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputModuleAlarmDelayErrorCheckCB,     NULL,          2},
+    {CONFIG_VSOT_INPUTMODULE_DEVICE_ARMED_DELAY, (addr_t)&inputModuleData.inputModuleConfig[2][0].inputModuleArmedDelay, CONFIG_ITEM_DATA_INT32,              8,                   CONFIG_ITEM_ACCESS_NORMAL,   inputModuleAlarmDelayErrorCheckCB,     NULL,          2},
 };
 
 
@@ -87,7 +92,7 @@ STATIC status_t inputModuleConfigGroupPostModifyCb(imAlarmMode_e mode, int32_t d
         vSotInfo(inputModuleConfigLogName,"index = [%d] error.", dataTableIndex);
         return ERROR;
     }
-    
+
     if (TRUE == inputModuleEnableChanged[mode][dataTableIndex])
     {
         /*原先是关的，现在开了，需要检查是否是输入口触发*/
@@ -131,6 +136,14 @@ STATIC status_t inputModuleConfigGroupModifyCb(imAlarmMode_e mode, int32_t dataT
     if (group->inputModuleEnable != inputModuleData.inputModuleConfig[mode][dataTableIndex].inputModuleEnable)
     {
         inputModuleEnableChanged[mode][dataTableIndex] = TRUE;
+    }
+
+    if (group->inputModuleArmedDelay != inputModuleData.inputModuleConfig[mode][dataTableIndex].inputModuleArmedDelay)
+    {
+        struct timespec startTime = {0};
+
+        clock_gettime(CLOCK_REALTIME, &startTime);
+        inputModuleSetArmedDelayTime(dataTableIndex, startTime);
     }
     return OK;
 }
@@ -226,6 +239,7 @@ STATIC void inputModuleConfigInitByDefault(int i)
     {
         inputModuleData.inputModuleConfig[i][j].inputModuleEnable = 1;
         inputModuleData.inputModuleConfig[i][j].inputModuleAlarmDelay = 90;
+        inputModuleData.inputModuleConfig[i][j].inputModuleArmedDelay = 90;
     }
 
     memset(inputModuleEnableChanged, 0, sizeof(inputModuleEnableChanged));
@@ -273,7 +287,7 @@ status_t inputModuleConfigModuleInit(int32_t nums)
         moduleConfigRegister(&registry);
     }
 
-
+    inputModuleArmedDelayTimeUpdate();
     return OK;
 }
 
@@ -340,3 +354,60 @@ void inputModuleConfigModuleSemUninit(void)
     }
 }
 
+int32_t inputModuleConfigGetArmedDelay(imAlarmMode_e mode, int32_t index)
+{
+    if (mode < IM_ALARM_MODE_DISARMED || mode > IM_ALARM_MODE_NIGHT || index < 0 || index > inputModuleConfDateTotalNum)
+    {
+        vSotInfo(inputModuleConfigLogName,"%s: mode = %d, index = %d error.", __FUNCTION__, mode, index);
+        return 0;
+    }
+
+    return inputModuleData.inputModuleConfig[mode][index].inputModuleArmedDelay;
+}
+
+status_t inputModuleSetArmedDelayTime(int32_t index, struct timespec startTime)
+{
+    if (index < 0 || index > inputModuleConfDateTotalNum)
+    {
+        vSotInfo(inputModuleConfigLogName,"%s: index = %d error.", __FUNCTION__, index);
+        return ERROR;
+    }
+
+    gInputModuleArmedTime[index] = startTime;
+    return 0;
+}
+
+status_t imSecurityArmedDelayHdl(imAlarmMode_e mode, int32_t index)
+{
+    if (mode < IM_ALARM_MODE_DISARMED || mode > IM_ALARM_MODE_NIGHT || index < 0 || index > inputModuleConfDateTotalNum)
+    {
+        vSotInfo(inputModuleConfigLogName,"%s: mode = %d, index = %d error.", __FUNCTION__, mode, index);
+        return ERROR;
+    }
+
+    struct timespec endTime = {0};
+    int32_t inputModuleArmedmDelay = inputModuleConfigGetArmedDelay(mode, index);
+
+    clock_gettime(CLOCK_REALTIME, &endTime);
+    if((endTime.tv_sec - gInputModuleArmedTime[index].tv_sec) < inputModuleArmedmDelay)
+    {
+        return ERROR;
+    }
+
+    return OK;
+}
+
+status_t inputModuleArmedDelayTimeUpdate()
+{
+    int i = 0;
+    struct timespec startTime;
+
+    clock_gettime(CLOCK_REALTIME, &startTime);
+
+    for(i = 0; i < INPUT_NUMS_MAX; i ++)
+    {
+        inputModuleSetArmedDelayTime(i, startTime);
+    }
+
+    return OK;
+}

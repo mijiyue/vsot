@@ -39,6 +39,9 @@ status_t inputModuleConfigModuleUnInit();
 int32_t inputModuleConfigGetInputNums();
 int32_t inputModuleConfigGetInputEnable(imAlarmMode_e mode, int32_t index);
 int32_t inputModuleConfigGetAlarmDelay(imAlarmMode_e mode, int32_t index);
+int32_t inputModuleConfigGetArmedDelay(imAlarmMode_e mode, int32_t index);
+status_t inputModuleSetArmedDelayTime(int32_t index, struct timespec startTime);
+status_t inputModuleArmedDelayTimeUpdate();
 
 void inputModuleConfigModuleLockCb(void);
 void inputModuleConfigModuleUnlockCb(void);
