@@ -511,6 +511,7 @@ STATIC bool_t imRingToneStopCheckProcess(imPlayInfo_t * playInfo)
         //return FALSE;
     //}
     int32_t newPriority = 0;
+    int32_t ret = TRUE;
     if (playInfo == NULL)
     {
         vSotError(imRingLogName, "playInfo is null.\n");
@@ -525,21 +526,26 @@ STATIC bool_t imRingToneStopCheckProcess(imPlayInfo_t * playInfo)
         newPriority = imRingGetEventPriority(playInfo);
         if (newPriority < gImRingInfo.curPriority)
         {
-            imRingStopProcess(&gImRingInfo, playInfo);
             vSotWarn(imRingLogName, "High priority ring is playing,can not stop.\n");
-            return FALSE;
+            ret = FALSE;
+        }
+        else if (newPriority > gImRingInfo.curPriority)
+        {
+            imRingTransferProcess(&gImRingInfo);  //高优先级停止正在播的低优先级，低优先级后面要恢复
         }
         else
         {
-            imRingStopProcess(&gImRingInfo, playInfo);
+
         }
     }
     else
     {
-        imRingStopProcess(&gImRingInfo, playInfo);
+        
     }
 
-    return TRUE;
+    imRingStopProcess(&gImRingInfo, playInfo);
+
+    return ret;
 }
 
 STATIC bool_t imRingStopCheckProcess(cfmRingReason_e reason)
