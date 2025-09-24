@@ -111,7 +111,7 @@ status_t imSerialSendInfoProcess(char *data, int32_t dataLen)
     }
     else
     {
-        newStr = realloc(gSerialInfo.data, dataLen);
+        newStr = realloc(gSerialInfo.data, gSerialInfo.dataLen + dataLen);
         if (NULL == newStr)
         {
             vSotError(imSerialLogName, "malloc error\n");
