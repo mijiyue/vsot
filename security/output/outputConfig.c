@@ -114,9 +114,8 @@ STATIC configItem_t gOutputConfigTable[] =
 {CONFIG_VSOT_OUTPUT_DSSKEY_ENABLE,  (addr_t)&gOutputConfig[0].dsskey,             CONFIG_ITEM_DATA_STRING,     OUTPUT_TRIGGER_VALUE_MAX,  CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerValueErrorCheckCB,    NULL,          0},
 {CONFIG_VSOT_OUTPUT_DSSKEY_CONDITION,  (addr_t)&gOutputConfig[0].dsskeyCondition, CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,   outputDsskeyConditionErrorCheckCB, NULL,          0},
 {CONFIG_VSOT_OUTPUT_CALL_ENABLE,    (addr_t)&gOutputConfig[0].callEnable,         CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
-{CONFIG_VSOT_OUTPUT_POWER_MODE,     (addr_t)&gOutputConfig[0].outputPowerMode,  CONFIG_ITEM_DATA_INT32,             8,                CONFIG_ITEM_ACCESS_NORMAL,   outputStateErrorCheckCB,           NULL,          0},
-{CONFIG_VSOT_OUTPUT_HUMANOID_ENABLE, (addr_t)&gOutputConfig[0].humanoidEnable,       CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
 {CONFIG_VSOT_OUTPUT_POWER_MODE,     (addr_t)&gOutputConfig[0].outputPowerMode,    CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,   outputStateErrorCheckCB,           NULL,          0},
+{CONFIG_VSOT_OUTPUT_HUMANOID_ENABLE, (addr_t)&gOutputConfig[0].humanoidEnable,    CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
 {CONFIG_VSOT_OUTPUT_KEYWORD_ENABLE, (addr_t)&gOutputConfig[0].keywordEnable,      CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
 {CONFIG_VSOT_OUTPUT_ENABLE_INTERLOCK,(addr_t)&gOutputConfig[0].interlockEnable,   CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,      checkBoxErrorCheckCB,           NULL,          0},
 /*SIP 注册失败*/
