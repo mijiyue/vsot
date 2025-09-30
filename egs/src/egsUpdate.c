@@ -434,6 +434,19 @@ STATIC status_t moveCardAndPwdItemArrayToSummaryInfo(char (*itemArray)[EGS_PROFI
     {
         uStrSafeCopy(info->ownerId, EGS_NUMBER_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_OWNER]]);
     }
+    if (itemPos[EGS_ITEM_POS_FLOORS] >= 0) 
+    {
+        const char *floorStr = itemArray[itemPos[EGS_ITEM_POS_FLOORS]];
+        if (strcmp(floorStr, FLOOR_ACCESS_ALL) == 0) 
+        {
+            uStrSafeCopy(info->floorAccess, sizeof(info->floorAccess), "all");
+        } 
+        else 
+        {
+            uStrSafeCopy(info->floorAccess, sizeof(info->floorAccess), floorStr);
+        }
+    }
+
     if (EGS_UPDATE_CARD_AND_PWD_LIST == listType || EGS_UPDATE_NEW_SUMMARY_LIST == listType || EGS_UPDATE_ONLY_PWD_LIST == listType || EGS_UPDATE_FACE_AND_PWD_LIST == listType)
     { 
         info->pwdType = egsPwdTypeValueGet(itemArray[itemPos[EGS_ITEM_POS_PWDTYPE]]);
@@ -448,14 +461,16 @@ STATIC status_t moveCardAndPwdItemArrayToSummaryInfo(char (*itemArray)[EGS_PROFI
                                 "source = [%d] refId = [ %s ] ownerId = [ %s ] "
                                 "cardType = [ %d ] cardId = [ %s ] pwdType = [ %d ]"
                                 "number = [ %s ] secNumber = [ %s ] pwd = [ %s ]"
-                                "location = [ %s ] faceId = [%llu] feature = [ %s ] picture = [ %s ]",
+                                "location = [ %s ] faceId = [%llu] feature = [ %s ] picture = [ %s ]"
+                                "floors = [ %s ]",
                             __FUNCTION__,
                                 info->name,info->status,info->times,
                                 info->relay,info->profile,info->issuingTime,
                                 info->source, info->refId, info->ownerId, 
                                 info->cardType, info->cardId, info->pwdType,
                                 info->number, info->secNumber, info->pwd,
-                                info->location, info->faceId, info->featurePath, info->picturePath);
+                                info->location, info->faceId, info->featurePath, info->picturePath,
+                                info->floorAccess);
     return OK;
 }
 
@@ -1039,6 +1054,18 @@ STATIC status_t moveItemArrayToSummaryInfo(char (*itemArray)[EGS_PROFILE_ARRAY_L
         }
         uStrSafeCopy(info->profile, EGS_PROFILE_ARRAY_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE]]);
         info->source = (itemPos[EGS_ITEM_POS_PROFILE_SOURCE] > 0) ? atoi(itemArray[itemPos[EGS_ITEM_POS_PROFILE_SOURCE]]) : EGS_SOURCE_FILE_WEB;
+        if (itemPos[EGS_ITEM_POS_FLOORS] >= 0) 
+        {
+            const char *floorStr = itemArray[itemPos[EGS_ITEM_POS_FLOORS]];
+            if (floorStr && strcmp(floorStr, FLOOR_ACCESS_ALL) == 0) 
+            {
+                uStrSafeCopy(info->floorAccess, sizeof(info->floorAccess), "all");
+            } 
+            else 
+            {
+                uStrSafeCopy(info->floorAccess, sizeof(info->floorAccess), floorStr);
+            }
+        }
     }
     else 
     {
@@ -1473,7 +1500,6 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
         vSystem(cmd);
         logInfo(egsUpdateLogName, "%s creat %s !\n", __FUNCTION__, EGS_PICTURE_FACE_PATH);
     }
-
     memset(filePath, 0, sizeof(filePath));
     if(strstr(updateInfo->fileName,".tar.gz"))
     {
@@ -1715,6 +1741,10 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
         else if (strcasecmp(nameArray[i], "Source") == 0)
         {
             itemPos[EGS_ITEM_POS_SOURCE] = i;
+        }
+        else if (strcmp(nameArray[i], "Floors") == 0)
+        {
+            itemPos[EGS_ITEM_POS_FLOORS] = i;
         }
         i++;
     }

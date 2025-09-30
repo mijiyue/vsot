@@ -66,6 +66,7 @@ typedef enum
     
     MQTT_FV_MSG_TYPE_FRP_START,
     
+    MQTT_FV_MSG_TYPE_LIFT_CONTROL_CONFIG,
     MQTT_FV_MSG_TYPE_MAX,
 }mqttFvMsgType_e;
 
@@ -145,6 +146,36 @@ typedef struct
     char doorPassword[MQTT_BUFFER_SIZE_64];
     mqttClientAppType_e appType;
 }mqttDeviceManagerInfo_t;
+
+typedef struct
+{
+    char mac[MQTT_BUFFER_SIZE_32];
+    char serverIp[MQTT_BUFFER_SIZE_32];
+    int32_t serverPort;
+    int32_t liftEnable;
+    char userName[MQTT_BUFFER_SIZE_64];
+    char passwd[MQTT_BUFFER_SIZE_64];
+} mqttDoorphoneLiftItem_t;
+
+typedef struct
+{
+    char mac[MQTT_BUFFER_SIZE_32];
+    char serverIp[MQTT_BUFFER_SIZE_32];
+    char lable[MQTT_BUFFER_SIZE_64];
+    int32_t serverPort;
+    int32_t liftEnable;
+    char userName[MQTT_BUFFER_SIZE_64];
+    char passwd[MQTT_BUFFER_SIZE_64];
+    char url[MQTT_BUFFER_SIZE_128];
+} mqttIndoorLiftItem_t;
+
+
+typedef struct
+{
+    int32_t action;
+    ulist_t *liftList;
+    int32_t deviceLocation;
+}mqttLiftControlConfigInfo_t;
 
 typedef struct
 {

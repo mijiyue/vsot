@@ -150,6 +150,7 @@ status_t egsSummaryGetListToInfo(sDbResult_t searchResult, egsSummaryInfo_t *inf
     snprintf(info->featurePath , sizeof(info->featurePath), "%s", searchResult.result[column+19]);
     snprintf(info->qrNumber , sizeof(info->qrNumber), "%s", searchResult.result[column+20]);
     snprintf(info->bluetoothUsrId , sizeof(info->bluetoothUsrId), "%s", searchResult.result[column+21]);
+    snprintf(info->floorAccess , sizeof(info->floorAccess), "%s", searchResult.result[column+22]);
 
     return OK;
 }
@@ -210,6 +211,8 @@ status_t egsSummaryGetInfoToList(columnValue_t *columnValueList, egsSummaryInfo_
     snprintf(columnValueList[19].columnValue, URL_LEN_MAX, "%s", info->qrNumber);
     uStrSafeCopy(columnValueList[20].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_BLUETOOTH_USR_ID);
     snprintf(columnValueList[20].columnValue, URL_LEN_MAX, "%s", info->bluetoothUsrId);
+    uStrSafeCopy(columnValueList[21].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_FLOOR_ACCESS);
+    snprintf(columnValueList[21].columnValue, URL_LEN_MAX, "%s", info->floorAccess);
 
     return OK;
 }
@@ -975,13 +978,13 @@ imTableExecResult_e egsSummaryUpdateInsertInit(sqlite3_stmt **stmt)
         return IM_TABLE_ERROR;
     }
 
-    snprintf(sqlStr,EGS_BUFFER_LEN_512_BYTES,"INSERT INTO %s(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);",
+    snprintf(sqlStr,EGS_BUFFER_LEN_512_BYTES,"INSERT INTO %s(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);",
                                     EGS_TABLE_NAME_STR,EGS_ITEM_PERSON_NAME,EGS_ITEM_PERSON_STATUS,EGS_ITEM_PERSON_TIMES,
                                     EGS_ITEM_PERSON_RELAY,EGS_ITEM_PERSON_PROFILE,EGS_ITEM_PERSON_ISSUING,EGS_ITEM_PERSON_SOURCE,
                                     EGS_ITEM_PERSON_REF_ID,EGS_ITEM_PERSON_OWNER,EGS_ITEM_PERSON_CARD_TYPE,EGS_ITEM_PERSON_CARDID,
                                     EGS_ITEM_PERSON_PWD_TYPE,EGS_ITEM_PERSON_NUMBER,EGS_ITEM_PERSON_SEC_NUMBER,EGS_ITEM_PERSON_PWD,
                                     EGS_ITEM_PERSON_LOCATION,EGS_ITEM_PERSON_FACEID,EGS_ITEM_PERSON_PICTURE,EGS_ITEM_PERSON_FEATURE,
-                                    EGS_ITEM_PERSON_QR_NUMBER,EGS_ITEM_PERSON_BLUETOOTH_USR_ID);
+                                    EGS_ITEM_PERSON_QR_NUMBER,EGS_ITEM_PERSON_BLUETOOTH_USR_ID,EGS_ITEM_PERSON_FLOOR_ACCESS);
     result = sqlite3_prepare_v2(sDbPtr->db, sqlStr, strlen(sqlStr), stmt, NULL);
     if (SQLITE_OK != result)
     {
@@ -1108,6 +1111,7 @@ imTableExecResult_e egsSummaryUpdateInsertProcess(sqlite3_stmt* stmt, egsSummary
 
     //sqlite3_bind_text(stmt, EGS_ITEM_PERSON_QR_NUMBER_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_QRNUMBER]], strlen(itemArray[itemPos[EGS_ITEM_POS_QRNUMBER]]), NULL);
     sqlite3_bind_text(stmt, EGS_ITEM_PERSON_BLUETOOTH_USR_ID_DB_NUM, info->bluetoothUsrId, strlen(info->bluetoothUsrId), NULL);
+    sqlite3_bind_text(stmt, EGS_ITEM_PERSON_FLOORS_DB_NUM, info->floorAccess, strlen(info->floorAccess), NULL);
 
     res = sqlite3_step(stmt);
     if(SQLITE_DONE == res)

@@ -1,0 +1,1 @@
+include_HEADERS = lcApi.h lcMain.h lcConfig.h

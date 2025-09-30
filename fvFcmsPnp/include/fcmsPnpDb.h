@@ -25,14 +25,15 @@ extern "C" {
 #define PNP_MQTT_BUFFER_SIZE_32      32
 #define PNP_MQTT_BUFFER_SIZE_64      64
 #define PNP_MQTT_BUFFER_SIZE_128     128
-#define PNP_MQTT_BUFFER_SIZE_265     256
+#define PNP_MQTT_BUFFER_SIZE_256     256
 #define PNP_MQTT_NUMBER_LEN          32
 
 #define SDEV_DB_FILE_FCMS_PNP           "fcmsPnp.db"
 #define FCMS_PNP_TABLE_NAME_STR         "fcmsPnp"
 #define FCMS_PNP_TABLE_NAME_STR_V1      "fcmsPnpV1"
+#define FCMS_PNP_TABLE_NAME_STR_V2      "fcmsPnpV2"
 
-#define FCMS_PNP_COLUMN_NUM             13
+#define FCMS_PNP_COLUMN_NUM             14
 
 #define FCMS_PNP_ITEM_ID                "ID"
 #define FCMS_PNP_ITEM_MAC               "mac"
@@ -47,6 +48,7 @@ extern "C" {
 #define FCMS_PNP_ITEM_DEV_IP            "devIp"
 #define FCMS_PNP_ITEM_DEV_SIP           "devSip"
 #define FCMS_PNP_ITEM_CALL_MODE         "callMode"
+#define FCMS_PNP_ITEM_DEV_PORT          "devPort"
 
 #define FCMS_PNP_ITEM_ID_DB_NUM                0
 #define FCMS_PNP_ITEM_MAC_DB_NUM               1
@@ -61,9 +63,10 @@ extern "C" {
 #define FCMS_PNP_ITEM_CALL_MODE_DB_NUM         10
 #define FCMS_PNP_ITEM_DOOR_USERNAME_DB_NUM     11
 #define FCMS_PNP_ITEM_DOOR_PASSWORD_DB_NUM     12
+#define FCMS_PNP_ITEM_DEV_PORT_DB_NUM          13
 
 #define DB_CREATE_FCMS_PNP_TABLE \
-"CREATE TABLE IF NOT EXISTS "FCMS_PNP_TABLE_NAME_STR_V1" (\
+"CREATE TABLE IF NOT EXISTS "FCMS_PNP_TABLE_NAME_STR_V2" (\
     "FCMS_PNP_ITEM_ID"       INTEGER PRIMARY KEY AUTOINCREMENT,\
     "FCMS_PNP_ITEM_MAC"     text,\
     "FCMS_PNP_ITEM_SOURCE"   INTEGER,\
@@ -76,7 +79,8 @@ extern "C" {
     "FCMS_PNP_ITEM_DEV_SIP"     text,\
     "FCMS_PNP_ITEM_CALL_MODE"     INTEGER,\
     "FCMS_PNP_ITEM_DOOR_USERNAME"    text,\
-    "FCMS_PNP_ITEM_DOOR_PASSWORD"    text\
+    "FCMS_PNP_ITEM_DOOR_PASSWORD"    text,\
+    "FCMS_PNP_ITEM_DEV_PORT"         INTEGER\
 );"
 
 /**
@@ -127,6 +131,7 @@ typedef struct
     pnpMqttCallMode_e callMode;
     char doorUsername[FCMS_PNP_USERNAME_LEN];
     char doorPassword[FCMS_PNP_PASSWORD_LEN];
+    int32_t port;
 }fcmsPnpDbInfo_t;
 
 /**

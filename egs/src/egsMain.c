@@ -42,6 +42,7 @@
 #include "mqttApi.h"
 #include "ctiApi.h"
 #include "duressAlarmApi.h"
+#include "lcApi.h"
 
 
 #include <stdio.h>
@@ -345,6 +346,16 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
     }
 
     uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
+
+    if(type == EGS_REPORT_RELAY_OPEN && reportInfo.u.openInfo.result == RELAY_OPEN_SUCCESS)
+    {
+        liftControlOpenDoorMsgInfo_t liftControlOpenDoorMsg;
+        memcpy(liftControlOpenDoorMsg.ownerId, reportInfo.u.openInfo.userName, sizeof(liftControlOpenDoorMsg.ownerId));
+        memcpy(liftControlOpenDoorMsg.floorAccess, reportInfo.u.openInfo.floorAccess, sizeof(liftControlOpenDoorMsg.floorAccess));
+        uEventRaise("LIFT_CONTROL_OPEN_DOOR_EVENT", (int32_t *)&liftControlOpenDoorMsg, sizeof(liftControlOpenDoorMsgInfo_t));
+    }
+
+    
     // uEventRaise(EGS_MQTT_AGENT_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
 }
 
@@ -373,7 +384,6 @@ STATIC status_t egsHealthCodeCheckIntervalTimer()
     gEgsContext.healtnCodeCheckStatus = TRUE;
     
     gEgsContext.healtnCodeTimerId = 0;
-
 
     return OK;
 }
@@ -3163,7 +3173,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
         {
             egsRelayExtraItemCopy(recvInfo->cardId, openInfo.extra, EGS_CARD_HEADER, IM_EXTRA_DATA_LEN);
         }
-
+        uStrSafeCopy(openInfo.floorAccess, EGS_FLOOR_ACCESS_MAX_LEN, info.floorAccess);
         uStrSafeCopy(openInfo.ownerId, EGS_NUMBER_MAX_LEN, info.ownerId);
         egsRelayOpenProcess(&openInfo);
    }
@@ -3510,7 +3520,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     }
     openInfo.faceSimilarity = recvInfo->faceSimilarity;
     openInfo.faceRect = recvInfo->faceRect;
-
+    uStrSafeCopy(openInfo.floorAccess, EGS_FLOOR_ACCESS_MAX_LEN, info.floorAccess);
     uStrSafeCopy(openInfo.ownerId, EGS_NUMBER_MAX_LEN, info.ownerId);
     egsRelayOpenProcess(&openInfo);
 
@@ -3663,6 +3673,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
             }
             openInfo.relayIndex = cardInfo.relay;
             uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, cardInfo.refId);
+            uStrSafeCopy(openInfo.floorAccess, EGS_FLOOR_ACCESS_MAX_LEN, cardInfo.floorAccess);
         }
     }
     
@@ -3764,6 +3775,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
             dbRes = egsLocalPwdInfoGet(pwdInfo->pwd, &info, -1);
         }
 
+
         logDebug(egsMainLogName, "%s dbRes=%d \n", __FUNCTION__, dbRes); 
         if (dbRes == IM_TABLE_SUCCESS)
         {
@@ -3807,6 +3819,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
 
             openInfo.result = openResult;
             openInfo.relayIndex = info.relay;
+            uStrSafeCopy(openInfo.floorAccess, EGS_FLOOR_ACCESS_MAX_LEN, info.floorAccess);
             uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
             uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, info.refId);
         }

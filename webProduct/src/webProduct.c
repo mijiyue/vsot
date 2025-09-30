@@ -918,9 +918,11 @@ STATIC void webSearchPersonInfoJsonDataCreat(cJSON *responseData,char * searchTy
         cJSON_AddStringToObject(PersonDataItem, "location", searchResult->result[i+16]);
         cJSON_AddStringToObject(PersonDataItem, "faceId", searchResult->result[i+17]);
         cJSON_AddStringToObject(PersonDataItem, "picture", searchResult->result[i+18]);
+        cJSON_AddStringToObject(PersonDataItem, "floor", searchResult->result[i+22]);
         
         cJSON_AddItemToArray(dataItem, PersonDataItem);
     }
+    char *strData = cJSON_Print(dataItem);
 
     egsSearchResultFree(searchResult);
 }
@@ -1198,8 +1200,6 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
     uFree(strData);
     return 0;
 }
-
-
 
 
 
@@ -1699,6 +1699,7 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
                 getItemValueFromObject("location", info.location, sizeof(info.location), array);
                 getItemValueFromObject("number", info.number, sizeof(info.number), array);
                 getItemValueFromObject("callForward", info.secNumber, sizeof(info.secNumber), array); 
+                getItemValueFromObject("floor", info.floorAccess, sizeof(info.floorAccess), array); 
                 info.times = atoi(timeStr);
                 item = cJSON_GetObjectItem(array, "picture"); 
 
@@ -1764,6 +1765,7 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
         getItemValueFromObject("location", info.location, sizeof(info.location), array);
         getItemValueFromObject("number", info.number, sizeof(info.number), array);
         getItemValueFromObject("callForward", info.secNumber, sizeof(info.secNumber), array);
+        getItemValueFromObject("floor", info.floorAccess, sizeof(info.floorAccess), array);
         item = cJSON_GetObjectItem(array, "picture"); 
         info.issuingTime = time(NULL);
         info.source = EGS_SOURCE_MANUAL_WEB;

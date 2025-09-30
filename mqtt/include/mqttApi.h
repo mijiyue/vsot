@@ -174,6 +174,7 @@ typedef struct
     char mac[MQTT_BUFFER_SIZE_16];
     char name[MQTT_BUFFER_SIZE_64];
     char ip[MQTT_BUFFER_SIZE_16];
+    int port;
     char username[MQTT_BUFFER_SIZE_32];
     char password[MQTT_BUFFER_SIZE_64];
     char doorUsername[MQTT_BUFFER_SIZE_32];
@@ -234,6 +235,7 @@ typedef status_t (*mqttDeviceManageHandleCb)(ulist_t *infoList,mqttListAction_e 
 typedef status_t (*mqttGroupCalleHandleCb)(ulist_t *infoList,mqttListAction_e action);
 typedef status_t (*mqttCallModeSetCb)(mqttCallMode_e mode);
 typedef status_t (*mqttBaseInfoChangeHandleCb)(mqttBaseInfoChangeInfo_t *info);
+typedef status_t (*mqttLiftControlHandleCb)(ulist_t *info);
 
 /**
  * @brief 服务器下发的数据处理回调结构体
@@ -244,6 +246,7 @@ typedef struct
     mqttGroupCalleHandleCb onMqttGroupCalleHandleCb;
     mqttCallModeSetCb onMqttCallModeSetCb;
     mqttBaseInfoChangeHandleCb onMqttBaseInfoChangeHandleCb;
+    mqttLiftControlHandleCb onMqttLiftControlHandleCb;
 }mqttInfoHandleCbRegistry_t;
 
 status_t mqttSaveEgsFacePic(char *faceData,int32_t faceDataLen,char *picturePath);

@@ -314,7 +314,6 @@ RLSTATUS egsPersonAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     }
 
     info.issuingTime = time(NULL);
-    
     result = egsSummaryInfoAdd(&info);
 
     if (IM_TABLE_CARD_EXIST == result)

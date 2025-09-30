@@ -269,6 +269,41 @@ extern "C" {
 #define CONFIG_VSOT_SECURITY_INPUT_ALARM_RINGTONE "Input Ringtone Duration :"
 #define CONFIG_VSOT_INPUT_ALARM_MODE      "Alarm Mode         :"
 
+/*lift control*/
+#define CONFIG_LC_MODULE                "<LIFT CONTROL CONFIG MODULE>"
+#define CONFIG_LC_ALIAS                 "liftcontrol"
+#define CONFIG_LC_ITEM                  "Lift"
+#define CONFIG_LC_PREFIX                "--Door Phone Lift--:"
+#define CONFIG_LC_LIST_PREFIX           "doorphone"
+#define CONFIG_LC_SERVER1_IP            "Lift1 Ip        :"
+#define CONFIG_LC_SERVER1_PORT          "Lift1 Port      :"
+#define CONFIG_LC_LIFT1_ENABLE          "Lift1 Enable    :"
+#define CONFIG_LC_LIFT1_USERNAME        "Lift1 Username  :"
+#define CONFIG_LC_LIFT1_PASSWD          "Lift1 Password  :"
+#define CONFIG_LC_SERVER2_IP            "Lift2 Ip        :"
+#define CONFIG_LC_SERVER2_PORT          "Lift2 Port      :"
+#define CONFIG_LC_LIFT2_ENABLE          "Lift2 Enable    :"
+#define CONFIG_LC_LIFT2_USERNAME        "Lift2 UserName  :"
+#define CONFIG_LC_LIFT2_PASSWD          "Lift2 Password  :"
+#define CONFIG_LC_FLOOR_NO_PARAMETER             "Floor No Parameter           :"
+#define CONFIG_LC_URL_TO_TRIGER_SPECIFIC_FLOOR   "Url To Triger Specific Floor :"
+#define CONFIG_LC_URL_TO_TRIGER_ALL_FLOORS       "Url To Triger All Floors     :"
+#define CONFIG_LC_URL_TO_CLOSE_ALL_FLOORS        "Url To Close All Floors      :"
+#define CONFIG_LC_BEGIN_FLOOR           "Begin Floor     :"
+#define CONFIG_LC_DEVICE_LOCATION       "Device Location :"
+#define CONFIG_LC_OPEN_TIME             "Open Time       :"
+
+#define CONFIG_LC_INDOOR_ALIAS          "liftcontrol"
+#define CONFIG_LC_INDOOR_PREFIX         "--Indoor Lift--:"
+#define CONFIG_LC_INDOOR_LIST_PREFIX    "indoor"
+#define CONFIG_LC_INDOOR_LIFT_ENABLE    "Enable   :"
+#define CONFIG_LC_INDOOR_LIFT_ICON      "Icon     :"
+#define CONFIG_LC_INDOOR_LIFT_LABLE     "Lable    :"
+#define CONFIG_LC_INDOOR_LIFT_HTTP_URL  "Cmd Url  :"
+
+#define LIFT_CONTROL_PREFIX             "Lift"
+
+
 /*security input*/
 #define CONFIG_VSOT_INPUT_ALIAS           "vinput"
 #define CONFIG_VSOT_INPUT_LIST            "--Input List--    :"
