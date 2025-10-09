@@ -1,6 +1,10 @@
 lib_LIBRARIES = libvsot_serial.a
 libvsot_serial_a_SOURCES = src/serialConfig.c \
-                             src/serialMain.c
+                           src/serialSend.c \
+                           src/serialEventLister.c \
+                           src/serialUtils.c \
+                           src/serialReadAndWrite.c \
+                           src/serialMain.c
 
 
 DEFS+=-DMMI_CONFIG

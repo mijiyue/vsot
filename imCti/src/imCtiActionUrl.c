@@ -541,79 +541,28 @@ void imCtiActionUrlAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommonEven
     return;
 }
 
-status_t imCtiActionUrlUartUrlParse(imCtiSerialSendInfo_t* info)
+void imCtiActionUrlUartAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommonEvent_e event, void * data, int32_t dataLen)
 {
-    status_t ret = OK;
-    char* startStr = NULL;
-    char* ipStart = NULL;
-    char* ipEnd = NULL;
-    char* portStart = NULL;
-    char* portEnd = NULL;
-    char port[10] = {0};
-    char url[URL_LEN_MAX] = {0};
+    imCtiAlarmReportMsg_t *alarmReportMsg = NULL;
+    char url[MAX_IMCTI_URL_LEN] = {0};
+    status_t addStatus = ERROR;
+
+    if (NULL == data)
+    {
+        vSotError(imCtiActionUrlLogName, "data is null.\n");
+        return;
+    }
 
     if((OK != configItemValueGetWithLen(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_UART_URL, url, sizeof(url)-1)) || 0 >= strlen(url))
     {
         return ERROR;
     }
 
-    if (0 == strncmp(IM_CTI_SERIAL_MODE_HTTP, url, strlen(IM_CTI_SERIAL_MODE_HTTP)))
-    {
-        info->type = IM_CTI_SERIAL_HTTP;
-    }
-    else if (0 == strncmp(IM_CTI_SERIAL_MODE_TCP, url, strlen(IM_CTI_SERIAL_MODE_TCP)))
-    {   
-        info->type = IM_CTI_SERIAL_TCP;
-        startStr = IM_CTI_SERIAL_MODE_TCP;
-    }
-    else if (0 == strncmp(IM_CTI_SERIAL_MODE_UDP, url, strlen(IM_CTI_SERIAL_MODE_UDP)))
-    {
-        info->type = IM_CTI_SERIAL_UDP;
-        startStr = IM_CTI_SERIAL_MODE_UDP;
-    }
-    else
-    {
-        ret = ERROR;
-    }
-
-    if (startStr)
-    {
-        /*解析ip地址*/
-        ipStart = url + strlen(startStr);
-        ipEnd = strchr(ipStart, ':');
-        uStrSafeCopy(info->ipStr, ipEnd-ipStart+1, ipStart);
-
-        /*解析端口*/
-        portStart = ipEnd + 1;
-        portEnd = strchr(ipEnd,'/');
-        if (portEnd)
-        {
-            uStrSafeCopy(port, portEnd-portStart+1, portStart);
-            info->port = atoi(port);
-        }   
-        else
-        {
-            info->port = atoi(portStart);
-        }
-    }
-    else
-    {
-        uStrSafeCopy(info->url, sizeof(info->url), url);
-    }
-
-    return ret;
-}
-
-void imCtiActionUrlUartAlarmSendByHttp(imCtiSerialSendInfo_t *info, ctiActionUrlCommonEvent_e event)
-{
-    imCtiAlarmReportMsg_t *alarmReportMsg = NULL;
-    status_t addStatus = ERROR;
-
     alarmReportMsg = (imCtiAlarmReportMsg_t *)uMalloc(sizeof(imCtiAlarmReportMsg_t));
     if (NULL == alarmReportMsg)
     {
-        uFree(info->data);
-        info->data = NULL;
+        uFree(data);
+        data = NULL;
         vSotError(imCtiActionUrlLogName, "actionUrlMsg uMalloc error.\n");
         return;
     }
@@ -623,10 +572,10 @@ void imCtiActionUrlUartAlarmSendByHttp(imCtiSerialSendInfo_t *info, ctiActionUrl
     alarmReportMsg->resultNotify = imCtiActionUrlAlarmResultNotify;
     alarmReportMsg->contentType = uStrGetCopy("text/plain");
 
-    cfmActionUrlVarParseUrl(info->url, alarmReportMsg->url, MAX_IMCTI_URL_LEN-1, -1, 0, "", TRUE, NULL);
+    cfmActionUrlVarParseUrl(url, alarmReportMsg->url, MAX_IMCTI_URL_LEN-1, -1, 0, "", TRUE, NULL);
 
-    alarmReportMsg->data = info->data;
-    alarmReportMsg->dataLen = info->dataLen;
+    alarmReportMsg->data = data;
+    alarmReportMsg->dataLen = dataLen;
 
     vSotDebug(imCtiActionUrlLogName, "url:[%s] data:[%s] contentType:[%s]\n", alarmReportMsg->url, alarmReportMsg->data, alarmReportMsg->contentType);
 
@@ -642,56 +591,7 @@ void imCtiActionUrlUartAlarmSendByHttp(imCtiSerialSendInfo_t *info, ctiActionUrl
             vSotDebug(imCtiActionUrlLogName, "uListAppend error!\n");
         }
     }
-}
 
-void imCtiActionUrlUartAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommonEvent_e event, void * data, int32_t dataLen)
-{
-    imCtiSerialSendInfo_t info;
-    status_t addStatus = ERROR;
-
-    if (NULL == data)
-    {
-        vSotError(imCtiActionUrlLogName, "data is null.\n");
-        return;
-    }
-    memset(&info, 0, sizeof(imCtiSerialSendInfo_t));
-
-    info.data = (char *)data;
-    info.dataLen = dataLen;
-
-    addStatus = imCtiActionUrlUartUrlParse(&info);
-    if (ERROR == addStatus)
-    {
-        uFree(info.data);
-        info.data = NULL;
-        vSotDebug(imCtiActionUrlLogName, "url config get error.\n");
-        return;
-    }   
-
-    vSotDebug(imCtiActionUrlLogName, "type is [ %d ]", info.type);
-
-    if (IM_CTI_SERIAL_TCP==info.type || IM_CTI_SERIAL_UDP==info.type)
-    {
-        addStatus = imCtiSerialSendByMode(&info);
-        if (ERROR == addStatus)
-        {
-            uFree(info.data);
-            info.data = NULL;
-            return;
-        }
-    }
-    else if (IM_CTI_SERIAL_HTTP == info.type)
-    {
-        if (FALSE == imCtiSerialIsRegister())
-        {
-            imCtiActionUrlUartAlarmSendByHttp(&info, event);
-        }
-        else
-        {
-            uEventRaise(IM_EVENT_SERIAL_UART_HTTP_EVENT, (int32_t *)&info, sizeof(imCtiSerialSendInfo_t));
-        }
-    }
-    
     return;
 }
 

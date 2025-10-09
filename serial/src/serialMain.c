@@ -6,7 +6,12 @@
 #include "uTimer.h"
 #include "osaMsg.h"
 #include "osaTask.h"
-#include "uEvent.h"
+#include "serialSend.h"
+#include "serialEventLister.h"
+#include "serialUtils.h"
+#include "vSotConfigItem.h"
+#include "configItemDefine.h"
+
 
 #include <stdlib.h>
 #include <string.h>
@@ -17,22 +22,19 @@
 
 typedef struct
 {
-    imCtiSerialSendInfo_t info;
-    int32_t sockfd;
+    char *data;
+    int32_t dataLen;
     int32_t timerId;
 }imSerialInfo_t;
 
 STATIC char *imSerialLogName = "vsot.serial.main";
 
-STATIC serialBaudRateSetFuncPtr gSerialBaudRateSetFuncPtr = NULL;
+
 STATIC MSG_Q_ID gImSerialMsgQ = NULL;
-STATIC bool_t gIsCommandInterval = FALSE;
 STATIC bool_t gSerialInitialized = FALSE;
 STATIC imSerialInfo_t gSerialInfo;
 STATIC SEM_ID gLockSem = NULL;
 STATIC int32_t gSystemIsStarted = 0;
-
-STATIC status_t imSerialMsgSend(imSerialMsg_t *msg);
 
 STATIC void imSerialLock()
 {
@@ -50,21 +52,10 @@ STATIC void imSerialUnLock()
     }
 }
 
-void serialBaudRateSetFuncRegister(serialBaudRateSetFuncPtr func)
+status_t imSerialSystemStart(int32_t enableMode)
 {
-    gSerialBaudRateSetFuncPtr = func;
-}
-
-status_t serialBaudRateSet(int32_t baudRate)
-{
-    status_t ret = ERROR;
-
-    if (gSerialBaudRateSetFuncPtr)
-    {
-        ret = gSerialBaudRateSetFuncPtr(baudRate); 
-    }
-
-    return ret;
+    gSystemIsStarted = enableMode;
+    return OK;
 }
 
 status_t imSerialModeChange(int32_t enableMode)
@@ -80,296 +71,107 @@ status_t imSerialModeChange(int32_t enableMode)
     return OK;
 }
 
-status_t imSerialUdpTimeOutInform()
+status_t imSerialTimeOutInform()
 {
     imSerialMsg_t msg;
-    
+
     memset(&msg, 0, sizeof(imSerialMsg_t));
+
     msg.event = IM_SERIAL_EVENT_TIMER;
-    msg.u.timerExpire.type = IM_SERIAL_TIMER_UDP;
-
-    imSerialMsgSend(&msg);
-
+    imSerialMsgSend(&msg);   
     return OK;
 }
 
-STATIC status_t imSerialSendUdpInfoProcess(imSerialSendInfo_t *info)
+status_t imSerialSendInfoProcess(char *data, int32_t dataLen)
 {
     int32_t time = 0;
     int32_t offset = 0;
     char* newStr = NULL;
-
-    imSerialLock();
-
-    if (0 >= gSerialInfo.timerId)
-    {
-        gSerialInfo.info.data = uMalloc(info->dataLen);
-        if (NULL == gSerialInfo.info.data)
-        {
-            vSotError(imSerialLogName, "malloc error\n");
-            free(info->data);
-            info->data = NULL;
-            imSerialUnLock();
-            return ERROR;
-        }
-        // 创建UDP套接字
-        gSerialInfo.sockfd = socket(AF_INET, SOCK_DGRAM, 0);
-        gSerialInfo.info.dataLen = info->dataLen;
-        gSerialInfo.info.type = IM_CTI_SERIAL_UDP;
-        memcpy(gSerialInfo.info.data, info->data, info->dataLen);
-        gSerialInfo.info.port = info->port;
-        uStrSafeCopy(gSerialInfo.info.ipStr, sizeof(gSerialInfo.info.ipStr), info->ipStr);
-        time = serialConfigCommandIntervalGet();
-        gSerialInfo.timerId = uTimerAdd(imSerialUdpTimeOutInform, NULL, time);
-    }
-    else
-    {
-        newStr = realloc(gSerialInfo.info.data, info->dataLen);
-        if (NULL == newStr)
-        {
-            vSotError(imSerialLogName, "malloc error\n");
-            free(info->data);
-            info->data = NULL;
-            imSerialUnLock();
-            return ERROR;
-        }
-
-        offset = gSerialInfo.info.dataLen;
-        gSerialInfo.info.data = newStr;
-        memcpy(gSerialInfo.info.data+offset, info->data, info->dataLen);
-        gSerialInfo.info.dataLen += info->dataLen;
-    }
-    imSerialUnLock();
-
-    free(info->data);
-    info->data = NULL;
-    return OK;
-}
-
-status_t imSerialTcpTimeOutInform()
-{
-    imSerialMsg_t msg;
     
-    memset(&msg, 0, sizeof(imSerialMsg_t));
-    msg.event = IM_SERIAL_EVENT_TIMER;
-    msg.u.timerExpire.type = IM_SERIAL_TIMER_TCP;
-
-    imSerialMsgSend(&msg);
-
-    return OK;
-}
-
-STATIC status_t imSerialSendTcpInfoProcess(imSerialSendInfo_t *info)
-{
-    int32_t time = 0;
-    int32_t offset = 0;
-    char* newStr = NULL;
-
-    imSerialLock();
-    if (0 >= gSerialInfo.timerId)
+    if (0 >= dataLen || NULL == data)
     {
-        gSerialInfo.info.data = uMalloc(info->dataLen);
-        if (NULL == gSerialInfo.info.data)
-        {
-            vSotError(imSerialLogName, "malloc error\n");
-            free(info->data);
-            info->data = NULL;
-            imSerialUnLock();
-            return ERROR;
-        }
-        // 创建UDP套接字
-        gSerialInfo.sockfd = socket(AF_INET, SOCK_STREAM, 0);
-        gSerialInfo.info.dataLen = info->dataLen;
-        gSerialInfo.info.type = IM_CTI_SERIAL_TCP;
-        memcpy(gSerialInfo.info.data, info->data, info->dataLen);
-        gSerialInfo.info.port = info->port;
-        uStrSafeCopy(gSerialInfo.info.ipStr, sizeof(gSerialInfo.info.ipStr), info->ipStr);
-        time = serialConfigCommandIntervalGet();
-        gSerialInfo.timerId = uTimerAdd(imSerialTcpTimeOutInform, NULL, time);
-    }
-    else
-    {
-        newStr = realloc(gSerialInfo.info.data, info->dataLen);
-        if (NULL == newStr)
-        {
-            vSotError(imSerialLogName, "malloc error\n");
-            free(info->data);
-            info->data = NULL;
-            imSerialUnLock();
-            return ERROR;
-        }
-
-        offset = gSerialInfo.info.dataLen;
-        gSerialInfo.info.data = newStr;
-        memcpy(gSerialInfo.info.data+offset, info->data, info->dataLen);
-        gSerialInfo.info.dataLen += info->dataLen;
-    }
-    imSerialUnLock();
-
-    free(info->data);
-    info->data = NULL;
-    return OK;
-}
-
-status_t imSerialHttpTimeOutInform()
-{
-    imSerialMsg_t msg;
-    
-    memset(&msg, 0, sizeof(imSerialMsg_t));
-    msg.event = IM_SERIAL_EVENT_TIMER;
-    msg.u.timerExpire.type = IM_SERIAL_TIMER_HTTP;
-
-    imSerialMsgSend(&msg);
-
-    return OK;
-}
-
-STATIC status_t imSerialSendHttpInfoProcess(imSerialHttpInfo_t *info)
-{
-    int32_t time = 0;
-    int32_t offset = 0;
-    char* newStr = NULL;
-
-    imSerialLock();
-    if (0 >= gSerialInfo.timerId)
-    {
-        gSerialInfo.info.data = uMalloc(info->dataLen);
-        if (NULL == gSerialInfo.info.data)
-        {
-            vSotError(imSerialLogName, "malloc error\n");
-            free(info->data);
-            info->data = NULL;
-            imSerialUnLock();
-            return ERROR;
-        }
-        gSerialInfo.info.dataLen = info->dataLen;
-        gSerialInfo.info.type = IM_CTI_SERIAL_HTTP;
-        memcpy(gSerialInfo.info.data, info->data, info->dataLen);
-        uStrSafeCopy(gSerialInfo.info.url, sizeof(gSerialInfo.info.url), info->url);
-        time = serialConfigCommandIntervalGet();
-        gSerialInfo.timerId = uTimerAdd(imSerialHttpTimeOutInform, NULL, time);
-    }
-    else
-    {
-        newStr = realloc(gSerialInfo.info.data, info->dataLen);
-        if (NULL == newStr)
-        {
-            vSotError(imSerialLogName, "malloc error\n");
-            free(info->data);
-            info->data = NULL;
-            imSerialUnLock();
-            return ERROR;
-        }
-
-        offset = gSerialInfo.info.dataLen;
-        gSerialInfo.info.data = newStr;
-        memcpy(gSerialInfo.info.data+offset, info->data, info->dataLen);
-        gSerialInfo.info.dataLen += info->dataLen;
-    }
-    imSerialUnLock();
-
-    free(info->data);
-    info->data = NULL;
-    return OK;
-}
-
-status_t imSerialTcpSendProcess(imCtiSerialSendInfo_t info, int32_t sockfd)
-{
-    ssize_t total_sent = 0;    // 已发送字节数
-    ssize_t bytes_left = info.dataLen; // 剩余字节数
-    ssize_t bytes_sent;        // 单次发送字节数
-
-    struct sockaddr_in server_addr = 
-    {
-        .sin_family = AF_INET,
-        .sin_port = htons(info.port),              // 目标端口
-        .sin_addr.s_addr = inet_addr(info.ipStr) // 目标IP
-    };
-
-    connect(sockfd, (struct sockaddr*)&server_addr, sizeof(server_addr));
-
-     while (total_sent < info.dataLen) 
-     {
-        // 循环发送确保数据完整传输
-        bytes_sent = send(sockfd, info.data + total_sent, bytes_left, 0);
-        
-        if (bytes_sent == -1) {
-            vSotError(imSerialLogName, "[TCP] send failed\n");
-            return ERROR;  // 发送出错
-        } 
-        if (bytes_sent == 0) {
-            break;      // 连接已关闭
-        }
-        
-        total_sent += bytes_sent;
-        bytes_left -= bytes_sent;
-    }
-
-    return OK;
-}
-
-status_t imSerialUdpSendProcess(imCtiSerialSendInfo_t info, int32_t sockfd)
-{
-    int32_t bytes_sent = 0;
-
-    struct sockaddr_in server_addr = 
-    {
-        .sin_family = AF_INET,
-        .sin_port = htons(info.port),              // 目标端口
-        .sin_addr.s_addr = inet_addr(info.ipStr) // 目标IP
-    };
-
-    bytes_sent = sendto(sockfd, info.data, info.dataLen, 0, (struct sockaddr*)&server_addr, sizeof(server_addr));
-
-    if (bytes_sent <= 0) 
-    {
-        vSotError(imSerialLogName, "[UDP] sendto failed\n");
         return ERROR;
     }
 
+    imSerialLock();
+    if (0 >= gSerialInfo.timerId)
+    {
+        gSerialInfo.data = uMalloc(dataLen);
+        if (NULL == gSerialInfo.data)
+        {
+            vSotError(imSerialLogName, "malloc error\n");
+            imSerialUnLock();
+            return ERROR;
+        }
+
+        gSerialInfo.dataLen = dataLen;
+        memcpy(gSerialInfo.data, data, dataLen);
+        time = serialConfigCommandIntervalGet();
+        gSerialInfo.timerId = uTimerAdd(imSerialTimeOutInform, NULL, time);
+    }
+    else
+    {
+        newStr = realloc(gSerialInfo.data, gSerialInfo.dataLen + dataLen);
+        if (NULL == newStr)
+        {
+            vSotError(imSerialLogName, "malloc error\n");
+            imSerialUnLock();
+            return ERROR;
+        }
+        
+        offset = gSerialInfo.dataLen;
+        gSerialInfo.data = newStr;
+        memcpy(gSerialInfo.data+offset, data, dataLen);
+        gSerialInfo.dataLen += dataLen;
+    }
+
+    imSerialUnLock();
     return OK;
 }
 
 void imSerialInfoCleanProcess()
 {
-    if (gSerialInfo.info.data)
+    if (gSerialInfo.data)
     {
-        uFree(gSerialInfo.info.data);
-        gSerialInfo.info.data = NULL;
+        uFree(gSerialInfo.data);
+        gSerialInfo.data = NULL;
     }
 
     memset(&gSerialInfo, 0, sizeof(imSerialInfo_t));
 }
 
-status_t imSerialTimerOutProcess(imSerialTimerEvent_t timer)
+status_t imSerialTimerOutProcess()
 {
-    imCtiSerialSendInfo_t info;
+    imSerialSendInfo_t info;
+    imSerialSendMode_e mode = IM_SERIAL_SEND_BY_INVALID;
+    char url[URL_LEN_MAX] = {0};
 
     imSerialLock();
-    if (IM_SERIAL_TIMER_UDP == timer.type)
+    gSerialInfo.timerId = 0;
+
+    memset(&info, 0, sizeof(imSerialSendInfo_t));
+    info.data = gSerialInfo.data;
+    info.dataLen = gSerialInfo.dataLen;
+
+    if((OK != configItemValueGetWithLen(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_UART_URL, url, sizeof(url)-1)) || 0 >= strlen(url))
     {
-        imSerialUdpSendProcess(gSerialInfo.info, gSerialInfo.sockfd);
+        return ERROR;
     }
-    else if (IM_SERIAL_TIMER_TCP == timer.type)
+
+    mode = imSerialUrlParse(&info, url);
+    if (IM_SERIAL_SEND_BY_TCP == mode)
     {
-        imSerialTcpSendProcess(gSerialInfo.info, gSerialInfo.sockfd);
+        imSerialTcpSendProcess(info);
     }
-    else if (IM_SERIAL_TIMER_HTTP == timer.type)
+    else if (IM_SERIAL_SEND_BY_UDP == mode)
     {
-        memset(&info, 0, sizeof(imCtiSerialSendInfo_t));
-        info.data = uMalloc(gSerialInfo.info.dataLen);
-        if (NULL == info.data)
-        {
-            vSotError(imSerialLogName, "malloc fail\n");
-        }
-        else
-        {
-            memcpy(info.data, gSerialInfo.info.data, gSerialInfo.info.dataLen);
-            info.dataLen = gSerialInfo.info.dataLen;
-            uStrSafeCopy(info.url, sizeof(info.url), gSerialInfo.info.url);
-            uEventRaise(IM_EVENT_SERIAL_UART_HTTP_SEND_EVENT, (int32_t *)&info, sizeof(imCtiSerialSendInfo_t));
-        }
+        imSerialUdpSendProcess(info);
     }
+    else 
+    {
+        uEventRaise(IM_EVENT_UART_ACTION_URI_EVENT, (int *)info.data, info.dataLen);
+    }
+
     imSerialInfoCleanProcess();
     imSerialUnLock();
 
@@ -379,78 +181,24 @@ status_t imSerialTimerOutProcess(imSerialTimerEvent_t timer)
 status_t imSerialConfigChangeProcess(imSerialConfigInfo_t info)
 {   
     imSerialLock();
-    if (IM_SERIAL_MODE_CHANGER == info.configMode && VSOT_SERIAL_TYPE_DISABLE == info.enableMode)
+    if (IM_SERIAL_MODE_CHANGER == info.configMode)
     {
-        if (gSerialInfo.timerId > 0)
+        if (VSOT_SERIAL_TYPE_DISABLE == info.enableMode && gSerialInfo.timerId > 0)
         {
             uTimerDel(gSerialInfo.timerId);
             imSerialInfoCleanProcess();
         }
+        serialEnableSet(info.enableMode);
     }
     else if (IM_SERIAL_URL_CHANGER == info.configMode)
     {
         if (gSerialInfo.timerId > 0)
         {
             uTimerDel(gSerialInfo.timerId);
-            if (IM_CTI_SERIAL_HTTP == gSerialInfo.info.type)
-            {
-                imSerialHttpTimeOutInform();
-            }
-            else if(IM_CTI_SERIAL_TCP == gSerialInfo.info.type)
-            {
-                imSerialTcpTimeOutInform();
-            }
-            else if(IM_CTI_SERIAL_UDP == gSerialInfo.info.type)
-            {
-                imSerialUdpTimeOutInform();
-            }
+            imSerialTimeOutInform();
         }
     }
     imSerialUnLock();
-}
-
-
-STATIC int32_t imSerialHttpEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
-{
-    imCtiSerialSendInfo_t *info = NULL;
-    imSerialMsg_t msg;
-
-    info = (imCtiSerialSendInfo_t *)eventParam;
-
-    if (NULL == info)
-    {
-        vSotWarn(imSerialLogName, "param invalid\n");
-        return -1;
-    }
-
-    memset(&msg, 0, sizeof(imSerialMsg_t));
-    msg.event = IM_SERIAL_EVENT_SEND_BY_HTTP;
-    msg.u.httpInfo.dataLen = info->dataLen;
-    msg.u.httpInfo.data = info->data;
-    uStrSafeCopy(msg.u.httpInfo.url, sizeof(msg.u.httpInfo.url), info->url);
-    
-    imSerialMsgSend(&msg);
-    return OK;
-}
-
-STATIC int32_t imSerialSysStartProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
-{   
-    gSystemIsStarted = 1;
-    vSotDebug(imSerialLogName, "phone start");
-
-    return 0;
-}
-
-STATIC int32_t imSerialUrlChangeEventProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
-{   
-    imSerialMsg_t msg;
-
-    memset(&msg, 0, sizeof(imSerialMsg_t));
-    msg.event = IM_SERIAL_EVENT_CONFIG_CHANGE;
-    msg.u.configChange.configMode = IM_SERIAL_URL_CHANGER;
-
-    imSerialMsgSend(&msg);  
-    return 0;
 }
 
 STATIC char *imSerialEventToString(imSerialEventType_e event)
@@ -461,6 +209,7 @@ STATIC char *imSerialEventToString(imSerialEventType_e event)
         case IM_SERIAL_EVENT_SEND_BY_TCP:   return "tcp";
         case IM_SERIAL_EVENT_SEND_BY_HTTP:  return "http";
         case IM_SERIAL_EVENT_CONFIG_CHANGE: return "config change";
+        case IM_SERIAL_EVENT_TIMER:         return "timer";
         default:  return "invalid event";
     }
 }
@@ -492,25 +241,13 @@ STATIC void imSerialTaskCenter()
             return;
         }
         
-        if (IM_SERIAL_EVENT_SEND_BY_UDP == msg.event)
-        {
-            imSerialSendUdpInfoProcess(&msg.u.info);
-        }
-        else if (IM_SERIAL_EVENT_SEND_BY_TCP == msg.event)
-        {
-            imSerialSendTcpInfoProcess(&msg.u.info);
-        }
-        else if (IM_SERIAL_EVENT_SEND_BY_HTTP == msg.event)
-        {
-            imSerialSendHttpInfoProcess(&msg.u.httpInfo);
-        }
-        else if (IM_SERIAL_EVENT_CONFIG_CHANGE == msg.event)
+        if (IM_SERIAL_EVENT_CONFIG_CHANGE == msg.event)
         {
             imSerialConfigChangeProcess(msg.u.configChange);
         }
         else if (IM_SERIAL_EVENT_TIMER == msg.event)
         {
-            imSerialTimerOutProcess(msg.u.timerExpire);
+            imSerialTimerOutProcess();
         }
         else
         {
@@ -525,7 +262,7 @@ STATIC void imSerialTaskCenter()
  * @param msg 消息结构体
  * @return OK/ERROR
  */
-STATIC status_t imSerialMsgSend(imSerialMsg_t *msg)
+status_t imSerialMsgSend(imSerialMsg_t *msg)
 {
     if (!gImSerialMsgQ)
     {
@@ -574,13 +311,10 @@ status_t serialModuleInit()
     taskSpawn("imSerialTask", 104, 0, 4*1024, (FUNCPTR)imSerialTaskCenter, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     
     serialConfigModuleInit();
+    serialEventListerInit();
 
     memset(&gSerialInfo, 0, sizeof(imSerialInfo_t));
-    uEventCare(IM_EVENT_SERIAL_UART_HTTP_EVENT, (EVENTPROCESS)imSerialHttpEventProcess, NULL);
-    uEventCare("VCORE_START_EVENT", (EVENTPROCESS)imSerialSysStartProcess, NULL);
-    uEventCare(IM_EVENT_UART_URL_CHANGE_EVENT, (EVENTPROCESS)imSerialUrlChangeEventProcess, NULL);
-    imCtiSerialSendByModeFuncRegisterCb(serialSendByInfo);
-    gIsCommandInterval = FALSE;
+
     gSerialInitialized = TRUE;
     vSotDebug(imSerialLogName, "serial init finished!\n");
     return OK;
@@ -594,8 +328,8 @@ status_t serialModuleUnInit()
         semDelete(gLockSem);
     }
 
-    uEventClear(IM_EVENT_SERIAL_UART_HTTP_EVENT, (EVENTPROCESS)imSerialHttpEventProcess, NULL);
-    uEventClear("VCORE_START_EVENT", (EVENTPROCESS)imSerialSysStartProcess, NULL);
-    uEventClear(IM_EVENT_UART_URL_CHANGE_EVENT, (EVENTPROCESS)imSerialUrlChangeEventProcess, NULL);
+    serialEventListerUnInit();
+    serialConfigModuleUnInit();
+
     return OK;
 }
