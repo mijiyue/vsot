@@ -567,10 +567,12 @@ int32_t inputLogsHttpExport(int32_t socket, const char *clientIp, char *query)
     int32_t inputIndex = 0;
     int32_t resType = 0;;
     char *data = NULL;
+    int32_t dataLen = 128 * 1024;
+    int32_t writeLen = 0;
 
     logDebug(inputLogsName, "%s start .", __FUNCTION__);
 
-    data = uMalloc(128*1024);
+    data = uMalloc(dataLen);
     if (NULL == data)
     {
         logError(inputLogsName, "%s: data malloc error.", __FUNCTION__);
@@ -589,6 +591,7 @@ int32_t inputLogsHttpExport(int32_t socket, const char *clientIp, char *query)
     i = 0;
     while(i < total)
     {
+        Len = 0;
         searchResult = inputLogsNormalInfoSearch(SORT_INVALID, 100, i);
         if (searchResult)
         {
@@ -604,7 +607,13 @@ int32_t inputLogsHttpExport(int32_t socket, const char *clientIp, char *query)
                 memset(timeStr, 0, sizeof(timeStr));
                 imTimetoStr(timeStr, atoi(searchResult->result[j+4]), sizeof(timeStr));
                 //Index,Type,Status,Name,Time
-                Len += sprintf(data+Len, "%d,%d,%d,%s,%s,%d,%d\n",inputIndex,atoi(searchResult->result[j+5]),atoi(searchResult->result[j+2]),searchResult->result[j+3], timeStr,atoi(searchResult->result[j+6]),atoi(searchResult->result[j+7]));
+                writeLen = snprintf(data+Len, dataLen-Len,"%d,%d,%d,%s,%s,%d,%d\n",inputIndex,atoi(searchResult->result[j+5]),atoi(searchResult->result[j+2]),searchResult->result[j+3], timeStr,atoi(searchResult->result[j+6]),atoi(searchResult->result[j+7]));
+                if (writeLen < 0 || writeLen >= (dataLen - Len))
+                {
+                    logError(inputLogsName, "%s: writeLen=%d error.", __FUNCTION__, writeLen);
+                    break;
+                }
+                Len += writeLen;
             }
             i += searchResult->row;
             inputLogsSearchResultFree(searchResult);
