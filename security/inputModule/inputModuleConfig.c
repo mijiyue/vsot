@@ -142,7 +142,7 @@ STATIC status_t inputModuleConfigGroupModifyCb(imAlarmMode_e mode, int32_t dataT
     {
         struct timespec startTime = {0};
 
-        clock_gettime(CLOCK_REALTIME, &startTime);
+        clock_gettime(CLOCK_MONOTONIC, &startTime);
         inputModuleSetArmedDelayTime(dataTableIndex, startTime);
     }
     return OK;
@@ -388,7 +388,7 @@ status_t imSecurityArmedDelayHdl(imAlarmMode_e mode, int32_t index)
     struct timespec endTime = {0};
     int32_t inputModuleArmedmDelay = inputModuleConfigGetArmedDelay(mode, index);
 
-    clock_gettime(CLOCK_REALTIME, &endTime);
+    clock_gettime(CLOCK_MONOTONIC, &endTime);
     if((endTime.tv_sec - gInputModuleArmedTime[index].tv_sec) < inputModuleArmedmDelay)
     {
         return ERROR;
@@ -402,7 +402,7 @@ status_t inputModuleArmedDelayTimeUpdate()
     int i = 0;
     struct timespec startTime;
 
-    clock_gettime(CLOCK_REALTIME, &startTime);
+    clock_gettime(CLOCK_MONOTONIC, &startTime);
 
     for(i = 0; i < INPUT_NUMS_MAX; i ++)
     {
