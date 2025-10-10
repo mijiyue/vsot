@@ -305,6 +305,7 @@ char *egsAddPersonsByJson(cJSON *array)
     char times[16] = {'\0'};
     char cardType[16] = {'\0'};
     char pwdType[16] = {'\0'};
+    char relay[8] = {0};
     struct timeval second;
     int32_t ret = 0;
 
@@ -343,6 +344,7 @@ char *egsAddPersonsByJson(cJSON *array)
         imGetItemValueFromObject("name", info.name, sizeof(info.name), personObject);
         imGetItemValueFromObject("faceID", face_id, sizeof(face_id), personObject);
         imGetItemValueFromObject("status", status, sizeof(status), personObject);
+        imGetItemValueFromObject("relay", relay, sizeof(relay), personObject);
         imGetItemValueFromObject("faceFeatures", info.featurePath, sizeof(info.featurePath), personObject);
         imGetItemValueFromObject("times", times, sizeof(times), personObject);
         info.times = atoi(times);
@@ -410,6 +412,19 @@ char *egsAddPersonsByJson(cJSON *array)
             else
             {
 
+            }
+
+            if (0 == strcasecmp(relay, "all") || 0 == strcasecmp(relay, "3"))
+            {
+                info.relay = RELAY_ALL;
+            }
+            else if (0 == strcasecmp(relay, "1"))
+            {
+                info.relay = RELAY_1;
+            }
+            else if (0 == strcasecmp(relay, "2"))
+            {
+                info.relay = RELAY_2;
             }
 
             info.issuingTime = time(NULL);
@@ -1106,6 +1121,7 @@ char *egsModifyPersonsByJson(cJSON *array)
     char cardType[16] = {'\0'};
     char pwdType[16] = {'\0'};
     char refid[64] = {0};
+    char relay[8] = {0};
     cJSON *pictureItem = NULL;
 
     responseData = cJSON_CreateObject();
@@ -1148,6 +1164,7 @@ char *egsModifyPersonsByJson(cJSON *array)
         imGetItemValueFromObject("name", info.name, sizeof(info.name), personObject);
         imGetItemValueFromObject("status", status, sizeof(status), personObject);
         imGetItemValueFromObject("times", times, sizeof(times), personObject);
+        imGetItemValueFromObject("relay", relay, sizeof(relay), personObject);
         info.times = atoi(times);
         
         periodItem = cJSON_GetObjectItem(personObject, "period");
@@ -1195,6 +1212,19 @@ char *egsModifyPersonsByJson(cJSON *array)
             }
             else
             {
+            }
+            
+            if (0 == strcasecmp(relay, "all") || 0 == strcasecmp(relay, "3"))
+            {
+                info.relay = RELAY_ALL;
+            }
+            else if (0 == strcasecmp(relay, "1"))
+            {
+                info.relay = RELAY_1;
+            }
+            else if (0 == strcasecmp(relay, "2"))
+            {
+                info.relay = RELAY_2;
             }
 
             pictureItem = cJSON_GetObjectItem(personObject, "pictureData");
