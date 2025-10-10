@@ -52,6 +52,7 @@ static uMapString_t newWatchMap[] =
     { EGS_ITEM_MAP_ADDRESS,            EGS_ITEM_PERSON_ADDRESS},
     { EGS_ITEM_MAP_QRNUMBER,        EGS_ITEM_QRCODE_CARDNUMBER},
     { EGS_ITEM_MAP_BLUETOOTH_USR_ID,  EGS_ITEM_PERSON_BLUETOOTH_USR_ID},
+    { EGS_ITEM_MAP_FLOOR_ACCESS,  EGS_ITEM_PERSON_FLOOR_ACCESS},
 };
 
 STATIC status_t egsDbTableInit(const char *fileName);
@@ -290,7 +291,8 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
     uStrSafeCopy(columnValueList[18].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_FEATURE);
     uStrSafeCopy(columnValueList[19].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_QR_NUMBER);
     uStrSafeCopy(columnValueList[20].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_BLUETOOTH_USR_ID);
-    transfer.column = EGS_SUMMARY_COLUMN_NUM-1;
+    uStrSafeCopy(columnValueList[21].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_FLOOR_ACCESS);
+    transfer.column = EGS_SUMMARY_COLUMN_NUM - 1;
     transfer.tableName = EGS_TABLE_NAME_STR;
     transfer.findMap = TRUE;
     transfer.columnValueList = columnValueList;
@@ -434,6 +436,10 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
         {
             transfer.backUpColumn = EGS_COLUMN_BASE_NUM - 1; 
         }
+        else if(srcVer == EGS_DB_V6)
+        {
+            transfer.backUpColumn = EGS_SUMMARY_COLUMN_NUM_V6 - 1; 
+        }
         else
         {
             transfer.backUpColumn = EGS_SUMMARY_COLUMN_NUM - 1; 
@@ -442,7 +448,7 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
         transfer.total = total;
         transfer.type = EGS_ITEM_TYPE_SUMMARY; 
 
-        for (i = 0; i < EGS_SUMMARY_COLUMN_NUM; i++)
+        for (i = 0; i < transfer.backUpColumn + 1; i++)
         {
             memset( transfer.columnValueList[i].columnValue, 0, sizeof(transfer.columnValueList[i].columnValue));
         }
@@ -624,7 +630,20 @@ STATIC void egsDbCompatibleProcess()
         }
         else
         {
-            srcVer = EGS_DB_V6;
+            // 蓝牙字段存在，再检测楼层权限字段
+            memset(cmdStr, 0, sizeof(cmdStr));
+            sprintf(cmdStr, "SELECT %s FROM %s LIMIT 1", EGS_ITEM_PERSON_FLOOR_ACCESS, EGS_TABLE_NAME_STR);
+            status = sDbExec(sDbPtr, cmdStr, searchResult);
+            if (OK != status)
+            {
+                logError(egsDbLogName, "%s: sDbExec cmdStr[%s] error %s.", 
+                    __FUNCTION__, cmdStr, searchResult->erroMsg ? searchResult->erroMsg : "");
+                srcVer = EGS_DB_V6;  // 楼层权限字段不存在 → V6
+            }
+            else
+            {
+                srcVer = EGS_DB_V7;  // 楼层权限字段存在 → V7
+            }
         }
     }
 

@@ -867,7 +867,6 @@ imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo, int32_t
             /*do nothing*/
         }
     }
-    
     sDbFreeResult(sDbPtr, &searchResult);
 
     return IM_TABLE_SUCCESS;

@@ -19,6 +19,7 @@ extern "C" {
 #define FCMS_PNP_LOCALTION_DSS_CALL         "dssCall:"
 #define FCMS_PNP_LOCALTION_RTSP             "rtsp:"
 #define FCMS_PNP_LOCALTION_DOOR             "door:"
+#define FCMS_PNP_LOCALTION_LIFT             "lift:"
 
 #define FCMS_PNP_BIND_INFO_LEN              128
 #define FCMS_PNP_BIND_LOCATION_LEN          64

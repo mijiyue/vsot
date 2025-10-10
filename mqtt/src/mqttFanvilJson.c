@@ -27,6 +27,7 @@
 #include "curl_client.h"
 #include "uSocket.h"
 #include "osaSystem.h"
+#include "egsApi.h"
 
 #include <unistd.h>
 #include <openssl/aes.h>
@@ -71,6 +72,7 @@
 #define FV_JSON_KEY_NUMBER        "number"
 #define FV_JSON_KEY_PWD           "password"
 #define FV_JSON_KEY_PWD_TYPE      "pwdType"
+#define FV_JSON_KEY_FLOORS        "floors"
 #define FV_JSON_KEY_REFID         "refid"
 #define FV_JSON_KEY_STATUS        "status"
 #define FV_JSON_KEY_RELAY         "relay"
@@ -97,6 +99,21 @@
 #define FV_JSON_KEY_RELAY_TOTAL   "relayTotal"
 #define FV_JSON_KEY_RTSP_STREAM   "rtspStream"
 #define FV_JSON_KEY_APP_TYPE      "appType"
+
+#define FV_JSON_KEY_LIFT_LIST     "liftList"
+#define FV_JSON_KEY_SERVER_IP     "serverIp"
+#define FV_JSON_KEY_SERVER_PORT   "serverPort"
+#define FV_JSON_KEY_LIFT_ENABLE   "liftEnable"
+#define FV_JSON_KEY_USER_NAME     "userName"
+#define FV_JSON_KEY_PASSWD        "passwd"
+#define FV_JSON_KEY_FLOOR_NO_PARAMETER            "floorNoParameter"
+#define FV_JSON_KEY_URL_TO_TRIGER_SPECIFIC_FLOOR  "urlToTrigerSpecificFloor"
+#define FV_JSON_KEY_URL_TO_TRIGER_ALL_FLOORS      "urlToTrigerAllFloors"
+#define FV_JSON_KEY_URL_TO_CLOSE_ALL_FLOORS       "urlToCloseAllFloors"
+#define FV_JSON_KEY_BEGIN_FLOOR                   "beginFloor"
+#define FV_JSON_KEY_DEVICE_LOCATION               "deviceLocation"
+#define FV_JSON_KEY_OPEN_TIME                     "openTime"
+#define FV_JSON_KEY_LABEL                         "label"
 
 
 #define FV_JSON_KEY_UPLOAD_URL     "uploadUrl"
@@ -169,6 +186,8 @@
 
 #define FV_JSON_KEY_DOOR_USERNAME      "doorUsername"
 #define FV_JSON_KEY_DOOR_PASSWORD      "doorPassword"
+
+#define FCMS_PNP_FDDP_KEY_HTTP_PORT    "httpPort"
 
 #define FV_JSON_MSG_TYPE_REGISTER      "register"
 
@@ -269,6 +288,9 @@
 #define FV_JSON_MSG_TYPE_DEVICE_ARMING_ACK          "device_arming_ack"
 
 #define FV_JSON_MSG_TYPE_FRP_ENABLE_ACK          "device_frp_enable_ack"
+
+#define FV_JSON_MSG_TYPE_LIFT_CONTROL_CONFIG_ACT          "ec_config_act"
+#define FV_JSON_MSG_TYPE_LIFT_CONTROL_CONFIG_ACK          "ec_config_ack"
 
 #define MQTT_RTSP_PREFIX	                     "rtsp://"
 
@@ -422,6 +444,7 @@ const char *fvMsgTypeAckGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_ALARM_HANDLE:      return FV_JSON_MSG_TYPE_ALARM_HANDLE_ACK;
         case MQTT_FV_MSG_TYPE_ALARM_ZONE_SET:     return FV_JSON_MSG_TYPE_DEVICE_ARMING_ACK;
         case MQTT_FV_MSG_TYPE_GROUP_CALL_RULE:         return FV_JSON_MSG_TYPE_GROUP_CALL_RULE_ACK;
+        case MQTT_FV_MSG_TYPE_LIFT_CONTROL_CONFIG:         return FV_JSON_MSG_TYPE_LIFT_CONTROL_CONFIG_ACK;
 
         default:                                 return "";
     }    
@@ -2141,6 +2164,18 @@ STATIC status_t mqttEgsHandlerProcess(cJSON *arrayItem,egsSummaryInfo_t *egsInfo
             egsInfo->pwdType = item->valueint;
         }
 
+        if ((item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_FLOORS)) && item->valuestring) 
+        {
+            if (strcmp(item->valuestring, FLOOR_ACCESS_ALL) == 0) 
+            {
+                uStrSafeCopy(egsInfo->floorAccess, sizeof(egsInfo->floorAccess), "all");
+            } 
+            else 
+            {
+                uStrSafeCopy(egsInfo->floorAccess, sizeof(egsInfo->floorAccess), item->valuestring);
+            }
+        }
+
         if(item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_TYPE))
         {
             if(MQTT_LIST_INFO_CARD == item->valueint)
@@ -2440,6 +2475,191 @@ error:
     uListAppend(list,(addr_t)listItem);
     return ERROR;
 }
+
+
+STATIC status_t mqttLiftControlDoorphoneConfigInfoParse(cJSON *arrayItem ,mqttLiftControlConfigInfo_t *list)
+{
+    cJSON *jsonItem = NULL;
+    cJSON *jsonItemData = NULL;
+    int i;
+
+    if(jsonItemData = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_ACTION))
+    {
+        list->action = jsonItemData->valueint;
+    }
+
+    if(jsonItemData = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_LIFT_LIST))
+    {
+        int total = cJSON_GetArraySize(jsonItemData);
+        for (i = 0; i < total; i++) 
+        {
+            cJSON *item = cJSON_GetArrayItem(jsonItemData, i);
+            if (!item) 
+            {
+                logDebug(mqttFvJsonLogName, "[%s][%d] item is NULL!",__FUNCTION__,__LINE__);
+                continue;
+            }
+            mqttDoorphoneLiftItem_t *lift = (mqttDoorphoneLiftItem_t *)uMalloc(sizeof(mqttDoorphoneLiftItem_t));
+            if (!lift)
+            {
+                logDebug(mqttFvJsonLogName, "[%s][%d] lift is NULL!",__FUNCTION__,__LINE__);
+                continue;
+            }                
+
+            if(jsonItem = cJSON_GetObjectItem(item, FV_JSON_KEY_MAC))
+            {
+                uStrSafeCopy(lift->mac,sizeof(lift->mac),jsonItem->valuestring);
+            }
+
+            if(jsonItem = cJSON_GetObjectItem(item, FV_JSON_KEY_SERVER_IP))
+            {
+                uStrSafeCopy(lift->serverIp,sizeof(lift->serverIp),jsonItem->valuestring);
+            }
+
+            if(jsonItem = cJSON_GetObjectItem(item, FV_JSON_KEY_SERVER_PORT))
+            {
+                lift->serverPort = jsonItem->valueint;
+            }
+
+            if(jsonItem = cJSON_GetObjectItem(item, FV_JSON_KEY_LIFT_ENABLE))
+            {
+                lift->liftEnable = jsonItem->valueint;
+            }
+            if(jsonItem = cJSON_GetObjectItem(item, FV_JSON_KEY_USER_NAME))
+            {
+                uStrSafeCopy(lift->userName,sizeof(lift->userName),jsonItem->valuestring);                    
+            }
+
+            if(jsonItem = cJSON_GetObjectItem(item, FV_JSON_KEY_PASSWD))
+            {
+                uStrSafeCopy(lift->passwd,sizeof(lift->passwd),jsonItem->valuestring);
+            }
+            // 插入链表
+            uListAppend(list->liftList, (addr_t)lift);
+        }
+    }
+
+    
+    if(jsonItem = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_DEVICE_LOCATION))
+    {
+        list->deviceLocation = jsonItem->valueint;
+    }
+
+    return OK;
+}
+
+
+STATIC status_t mqttLiftControlIndoorConfigInfoParse(cJSON *arrayItem ,mqttLiftControlConfigInfo_t *list)
+{
+    cJSON *jsonItem = NULL;
+    cJSON *jsonItemData = NULL;
+    int i;
+
+    if(jsonItemData = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_ACTION))
+    {
+        list->action = jsonItemData->valueint;
+    }
+
+    if(jsonItemData = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_LIFT_LIST))
+    {
+        int total = cJSON_GetArraySize(jsonItemData);
+        for (i = 0; i < total; i++) 
+        {
+            cJSON *item = cJSON_GetArrayItem(jsonItemData, i);
+            if (!item) 
+            {
+                logDebug(mqttFvJsonLogName, "[%s][%d] item is NULL!",__FUNCTION__,__LINE__);
+                continue;
+            }
+            mqttIndoorLiftItem_t *lift = (mqttIndoorLiftItem_t *)uMalloc(sizeof(mqttIndoorLiftItem_t));
+            if (!lift)
+            {
+                logDebug(mqttFvJsonLogName, "[%s][%d] lift is NULL!",__FUNCTION__,__LINE__);
+                continue;
+            }
+            
+            if(jsonItem = cJSON_GetObjectItem(item, FV_JSON_KEY_MAC))
+            {
+                uStrSafeCopy(lift->mac,sizeof(lift->mac),jsonItem->valuestring);
+            }
+
+            if(jsonItem = cJSON_GetObjectItem(item, FV_JSON_KEY_SERVER_IP))
+            {
+                uStrSafeCopy(lift->serverIp,sizeof(lift->serverIp),jsonItem->valuestring);
+            }
+
+            if(jsonItem = cJSON_GetObjectItem(item, FV_JSON_KEY_SERVER_PORT))
+            {
+                lift->serverPort = jsonItem->valueint;
+            }
+
+            if(jsonItem = cJSON_GetObjectItem(item, FV_JSON_KEY_LIFT_ENABLE))
+            {
+                lift->liftEnable = jsonItem->valueint;
+            }
+            if(jsonItem = cJSON_GetObjectItem(item, FV_JSON_KEY_USER_NAME))
+            {
+                uStrSafeCopy(lift->userName,sizeof(lift->userName),jsonItem->valuestring);
+            }
+
+            if(jsonItem = cJSON_GetObjectItem(item, FV_JSON_KEY_PASSWD))
+            {
+                uStrSafeCopy(lift->passwd,sizeof(lift->passwd),jsonItem->valuestring);
+            }
+
+            if(jsonItem = cJSON_GetObjectItem(item, FV_JSON_KEY_LABEL))
+            {
+                uStrSafeCopy(lift->lable,sizeof(lift->lable),jsonItem->valuestring);
+            }
+
+            if(jsonItem = cJSON_GetObjectItem(item, FV_JSON_KEY_URL))
+            {
+                uStrSafeCopy(lift->url,sizeof(lift->url),jsonItem->valuestring);
+            }
+            // 插入链表
+            uListAppend(list->liftList, (addr_t)lift);
+        }
+    }
+
+    if(jsonItem = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_DEVICE_LOCATION))
+    {
+        list->deviceLocation = jsonItem->valueint;
+    }
+
+    return OK;
+}
+
+/**
+ * @brief 释放
+ */
+STATIC status_t mqttLiftControlIndoorConfigInfoFree(mqttLiftControlConfigInfo_t *list)
+{
+    if (!list)
+    {
+        return ERROR;        
+    }
+    mqttDoorphoneLiftItem_t *DoorphoneLiftNode;
+    mqttIndoorLiftItem_t *IndoorLiftNode;
+    if(list->liftList)
+    {
+        if(0 == sysInfoGetDoorNums()) //indoor
+        {
+            while ((IndoorLiftNode = (mqttIndoorLiftItem_t *)uListRemove(list->liftList, 0)) != NULL)
+            {
+                uFree(IndoorLiftNode);
+            }
+        }
+        else
+        {
+            while ((DoorphoneLiftNode = (mqttDoorphoneLiftItem_t *)uListRemove(list->liftList, 0)) != NULL)
+            {
+                uFree(DoorphoneLiftNode);
+            }
+        }
+    }
+    return OK;
+}
+
 
 STATIC status_t mqttGroupCallParse(cJSON *arrayItem ,ulist_t *list,bool_t *modifyFlag)
 {
@@ -2747,6 +2967,10 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_DEVICE_ARMING_ACT))
         {
             dst->type = MQTT_FV_MSG_TYPE_ALARM_ZONE_SET;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_LIFT_CONTROL_CONFIG_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_LIFT_CONTROL_CONFIG;
         }
         else
         {
@@ -3133,6 +3357,40 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
             logWarn(mqttFvJsonLogName, "%s get data fail ",__FUNCTION__);
             ret = ERROR;
             goto funcExit;
+        }
+    }
+    else if(MQTT_FV_MSG_TYPE_LIFT_CONTROL_CONFIG == dst->type)
+    {
+        if(gMqttInfoHandle.onMqttLiftControlHandleCb)
+        {            
+            mqttLiftControlConfigInfo_t liftConfig;
+
+            liftConfig.liftList = uListInit(FALSE);
+
+            if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+            {
+
+                if(0 == sysInfoGetDoorNums()) //indoor
+                {
+                    mqttLiftControlIndoorConfigInfoParse(item, &liftConfig);
+                }
+                else
+                {
+                    mqttLiftControlDoorphoneConfigInfoParse(item, &liftConfig);
+                }
+                gMqttInfoHandle.onMqttLiftControlHandleCb(&liftConfig);
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get data fail ",__FUNCTION__);
+                ret = ERROR;
+            }
+            mqttLiftControlIndoorConfigInfoFree(&liftConfig);
+            uListUninit(liftConfig.liftList);
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "[%s][%d] onMqttLiftControlHandleCb is NULL!",__FUNCTION__,__LINE__);
         }
     }
     else
@@ -3526,6 +3784,18 @@ status_t fvNotifyMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
             if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_DOOR_PASSWORD))
             {
                 uStrSafeCopy(info.doorPassword, sizeof(info.doorPassword), item->valuestring);
+            }
+
+            if ((item = cJSON_GetObjectItem(data, FCMS_PNP_FDDP_KEY_HTTP_PORT)))
+            {
+                if (cJSON_IsNumber(item)) 
+                {
+                    info.port = item->valueint;
+                } 
+                else if (cJSON_IsString(item) && (item->valuestring != NULL)) 
+                {
+                    info.port = atoi(item->valuestring);
+                }
             }
 
             if(gMqttInfoHandle.onMqttBaseInfoChangeHandleCb)
