@@ -551,6 +551,7 @@ STATIC status_t mqttFanvilNotifyReqProcess(void* client, message_data_t* msg)
 {
     mqttFvMsgInfo_t msgInfo;
     int32_t ret;
+    char *ackMsg = NULL;
 
     if (!msg || !msg->message || !msg->message->payload)
     {
@@ -586,6 +587,8 @@ STATIC status_t mqttFanvilNotifyReqProcess(void* client, message_data_t* msg)
         addSms(&sms);
         pfmSmsMissedInform();
     }
+    ackMsg = fvCommonAckCreate(&msgInfo);
+    return mqttFanvilClientMsgSend(gFvTopicInfo->notifyAck, ackMsg, QOS1, msgInfo.type);
 
     return OK;
 }
@@ -767,6 +770,10 @@ void mqttFanvilTopicInit()
     sprintf(temp, "vendor/device/%s/frp/ack", mac);
     gFvTopicInfo->frpAck = uStrGetCopy(temp);
 
+    memset(temp, 0, sizeof(temp));
+    sprintf(temp, "vendor/device/%s/notify/ack", mac);
+    gFvTopicInfo->notifyAck = uStrGetCopy(temp);
+
     return ;
 }
 
@@ -809,6 +816,8 @@ void mqttFanvilTopicFree()
     gFvTopicInfo->frpReq = NULL;
     uFree(gFvTopicInfo->frpAck);
     gFvTopicInfo->frpAck = NULL;
+    uFree(gFvTopicInfo->notifyAck);
+    gFvTopicInfo->notifyAck = NULL;
 
     uFree(gFvTopicInfo);
     gFvTopicInfo = NULL;

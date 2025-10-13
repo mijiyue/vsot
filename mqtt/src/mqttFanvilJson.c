@@ -281,7 +281,9 @@
 #define FV_JSON_MSG_TYPE_INFO_CHANGE             "info_change"
 #define FV_JSON_MSG_TYPE_DEVICE_INFO_CHANGE_NOTIFY      "device_info_change_notify"
 #define FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY        "call_mode_notify"
+#define FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY_ACK        "call_mode_notify_ack"
 #define FV_JSON_MSG_TYPE_CALL_SEQUENCE_NOTIFY    "call_sequence_notify"
+#define FV_JSON_MSG_TYPE_CALL_SEQUENCE_NOTIFY_ACK    "call_sequence_notify_ack"
 #define FV_JSON_MSG_TYPE_ARMING_INFO_UP           "arming_info_up"
 
 #define FV_JSON_MSG_TYPE_DEVICE_ARMING_ACT          "device_arming_act"
@@ -445,6 +447,8 @@ const char *fvMsgTypeAckGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_ALARM_ZONE_SET:     return FV_JSON_MSG_TYPE_DEVICE_ARMING_ACK;
         case MQTT_FV_MSG_TYPE_GROUP_CALL_RULE:         return FV_JSON_MSG_TYPE_GROUP_CALL_RULE_ACK;
         case MQTT_FV_MSG_TYPE_LIFT_CONTROL_CONFIG:         return FV_JSON_MSG_TYPE_LIFT_CONTROL_CONFIG_ACK;
+        case MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY:             return FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY_ACK;
+        case MQTT_FV_MSG_TYPE_CALL_SEQUENCE_NOTIFY:         return FV_JSON_MSG_TYPE_CALL_SEQUENCE_NOTIFY_ACK;
 
         default:                                 return "";
     }    

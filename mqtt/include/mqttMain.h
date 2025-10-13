@@ -56,6 +56,7 @@ typedef struct
     char *channelDown;
     char *frpReq;
     char *frpAck;
+    char *notifyAck;
 }mqttFanvilTopicInfo_t;
 
 
