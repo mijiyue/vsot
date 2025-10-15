@@ -32,6 +32,9 @@ STATIC char gRtspUsername[FCMS_PNP_USERNAME_LEN] = {0};
 STATIC char gRtspPassword[FCMS_PNP_PASSWORD_LEN] = {0};
 STATIC char gDoorUsername[FCMS_PNP_USERNAME_LEN] = {0};
 STATIC char gDoorPassword[FCMS_PNP_PASSWORD_LEN] = {0};
+STATIC int32_t gWebServerType = 0;
+STATIC char gHttpPortStr[FCMS_PNP_HTTP_PORT_STR_LEN] = {0};
+STATIC char gHttpsPortStr[FCMS_PNP_HTTP_PORT_STR_LEN] = {0};
 STATIC bool_t gFcmsPnpInitStatus = FALSE;
 STATIC pnpMqttCallMode_e gCallMode = PNP_MQTT_CALL_MODE_LOCAL;
 STATIC fcmsPnpBindHandleCbRegistry_t gfcmsPnpBindHandle = {.onFcmsPnpContactHandleCb = NULL,
@@ -3188,29 +3191,38 @@ STATIC void fcmsPnpTaskCenter()
 STATIC status_t fcmsPnpAuthConfigChangeCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
 {
     pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
+    int32_t webServerType = 0; 
+    char httpPortStr[FCMS_PNP_HTTP_PORT_STR_LEN] = {0};
+    char httpsPortStr[FCMS_PNP_HTTP_PORT_STR_LEN] = {0};
     char itemName[NAME_LEN_MAX] = {0};
     char username[FCMS_PNP_USERNAME_LEN] = {0};
     char password[FCMS_PNP_PASSWORD_LEN] = {0};
 
     configChangeEvent_t *newEventParam = (configChangeEvent_t*)eventParam;
 
-    if(newEventParam && 0 == strcmp(newEventParam->moduleName, MMI_CONF_TABLE_HEAD) 
-                    && 0 == strcmp(newEventParam->subModuleName, MMI_ACCOUNT_TABLE_HEAD))
+    if(newEventParam && 0 == strcmp(newEventParam->moduleName, MMI_CONF_TABLE_HEAD))
     {
         snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_NAME);
         configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, username, sizeof(username));
 
         snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
         configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, password, sizeof(password));
-        if(0 != strcmp(username,gDoorUsername) || 0 != strcmp(password,gDoorPassword))
+
+        webServerType =  configItemValueGetInteger(MMI_CONF_TABLE_HEAD, "", MMI_WEB_SERVER_TYPE);
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, "", MMI_WEB_PORT, httpPortStr, sizeof(httpPortStr));
+        configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, "", MMI_HTTPS_WEB_PORT, httpsPortStr, sizeof(httpsPortStr));
+        if((0 != strcmp(username,gDoorUsername)) || (0 != strcmp(password,gDoorPassword)) || (webServerType!=gWebServerType)
+           || !uStrEqual(httpPortStr,gHttpPortStr) || !uStrEqual(httpsPortStr ,gHttpsPortStr))
         {
             uStrSafeCopy(baseInfo.doorUsername,sizeof(baseInfo.doorUsername),username);
             uStrSafeCopy(baseInfo.doorPassword,sizeof(baseInfo.doorPassword),password);
             nmGetMacAddress(baseInfo.mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
             uEventRaise("MQTT_CLINET_BASE_INFO_EVENT", &baseInfo, sizeof(pnpMqttBaseInfoChangeInfo_t));
-
             uStrSafeCopy(gDoorUsername,sizeof(gDoorUsername),username);
             uStrSafeCopy(gDoorPassword,sizeof(gDoorPassword),password);
+            uStrSafeCopy(gHttpPortStr,sizeof(gHttpPortStr),httpPortStr);
+            uStrSafeCopy(gHttpsPortStr,sizeof(gHttpsPortStr),httpsPortStr);
+        
             fcmsPnpBaseChangeSend(&baseInfo);
         }
     }
@@ -3296,6 +3308,11 @@ STATIC status_t fcmsPnpSysStartProcess(const char *eventName, void *handle, int3
 
     snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
     configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, gDoorPassword, sizeof(gDoorPassword));
+
+    gWebServerType =  configItemValueGetInteger(MMI_CONF_TABLE_HEAD, "", MMI_WEB_SERVER_TYPE);
+    configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, "", MMI_WEB_PORT, gHttpPortStr, sizeof(gHttpPortStr));
+    configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, "", MMI_HTTPS_WEB_PORT, gHttpsPortStr, sizeof(gHttpsPortStr));
+       
 
     configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_USER, gRtspUsername, sizeof(gRtspUsername));
 

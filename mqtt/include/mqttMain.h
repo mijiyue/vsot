@@ -163,6 +163,12 @@ typedef struct
     }u;
 }mqttMsgInfo_t;
 
+typedef struct{
+    int32_t qos;
+    char topic[MQTT_TOPIC_LEN_MAX]; 
+    mqttClientTopicMessageCb cb;
+}mqttTopicInfoEx_t;
+
 typedef struct
 {
     int32_t isRunning;
@@ -175,6 +181,9 @@ typedef struct
     int32_t ReconnectTimes;
     int32_t connectHostRetryTerm;
     int32_t informRetryTimerId;
+    ulist_t *subscribeListEx; // 针对支持外部订阅topic 的扩展list
+    bool_t connectEx; // 针对支持外部订阅topic，单独添加一个标记, ture:已连接 false 未连接
+    
 }mqttContext_t;
 
 typedef void (*fcmsReconnectCb)();

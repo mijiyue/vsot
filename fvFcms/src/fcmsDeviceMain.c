@@ -424,8 +424,22 @@ STATIC void devConnectFlsAccTaskCenter()
         }
         sleep(MQTT_FANVIL_SERVER_WAIT * times);
     }
+    
     gRequestRunning = FALSE;
     return;
+}
+
+
+fcmsDeviceConStatus_e fcmsDeviceConStatus(){
+    if (gRequestRunning){
+        return FCMS_DEVICE_CONNECTINT; 
+    }
+    if (CLIENT_STATE_CONNECTED ==  mqttClientStateGet())
+           return FCMS_DEVICE_CONNECTED; 
+    else
+           return FCMS_DEVICE_UNCONNECTED; 
+     
+
 }
 
 STATIC void devConnectFlsAccServerStart()
@@ -516,7 +530,6 @@ STATIC status_t devConnectFlsConfigChangeCb(char *eventName, void *handle, int32
     int32_t platformType = -1;
     char platformUrl[URL_LEN_MAX] = {0};
     configChangeEvent_t *newEventParam = (configChangeEvent_t*)eventParam;
-
     if(newEventParam && strcmp(newEventParam->moduleName, PLATFORM_ACCESS_CONFIG_MODULE) == 0)
     {
         platformType = configItemValueGetInteger(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_SERVER_TYPE);

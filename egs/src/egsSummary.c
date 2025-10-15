@@ -819,7 +819,8 @@ imTableExecResult_e egsSummaryInfoAdd(egsSummaryInfo_t *info)
                                 "cardType = [ %d ] cardId = [ %s ] pwdType = [ %d ]"
                                 "number = [ %s ] secNumber = [ %s ] pwd = [ %s ]"
                                 "location = [ %s ] faceId = [ %llu ] picturePath = [ %s ]"
-                                "featurePath = [ %s ], qrNumber = [ %s ] bluetoothUsrId = [ %s ]",
+                                "featurePath = [ %s ], qrNumber = [ %s ] bluetoothUsrId = [ %s ]"
+                                "floorAccess = [ %s ]",
                             __FUNCTION__,ret,
                                 info->name,info->status,info->times,
                                 info->relay,info->profile,info->issuingTime,
@@ -827,7 +828,8 @@ imTableExecResult_e egsSummaryInfoAdd(egsSummaryInfo_t *info)
                                 info->cardType, info->cardId, info->pwdType,
                                 info->number, info->secNumber, info->pwd,
                                 info->location, info->faceId, info->picturePath,
-                                info->featurePath, info->qrNumber, info->bluetoothUsrId);
+                                info->featurePath, info->qrNumber, info->bluetoothUsrId,
+                                info->floorAccess);
     
     return IM_TABLE_SUCCESS;
     

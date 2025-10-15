@@ -301,6 +301,8 @@ RLSTATUS egsPersonAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
         return ERROR;
     }
 
+    CgiLookup(pEnv, "EgsPersonFloorAcess", info.floorAccess, EGS_FLOOR_ACCESS_MAX_LEN);
+
     CgiLookup(pEnv, "EgsPersonProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
 
     if (info.status == EGS_TABLE_PERIOD)
@@ -840,6 +842,25 @@ extern void egsPersonSourceRead(environment *pEnv, void *pOutputBuf, void *pObje
     }
     sprintf(pOutputBuf, "%d", gWebEgsPersonInfo.source);
 }
+
+extern void egsPersonFloorAcessRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs){
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
+    {
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%s", gWebEgsPersonInfo.floorAccess);
+}
+
 
 void egsRelay1ModeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
@@ -1825,6 +1846,7 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EGS_PersonTimes_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonTimesRead, NULL, NULL, 0);  
     DB_CreateEntry("EGS_PersonIssuing_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonIssuingRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PersonSource_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonSourceRead, NULL, NULL, 0);  
+    DB_CreateEntry("EGS_PersonFloorAcess_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonFloorAcessRead, NULL, NULL, 0);  
 
     /*Feature*/
     DB_CreateEntry("EgsRelay1Mode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsRelay1ModeRead, egsRelay1ModeWrite, NULL, 0);

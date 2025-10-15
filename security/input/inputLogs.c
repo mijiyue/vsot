@@ -610,6 +610,7 @@ int32_t inputLogsHttpExport(int32_t socket, const char *clientIp, char *query)
             inputLogsSearchResultFree(searchResult);
             searchResult = NULL;
             mtHttpSendMsgBody(socket, data, Len);
+            Len = 0 ;
         }
         else
         {

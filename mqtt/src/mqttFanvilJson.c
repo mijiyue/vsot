@@ -319,6 +319,8 @@ typedef enum
     MQTT_EGS_PROFILE_FORMAT_TYPE_V2,
 }mqttEgsProfileFormatType_e;
 
+mqttClientMsgModifyCB gFvMqttMsgModifyCb = NULL;
+
 STATIC char *mqttFvJsonLogName = "mqtt.json";
 STATIC mqttInfoHandleCbRegistry_t gMqttInfoHandle = {.onMqttDeviceManageHandleCb = NULL,
                                                     .onMqttGroupCalleHandleCb = NULL,
@@ -516,6 +518,15 @@ char *fvRegisterMsgCreate()
     
     return msg;
 }
+                                             
+status_t mqttClientMsgModifyCbRegistry(mqttClientMsgModifyCB cb){
+    if (!cb)
+        return ERROR;
+    gFvMqttMsgModifyCb= cb;
+    return OK;
+
+}
+
 
 char *fvInformMsgCreate(int32_t eventCode)
 {
@@ -596,15 +607,18 @@ char *fvInformMsgCreate(int32_t eventCode)
     fvCurTimeGet(timeStr, 64);
     cJSON_AddStringToObject(data, FV_JSON_KEY_DEVICE_LAST_TIME, timeStr);
 
-    //从配置项获取当前的设备类型，此处先固定写为室内机
-    doorNum = sysInfoGetDoorNums();
-    if(0 == doorNum)
-    {
-        devType = DEVICE_CLIENT_INDOORS;
-    }
-    else
-    {
-        devType = DEVICE_CLIENT_DOOR_PHONE;
+    devType = configItemValueGetInteger(FDDP_CONFIG_MODULE, NULL, FDDP_DEVICE_TYPE);
+    if (ERROR == devType){
+        //从配置项获取当前的设备类型，此处先固定写为室内机
+        doorNum = sysInfoGetDoorNums();
+        if(0 == doorNum)
+        {
+            devType = DEVICE_CLIENT_INDOORS;
+        }
+        else
+        {
+            devType = DEVICE_CLIENT_DOOR_PHONE;
+        }
     }
 
     cJSON_AddNumberToObject(data, FV_JSON_KEY_DEVICE_TYPE, devType);
@@ -665,6 +679,7 @@ char *fvInformMsgCreate(int32_t eventCode)
     memset(itemValue, 0, sizeof(itemValue));
     configItemValueGetWithLen(CONFIG_UI_MODULE,NULL,CONFIG_UI_KIT_MODE, itemValue, sizeof(itemValue));
     cJSON_AddNumberToObject(data, FV_JSON_KEY_SUPPORT_KIT, atoi(itemValue));
+    if(gFvMqttMsgModifyCb) gFvMqttMsgModifyCb("inform", data); 
 
     cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
     msg = cJSON_PrintUnformatted(root);
@@ -1127,6 +1142,7 @@ char *fvBaseInfoChangeMsgCreate(mqttBaseInfoChangeInfo_t *info)
         cJSON_AddStringToObject(data,FV_JSON_KEY_NAME,info->name);
         cJSON_AddStringToObject(data,FV_JSON_KEY_DOOR_USERNAME,info->doorUsername);
         cJSON_AddStringToObject(data,FV_JSON_KEY_DOOR_PASSWORD,info->doorPassword);
+        if(gFvMqttMsgModifyCb) gFvMqttMsgModifyCb("baseInfoChange", data);
         cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
     }
     

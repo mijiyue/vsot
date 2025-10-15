@@ -66,6 +66,7 @@ STATIC status_t mqttConfigGroupPostModifyCb(int32_t dataTableIndex)
     {
         mqttClientPwdSet(gMqttConfig.password);
     }
+
     uAsyncCall(mqttClientReset, NULL);
     return OK;
 }

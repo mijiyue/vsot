@@ -13,6 +13,7 @@
 #include "coreBaseDefs.h"
 #include "pfmCallLog.h"
 #include "egsDbApi.h"
+#include "cJSON.h"
 #include <time.h>
 
 #ifdef __cplusplus
@@ -169,6 +170,7 @@ typedef enum
     MQTT_SIP_REGISTER = 0,
 }mqttSipRegisterType_e;
 
+
 typedef struct
 {
     char mac[MQTT_BUFFER_SIZE_16];
@@ -211,6 +213,9 @@ typedef status_t (*mqttEgsSummaryDelWithConditionsCb)(deleteCondition_t info);
 typedef status_t (*mqttEgsBluetoothGetByIdCb)(char *bluetoothUsrId, egsSummaryInfo_t *cardInfo, int32_t exceptId);
 typedef status_t (*mqttEgsFacePicRemoveCb)(int32_t id);
 typedef status_t (*mqttEgsFacePicSaveCb)(char *faceData,int32_t faceDataLen,char *picturePath);
+//typedef void (*mqttClientTopicMessageCb)(void* client, void* msg_handle);
+typedef void (*mqttClientTopicMessageCb)(char *topic, size_t payloadLen, char* payload);
+typedef void (*mqttClientMsgModifyCB)(const char *type, cJSON *handle);
 
 typedef struct
 {
@@ -331,6 +336,59 @@ status_t mqttCalllogSend(pfmCallLogInfo_t *callLog);
 * @return OK or ERROR
 */
 status_t mqttTopicSend(int32_t qos, char *topicFilter, char *payload);
+
+
+/**
+ * @brief MQTT客户端订阅指定主题，并注册消息接收回调函数
+ *
+ * 该函数用于向MQTT服务器发起主题订阅请求，指定订阅的服务质量等级（QoS），
+ * 并注册一个回调函数。当服务器推送该主题的消息时，回调函数将被触发，用于处理消息内容。
+ *
+ * @param topic [in]  待订阅的主题名称（UTF-8字符串），不可为NULL，例如"sensor/temp"
+ * @param qos [in]    订阅的服务质量等级（QoS），需符合MQTT协议规范：
+ *                    - 0：QOS0（最多一次）
+ *                    - 1：QOS1（至少一次）
+ *                    - 2：QOS2（刚好一次）
+ *                    其他值会导致订阅失败
+ * @param cb [in]     消息接收回调函数，当该主题收到消息时被调用，不可为NULL。
+ *                    回调函数的第一个参数为mqtt句柄，第二参数为消息句柄，需调用
+ *                    mqttSubMsgExtractPayloadInfo,进一步将消息句柄中的信息进行提取。
+ *
+ * @return status_t   执行结果：
+ *                    - OK：订阅请求发送成功（注：不代表服务器已确认订阅，需等待ACK）
+ *                    - ERROR：参数无效（如topic为NULL、qos非法、cb为NULL）等
+ */
+status_t mqttClientTopicSubscribe(const char * topic, int32_t qos, mqttClientTopicMessageCb cb);
+
+/**
+ * @brief vsot可以通过调用该回调函数,将mqtt消息定义权限放开给上层
+ * 
+ * 该函数用于向系统注册一个回调函数，当创建MQTT通知消息（inform message）时，
+ * 注册的回调函数将被触发执行。通过此函数可以外部注入自定义逻辑，扩展消息创建过程。
+ * 
+ * @param[in] cb 待注册的回调函数，类型为mqttClientInformMsgCreateCallback
+ *               若传入NULL，则会取消当前注册的回调函数
+ * 
+ * @return status_t 操作结果状态码
+ *                  （通常0表示成功，非0表示失败，具体取决于系统状态码定义）
+ */
+status_t mqttClientMsgModifyCbRegistry(mqttClientMsgModifyCB cb);
+
+/**
+ * @brief 向MQTT通知消息对象中添加字符串键值对
+ * 
+ * 该函数用于在MQTT通知消息的cJSON对象中添加指定的字符串类型键值对，
+ * 通常在通过mqttClientMsgCreateCbRegistry注册的回调函数内部被调用，
+ * 用于具体构建消息的内容字段。
+ * 
+ * @param[in] handle cJSON对象句柄，指向待添加键值对的JSON对象
+ * @param[in] key    字符串键名，用于标识该字段（不可为NULL）
+ * @param[in] value  字符串值，该字段的具体内容（不可为NULL）
+ * 
+ * @return 
+ * @note 调用前需确保handle、key、value均不为NULL，否则会直接返
+ */
+void mqttClientInformMsgCreate(cJSON *handle, char *key, char *value);
 
 /**
 * @brief 发送 安防报警信息 到服务器

@@ -25,6 +25,17 @@ typedef struct
     char password[PASSWORD_LEN_MAX];
 }fvlReqMqttClientInfo_t;
 
+typedef enum
+{
+    FCMS_DEVICE_UNCONNECTED = 0, 
+    FCMS_DEVICE_CONNECTED,
+    FCMS_DEVICE_CONNECTINT,
+}fcmsDeviceConStatus_e;
+
+/**
+ * @brief 获取设备连接fcms云服务的状态
+ */
+fcmsDeviceConStatus_e fcmsDeviceConStatus();
 /**
  * @brief fcms云服务模块初始化
  */

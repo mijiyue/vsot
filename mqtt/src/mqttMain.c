@@ -52,6 +52,7 @@ STATIC status_t mqttMsgSend(mqttMsgInfo_t *msg);
 STATIC status_t mqttConnectRetry();
 STATIC void mqttClientDestroy(mqtt_client_t *client);
 STATIC status_t mqttStop();
+STATIC void mqttClientExTopicSubcribeUninit();
 
 const char *mqttEventToString(mqttEventType_e event)
 {    
@@ -343,7 +344,7 @@ STATIC mqtt_client_t *mqttClientCreate()
         logError(mqttMainLogName, "mqtt_lease error !\n");
         return NULL;
     }
-      
+
     mqtt_set_port(client, gMqttContext.connectInfo->portStr);
     mqtt_set_host(client, gMqttContext.connectInfo->server);
     mqtt_set_client_id(client, gMqttContext.connectInfo->clientId);
@@ -528,6 +529,7 @@ STATIC void mqttClientInfoClean()
     {
         mqttClientFanvilSipTopicUnsubcribe(gMqttContext.client);
         mqttClientFanvilUnsubcribe(gMqttContext.client);
+        mqttClientExTopicSubcribeUninit();
     }
 
     if (gMqttContext.connectRetryTimerId)
@@ -700,6 +702,7 @@ STATIC void mqttTaskCenter()
                 if (gMqttContext.client)
                 {
                     logInfo(mqttMainLogName, "%s %d connected !\n", __FUNCTION__, __LINE__);
+                    gMqttContext.connectEx = TRUE;
                     mqttSipRegChangeProcess(MQTT_SIP_REGISTER);
                     mqttFanvilConnect(FALSE);
                 }
@@ -799,6 +802,7 @@ STATIC void mqttTaskCenter()
                 continue;
             case MQTT_EVENT_EXIT:
                 mqttClientInfoClean();
+                gMqttContext.connectEx = FALSE;
                 logInfo(mqttMainLogName, "mqtt will exit\n");
                 return;
             case MQTT_EVENT_RECONNECT_FAIL:
@@ -1031,7 +1035,7 @@ status_t mqttTopicSend(int32_t qos, char *topicFilter, char *payload)
 
     if (!gMqttContext.isRunning)
     {
-        return OK;
+        return ERROR;
     }
 
     memset(&msg, 0, sizeof(mqttMsgInfo_t));
@@ -1058,6 +1062,182 @@ status_t mqttTopicSend(int32_t qos, char *topicFilter, char *payload)
     }
     return OK;
 }
+
+STATIC status_t mqttSubMsgExtractPayloadInfo(void* msg_handler, char **topic, size_t *size, void **data) {
+    status_t ret = ERROR;
+    message_data_t* msg = (message_data_t*)msg_handler;
+    
+    // 检查输入参数合法性：msg_handler、内部message、payload必须有效；
+    // 输出参数size和data本身不能为NULL（否则无法传递结果）
+    if (msg && msg->message && msg->message->payload && msg->message->payloadlen > 0 
+        && size && data && topic) {
+        
+        // 给外部的size指针赋值（传递payload长度）
+        *size = msg->message->payloadlen;
+        // 给外部的data指针赋值（传递payload地址，通过*data修改外部一级指针）
+        *data = msg->message->payload;
+
+        *topic = msg->topic_name;
+        
+        ret = OK;
+    }
+    return ret;
+}
+
+STATIC mqttTopicInfoEx_t *mqttSubscribeListGetEle(char *filter)
+{
+    mqttTopicInfoEx_t *info = NULL;
+    int32_t pos = 0;
+
+    if (!gMqttContext.subscribeListEx)
+    {
+        logInfo(mqttMainLogName, "%s subscribeList NULL !\n", __FUNCTION__);
+        return NULL;
+    }
+    
+    while (!uListEol(gMqttContext.subscribeListEx, pos))
+    {
+        info = uListGet(gMqttContext.subscribeListEx, pos);
+        if (info && strcmp(filter, info->topic)==0)
+        {
+            return info;
+        }
+        pos++;
+    }
+
+    return info;
+}
+
+STATIC status_t mqttTopicMsgDispatch(void* client, message_data_t* msg)
+{
+    char *topic = NULL;
+    size_t size = 0;
+    char *data = NULL;
+    mqttTopicInfoEx_t *info = NULL;
+    mqttSubMsgExtractPayloadInfo(msg, &topic, &size, &data);
+    info = mqttSubscribeListGetEle(topic);
+    if (info){ 
+        info->cb(topic, size, data);
+    }
+    return OK;
+}
+
+status_t mqttClientTopicSubscribe(const char * topic, int32_t qos, mqttClientTopicMessageCb cb){
+    mqttTopicInfoEx_t *info = NULL;
+    if (!topic)  return ERROR;
+    if (!gMqttContext.subscribeListEx)
+    {
+        gMqttContext.subscribeListEx = uListInit(FALSE);
+    }
+    if (!mqttSubscribeListGetEle(topic)){
+
+        info = uMalloc(sizeof(mqttTopicInfoEx_t));
+        if (!info)
+        {
+            logError(mqttMainLogName, "%s malloc error !\n", __FUNCTION__);
+            return ERROR;
+        }
+
+        info->qos = qos;
+        uStrSafeCopy(info->topic, MQTT_TOPIC_SIZE, topic);
+        info->cb = cb;
+        uListAppend(gMqttContext.subscribeListEx, (addr_t)info);
+    }
+    //加入到list中
+    if (gMqttContext.client!=NULL && gMqttContext.connectEx){
+        //直接添加
+        mqtt_subscribe(gMqttContext.client, topic, qos, mqttTopicMsgDispatch);
+    }
+    return OK;
+}
+
+status_t mqttTopicUnSubscribe(const char * filter){
+
+    int32_t pos = 0;
+    mqttTopicInfoEx_t *info = NULL;
+    
+    if (!gMqttContext.subscribeListEx)
+    {
+        logInfo(mqttMainLogName, "%s subscribeList NULL !\n", __FUNCTION__);
+        return OK;
+    }
+
+    while (!uListEol(gMqttContext.subscribeListEx, pos))
+    {
+        info = uListGet(gMqttContext.subscribeListEx, pos);
+        if (info && strcmp(filter, info->topic)==0)
+        {
+            uListRemove(gMqttContext.subscribeListEx, pos);
+            uFree(info);
+            info = NULL;
+            break;
+        }
+        pos++;
+    }
+
+    logWarn(mqttMainLogName, "%s filter=[%s] not exist !\n", __FUNCTION__);
+    if (gMqttContext.client!=NULL && gMqttContext.connectEx){
+        //直接添加
+        mqtt_unsubscribe(gMqttContext.client, filter);
+    }
+    return OK;
+
+}
+
+STATIC void mqttClientExTopicSubcribeInit(){
+    int32_t pos = 0;
+    mqttTopicInfoEx_t *info = NULL;
+
+    if (!gMqttContext.subscribeListEx)
+    {
+        logInfo(mqttMainLogName, "%s subscribeList NULL !\n", __FUNCTION__);
+        return ;
+    }
+    while (!uListEol(gMqttContext.subscribeListEx, pos))
+    {
+        info = uListGet(gMqttContext.subscribeListEx, pos);
+        if (info){
+            mqtt_subscribe(gMqttContext.client, info->topic, info->qos, mqttTopicMsgDispatch); 
+        }
+        pos++;
+    }       
+}
+
+STATIC void mqttClientExTopicSubcribeUninit(){
+    int32_t pos = 0;
+    mqttTopicInfoEx_t *info = NULL;
+
+    if (!gMqttContext.subscribeListEx)
+    {
+        logInfo(mqttMainLogName, "%s subscribeList NULL !\n", __FUNCTION__);
+        return OK;
+    }
+    
+    while (!uListEol(gMqttContext.subscribeListEx, pos))
+    {
+        info = uListGet(gMqttContext.subscribeListEx, pos);
+        if (info){
+            mqtt_unsubscribe(gMqttContext.client, info->topic); 
+            info = uListRemove(gMqttContext.subscribeListEx, pos);
+            uFree(info);
+            info = NULL;
+        }
+    }       
+}
+
+/*
+status_t mqttTopicSubscribe(const char * topic, int32_t qos, mqttClientTopicMessageCb cb){
+    int32_t ret = 0; 
+    if (!topic || !cb || !gMqttContext.client) {printf("%s:%d gMqttContext.client:%p\n",__FUNCTION__, __LINE__,gMqttContext.client); return ERROR;}
+    if (qos > QOS2 || qos < QOS0)
+        qos = QOS1;
+    // 虽然上面进行了判读，但异步调用，存在风险。假设mqtt生命周期一直存在，则不会出现问题
+    ret = mqtt_subscribe(gMqttContext.client, topic, qos, cb); 
+    if (ret){
+        return ERROR;
+    }
+    return OK;
+}*/
 
 status_t mqttClientAlarmReportSend(mqttAlarmReportInfo_t *alarmReportInfo)
 {
@@ -1528,6 +1708,7 @@ status_t mqttFanvilConnect(bool_t isReconnect)
     else
     {
         mqttClientFanvilSubcribe(gMqttContext.client);
+        mqttClientExTopicSubcribeInit();
         isBootStrap = mqttConfigIsBootStrapGet();
         if (isBootStrap)
         {

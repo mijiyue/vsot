@@ -171,6 +171,7 @@ AC_CONFIG_FILES([Makefile
                  egs/Makefile
                  egs/include/Makefile
                  mqtt/Makefile
+                 mqtt/include/Makefile
                  fvFcms/Makefile
                  fvFcms/include/Makefile
                  onvif/Makefile

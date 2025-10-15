@@ -20,6 +20,7 @@ extern "C" {
 #define FCMS_PNP_IP_LEN                 16
 #define FCMS_PNP_SIP_LEN                16
 #define FCMS_PNP_NAME_LEN               64
+#define FCMS_PNP_HTTP_PORT_STR_LEN      16
 
 #define PNP_MQTT_BUFFER_SIZE_16      16
 #define PNP_MQTT_BUFFER_SIZE_32      32
