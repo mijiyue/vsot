@@ -1,3 +1,5 @@
+SUBDIRS = include
+
 lib_LIBRARIES = libvsot_mqtt.a
 libvsot_mqtt_a_SOURCES = src/mqttMain.c \
                         src/mqttConfig.c \
