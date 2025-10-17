@@ -536,7 +536,7 @@ STATIC mtUpdateResult_e personsCsvDataUpdate(mtUpadateTaskContext_t *updateInfo)
         {
             result = i;
         }
-        else if (strcmp(itemArray[i], "Mode") == 0)
+        else if (strcmp(itemArray[i], "Mode") == 0 || strcmp(itemArray[i], "Status") == 0)
         {
             itemPos[EGS_ITEM_POS_STATUS] = i;
         }
@@ -1644,7 +1644,7 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
         {
             itemPos[EGS_ITEM_POS_NAME] = i;
         }
-        else if (strcmp(nameArray[i], "Mode") == 0)
+        else if (strcmp(nameArray[i], "Mode") == 0 || strcmp(nameArray[i], "Status") == 0)
         {
             itemPos[EGS_ITEM_POS_STATUS] = i;
         }
