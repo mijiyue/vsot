@@ -926,6 +926,13 @@ STATIC mtUpdateResult_e profileUpdate(mtUpadateTaskContext_t *updateInfo)
                     continue;
                 }
 
+                uStrSafeCopy(info.name, NAME_LEN_MAX, itemArray[itemPos[EGS_ITEM_POS_PROFILE_NAME]]);
+                info.type = egsProfileTypeValueGet(itemArray[itemPos[EGS_ITEM_POS_PROFILE_TYPE]]);
+                uStrSafeCopy(info.date, IM_EXTRA_DATA_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_DATE]]);
+                uStrSafeCopy(info.sTime, EGS_TIME_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_STIME]]);
+                uStrSafeCopy(info.eTime, EGS_TIME_MAX_LEN, itemArray[itemPos[EGS_ITEM_POS_PROFILE_ETIME]]);
+                info.source = (itemPos[EGS_ITEM_POS_PROFILE_SOURCE] > 0) ? atoi(itemArray[itemPos[EGS_ITEM_POS_PROFILE_SOURCE]]) : EGS_SOURCE_FILE_WEB;
+                info.id = id;
                 egsProfileInfoSetById(&info, id);
                 continue;
             }
