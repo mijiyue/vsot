@@ -236,7 +236,7 @@ STATIC status_t fcmsLogReportConfigSet(char *platformUrl)
         configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_LOG_SNAPSHOT_ENABLE, "1");
         //移动侦测
         configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_SERVER_TYPE, "1");
-        configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_SNAP_VMD, "1");
+        // configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_SNAP_VMD, "1");
         configItemValueSet(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_SERVER_URL, serverUrl);
     }
     else
