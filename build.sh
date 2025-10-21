@@ -10,6 +10,7 @@ USAGE="Useage:\n\t ./"$(basename $0)" [-p product] [-t type] [-v vcore]\n\t
 5) rv1109 \n\t\t
 6) ssd20x-awtk \n\t\t
 7) ssc377d \n\t
+8) rk3506 \n\t\t
 
 <type> option:\n\t\t
 1) all \n\t\t
@@ -17,6 +18,8 @@ USAGE="Useage:\n\t ./"$(basename $0)" [-p product] [-t type] [-v vcore]\n\t
 
 <vcore>     :copy vcore lib \n\t
 <path>      :Address for file generation, Default platform/product 例：/home/fanvil/ssc325 \n\t
+
+rk3506(without option -l)\n\t\t
 "
 
 BASE_DIR=`pwd`
@@ -100,6 +103,9 @@ function mkrules_make()
 function set_product_info()
 {
     case "$1" in
+    "rk3506")
+    COMPILE_PREFIX=arm-buildroot-linux-gnueabihf
+    ;;
     "ssc325")
     COMPILE_PREFIX=arm-buildroot-linux-uclibcgnueabihf
     ENGIN_BASH=I10V/platform/$1
@@ -138,17 +144,18 @@ function set_product_info()
     COMPILE_PREFIX=arm-sigmastar-linux-uclibcgnueabihf
     ENGIN_BASH=I10V/platform/$1
     ;;
+
     esac
-} 
+}
 
 function vsot_compile()
 {
     cd $BASE_DIR
     autoreconf --install
-	cd $BASE_DIR/build/linux/$PRODUCT_NAME
+   	 cd $BASE_DIR/build/linux/$PRODUCT_NAME
     make distclean
-
-    ../../../configure --host=$COMPILE_PREFIX  --enable-$PRODUCT_NAME --prefix=$INSTALL_PATH
+   
+    ../../../configure --host="$COMPILE_PREFIX" --enable-"$PRODUCT_NAME" --prefix=$INSTALL_PATH
 }
 
 function vsot_make()
@@ -189,7 +196,7 @@ function main()
 {
     mkrules_make
 
-    if [ "$MODEL_PATH" == "" ];then
+    if [ "$MODEL_PATH" == "" || "$ENGIN_BASH" == ""];then
         INSTALL_PATH=$BASE_DIR/platform/$PRODUCT_NAME
     else
         INSTALL_PATH=$MODEL_PATH/$ENGIN_BASH
