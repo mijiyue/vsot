@@ -414,14 +414,20 @@ status_t fcmsPnpRecvPnpDisableMsgSend(char *mac)
  */
 STATIC status_t fcmsPnpLocationParse(char *startPtr,char *locationStr,char *location,int32_t len)
 {
-    char *delimiterPtr = NULL;
-    delimiterPtr = strstr(startPtr,";");
-    if(delimiterPtr)
+    char *delimiterPtr = strstr(startPtr, ";");
+    if (!delimiterPtr) return ERROR;
+
+    char *prefixEnd = startPtr + strlen(locationStr);
+    if (*prefixEnd == ':') 
     {
-        uStrnSafeCopy(location,len,(startPtr+strlen(locationStr)),(delimiterPtr-(startPtr+strlen(locationStr))));
-        return OK;
+        prefixEnd++;
     }
-    return ERROR;
+    int contentLen = delimiterPtr - prefixEnd;
+    if (contentLen > 0) 
+    {
+        uStrnSafeCopy(location, len, prefixEnd, contentLen);
+    } 
+    return OK;
 }
 
 /**
@@ -923,7 +929,7 @@ STATIC status_t fcmsPnpGroupAddProcess(ulist_t *groupCallList)
                 uStrSafeCopy(dbInfo.mac,sizeof(dbInfo.mac),groupMemberInfo->mac);
                 uStrSafeCopy(dbInfo.sip,sizeof(dbInfo.sip),groupMemberInfo->sipNumber);
                 uStrSafeCopy(dbInfo.ip,sizeof(dbInfo.ip),groupMemberInfo->ip);
-                snprintf(dbInfo.location,sizeof(dbInfo.location),"%s:%s;",FCMS_PNP_LOCALTION_GROUP_CALL,groupCallInfo->groupCallNumber);
+                snprintf(dbInfo.location,sizeof(dbInfo.location),"%s%s;",FCMS_PNP_LOCALTION_GROUP_CALL,groupCallInfo->groupCallNumber);
                 dbInfo.callMode = PNP_MQTT_CALL_MODE_CLOUD;
                 dbInfo.source = FCMS_PNP_SOURCE_CLOUD;
                 id = fcmsPnpGetIdByMac(groupMemberInfo->mac);
@@ -959,7 +965,7 @@ STATIC status_t fcmsPnpGroupAddProcess(ulist_t *groupCallList)
                 uStrSafeCopy(dbInfo.mac,sizeof(dbInfo.mac),groupMemberInfo->mac);
                 uStrSafeCopy(dbInfo.sip,sizeof(dbInfo.sip),groupMemberInfo->sipNumber);
                 uStrSafeCopy(dbInfo.ip,sizeof(dbInfo.ip),groupMemberInfo->ip);
-                snprintf(dbInfo.location,sizeof(dbInfo.location),"%s:%s;",FCMS_PNP_LOCALTION_GROUP_CALL,groupCallInfo->groupCallNumber);
+                snprintf(dbInfo.location,sizeof(dbInfo.location),"%s%s;",FCMS_PNP_LOCALTION_GROUP_CALL,groupCallInfo->groupCallNumber);
                 dbInfo.callMode = PNP_MQTT_CALL_MODE_LOCAL;
                 dbInfo.source = FCMS_PNP_SOURCE_CLOUD;
                 id = fcmsPnpGetIdByMac(groupMemberInfo->mac);
@@ -1896,6 +1902,7 @@ STATIC status_t fcmsPnpCallModeSetHandle(fcmsPnpCallModeInfo_t *callMode)
                 {
                     //do nothing
                 }
+                fcmsPnpInfoSetModeUpdateConfig(bindInfo.newInfo,dbInfo,bindInfo.oldInfo);
                 dbInfo.callMode = callMode->mode;
                 ret = fcmsPnpInfoSetById(dbInfo.id,&dbInfo);
                 if(OK != ret)
@@ -1920,6 +1927,60 @@ STATIC status_t fcmsPnpCallModeSetHandle(fcmsPnpCallModeInfo_t *callMode)
         logWarn(gFcmsPnpLogName, "%s configSave error! error code = [%d]", __FUNCTION__,configErrNoGet());
     }
     gCallMode = callMode->mode;
+    return OK;
+}
+
+
+/** 
+  *@brief setMode更新配置文件 
+*/
+STATIC status_t fcmsPnpInfoSetModeUpdateConfig(char *newInfo, fcmsPnpDbInfo_t dbInfo,char *oldInfo)
+{
+    int32_t i = 0;
+    int32_t id = 0;
+    int32_t ret = 0;
+    int32_t index = 0;
+    int32_t configSize = 0;
+    char value[URL_LEN_MAX] = {0};
+    char itemName[NAME_LEN_MAX] = {0};
+    char location[FCMS_PNP_BIND_LOCATION_LEN] = {0};
+    char *locationPtr = NULL;
+    char *tempPtr = NULL;
+
+    if(NULL != (locationPtr = strstr(dbInfo.location,FCMS_PNP_LOCALTION_GROUP_CALL)))
+    {
+        fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_GROUP_CALL,location,sizeof(location));
+        configSize = configGroupTotalNumberGet(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST);
+        for(i = 1; i <= configSize;i++)
+        {
+            snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,i,CONFIG_CFM_DIALPLAN_NUMBER);
+            configItemValueGetWithLen(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_LIST, itemName, value, sizeof(value));
+            if(0 == strcmp(location,value))
+            {
+                snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,i,CONFIG_CFM_DIALPLAN_ALIAS);
+                configItemValueGetWithLen(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_LIST, itemName, value, sizeof(value));
+                if(NULL != (tempPtr = strstr(value,oldInfo)))
+                {
+                    uStrReplaceKey(value, sizeof(value), oldInfo, newInfo);  
+                    ret = configItemValueSet(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_LIST, itemName, value);
+                    if(ret)
+                    {
+                        logWarn(gFcmsPnpLogName, "%s itemName[%s] value set error!", __FUNCTION__,itemName);
+                    }
+                    ret = configApplySave();
+                    if (ret) 
+                    {
+                        logWarn(gFcmsPnpLogName, "%s configApplySave error! error code = [%d]", __FUNCTION__,configErrNoGet());
+                    }
+                }
+                break;
+            }
+        }
+    }
+    else
+    {
+        //do nothing
+    }
     return OK;
 }
 

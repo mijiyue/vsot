@@ -229,6 +229,11 @@ status_t fcmsPnpMoudleInit();
  */
 status_t fcmsPnpMoudleUninit();
 
+
+/** 
+  *@brief setMode更新配置文件 
+*/
+STATIC status_t fcmsPnpInfoSetModeUpdateConfig(char *newInfo, fcmsPnpDbInfo_t dbInfo, char *oldInfo);
 #ifdef __cplusplus
 }
 #endif
