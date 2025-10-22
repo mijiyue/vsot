@@ -1572,7 +1572,7 @@ STATIC void setLiftUserPasswd(int index, const char *username, const char *passw
 {
     char itemName[NAME_LEN_MAX] = {0};
 
-    if (index >= 1 && index < LIFT_CONTROL_LIFT_MAX)
+    if (index >= 1 && index <= LIFT_CONTROL_LIFT_MAX)
     {
         snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_USERNAME);
         configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, username);
@@ -1589,7 +1589,7 @@ STATIC void setDoorPhoneServerIp(int index, const char *ip)
     if (ip == NULL)
         return;
 
-    if (index >= 1 && index < LIFT_CONTROL_LIFT_MAX)
+    if (index >= 1 && index <= LIFT_CONTROL_LIFT_MAX)
     {
         snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_IP);
         configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, ip);
@@ -2209,7 +2209,7 @@ STATIC status_t fcmsPnpBaseInfoUpdateHandle(fcmsPnpBaseInfoUpdateInfo_t *updateI
 
         if(0 <= dbInfo.port)
         {
-            if((0 <= updateInfo->port) && (dbInfo.port != updateInfo->port))
+            if((0 < updateInfo->port) && (dbInfo.port != updateInfo->port))
             {
                 portChange = TRUE;
             }

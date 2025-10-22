@@ -2738,7 +2738,7 @@ STATIC status_t mqttGroupCallParse(cJSON *arrayItem ,ulist_t *list,bool_t *modif
                             modifyInfo = (mqttGroupModifyInfo_t *)uMalloc(sizeof(mqttGroupModifyInfo_t));
                             if(modifyInfo)
                             {
-                                uStrSafeCopy(modifyInfo->mac,sizeof(modifyInfo->mac),cJSON_GetArrayItem(macsArray,membersCount)->valuestring);
+                                uStrSafeCopy(modifyInfo->mac,sizeof(modifyInfo->mac),cJSON_GetArrayItem(modifyArray,membersCount)->valuestring);
                                 uListAppend(listItem->groupModifyList,(addr_t)modifyInfo);
                                 *modifyFlag = TRUE;
                             }
