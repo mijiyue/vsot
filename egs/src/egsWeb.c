@@ -418,6 +418,7 @@ RLSTATUS egsPersonChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyt
     CgiLookup(pEnv, "EgsPersonTimes", value, 8);
     info.times = atoi(value);
     CgiLookup(pEnv, "EgsPersonName", info.name, NAME_LEN_MAX);
+    CgiLookup(pEnv, "EgsPersonFloorAcess", info.floorAccess, EGS_FLOOR_ACCESS_MAX_LEN);
     CgiLookup(pEnv, "EgsPersonProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
 
