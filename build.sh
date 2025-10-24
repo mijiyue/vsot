@@ -196,7 +196,7 @@ function main()
 {
     mkrules_make
 
-    if [ "$MODEL_PATH" == "" || "$ENGIN_BASH" == ""];then
+    if [ "$MODEL_PATH" == "" ] || [ "$ENGIN_BASH" == "" ];then
         INSTALL_PATH=$BASE_DIR/platform/$PRODUCT_NAME
     else
         INSTALL_PATH=$MODEL_PATH/$ENGIN_BASH
