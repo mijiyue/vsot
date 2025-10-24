@@ -87,6 +87,14 @@ AC_ARG_ENABLE([rv1109],
 esac],[rv1109=false])
 AM_CONDITIONAL([RV1109], [test x$rv1109 = xtrue])
 
+AC_ARG_ENABLE([rk3506],
+[  --enable-rk3506    Build rk3506],
+[case "${enableval}" in
+  yes) rk3506=true ;;
+  no)  rk3506=false ;;
+  *) AC_MSG_ERROR([bad value ${enableval} for --enable-rk3506]) ;;
+esac],[rk3506=false])
+AM_CONDITIONAL([RK3506], [test x$rk3506 = xtrue])
 
 AC_ARG_ENABLE([ssd20x_Platform4],
 [  --enable-ssd20x_Platform4    Build ssd20x_Platform4],
@@ -122,6 +130,8 @@ elif test "x$ssd21x_glibc" = "xtrue"; then
     CHIP=ssd21x_glibc
 elif test "x$rv1109" = "xtrue"; then
     CHIP=rv1109
+elif test "x$rk3506" = "xtrue"; then
+    CHIP=rk3506
 elif test "x$ssd20x_Platform4" = "xtrue"; then
     CHIP=ssd20x_Platform4
 elif test "x$ssc377d" = "xtrue"; then
