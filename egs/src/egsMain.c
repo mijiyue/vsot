@@ -3334,7 +3334,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     uStrSafeCopy(openInfo.recordPic, FILE_PATH_LEN_MAX, recvInfo->scenePicPath);
     if (recvInfo->faceId != EGS_INVALID_FACE_ID && egsConfigFaceEnableGet())
     {
-        if (gEgsContext.status == EGS_STATUS_CHECK_PWD && NULL != gEgsContext.multiInfo)
+        if (gEgsContext.status == EGS_STATUS_CHECK_FACE && NULL != gEgsContext.multiInfo)
         {
             dbRes = egsSummaryInfoGetById(gEgsContext.multiInfo->id, &info);
             if (info.faceId != EGS_INVALID_FACE_ID)
@@ -3401,13 +3401,13 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         }
         else if (IM_TABLE_SAME_PERSON_CHECK == dbRes)
         {
-            if (recvInfo->faceId == info.faceId)
+            if (recvInfo->faceId != info.faceId)
             {
                 openInfo.reason = RELAY_REASON_FACE_ERROR;
             }
             else 
             {
-                openInfo.reason = RELAY_OPEN_SUCCESS;
+                openInfo.result = RELAY_OPEN_SUCCESS;
                 openInfo.relayIndex = info.relay;
                 uStrSafeCopy(openInfo.refID, FILE_PATH_LEN_MAX, info.refId);
                 uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
