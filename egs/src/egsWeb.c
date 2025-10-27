@@ -800,8 +800,19 @@ extern void egsPersonTimesRead(environment *pEnv, void *pOutputBuf, void *pObjec
         memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
         egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
         gWebEgsPersonInfoIndex = index;
-    }
+    }    
     sprintf(pOutputBuf, "%d", gWebEgsPersonInfo.times);
+    if (gWebEgsPersonInfo.qrNumber != NULL && gWebEgsPersonInfo.qrNumber[0] != '\0')    //qrnum有值说明是临时密码，-1表示次数无限制
+    {
+        if (gWebEgsPersonInfo.times == 0)
+        {
+            sprintf(pOutputBuf, "-1");
+        }
+        else if (gWebEgsPersonInfo.times == -1)
+        {
+            sprintf(pOutputBuf, "0");
+        }
+    }
 }
 
 extern void egsPersonIssuingRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
