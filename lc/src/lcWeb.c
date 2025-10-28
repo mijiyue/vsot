@@ -37,12 +37,12 @@ void elevatorSetupIndexPlus(environment *pEnv, void *pOutputBuf, void *pObject, 
 
 void elevatorSetupStatusRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",getIndoorLiftControlLiftEnable(liftListIndex));
+    snprintf(pOutputBuf, kMagicMarkupBufferSize, "%d",getIndoorLiftControlLiftEnable(liftListIndex));
 }
 
 void elevatorSetupIconRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",getIndoorLiftControlLiftIcon(liftListIndex));
+    snprintf(pOutputBuf, kMagicMarkupBufferSize,"%d",getIndoorLiftControlLiftIcon(liftListIndex));
 }
 
 void elevatorSetupNameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -50,7 +50,7 @@ void elevatorSetupNameRead(environment *pEnv, void *pOutputBuf, void *pObject, s
     char *tmp;
     if ((tmp = getIndoorLiftControlLiftLable(liftListIndex)) != NULL)
     {
-        sprintf(pOutputBuf,"%s",tmp);
+        snprintf(pOutputBuf, kMagicMarkupBufferSize,"%s",tmp);
     }
 }
 
@@ -60,7 +60,7 @@ void elevatorSetupCmdRead(environment *pEnv, void *pOutputBuf, void *pObject, sb
     char *tmp;
     if ((tmp = getIndoorLiftControlLiftHttpUrl(liftListIndex)) != NULL)
     {
-        sprintf(pOutputBuf,"%s",tmp);
+        snprintf(pOutputBuf, kMagicMarkupBufferSize,"%s",tmp);
     }
 }
 
@@ -119,141 +119,160 @@ RLSTATUS elevatorSetupHttpCommandWrite(environment *pEnv, void *pDest, void *pIn
 }
 
 
-void elevatorSetupLift1IpRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+void elevatorSetupLiftIpRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%s",getLiftControlServer1Ip());
+    if(liftListIndex == 1)
+    {
+        snprintf(pOutputBuf, kMagicMarkupBufferSize,"%s",getLiftControlServer1Ip());
+    }
+    else if(liftListIndex == 2)
+    {
+        snprintf(pOutputBuf, kMagicMarkupBufferSize,"%s",getLiftControlServer2Ip());
+    }
 }
 
-void elevatorSetupLift2IpRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+
+void elevatorSetupLiftPortRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%s",getLiftControlServer2Ip());
+    if(liftListIndex == 1)
+    {
+        snprintf(pOutputBuf, kMagicMarkupBufferSize,"%d",getLiftControlServer1Port());
+    }
+    else if(liftListIndex == 2)
+    {
+        snprintf(pOutputBuf, kMagicMarkupBufferSize,"%d",getLiftControlServer2Port());
+    }
+    
 }
 
 
-void elevatorSetupLift1PortRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+void elevatorSetupLiftEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",getLiftControlServer1Port());
+    if(liftListIndex == 1)
+    {
+        snprintf(pOutputBuf, kMagicMarkupBufferSize,"%d",getLiftControlLift1Enable());
+    }
+    else if(liftListIndex == 2)
+    {
+        snprintf(pOutputBuf, kMagicMarkupBufferSize,"%d",getLiftControlLift2Enable());
+    }
 }
 
-void elevatorSetupLift2PortRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+
+void elevatorSetupLiftUsernameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",getLiftControlServer2Port());
+    if(liftListIndex == 1)
+    {
+        snprintf(pOutputBuf, kMagicMarkupBufferSize,"%s",getLiftControlLift1UserName());
+    }
+    else if(liftListIndex == 2)
+    {
+        snprintf(pOutputBuf, kMagicMarkupBufferSize,"%s",getLiftControlLift2UserName());
+    }
 }
 
-void elevatorSetupLift1EnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+
+void elevatorSetupLiftPasswordRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",getLiftControlLift1Enable());
+    if(liftListIndex == 1)
+    {
+        snprintf(pOutputBuf, kMagicMarkupBufferSize,"%s",getLiftControlLift1Passwd());
+    }
+    else if(liftListIndex == 2)
+    {
+        snprintf(pOutputBuf, kMagicMarkupBufferSize,"%s",getLiftControlLift2Passwd());
+    }
 }
 
-void elevatorSetupLift2EnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    sprintf(pOutputBuf,"%d",getLiftControlLift2Enable());
-}
 
-void elevatorSetupLift1UsernameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+RLSTATUS elevatorSetupLiftIpWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%s",getLiftControlLift1UserName());
-}
-
-void elevatorSetupLift2UsernameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    sprintf(pOutputBuf,"%s",getLiftControlLift2UserName());
-}
-
-void elevatorSetupLift1PasswordRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    sprintf(pOutputBuf,"%s",getLiftControlLift1Passwd());
-}
-
-void elevatorSetupLift2PasswordRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    sprintf(pOutputBuf,"%s",getLiftControlLift2Passwd());
-}
-
-RLSTATUS elevatorSetupLift1IpWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
-{
-    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, CONFIG_LC_SERVER1_IP, (char *)pInputBuf);
+    char itemName[64];
+    int32_t index = 1;
+    if (sscanf(pArgs, "(%d)", &index) == 1) {
+        memset(itemName, 0, sizeof(itemName));
+        snprintf(itemName, sizeof(itemName), "%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_IP);
+        configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, (char *)pInputBuf);
+    }
     return OK;
 }
 
-RLSTATUS elevatorSetupLift2IpWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+
+RLSTATUS elevatorSetupLiftPortWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
-    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, CONFIG_LC_SERVER2_IP, (char *)pInputBuf);
+    char itemName[64];
+    int32_t index = 1;
+    if (sscanf(pArgs, "(%d)", &index) == 1) {
+        memset(itemName, 0, sizeof(itemName));
+        snprintf(itemName, sizeof(itemName), "%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_PORT);
+        configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, (char *)pInputBuf);
+    }
     return OK;
 }
 
 
-RLSTATUS elevatorSetupLift1PortWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+RLSTATUS elevatorSetupLiftEnableWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
-    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, CONFIG_LC_SERVER1_PORT, (char *)pInputBuf);
+    char itemName[64];
+    int32_t index = 1;
+    if (sscanf(pArgs, "(%d)", &index) == 1) {
+        memset(itemName, 0, sizeof(itemName));
+        snprintf(itemName, sizeof(itemName), "%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_ENABLE);
+        configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, (char *)pInputBuf);
+    }
     return OK;
 }
 
-RLSTATUS elevatorSetupLift2PortWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+
+RLSTATUS elevatorSetupLiftUsernameWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
-    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, CONFIG_LC_SERVER2_PORT, (char *)pInputBuf);
+    char itemName[64];
+    int32_t index = 1;
+    if (sscanf(pArgs, "(%d)", &index) == 1) {
+        memset(itemName, 0, sizeof(itemName));
+        snprintf(itemName, sizeof(itemName), "%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_USERNAME);
+        configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, (char *)pInputBuf);
+    }
     return OK;
 }
 
-RLSTATUS elevatorSetupLift1EnableWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
+
+RLSTATUS elevatorSetupLiftPasswordWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
 {
-    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, CONFIG_LC_LIFT1_ENABLE, (char *)pInputBuf);
+    char itemName[64];
+    int32_t index = 1;
+    if (sscanf(pArgs, "(%d)", &index) == 1) {
+        memset(itemName, 0, sizeof(itemName));
+        snprintf(itemName, sizeof(itemName), "%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_PASSWD);
+        configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, (char *)pInputBuf);
+    }
     return OK;
 }
 
-RLSTATUS elevatorSetupLift2EnableWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
-{
-    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, CONFIG_LC_LIFT2_ENABLE, (char *)pInputBuf);
-    return OK;
-}
-
-RLSTATUS elevatorSetupLift1UsernameWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
-{
-    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, CONFIG_LC_LIFT1_USERNAME, (char *)pInputBuf);
-    return OK;
-}
-
-RLSTATUS elevatorSetupLift2UsernameWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
-{
-    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, CONFIG_LC_LIFT2_USERNAME, (char *)pInputBuf);
-    return OK;
-}
-
-RLSTATUS elevatorSetupLift1PasswordWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
-{
-    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, CONFIG_LC_LIFT1_PASSWD, (char *)pInputBuf);
-    return OK;
-}
-
-RLSTATUS elevatorSetupLift2PasswordWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
-{
-    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, CONFIG_LC_LIFT2_PASSWD, (char *)pInputBuf);
-    return OK;
-}
 
 void elevatorSetupFloorNoParameterRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%s",getLiftControlFloorNoParameter());
+    snprintf(pOutputBuf, kMagicMarkupBufferSize,"%s",getLiftControlFloorNoParameter());
 }
 
 void elevatorSetupUrlToTrigerSpecificFloorRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%s",getLiftControlUrlToTrigerSpecificFloor());
+    snprintf(pOutputBuf, kMagicMarkupBufferSize,"%s",getLiftControlUrlToTrigerSpecificFloor());
 }
 
 void elevatorSetupUrlToTrigerAllFloorsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%s",getLiftControlUrlToTrigerAllFloors());
+    snprintf(pOutputBuf, kMagicMarkupBufferSize,"%s",getLiftControlUrlToTrigerAllFloors());
 }
 
 void elevatorSetupUrlToCloseAllFloorsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%s",getLiftControlUrlToCloseAllFloors());
+    snprintf(pOutputBuf, kMagicMarkupBufferSize,"%s",getLiftControlUrlToCloseAllFloors());
 }
 
 void elevatorSetupDeviceLocationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    sprintf(pOutputBuf,"%d",getLiftControlDeviceLocation());
+    snprintf(pOutputBuf, kMagicMarkupBufferSize,"%d",getLiftControlDeviceLocation());
 }
 
 RLSTATUS elevatorSetupFloorNoParameterWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs)
@@ -305,17 +324,11 @@ status_t lcWebModuleInit()
     DB_CreateEntry("ElevatorSetup_Name_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupNameRead, elevatorSetupNameWrite, NULL, 0);
     DB_CreateEntry("ElevatorSetup_HttpCommand_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupCmdRead, elevatorSetupHttpCommandWrite, NULL, 0);
 
-    DB_CreateEntry("ElevatorSetup_Lift1Ip_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupLift1IpRead, elevatorSetupLift1IpWrite, NULL, 0);
-    DB_CreateEntry("ElevatorSetup_Lift1Port_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupLift1PortRead, elevatorSetupLift1PortWrite, NULL, 0);
-    DB_CreateEntry("ElevatorSetup_Lift1Enable_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupLift1EnableRead, elevatorSetupLift1EnableWrite, NULL, 0);
-    DB_CreateEntry("ElevatorSetup_Lift1Username_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupLift1UsernameRead, elevatorSetupLift1UsernameWrite, NULL, 0);
-    DB_CreateEntry("ElevatorSetup_Lift1Password_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupLift1PasswordRead, elevatorSetupLift1PasswordWrite, NULL, 0);
-    
-    DB_CreateEntry("ElevatorSetup_Lift2Ip_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupLift2IpRead, elevatorSetupLift2IpWrite, NULL, 0);
-    DB_CreateEntry("ElevatorSetup_Lift2Port_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupLift2PortRead, elevatorSetupLift2PortWrite, NULL, 0);
-    DB_CreateEntry("ElevatorSetup_Lift2Enable_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupLift2EnableRead, elevatorSetupLift2EnableWrite, NULL, 0);
-    DB_CreateEntry("ElevatorSetup_Lift2Username_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupLift2UsernameRead, elevatorSetupLift2UsernameWrite, NULL, 0);
-    DB_CreateEntry("ElevatorSetup_Lift2Password_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupLift2PasswordRead, elevatorSetupLift2PasswordWrite, NULL, 0);
+    DB_CreateEntry("ElevatorSetup_LiftIp_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupLiftIpRead, elevatorSetupLiftIpWrite, NULL, 0);
+    DB_CreateEntry("ElevatorSetup_LiftPort_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupLiftPortRead, elevatorSetupLiftPortWrite, NULL, 0);
+    DB_CreateEntry("ElevatorSetup_LiftEnable_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupLiftEnableRead, elevatorSetupLiftEnableWrite, NULL, 0);
+    DB_CreateEntry("ElevatorSetup_LiftUsername_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupLiftUsernameRead, elevatorSetupLiftUsernameWrite, NULL, 0);
+    DB_CreateEntry("ElevatorSetup_LiftPassword_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupLiftPasswordRead, elevatorSetupLiftPasswordWrite, NULL, 0);
 
     DB_CreateEntry("ElevatorSetup_FloorNoParameter_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupFloorNoParameterRead, elevatorSetupFloorNoParameterWrite, NULL, 0);
     DB_CreateEntry("ElevatorSetup_UrlToTrigerSpecificFloor_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, elevatorSetupUrlToTrigerSpecificFloorRead, elevatorSetupUrlToTrigerSpecificFloorWrite, NULL, 0);
