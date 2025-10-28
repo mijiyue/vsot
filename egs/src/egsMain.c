@@ -4417,6 +4417,7 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
                 openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
                 egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
                 uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, qrCodeInfo.refId);
+                uStrSafeCopy(openInfo.floorAccess, EGS_FLOOR_ACCESS_MAX_LEN, qrCodeInfo.floorAccess);
                 egsRelayOpenProcess(&openInfo);
             }
             else
@@ -4479,6 +4480,7 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
                 uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, qrCodeInfo.name);
                 egsRelayExtraItemCopy(qrCodeInfo.qrNumber, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
                 uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, qrCodeInfo.refId);
+                uStrSafeCopy(openInfo.floorAccess, EGS_FLOOR_ACCESS_MAX_LEN, qrCodeInfo.floorAccess);
             }
             else
             {

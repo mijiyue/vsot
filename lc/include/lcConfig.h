@@ -78,7 +78,7 @@ addr_t getLiftControlLift1UserName();
 addr_t getLiftControlLift2UserName();
 addr_t getLiftControlLift1Passwd();
 addr_t getLiftControlLift2Passwd();
-addr_t getLiftControlfloorNoParameter();
+addr_t getLiftControlFloorNoParameter();
 addr_t getLiftControlUrlToTrigerSpecificFloor();
 addr_t getLiftControlUrlToTrigerAllFloors();
 addr_t getLiftControlUrlToCloseAllFloors();

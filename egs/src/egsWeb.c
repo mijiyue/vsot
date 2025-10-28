@@ -294,6 +294,7 @@ RLSTATUS egsPersonAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     CgiLookup(pEnv, "EgsPersonTimes", value, 8);
     info.times = atoi(value);
     CgiLookup(pEnv, "EgsPersonName", info.name, NAME_LEN_MAX);
+    CgiLookup(pEnv, "EgsPersonFloorAccess", info.floorAccess, EGS_FLOOR_ACCESS_MAX_LEN);
     if(NULL==info.name || 0==strlen(info.name))
     {
         VD_ERROR_ClearError("IP");
@@ -416,6 +417,7 @@ RLSTATUS egsPersonChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyt
     CgiLookup(pEnv, "EgsPersonTimes", value, 8);
     info.times = atoi(value);
     CgiLookup(pEnv, "EgsPersonName", info.name, NAME_LEN_MAX);
+    CgiLookup(pEnv, "EgsPersonFloorAccess", info.floorAccess, EGS_FLOOR_ACCESS_MAX_LEN);
     CgiLookup(pEnv, "EgsPersonProfileSets_RW", info.profile, EGS_PROFILE_ARRAY_LEN);
     info.issuingTime = time(NULL);
 
@@ -704,6 +706,25 @@ extern void egsPersonLocationRead(environment *pEnv, void *pOutputBuf, void *pOb
         gWebEgsPersonInfoIndex = index;
     }
     sprintf(pOutputBuf, "%s", gWebEgsPersonInfo.location);
+}
+
+extern void egsPersonFloorAccessRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t index = MACRO_GetIndexEx(pEnv,0,pArgs)-1;
+
+    if(gEgsPersonCurPageIndex < 1 || egsSummaryListTotalGet() <= 0)
+    {
+        return;
+    }
+
+    index += (gEgsPersonCurPageIndex-1)*EGS_PERSON_PER_PAGE_NUM;
+    if (gWebEgsPersonInfoIndex != index)
+    {
+        memset(&gWebEgsPersonInfo, 0, sizeof(egsSummaryInfo_t));
+        egsSummaryInfoGetByIndex(index, &gWebEgsPersonInfo);
+        gWebEgsPersonInfoIndex = index;
+    }
+    sprintf(pOutputBuf, "%s", gWebEgsPersonInfo.floorAccess);
 }
 
 extern void egsPersonCallForwardRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
@@ -1817,7 +1838,8 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EGS_PersonPwdType_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonPwdTypeRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PersonPwd_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonPwdRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PersonNum_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonNumberRead, NULL, NULL, 0);
-    DB_CreateEntry("EGS_PersonLocation_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonLocationRead, NULL, NULL, 0);  
+    DB_CreateEntry("EGS_PersonLocation_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonLocationRead, NULL, NULL, 0);
+    DB_CreateEntry("EGS_PersonFloorAccess_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonFloorAccessRead, NULL, NULL, 0);   
     DB_CreateEntry("EGS_PersonCallForward_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonCallForwardRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PersonRelay_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonRelayRead, NULL, NULL, 0);
     DB_CreateEntry("EGS_PersonMode_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, egsPersonModeRead, NULL, NULL, 0);
