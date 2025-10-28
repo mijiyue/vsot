@@ -283,7 +283,7 @@ extern "C" {
 #define CONFIG_LC_SERVER2_IP            "Lift2 Ip        :"
 #define CONFIG_LC_SERVER2_PORT          "Lift2 Port      :"
 #define CONFIG_LC_LIFT2_ENABLE          "Lift2 Enable    :"
-#define CONFIG_LC_LIFT2_USERNAME        "Lift2 UserName  :"
+#define CONFIG_LC_LIFT2_USERNAME        "Lift2 Username  :"
 #define CONFIG_LC_LIFT2_PASSWD          "Lift2 Password  :"
 
 #define CONFIG_LC_IP                 "Ip        :"

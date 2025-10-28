@@ -68,7 +68,6 @@ typedef enum
 {
     PNP_LIFT_LIST_INVALID = -1,
     PNP_LIFT_LIST_SET = 0,
-    PNP_LIFT_LIST_MODIFY,
     PNP_LIFT_LIST_DEL,
 }pnpMqttLiftAction_e;
 

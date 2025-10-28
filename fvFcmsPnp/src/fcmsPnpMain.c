@@ -2533,6 +2533,7 @@ STATIC status_t fcmsPnpRecvPnpDisableHandle(fcmsPnpRecvPnpDisableInfo_t *disable
 STATIC int getIndoorFreeLiftIndex(void)
 {
     int i = 0;
+    int ret = 0;
     char value[NAME_LEN_MAX] = {0};
     char itemName[NAME_LEN_MAX] = {0};
   
@@ -2543,10 +2544,12 @@ STATIC int getIndoorFreeLiftIndex(void)
         configItemValueGetWithLen(CONFIG_LC_MODULE, CONFIG_LC_INDOOR_PREFIX, itemName, value, sizeof(value));
         if(strcmp(value, LIFT_CONTROL_INDOOR_LIFT1_URL_DEFAULT) == 0 || strlen(value) ==0)
         {
-            return i;
+            ret = i;
+            break;
         }
     }
-    return 0;  // 没有空位
+
+    return ret;
 }
 
 /**
@@ -2555,6 +2558,7 @@ STATIC int getIndoorFreeLiftIndex(void)
 STATIC int getDoorPhoneFreeLiftIndex(void)
 {
     int i;
+    int ret = 0;
     char value[NAME_LEN_MAX] = {0};
     char *serverIP[2] = { CONFIG_LC_SERVER1_IP, CONFIG_LC_SERVER2_IP };
     char *defaultIP[2] = { LIFT_CONTROL_SERVER_IP_DEFAULT, LIFT_CONTROL_SERVER_IP_DEFAULT };
@@ -2564,10 +2568,12 @@ STATIC int getDoorPhoneFreeLiftIndex(void)
         configItemValueGetWithLen(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, serverIP[i], value, sizeof(value));
         if(strcmp(value, defaultIP[i]) == 0 || strlen(value) == 0)
         {
-            return i + 1;  // 返回 1 或 2
+            ret = i + 1;  // 返回 1 或 2
+            break;
         }
     }
-    return 0;  // 没有空位
+
+    return ret;
 }
 
 
