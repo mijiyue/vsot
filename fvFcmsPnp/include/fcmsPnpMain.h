@@ -85,6 +85,8 @@ typedef enum
     FCMS_PNP_CLEAR_EVENT,
     FCMS_PNP_RECV_PNP_DISABLE_EVENT,
     FCMS_PNP_LIFT_CONTROL_CONFIG_EVENT,
+    FCMS_PNP_RECV_CONFERENCE_DISABLE_EVENT,
+    FCMS_PNP_FDDP_CONFERENCE_DEVICE_MANAGE_EVENT,
 }fcmsPnpMsgEvent_e;
 
 /**
@@ -248,6 +250,13 @@ typedef enum
 status_t fcmsPnpFddpMsgSend(ulist_t *fddpList);
 
 /**
+ * @brief 会议功能设置接口
+ * @param fddpList 设备链表
+ * @return OK/ERROR
+ */
+status_t conferenceFddpMsgSend(ulist_t *fddpList);
+
+/**
  * @brief pnp功能设置接口
  * @param mac 
  * @param name 
@@ -270,11 +279,11 @@ status_t fcmsPnpBaseInfoUpdateMsgSend(pnpMqttBaseInfoChangeInfo_t *baseInfo);
 status_t fcmsPnpInfoClearMsgSend(fcmsPnpSource_e source);
 
 /**
- * @brief 对端即插即用关闭
+ * @brief 对端即插即用或会议功能关闭
  * @param mac 对端mac
  * @return OK/ERROR
  */
-status_t fcmsPnpRecvPnpDisableMsgSend(char *mac);
+status_t fcmsPnpRecvPnpDisableMsgSend(char *mac, pnpConferenceMatchResult_e type);
 
 /**
  * @brief 信息绑定回调注册
@@ -282,6 +291,24 @@ status_t fcmsPnpRecvPnpDisableMsgSend(char *mac);
  * @return OK/ERROR
  */
 status_t fcmsPnpBindHandleCbRegistry(fcmsPnpBindHandleCbRegistry_t *infoHandle);
+
+/**
+ * @brief 根据IP获取数据库中保存的设备名
+ * @return OK/ERROR
+ */
+status_t fcmsPnpGetDeviceNameByIp(char *ip, char *deviceName, int deviceNameSize);
+
+/**
+ * @brief 根据IP设置其他设备的设备名
+ * @return OK/ERROR
+ */
+status_t fcmsPnpSetDeviceNameByIp(char *ip, char *deviceName);
+
+/**
+ * @brief 判定当前设备是否支持即插即用或会议的功能
+ * @return OK/ERROR
+ */
+bool_t fcmsPnpDeviceSupportCheck(pnpConferenceMatchResult_e service, pnpMqttClientDeviceType_e deviceType);
 
 status_t fcmsPnpCloudMsgSend(ulist_t *infoList,pnpMqttListAction_e action);
 status_t fcmsPnpCallGroupMsgSend(ulist_t *infoList,pnpMqttListAction_e action);

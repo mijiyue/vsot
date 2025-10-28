@@ -20,6 +20,7 @@ extern "C" {
 #define FCMS_PNP_LOCALTION_RTSP             "rtsp:"
 #define FCMS_PNP_LOCALTION_DOOR             "door:"
 #define FCMS_PNP_LOCALTION_LIFT             "lift:"
+#define FCMS_PNP_LOCALTION_CONFERENCE       "Conference:"
 
 #define FCMS_PNP_BIND_INFO_LEN              128
 #define FCMS_PNP_BIND_LOCATION_LEN          64
@@ -72,6 +73,10 @@ typedef status_t (*fcmsPnpContactHandleCb)(fcmsPnpAction_e action,fcmsPnpBindInf
 typedef status_t (*fcmsPnpRtspHandleCb)(fcmsPnpAction_e action,fcmsPnpBindInfo_t *info);
 typedef status_t (*fcmsPnpOpenDoorHandleCb)(fcmsPnpAction_e action,fcmsPnpBindInfo_t *info);
 typedef status_t (*fcmsPnpConferenceHandleCb)(fcmsPnpAction_e action,fcmsPnpBindInfo_t *info);
+typedef status_t (*fcmsPnpDssCallHandleCb)(fcmsPnpAction_e action,fcmsPnpBindInfo_t *info);
+typedef status_t (*fcmsPnpSupportCheckCb)(pnpMqttClientDeviceType_e deviceType);
+typedef status_t (*fcmsPnpConferenceSupportCheckCb)(pnpMqttClientDeviceType_e deviceType);
+
 
 /**
  * @brief 服务器下发的数据处理回调结构体
@@ -82,6 +87,9 @@ typedef struct
     fcmsPnpRtspHandleCb onFcmsPnpRtspHandleCb;
     fcmsPnpOpenDoorHandleCb onFcmsPnpOpenDoorHandleCb;
     fcmsPnpConferenceHandleCb onFcmsPnpConferenceHandleCb;
+    fcmsPnpDssCallHandleCb onFcmsPnpDssCallHandleCb;
+    fcmsPnpSupportCheckCb onFcmsPnpSupportCheckCb;
+    fcmsPnpConferenceSupportCheckCb onFcmsPnpConferenceSupportCheckCb;
 }fcmsPnpBindHandleCbRegistry_t;
 
 /**
@@ -89,7 +97,7 @@ typedef struct
  * @param infoHandle 回调接口
  * @return OK/ERROR
  */
-extern status_t fcmsPnpBindHandleCbRegistry(fcmsPnpBindHandleCbRegistry_t *infoHandle);
+status_t fcmsPnpBindHandleCbRegistry(fcmsPnpBindHandleCbRegistry_t *infoHandle);
 
 /**
  * @brief 套装通知请求fdps接口
@@ -104,6 +112,18 @@ extern status_t fcmsPnpFdpsStarSend(char *mac);
  * @return OK/ERROR
  */
 extern status_t setFcmsPnpCallTypeControl(bool_t enableControl);
+
+/**
+ * @brief 根据IP获取数据库中保存的设备名
+ * @return OK/ERROR
+ */
+extern status_t fcmsPnpGetDeviceNameByIp(char *ip, char *deviceName, int deviceNameSize);
+
+/**
+ * @brief 根据IP设置其他设备的设备名
+ * @return OK/ERROR
+ */
+extern status_t fcmsPnpSetDeviceNameByIp(char *ip, char *deviceName);
 
 #ifdef __cplusplus
 }

@@ -605,6 +605,14 @@ STATIC status_t fcmsPnpDbTableInit(const char *fileName)
         sqlite3_free(errmsg);
     }
 
+    rc = sqlite3_exec(db, DB_CREATE_FCMS_PNP_TABLE_CONFERENCE, NULL, NULL, &errmsg);
+    if (rc != SQLITE_OK)
+    {
+        logInfo(gFcmsPnpDbLog, "%s: cmdStr[%s] error '%s'.", 
+            __FUNCTION__, DB_CREATE_FCMS_PNP_TABLE_CONFERENCE, NULL==errmsg?"":errmsg);
+        sqlite3_free(errmsg);
+    }
+
     sqlite3_close(db);
 
     return OK;
@@ -914,5 +922,352 @@ status_t fcmsPnpOpenDatabase()
         logError(gFcmsPnpDbLog, "%s: sDbOpen error.", __FUNCTION__);
         return ERROR;
     }
+    return OK;
+}
+
+/*---------------会议接口，使用表2------------------*/
+
+int32_t fcmsPnpConfListTotalGet()
+{
+    return fcmsPnpListTotalGetByTableName(FCMS_PNP_TABLE_NAME_CONFERENCE);
+}
+
+status_t fcmsPnpConfInfoAdd(fcmsPnpDbInfo_t *info)
+{
+    columnValue_t *columnValueList = NULL;
+    int32_t ret = -1;
+    int32_t column = 0;
+
+    if(NULL == gfcmsPnpDbPtr)
+    {
+        logError(gFcmsPnpDbLog, "[%s][%d]: gfcmsPnpDbPtr is NULL.", __FUNCTION__,__LINE__);
+        return ERROR;
+    }
+
+    if(NULL == info)
+    {
+        logError(gFcmsPnpDbLog, "[%s][%d]: param error.",__FUNCTION__,__LINE__);
+        return ERROR;
+    }
+
+    column = FCMS_PNP_COLUMN_NUM - 1;
+    columnValueList = (columnValue_t *)uMalloc(sizeof(columnValue_t) * column);
+    if(NULL == columnValueList)
+    {
+        logError(gFcmsPnpDbLog, "[%s][%d]: uMalloc error.",__FUNCTION__,__LINE__);
+        return ERROR;
+    }
+
+    fcmsPnpGetInfoToList(columnValueList, info);
+    sDbBeginTransaction(gfcmsPnpDbPtr);
+    ret = sDbAddRow(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_CONFERENCE, column, columnValueList);
+    if (ret < 0)
+    {
+        uFree(columnValueList);
+        columnValueList = NULL;
+        sDbEndTransaction(gfcmsPnpDbPtr);
+        logError(gFcmsPnpDbLog, "sDbAddRow error.");
+        return ERROR;
+    }
+    info->id = ret;
+    sDbEndTransaction(gfcmsPnpDbPtr);
+    uFree(columnValueList);
+    columnValueList = NULL;
+
+    logDebug(gFcmsPnpDbLog, "[%s] fcmsPnpInfoAdd success id=[%d] "
+                                "mac = [%s] source = [%d] location = [%s] "
+                                "devType = [%d] devName = [%s] username = [%s] "
+                                "doorUsername = [%s] devIp = [%s] devSip = [%s]",
+                            __FUNCTION__,ret,
+                                info->mac,info->source,info->location,
+                                info->deviceType,info->deviceName,info->username,
+                                info->doorUsername, info->ip, info->sip);
+
+    return OK;
+}
+
+status_t fcmsPnpConfInfoDelById(int32_t id)
+{
+    status_t status = ERROR;
+
+    if(NULL == gfcmsPnpDbPtr)
+    {
+        logError(gFcmsPnpDbLog, "%s: gfcmsPnpDbPtr is NULL.", __FUNCTION__);
+        return ERROR;
+    }
+
+    sDbBeginTransaction(gfcmsPnpDbPtr);
+    status = sDbDeleteRow(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_CONFERENCE, id);
+    if (OK != status)
+    {
+        sDbEndTransaction(gfcmsPnpDbPtr);
+        logError(gFcmsPnpDbLog, "fcmsPnpInfoDelById id=[%d]error.", id);
+        return ERROR;
+    }
+    sDbEndTransaction(gfcmsPnpDbPtr);
+    logInfo(gFcmsPnpDbLog, "[%s] id = %d",__FUNCTION__,id);
+    return OK; 
+}
+
+int32_t fcmsPnpGetConfIdByMac(char *mac)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+    int32_t id = 0;
+
+    if(NULL == gfcmsPnpDbPtr)
+    {
+        logError(gFcmsPnpDbLog, "%s: gfcmsPnpDbPtr is NULL.", __FUNCTION__);
+        return id;
+    }
+
+    if (NULL == mac || 0 == strlen(mac))
+    {
+        logWarn(gFcmsPnpDbLog, "%s: param error.", __FUNCTION__);
+        return id;
+    }
+    
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, FCMS_PNP_ITEM_MAC);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", mac);
+    searchInfo.limitNums = 1;
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_CONFERENCE, &searchInfo, &searchResult);
+    if (OK != status)
+    {
+        logInfo(gFcmsPnpDbLog, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return id;
+    }
+
+    if (1 != searchResult.row)
+    {
+        logInfo(gFcmsPnpDbLog, "%s: result error column %d row %d.", 
+            __FUNCTION__, searchResult.column, searchResult.row);
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return id;
+    }
+    
+    column = searchResult.column;
+    for (i = 0; i < column; i++)
+    {
+        if (!searchResult.result[i] || !searchResult.result[column+i])
+        {
+            continue;
+        }
+        
+        if (0 == strcasecmp(FCMS_PNP_ITEM_ID, searchResult.result[i]))
+        {
+            id = atoi(searchResult.result[column+i]);   
+            break;
+        }
+    }
+    
+    sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+    
+    return id;
+}
+
+status_t fcmsPnpConfInfoGetByMac(char *mac, fcmsPnpDbInfo_t *info)
+{
+    status_t status = ERROR;
+    int32_t column = 0;
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    int32_t i = 0;
+    
+    if (NULL == info)
+    {
+        logError(gFcmsPnpDbLog, "param error.");
+        return ERROR;
+    }
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, FCMS_PNP_ITEM_MAC);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", mac);
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_CONFERENCE, &searchInfo, &searchResult);
+    if (OK != status || FCMS_PNP_COLUMN_NUM != searchResult.column)
+    {
+        logError(gFcmsPnpDbLog, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return ERROR;
+    }
+    
+    if (0 == searchResult.row)
+    {
+        logInfo(gFcmsPnpDbLog, "%s: get num=0\n", __FUNCTION__);
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return ERROR;
+    }
+
+    fcmsPnpGetListToInfo(searchResult, info);
+    sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+    
+    return OK;
+}
+
+status_t fcmsPnpConfInfoSetById(int32_t id, fcmsPnpDbInfo_t *info)
+{
+    status_t status = ERROR;
+    int32_t column = 0;
+    columnValue_t *columnValueList = NULL;
+    int i = 0;
+
+    if (NULL == info)
+    {
+        logError(gFcmsPnpDbLog, "%s param error.", __FUNCTION__);
+        return ERROR;
+    }
+
+    column = FCMS_PNP_COLUMN_NUM-1;
+    columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
+    if (NULL == columnValueList)
+    {
+        logError(gFcmsPnpDbLog, "%s uMalloc error.", __FUNCTION__);
+        return ERROR;
+    }
+
+    fcmsPnpGetInfoToList(columnValueList, info);
+    
+    sDbBeginTransaction(gfcmsPnpDbPtr);
+    status = sDbSetRow(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_CONFERENCE, id, column, columnValueList);
+    uFree(columnValueList);
+    sDbEndTransaction(gfcmsPnpDbPtr);
+    
+    if (OK != status)
+    {
+        logError(gFcmsPnpDbLog, "%s error.", __FUNCTION__);
+
+        return ERROR;
+    }
+
+    logDebug(gFcmsPnpDbLog, "[%s] fcmsPnpInfoSetById success id=[%d] "
+                                "mac = [%s] source = [%d] location = [%s] "
+                                "devType = [%d] devName = [%s] username = [%s] "
+                                "doorUsername = [%s] devIp = [%s] devSip = [%s]",
+                            __FUNCTION__,id,
+                                info->mac,info->source,info->location,
+                                info->deviceType,info->deviceName,info->username,
+                                info->doorUsername, info->ip, info->sip);
+
+    return OK;   
+}
+
+status_t fcmsPnpConfInfoGetByIndex(int32_t rowIndex, fcmsPnpDbInfo_t *info)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t column = 0;
+    int32_t i = 0;
+
+    if (NULL == info || rowIndex < 0)
+    {
+        logWarn(gFcmsPnpDbLog, "%s: param error.", __FUNCTION__);
+        return ERROR;
+    }
+    
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_ALL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    searchInfo.sort = SORT_ASC;
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, FCMS_PNP_ITEM_ID);
+    searchInfo.limitNums = 1;
+    searchInfo.offset = rowIndex;
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_CONFERENCE, &searchInfo, &searchResult);
+    if (OK != status)
+    {
+        logInfo(gFcmsPnpDbLog, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return ERROR;
+    }
+
+    if (FCMS_PNP_COLUMN_NUM != searchResult.column || 1 != searchResult.row)
+    {
+        logInfo(gFcmsPnpDbLog, "%s: result error column %d row %d.", 
+            __FUNCTION__, searchResult.column, searchResult.row);
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return ERROR;
+    }
+    
+    fcmsPnpGetListToInfo(searchResult, info);
+    
+    sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+    
+    return OK;
+}
+
+status_t fcmsPnpConfInfoGetByIp(char *ip, fcmsPnpDbInfo_t *info)
+{
+    status_t status = ERROR;
+    int32_t column = 0;
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    int32_t i = 0;
+    
+    if (NULL == info)
+    {
+        logError(gFcmsPnpDbLog, "param error.");
+        return ERROR;
+    }
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, FCMS_PNP_ITEM_DEV_IP);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", ip);
+    
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_CONFERENCE, &searchInfo, &searchResult);
+    if (OK != status || FCMS_PNP_COLUMN_NUM != searchResult.column)
+    {
+        logError(gFcmsPnpDbLog, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
+            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return ERROR;
+    }
+    
+    if (0 == searchResult.row)
+    {
+        logInfo(gFcmsPnpDbLog, "%s: get num=0\n", __FUNCTION__);
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return ERROR;
+    }
+
+    fcmsPnpGetListToInfo(searchResult, info);
+    sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+    
+    return OK;
+}
+
+status_t fcmsPnpConfDbTableClear()
+{
+    status_t status = ERROR;
+
+    sDbBeginTransaction(gfcmsPnpDbPtr);
+    status = sDbClearTable(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_CONFERENCE);
+    if (OK != status)
+    {
+        sDbEndTransaction(gfcmsPnpDbPtr);
+        logError(gFcmsPnpDbLog, "%s error.", __FUNCTION__);
+        return ERROR;
+    }   
+    sDbEndTransaction(gfcmsPnpDbPtr);
+    logInfo(gFcmsPnpDbLog, "%s OK.", __FUNCTION__);
     return OK;
 }

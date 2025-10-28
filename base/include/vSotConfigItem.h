@@ -76,6 +76,8 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_VLAN_SPEED     "Vlan Speed        :"
 #define CONFIG_VSOT_SYSINFO_IP_SCANNER     "Other IP Scanner  :"
 
+#define CONFIG_VSOT_SYSINFO_CONFERENCE_ENABLE "Conference Enable  :"
+
 
 /*feature*/
 #define CONFIG_VSOT_MODULE_FEATURE        "<VSOT FEATURE MODULE>"
@@ -541,9 +543,6 @@ extern "C" {
 
 //fcms套装设置
 #define CONFIG_UI_KIT_MODE                          "Kit Mode:"    //设置解锁模式
-
-//家庭广播是否开启
-#define CONFIG_UI_FAMILY_CALL_ENABLED               "Family Call Enabled:"    
 
 /*人脸设置*/
 #define CONFIG_VSOT_FACE_SETTING               "--FACE SETTING CONFIG--:"

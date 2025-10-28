@@ -75,9 +75,11 @@ typedef struct
     int32_t supportAiDetectlogsNums;
     int32_t supportKeywordLogsNums;
     char* keywordField;
+    int32_t conferenceEnable;
 }productConfig_t;
 
 STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
+STATIC configErrNo_e sysInfoConferenceValueCheckCb(const char *value);
 
 STATIC char *sysInfoConfigLogName = "vsot.sysInfo.config";
 STATIC bool_t gSysInfoInitialized = FALSE; 
@@ -141,9 +143,25 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_KEYWORD_SUPPORT,  (addr_t)&gSysInfoConfig.supportKeyword,         CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,          NULL,         0},
 {CONFIG_VSOT_SYSINFO_KEYWORD_LOGS_NUMS,(addr_t)&gSysInfoConfig.supportKeywordLogsNums, CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,          NULL,         0},
 {CONFIG_VSOT_SYSINFO_KEYWORD_FIELD,    (addr_t)&gSysInfoConfig.keywordField,           CONFIG_ITEM_DATA_STRING,   SYSINFO_FDMS_INFO_LEN_MAX,    CONFIG_ITEM_ACCESS_ONLY_IMPORT,    NULL,          NULL,         0},
+{CONFIG_VSOT_SYSINFO_CONFERENCE_ENABLE,     (addr_t)&gSysInfoConfig.conferenceEnable,		      CONFIG_ITEM_DATA_INT32, 			    8,			    CONFIG_ITEM_ACCESS_NORMAL,		       sysInfoConferenceValueCheckCb,		  NULL,		    0},
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))
+
+STATIC pnpConferenceFddpConfigCbRegistry_t gfcmsPnpConferenceBindHandle = { .onPnpConferenceFddpConfigPreHandle = NULL,
+                                                                        .onPnpConferenceFddpConfigPostHandle = NULL,
+                                                                        };
+
+status_t fcmsPnpConferenceBindHandleCbRegistry(pnpConferenceFddpConfigCbRegistry_t *infoHandle)
+{
+    if(NULL == infoHandle)
+    {
+        vSotError(sysInfoConfigLogName, "Registry fail!\n");
+        return ERROR;
+    }
+    memcpy(&gfcmsPnpConferenceBindHandle,infoHandle,sizeof(pnpConferenceFddpConfigCbRegistry_t));
+    return OK;
+}
 
 STATIC void sysInfoConfigInitByDefault(int32_t groupId)
 {
@@ -186,6 +204,7 @@ STATIC void sysInfoConfigInitByDefault(int32_t groupId)
     gSysInfoConfig.supportAiDetectlogsNums = 10000;
     gSysInfoConfig.supportKeyword = 0;
     gSysInfoConfig.supportKeywordLogsNums = 10000;
+    gSysInfoConfig.conferenceEnable = 0;
 
     gSysInfoConfig.hardVersion = uStrGetCopy("V1.0");
     gSysInfoConfig.keywordField = uStrGetCopy("报警,救命,着火,别打我,打架,打人,抢劫");
@@ -234,6 +253,47 @@ STATIC void sysInfoConfigTableDestroyCb(addr_t dataTable)
     
 }
 
+STATIC status_t sysInfoConfigGroupPreModifyCb(int32_t dataTableIndex)
+{
+    if (gfcmsPnpConferenceBindHandle.onPnpConferenceFddpConfigPreHandle)
+    {
+        gfcmsPnpConferenceBindHandle.onPnpConferenceFddpConfigPreHandle();
+    }
+    else
+    {
+        vSotWarn(sysInfoConfigLogName, "Config pre-operation callback not registered!\n");
+    }
+    
+    return OK;
+}
+
+STATIC status_t sysInfoConfigGroupPostModifyCb(int32_t dataTableIndex)
+{
+    if (gfcmsPnpConferenceBindHandle.onPnpConferenceFddpConfigPostHandle)
+    {
+        gfcmsPnpConferenceBindHandle.onPnpConferenceFddpConfigPostHandle();
+    }
+    else
+    {
+        vSotWarn(sysInfoConfigLogName, "Config post-operation callback not registered!\n");
+    }
+    
+    return OK;
+}
+
+STATIC configGroup_t sysInfoConfigGroupTable[] =
+{
+    {0, FALSE,
+    NULL,
+    (configGroupPreModifyCb)sysInfoConfigGroupPreModifyCb,
+    (configGroupPostModifyCb)sysInfoConfigGroupPostModifyCb,
+    NULL,
+    NULL,
+    NULL,
+    NULL,
+    },
+};
+
 STATIC status_t sysInfoConfigInit()
 {
     moduleConfigRegistry_t propRegistry;
@@ -257,8 +317,8 @@ STATIC status_t sysInfoConfigInit()
     propRegistry.itemTable = gPropConfigTable;
     propRegistry.itemTotal = SYSINFO_CONFIG_ITEM_NUM;
     
-    propRegistry.groupTable = NULL;
-    propRegistry.groupTotal = 0;
+    propRegistry.groupTable = sysInfoConfigGroupTable;
+    propRegistry.groupTotal = sizeof(sysInfoConfigGroupTable)/sizeof(configGroup_t);;
     
     propRegistry.initState = MODULE_CONFIG_INIT_NONE;
     propRegistry.initByDefault = sysInfoConfigInitByDefault;
@@ -302,6 +362,15 @@ STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value)
     }
     
     return CONF_OK;
+}
+
+STATIC configErrNo_e sysInfoConferenceValueCheckCb(const char *value)
+{
+    if(0 == atoi(value) || 1 == atoi(value))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_ILLEGAL;
 }
 
 /**

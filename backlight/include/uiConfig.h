@@ -68,7 +68,6 @@ typedef struct
     int32_t healthCodeDisplayResult; //健康码结果显示时间
     int32_t whiteFillLightMode;                            //补光灯策略
     int32_t kitMode;                        //fcms 套装
-    int32_t familyCall;                //家庭广播
 }uiConfig_t;
 
 /*
