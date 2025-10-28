@@ -6,6 +6,7 @@ libvsot_fcmsPnp_a_SOURCES =  src/fcmsPnpMain.c \
 AM_CPPFLAGS = -I$(top_srcdir)/fvFcmsPnp/include \
               -I$(top_srcdir)/security/include \
               -I$(top_srcdir)/egs/include \
+              -I$(top_srcdir)/lc/include \
               -I$(top_srcdir)/camera/include \
               -I$(top_srcdir)/camera/local/include \
               -I$(top_srcdir)/base/include \

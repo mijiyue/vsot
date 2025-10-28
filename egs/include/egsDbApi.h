@@ -43,7 +43,11 @@ typedef enum
     1.添加蓝牙开门用户ID
     */
     EGS_DB_V6,
-    EGS_DB_LATEST_VERSION = EGS_DB_V6, //当前egs.db的版本
+    /*
+    1.添加楼层权限
+    */
+    EGS_DB_V7,
+    EGS_DB_LATEST_VERSION = EGS_DB_V7, //当前egs.db的版本
 }egsVersion_e;
 
 typedef enum
@@ -95,6 +99,7 @@ typedef enum
     EGS_ITEM_MAP_FREATURE,
     EGS_ITEM_MAP_QRNUMBER,
     EGS_ITEM_MAP_BLUETOOTH_USR_ID,
+    EGS_ITEM_MAP_FLOOR_ACCESS,
     EGS_ITEM_MAP_MAX,
 }newWatchMap_e;
 
@@ -113,7 +118,8 @@ typedef enum
 #define EGS_PERSON_LIST_NUMS_MAX  10000
 #define EGS_COLUMN_BASE_NUM  21     //数据库最初始条目数
 
-#define EGS_SUMMARY_COLUMN_NUM  22
+#define EGS_SUMMARY_COLUMN_NUM  23
+#define EGS_SUMMARY_COLUMN_NUM_V6  22
 #define EGS_TABLE_NAME_STR  "egsSummary"
 
 #define EGS_ITEM_PERSON_ID          "ID"
@@ -143,6 +149,8 @@ typedef enum
 #define EGS_ITEM_PERSON_QR_NUMBER   "qrNumber"
 /*bluetooth*/
 #define EGS_ITEM_PERSON_BLUETOOTH_USR_ID "bluetoothUsrId"
+/**/
+#define EGS_ITEM_PERSON_FLOOR_ACCESS   "floorAccess"
 
 #define EGS_ITEM_PERSON_ID_DB_NUM          0
 #define EGS_ITEM_PERSON_NAME_DB_NUM        1
@@ -171,6 +179,8 @@ typedef enum
 #define EGS_ITEM_PERSON_QR_NUMBER_DB_NUM   20
 /*bluetooth*/
 #define EGS_ITEM_PERSON_BLUETOOTH_USR_ID_DB_NUM   21
+/*floors*/
+#define EGS_ITEM_PERSON_FLOORS_DB_NUM      22
 
 #define EGS_HTTP_SEND_NUM   100
 #define EGS_HTTP_SEND_SIZE  (sizeof(egsSummaryInfo_t) * (EGS_HTTP_SEND_NUM + 4))
@@ -199,7 +209,8 @@ typedef enum
     "EGS_ITEM_PERSON_PICTURE"    text,\
     "EGS_ITEM_PERSON_FEATURE"    text,\
     "EGS_ITEM_PERSON_QR_NUMBER"  text,\
-    "EGS_ITEM_PERSON_BLUETOOTH_USR_ID"  text\
+    "EGS_ITEM_PERSON_BLUETOOTH_USR_ID"  text,\
+    "EGS_ITEM_PERSON_FLOOR_ACCESS"  text\
 );"
 
 typedef enum
@@ -227,6 +238,7 @@ typedef enum
     EGS_ITEM_POS_QRNUMBER,
     EGS_ITEM_POS_BLUETOOTH_USR_ID,
     EGS_ITEM_POS_CMD,
+    EGS_ITEM_POS_FLOORS,
     EGS_ITEM_POS_MAX,
 }egsItemPosition_e;
 
@@ -255,6 +267,7 @@ typedef struct
     char featurePath[FILE_PATH_LEN_MAX];
     char qrNumber[EGS_CARD_NUMBER_MAX_LEN];
     char bluetoothUsrId[EGS_NUMBER_MAX_LEN];
+    char floorAccess[EGS_FLOOR_ACCESS_MAX_LEN]
 }egsSummaryInfo_t;
 
 

@@ -44,6 +44,7 @@ typedef struct
     char mac[PNP_MQTT_BUFFER_SIZE_16];
     char name[PNP_MQTT_BUFFER_SIZE_64];
     char ip[PNP_MQTT_BUFFER_SIZE_16];
+    int32_t port;
     char username[PNP_MQTT_BUFFER_SIZE_32];
     char password[PNP_MQTT_BUFFER_SIZE_64];
     char doorUsername[PNP_MQTT_BUFFER_SIZE_32];

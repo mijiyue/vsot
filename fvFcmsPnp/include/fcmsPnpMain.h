@@ -64,6 +64,14 @@ typedef enum
     PNP_MQTT_LIST_MODIFY,
 }pnpMqttListAction_e;
 
+typedef enum
+{
+    PNP_LIFT_LIST_INVALID = -1,
+    PNP_LIFT_LIST_SET = 0,
+    PNP_LIFT_LIST_MODIFY,
+    PNP_LIFT_LIST_DEL,
+}pnpMqttLiftAction_e;
+
 /**
  * @brief 事件类型
 */
@@ -77,6 +85,7 @@ typedef enum
     FCMS_PNP_CALL_MODE_SET_EVENT,
     FCMS_PNP_CLEAR_EVENT,
     FCMS_PNP_RECV_PNP_DISABLE_EVENT,
+    FCMS_PNP_LIFT_CONTROL_CONFIG_EVENT,
 }fcmsPnpMsgEvent_e;
 
 /**
@@ -105,11 +114,41 @@ typedef struct
     char mac[MAC_LEN_MAX];
     char name[FCMS_PNP_NAME_LEN];
     char ip[FCMS_PNP_IP_LEN];
+    int32_t port;
     char username[FCMS_PNP_USERNAME_LEN];
     char password[FCMS_PNP_PASSWORD_LEN];
     char doorUsername[FCMS_PNP_USERNAME_LEN];
     char doorPassword[FCMS_PNP_PASSWORD_LEN];
 }fcmsPnpBaseInfoUpdateInfo_t;
+
+typedef struct
+{
+    char mac[PNP_MQTT_BUFFER_SIZE_32];
+    char serverIp[PNP_MQTT_BUFFER_SIZE_32];
+    int32_t serverPort;
+    int32_t liftEnable;
+    char userName[PNP_MQTT_BUFFER_SIZE_64];
+    char passwd[PNP_MQTT_BUFFER_SIZE_64];
+} mqttDoorphoneLiftConfigItem_t;
+
+typedef struct
+{
+    char mac[PNP_MQTT_BUFFER_SIZE_32];
+    char serverIp[PNP_MQTT_BUFFER_SIZE_32];
+    char lable[PNP_MQTT_BUFFER_SIZE_64];
+    int32_t serverPort;
+    int32_t liftEnable;
+    char userName[PNP_MQTT_BUFFER_SIZE_64];
+    char passwd[PNP_MQTT_BUFFER_SIZE_64];
+    char url[PNP_MQTT_BUFFER_SIZE_128];
+} mqttIndoorLiftConfigItem_t;
+
+typedef struct
+{
+    int32_t action;
+    ulist_t *liftList;
+    int32_t deviceLocation;
+}liftControlConfigInfo_t;
 
 /**
  * @brief 呼叫模式改变
@@ -135,6 +174,43 @@ typedef struct
     char mac[MAC_LEN_MAX];
 }fcmsPnpRecvPnpDisableInfo_t;
 
+typedef struct
+{
+    int32_t action;
+    int32_t liftNum;
+    mqttDoorphoneLiftConfigItem_t singleLiftConfig[2];
+    int32_t deviceLocation;
+}fcmsPnpDoorphoneLiftConfigInfo_t;
+
+typedef struct
+{
+    int32_t action;
+    int32_t liftNum;
+    mqttIndoorLiftConfigItem_t singleLiftConfig[2];
+    int32_t deviceLocation;
+}fcmsPnpIndoorLiftConfigInfo_t;
+
+typedef struct {
+    char mac[PNP_MQTT_BUFFER_SIZE_32];       // 电梯 MAC 地址
+    char serverIp[PNP_MQTT_BUFFER_SIZE_32];  // 电梯服务器 IP
+    int32_t  serverPort;              // 电梯服务器端口
+    int32_t  liftEnable;              // 电梯启用状态
+    char userName[PNP_MQTT_BUFFER_SIZE_64];  // 用户名
+    char passwd[PNP_MQTT_BUFFER_SIZE_64];    // 密码
+} fcmsPnpDoorphoneSingleLiftConfigInfo_t;
+
+typedef struct {
+    char mac[PNP_MQTT_BUFFER_SIZE_32];
+    char serverIp[PNP_MQTT_BUFFER_SIZE_32];
+    char lable[PNP_MQTT_BUFFER_SIZE_64];
+    int32_t serverPort;
+    int32_t liftEnable;
+    char userName[PNP_MQTT_BUFFER_SIZE_64];
+    char passwd[PNP_MQTT_BUFFER_SIZE_64];
+    char url[PNP_MQTT_BUFFER_SIZE_128];
+} fcmsPnpIndoorSingleLiftConfigInfo_t;
+
+
 /**
  * @brief 主任务处理消息
 */
@@ -150,6 +226,8 @@ typedef struct
         fcmsPnpClearInfo_t *clearInfo;
         ulist_t *fddpList;
         fcmsPnpRecvPnpDisableInfo_t *disableInfo;
+        fcmsPnpDoorphoneLiftConfigInfo_t *doorphoneLiftConfigInfo;
+        fcmsPnpIndoorLiftConfigInfo_t *indoorLiftConfigInfo;
     }data;
 }fcmsPnpMsgInfo_t;
 
@@ -209,6 +287,7 @@ status_t fcmsPnpBindHandleCbRegistry(fcmsPnpBindHandleCbRegistry_t *infoHandle);
 status_t fcmsPnpCloudMsgSend(ulist_t *infoList,pnpMqttListAction_e action);
 status_t fcmsPnpCallGroupMsgSend(ulist_t *infoList,pnpMqttListAction_e action);
 status_t fcmsPnpCallModeSet(pnpMqttCallMode_e mode);
+status_t fcmsPnpLiftControlMsgSend(liftControlConfigInfo_t *liftInfo);
 
 /**
  * @brief 快捷键群呼组划分

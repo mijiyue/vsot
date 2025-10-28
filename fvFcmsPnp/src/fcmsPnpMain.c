@@ -13,6 +13,8 @@
 #include "uEvent.h"
 #include "nmApi.h"
 #include "fddpApi.h"
+#include "lcApi.h"
+#include "lcConfig.h"
 
 #include <stdlib.h>
 #include <arpa/inet.h>
@@ -42,6 +44,7 @@ STATIC fcmsPnpDialCallType_e gDialCallType = FCMS_PNP_DIAL_CALL_NOROMAL;
 STATIC bool_t gFcmsPnpCallTypeControl = TRUE;
 
 STATIC status_t fcmsPnpMsgSend(fcmsPnpMsgInfo_t *msg);
+STATIC bool_t liftControlCheckConfigEqualsDbInfo(int index, fcmsPnpDbInfo_t dbInfo);
 
 STATIC const char *fcmsPnpEventToString(fcmsPnpMsgEvent_e event)
 {
@@ -117,6 +120,168 @@ STATIC status_t fcmsPnpCloudListFree(ulist_t *infoList)
     }
     uListUninit(infoList);
     infoList = NULL;
+    return OK;
+}
+
+STATIC void setSingleLiftConfigItem(mqttDoorphoneLiftConfigItem_t *dst, const mqttDoorphoneLiftConfigItem_t *src)
+{
+    if (!dst || !src)
+    {
+        return;
+    }
+    
+    dst->liftEnable = src->liftEnable;
+    dst->serverPort = src->serverPort;
+
+    uStrSafeCopy(dst->mac, sizeof(dst->mac), src->mac);
+    uStrSafeCopy(dst->userName, sizeof(dst->userName), src->userName);
+    uStrSafeCopy(dst->passwd, sizeof(dst->passwd), src->passwd);
+    uStrSafeCopy(dst->serverIp, sizeof(dst->serverIp), src->serverIp);
+
+    return;
+}
+
+status_t fcmsPnpLiftControlDoorphoneMsgSend(liftControlConfigInfo_t *liftInfo)
+{
+    fcmsPnpMsgInfo_t msg;
+    int i = 0;
+    int num = 0;
+    mqttDoorphoneLiftConfigItem_t *lift;
+    status_t ret = ERROR;
+
+    if(NULL == liftInfo)
+    {
+        logError(gFcmsPnpLogName, "%s params is NULL !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(msg));
+    msg.event = FCMS_PNP_LIFT_CONTROL_CONFIG_EVENT;
+
+    msg.data.doorphoneLiftConfigInfo = uMalloc(sizeof(*(msg.data.doorphoneLiftConfigInfo)));   //
+    if(NULL == msg.data.doorphoneLiftConfigInfo)
+    {
+        logError(gFcmsPnpLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    msg.data.doorphoneLiftConfigInfo->action = liftInfo->action;
+    msg.data.doorphoneLiftConfigInfo->deviceLocation = liftInfo->deviceLocation;
+
+    // mqttDoorphoneLiftConfigItem_t *liftData = &msg.data.doorphoneLiftConfigInfo->singleLiftConfig[0];
+    num = uListSize(liftInfo->liftList);
+    if(num > LIFT_CONTROL_LIFT_MAX)
+    {
+        num = LIFT_CONTROL_LIFT_MAX;
+    }
+    msg.data.doorphoneLiftConfigInfo->liftNum = num;
+
+    for(i=0; i < num; i++)
+    {
+        lift = uListGet(liftInfo->liftList, i);
+        if(lift)
+        {            
+            setSingleLiftConfigItem(&msg.data.doorphoneLiftConfigInfo->singleLiftConfig[i], lift);
+        }
+    }
+
+    ret = fcmsPnpMsgSend(&msg);
+    if (ret != OK)
+    {
+        uFree(msg.data.doorphoneLiftConfigInfo);
+        logError(gFcmsPnpLogName, "%s fcmsPnpMsgSend error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
+
+STATIC void setSingleIndoorLiftConfigItem(mqttIndoorLiftConfigItem_t *dst, const mqttIndoorLiftConfigItem_t *src)
+{
+    if (!dst || !src) 
+    {
+        return;
+    }
+
+    dst->liftEnable = src->liftEnable;
+
+    uStrSafeCopy(dst->mac, sizeof(dst->mac), src->mac);
+    uStrSafeCopy(dst->userName, sizeof(dst->userName), src->userName);
+    uStrSafeCopy(dst->passwd, sizeof(dst->passwd), src->passwd);
+    uStrSafeCopy(dst->serverIp, sizeof(dst->serverIp), src->serverIp);
+    uStrSafeCopy(dst->lable, sizeof(dst->lable), src->lable);
+    uStrSafeCopy(dst->url, sizeof(dst->url), src->url);
+
+    dst->serverPort = src->serverPort;
+
+    return;
+}
+
+
+status_t fcmsPnpLiftControlIndoorMsgSend(liftControlConfigInfo_t *liftInfo)
+{
+    fcmsPnpMsgInfo_t msg;
+    int i = 0;
+    int num = 0;
+    mqttIndoorLiftConfigItem_t *lift;
+    status_t ret = ERROR;
+
+    if(NULL == liftInfo)
+    {
+        logError(gFcmsPnpLogName, "%s params is NULL !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(msg));
+    msg.event = FCMS_PNP_LIFT_CONTROL_CONFIG_EVENT;
+
+    msg.data.indoorLiftConfigInfo = uMalloc(sizeof(fcmsPnpIndoorLiftConfigInfo_t));   
+    if(NULL == msg.data.indoorLiftConfigInfo)
+    {
+        logError(gFcmsPnpLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    msg.data.indoorLiftConfigInfo->action = liftInfo->action;
+    msg.data.indoorLiftConfigInfo->deviceLocation = liftInfo->deviceLocation;
+
+    // mqttIndoorLiftConfigItem_t *liftData = &msg.data.indoorLiftConfigInfo->singleLiftConfig[0];
+    num = uListSize(liftInfo->liftList);
+    if(num > LIFT_CONTROL_LIFT_MAX)
+    {
+        num = LIFT_CONTROL_LIFT_MAX;
+    }
+    msg.data.doorphoneLiftConfigInfo->liftNum = num;
+
+    for(i=0; i < num; i++)
+    {
+        lift = uListGet(liftInfo->liftList, i);
+        if(lift)
+        {
+            setSingleIndoorLiftConfigItem(&msg.data.indoorLiftConfigInfo->singleLiftConfig[i], lift);
+        }
+    }
+
+    ret = fcmsPnpMsgSend(&msg);
+    if (ret != OK)
+    {
+        uFree(msg.data.indoorLiftConfigInfo);
+        logError(gFcmsPnpLogName, "%s fcmsPnpMsgSend error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
+
+status_t fcmsPnpLiftControlMsgSend(liftControlConfigInfo_t *liftInfo)
+{
+    pnpMqttClientDeviceType_e deviceType = fcmsPnpDeviceTypeGet();
+    if(deviceType == PNP_DEVICE_CLIENT_DOOR_PHONE)
+    {
+        fcmsPnpLiftControlDoorphoneMsgSend(liftInfo);
+    }
+    else if(deviceType == PNP_DEVICE_CLIENT_INDOORS)
+    {
+        fcmsPnpLiftControlIndoorMsgSend(liftInfo);
+    }
+
     return OK;
 }
 
@@ -290,7 +455,6 @@ status_t fcmsPnpBaseInfoUpdateMsgSend(pnpMqttBaseInfoChangeInfo_t *baseInfo)
         logError(gFcmsPnpLogName, "%s baseInfo is NULL!\n", __FUNCTION__);
         return ERROR;
     }
-
     memset(&msg, 0, sizeof(fcmsPnpMsgInfo_t));
     msg.event = FCMS_PNP_BASE_INFO_UPDATE_EVENT;
     msg.data.updateInfo = (fcmsPnpBaseInfoUpdateInfo_t *)uMalloc(sizeof(fcmsPnpBaseInfoUpdateInfo_t));
@@ -306,6 +470,7 @@ status_t fcmsPnpBaseInfoUpdateMsgSend(pnpMqttBaseInfoChangeInfo_t *baseInfo)
     uStrSafeCopy(msg.data.updateInfo->name,sizeof(msg.data.updateInfo->name),baseInfo->name);
     uStrSafeCopy(msg.data.updateInfo->doorUsername,sizeof(msg.data.updateInfo->doorUsername),baseInfo->doorUsername);
     uStrSafeCopy(msg.data.updateInfo->doorPassword,sizeof(msg.data.updateInfo->doorPassword),baseInfo->doorPassword);
+    msg.data.updateInfo->port = baseInfo->port;
 
     ret = fcmsPnpMsgSend(&msg);
     if (ret != OK)
@@ -1403,6 +1568,147 @@ STATIC status_t fcmsPnpGroupCallUpdateProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBas
     return OK;
 }
 
+STATIC void setLiftUserPasswd(int index, const char *username, const char *passwd)
+{
+    char itemName[NAME_LEN_MAX] = {0};
+
+    if (index >= 1 && index < LIFT_CONTROL_LIFT_MAX)
+    {
+        snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_USERNAME);
+        configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, username);
+
+        snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_PASSWD);
+        configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, passwd);
+    }
+}
+
+STATIC void setDoorPhoneServerIp(int index, const char *ip)
+{
+    char itemName[NAME_LEN_MAX] = {0};
+
+    if (ip == NULL)
+        return;
+
+    if (index >= 1 && index < LIFT_CONTROL_LIFT_MAX)
+    {
+        snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_IP);
+        configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, ip);
+    }
+    
+    return;
+}
+
+STATIC void setLiftHttpUrlConfig(const char *username, const char *password, const char *ip, int port,
+                                  const char *mac, int index)
+{
+    char url[256] = {0};
+    char itemName[NAME_LEN_MAX] = {0};
+    int deviceLocation = getLiftControlDeviceLocation();
+
+    snprintf(url, sizeof(url), "http://%s:%s@%s:%d/cgi-ec?floor=%d&cmd=ce&role=%s", username, password, ip, port, deviceLocation, mac);
+
+    snprintf(itemName, sizeof(itemName), "%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_INDOOR_LIFT_HTTP_URL);
+
+    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_INDOOR_PREFIX, itemName, url);
+}
+
+
+STATIC void fcmsPnpProcessLiftIpChange(fcmsPnpDbInfo_t *dbInfo, fcmsPnpBaseInfoUpdateInfo_t *updateInfo, char *locationPtr)
+{
+    fcmsPnpBindInfo_t bindInfo = {0};
+    int32_t index = 0;
+    bool_t liftControlConfigEqualDbInfo = FALSE;
+    status_t ret = ERROR;
+    pnpMqttClientDeviceType_e deviceType = fcmsPnpDeviceTypeGet();
+
+    memset(&bindInfo, 0, sizeof(fcmsPnpBindInfo_t));
+    fcmsPnpLocationParse(locationPtr, FCMS_PNP_LOCALTION_LIFT, bindInfo.location, sizeof(bindInfo.location));
+
+    if(strlen(bindInfo.location) == 0)
+    {
+        logWarn(gFcmsPnpLogName, "%s bindInfo.location is NULL!", __FUNCTION__);
+        return;
+    }
+
+    index = atoi(bindInfo.location);
+    liftControlConfigEqualDbInfo = liftControlCheckConfigEqualsDbInfo(index, *dbInfo);
+
+    if(!liftControlConfigEqualDbInfo)
+        return;
+
+    if(deviceType == PNP_DEVICE_CLIENT_INDOORS)
+    {
+        setLiftHttpUrlConfig(dbInfo->doorUsername, dbInfo->doorPassword, updateInfo->ip, dbInfo->port, dbInfo->mac, index);
+        ret = configApply();
+        if(ret)
+        {
+            logWarn(gFcmsPnpLogName, "%s configApply error! error code = [%d]", __FUNCTION__, configErrNoGet());
+        }    
+    }
+    else if(deviceType == PNP_DEVICE_CLIENT_DOOR_PHONE)
+    {
+        setDoorPhoneServerIp(index, updateInfo->ip);
+        ret = configApply();
+        if(ret)
+        {
+            logWarn(gFcmsPnpLogName, "%s configApply error! error code = [%d]", __FUNCTION__, configErrNoGet());
+        }  
+    }
+}
+
+// 通用函数：处理电梯配置更新
+STATIC void fcmsPnpProcessLiftDoorAuthChange(fcmsPnpDbInfo_t *dbInfo,
+                                     fcmsPnpBaseInfoUpdateInfo_t *updateInfo,
+                                     char *locationPtr,
+                                     bool_t useUpdateIp) // TRUE 使用 updateInfo->ip, FALSE 使用 dbInfo->ip
+{
+    fcmsPnpBindInfo_t bindInfo = {0};
+    int32_t index = 0;
+    status_t ret = ERROR;
+    pnpMqttClientDeviceType_e deviceType = fcmsPnpDeviceTypeGet();
+    bool_t liftControlConfigEqualDbInfo = FALSE;
+
+    memset(&bindInfo, 0, sizeof(fcmsPnpBindInfo_t));
+    fcmsPnpLocationParse(locationPtr, FCMS_PNP_LOCALTION_LIFT, bindInfo.location, sizeof(bindInfo.location));
+
+    if(strlen(bindInfo.location) == 0)
+    {
+        logWarn(gFcmsPnpLogName, "%s bindInfo.location is NULL!", __FUNCTION__);
+        return;
+    }
+
+    index = atoi(bindInfo.location);
+    liftControlConfigEqualDbInfo = liftControlCheckConfigEqualsDbInfo(index, *dbInfo);
+
+    if(!liftControlConfigEqualDbInfo)
+        return;
+
+    if(deviceType == PNP_DEVICE_CLIENT_INDOORS)
+    {
+        setLiftHttpUrlConfig(updateInfo->doorUsername, updateInfo->doorPassword,
+                             useUpdateIp ? updateInfo->ip : dbInfo->ip,
+                             dbInfo->port, dbInfo->mac, index);
+
+        ret = configApply();
+        if(ret)
+        {
+            logWarn(gFcmsPnpLogName, "%s configApply error! error code = [%d]", __FUNCTION__, configErrNoGet());
+        }
+    }
+    else if(deviceType == PNP_DEVICE_CLIENT_DOOR_PHONE)
+    {
+        setLiftUserPasswd(index, updateInfo->doorUsername, updateInfo->doorPassword);
+
+        ret = configApply();
+        if(ret)
+        {
+            logWarn(gFcmsPnpLogName, "%s configApply error! error code = [%d]", __FUNCTION__, configErrNoGet());
+        }
+    }
+}
+
+
+
 /**
  * @brief 局域网更新-ip和认证信息都改变
  */
@@ -1411,6 +1717,12 @@ STATIC status_t fcmsPnpIpAndAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBas
     fcmsPnpBindInfo_t bindInfo = {0};
     status_t ret = ERROR;
     char *locationPtr = NULL;
+    bool_t liftControlConfigEqualDbInfo = FALSE;
+    char url[256] = {0};
+    int32_t index = 0;
+    int32_t deviceLocation = 0;
+    char itemName[NAME_LEN_MAX] = {0};
+    pnpMqttClientDeviceType_e deviceType = PNP_DEVICE_CLIENT_INDOORS;
 
     if(PNP_MQTT_CALL_MODE_LOCAL == gCallMode)
     {
@@ -1449,6 +1761,17 @@ STATIC status_t fcmsPnpIpAndAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBas
     {
         //do nothing
     }
+
+    if(NULL != (locationPtr = strstr(dbInfo->location, FCMS_PNP_LOCALTION_LIFT)))
+    {
+        fcmsPnpProcessLiftIpChange(dbInfo, updateInfo, locationPtr);
+
+    }
+    else
+    {
+        //do nothing
+    }
+
 
     if(TRUE == rtspAuthChange)
     {
@@ -1492,6 +1815,16 @@ STATIC status_t fcmsPnpIpAndAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBas
         {
             //do nothing
         }
+
+        if(NULL != (locationPtr = strstr(dbInfo->location, FCMS_PNP_LOCALTION_LIFT)))
+        {
+            fcmsPnpProcessLiftDoorAuthChange(dbInfo, updateInfo, locationPtr, TRUE);
+        }
+        else
+        {
+            //do nothing
+        }
+
         uStrSafeCopy(dbInfo->doorUsername,sizeof(dbInfo->doorUsername),updateInfo->doorUsername);
         uStrSafeCopy(dbInfo->doorPassword,sizeof(dbInfo->doorPassword),updateInfo->doorPassword);
     }
@@ -1499,7 +1832,6 @@ STATIC status_t fcmsPnpIpAndAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBas
     {
         //do nothing
     }
-    
     ret = configSave();
     if(ret)
     {
@@ -1517,6 +1849,12 @@ STATIC status_t fcmsPnpIpChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUp
     fcmsPnpBindInfo_t bindInfo = {0};
     status_t ret = ERROR;
     char *locationPtr = NULL;
+    bool_t liftControlConfigEqualDbInfo = 0;
+    char url[256] = {0};
+    int32_t index = 0;
+    int32_t deviceLocation = 0;
+    char itemName[NAME_LEN_MAX] = {0};
+    pnpMqttClientDeviceType_e deviceType = PNP_DEVICE_CLIENT_INDOORS;
 
     if(PNP_MQTT_CALL_MODE_LOCAL == gCallMode)
     {
@@ -1597,12 +1935,100 @@ STATIC status_t fcmsPnpIpChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUp
     {
         //do nothing
     }
+
+    if(NULL != (locationPtr = strstr(dbInfo->location, FCMS_PNP_LOCALTION_LIFT)))
+    {
+        fcmsPnpProcessLiftIpChange(dbInfo, updateInfo, locationPtr);
+    }
+    else
+    {
+        //do nothing
+    }
+
     ret = configSave();
     if(ret)
     {
         logWarn(gFcmsPnpLogName, "%s configSave error! error code = [%d]", __FUNCTION__,configErrNoGet());
     }
     uStrSafeCopy(dbInfo->ip,sizeof(dbInfo->ip),updateInfo->ip);
+    return OK;
+}
+
+
+STATIC status_t fcmsPnpPortChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUpdateInfo_t *updateInfo)
+{
+    fcmsPnpBindInfo_t bindInfo = {0};
+    status_t ret = ERROR;
+    char *locationPtr = NULL;
+    bool_t liftControlConfigEqualDbInfo = 0;
+    char url[256];
+    char value[16];
+    int32_t index = 0;
+    int32_t deviceLocation = 0;
+    char itemName[NAME_LEN_MAX] = {0};
+    pnpMqttClientDeviceType_e deviceType;
+
+    if(NULL != (locationPtr = strstr(dbInfo->location, FCMS_PNP_LOCALTION_LIFT)))
+    {
+        deviceType = fcmsPnpDeviceTypeGet();
+        
+        memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
+        fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_LIFT,bindInfo.location,sizeof(bindInfo.location));
+        if(strlen(bindInfo.location) != 0)
+        {
+            index = atoi(bindInfo.location);
+            liftControlConfigEqualDbInfo = liftControlCheckConfigEqualsDbInfo(index, *dbInfo);
+
+            if(liftControlConfigEqualDbInfo)
+            {
+                if(deviceType == PNP_DEVICE_CLIENT_INDOORS)
+                {
+                    setLiftHttpUrlConfig(dbInfo->doorUsername, dbInfo->doorPassword, dbInfo->ip, updateInfo->port, dbInfo->mac, index);
+
+                    ret = configApply();
+                    if(ret)
+                    {
+                        logWarn(gFcmsPnpLogName, "%s configApply error! error code = [%d]", __FUNCTION__,configErrNoGet());
+                    } 
+                }
+                else if(deviceType == PNP_DEVICE_CLIENT_DOOR_PHONE)
+                {
+                    if(index >= 1 && index <= LIFT_CONTROL_LIFT_MAX)
+                    {
+                        snprintf(itemName, sizeof(itemName), "%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_PORT);
+                        snprintf(value,sizeof(value),"%d", updateInfo->port);
+                        configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, value);
+                    }
+                    else
+                    {
+                        //do nothing
+                    }
+
+                    ret = configApply();
+                    if(ret)
+                    {
+                        logWarn(gFcmsPnpLogName, "%s configApply error! error code = [%d]", __FUNCTION__,configErrNoGet());
+                    }                      
+                }
+            }
+        }
+        else
+        {
+            logWarn(gFcmsPnpLogName, "%s bindInfo.location is NULL!", __FUNCTION__);
+        }
+
+    }
+    else
+    {
+        //do nothing
+    }
+
+    ret = configSave();
+    if(ret)
+    {
+        logWarn(gFcmsPnpLogName, "%s configSave error! error code = [%d]", __FUNCTION__,configErrNoGet());
+    }
+    dbInfo->port = updateInfo->port;
     return OK;
 }
 
@@ -1614,6 +2040,12 @@ STATIC status_t fcmsPnpAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfo
     fcmsPnpBindInfo_t bindInfo = {0};
     status_t ret = ERROR;
     char *locationPtr = NULL;
+    bool_t liftControlConfigEqualDbInfo = 0;
+    char url[256];
+    int32_t index = 0;
+    int32_t deviceLocation = 0;
+    char itemName[NAME_LEN_MAX] = {0};
+    pnpMqttClientDeviceType_e deviceType = PNP_DEVICE_CLIENT_INDOORS;
 
     if(TRUE == rtspAuthChange)
     {
@@ -1657,6 +2089,16 @@ STATIC status_t fcmsPnpAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfo
         {
             //do nothing
         }
+        
+        if(NULL != (locationPtr = strstr(dbInfo->location, FCMS_PNP_LOCALTION_LIFT)))
+        {
+            fcmsPnpProcessLiftDoorAuthChange(dbInfo, updateInfo, locationPtr, FALSE);
+        }
+        else
+        {
+            //do nothing
+        }
+
         uStrSafeCopy(dbInfo->doorUsername,sizeof(dbInfo->doorUsername),updateInfo->doorUsername);
         uStrSafeCopy(dbInfo->doorPassword,sizeof(dbInfo->doorPassword),updateInfo->doorPassword);
     }
@@ -1664,6 +2106,7 @@ STATIC status_t fcmsPnpAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfo
     {
         //do nothing
     }
+
     ret = configSave();
     if(ret)
     {
@@ -1743,6 +2186,7 @@ STATIC status_t fcmsPnpBaseInfoUpdateHandle(fcmsPnpBaseInfoUpdateInfo_t *updateI
     bool_t ipChange = FALSE;
     bool_t rtspAuthChange = FALSE;
     bool_t doorAuthChange = FALSE;
+    bool_t portChange = FALSE;
 
     ret = fcmsPnpInfoGetByMac(updateInfo->mac, &dbInfo);
     if(OK == ret)
@@ -1752,6 +2196,22 @@ STATIC status_t fcmsPnpBaseInfoUpdateHandle(fcmsPnpBaseInfoUpdateInfo_t *updateI
             if(0 != strlen(updateInfo->ip) && 0 != strcmp(dbInfo.ip, updateInfo->ip))
             {
                 ipChange = TRUE;
+            }
+            else
+            {
+                //do nothing
+            }
+        }
+        else
+        {
+            //do nothing
+        }
+
+        if(0 <= dbInfo.port)
+        {
+            if((0 <= updateInfo->port) && (dbInfo.port != updateInfo->port))
+            {
+                portChange = TRUE;
             }
             else
             {
@@ -1812,6 +2272,10 @@ STATIC status_t fcmsPnpBaseInfoUpdateHandle(fcmsPnpBaseInfoUpdateInfo_t *updateI
         else
         {
             //do nothing
+        }
+        if(TRUE == portChange)
+        {
+            fcmsPnpPortChangeProcess(&dbInfo, updateInfo);
         }
 
         if(0 != strlen(dbInfo.deviceName))
@@ -2064,6 +2528,508 @@ STATIC status_t fcmsPnpRecvPnpDisableHandle(fcmsPnpRecvPnpDisableInfo_t *disable
 }
 
 /**
+ * @brief // 获取室内机空闲 lift 索引,返回第一个空闲的电梯索引（1 或 2），没有返回 0
+ */
+STATIC int getIndoorFreeLiftIndex(void)
+{
+    int i = 0;
+    char value[NAME_LEN_MAX] = {0};
+    char itemName[NAME_LEN_MAX] = {0};
+  
+    for(i = 1; i <= LIFT_CONTROL_LIFT_MAX; i++)
+    {
+        snprintf(itemName,sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, i,  CONFIG_LC_INDOOR_LIFT_HTTP_URL);
+
+        configItemValueGetWithLen(CONFIG_LC_MODULE, CONFIG_LC_INDOOR_PREFIX, itemName, value, sizeof(value));
+        if(strcmp(value, LIFT_CONTROL_INDOOR_LIFT1_URL_DEFAULT) == 0 || strlen(value) ==0)
+        {
+            return i;
+        }
+    }
+    return 0;  // 没有空位
+}
+
+/**
+ * @brief 获取门禁空闲 lift 索引,返回第一个空闲的电梯索引（1 或 2），没有返回 0
+ */
+STATIC int getDoorPhoneFreeLiftIndex(void)
+{
+    int i;
+    char value[NAME_LEN_MAX] = {0};
+    char *serverIP[2] = { CONFIG_LC_SERVER1_IP, CONFIG_LC_SERVER2_IP };
+    char *defaultIP[2] = { LIFT_CONTROL_SERVER_IP_DEFAULT, LIFT_CONTROL_SERVER_IP_DEFAULT };
+
+    for(i = 0; i < LIFT_CONTROL_LIFT_MAX; i++)
+    {
+        configItemValueGetWithLen(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, serverIP[i], value, sizeof(value));
+        if(strcmp(value, defaultIP[i]) == 0 || strlen(value) == 0)
+        {
+            return i + 1;  // 返回 1 或 2
+        }
+    }
+    return 0;  // 没有空位
+}
+
+
+/**
+ * @brief 获取空闲 lift 索引
+ */
+STATIC int getFreeLiftIndex(void)
+{
+    pnpMqttClientDeviceType_e deviceType = fcmsPnpDeviceTypeGet();
+    if(deviceType == PNP_DEVICE_CLIENT_DOOR_PHONE)
+    {
+        return getDoorPhoneFreeLiftIndex();
+    }
+    else if(deviceType == PNP_DEVICE_CLIENT_INDOORS)
+    {    
+        return getIndoorFreeLiftIndex();
+    }
+
+    return 0;
+}
+
+STATIC void delDoorPhoneLiftConfig(int index)
+{
+    char itemName[NAME_LEN_MAX] = {0};
+
+    if (index < 1 || index > LIFT_CONTROL_LIFT_MAX) 
+    {
+        logError(gFcmsPnpLogName, "Invalid index: %d", index);
+        return;
+    }
+
+    snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_IP);
+    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, "");
+
+    snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_PORT);
+    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, "80");
+
+    snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_ENABLE);
+    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, "0");
+
+    snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_USERNAME);
+    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, "");
+
+    snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_PASSWD);
+    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, "");
+
+    return;
+}
+
+
+/**
+ * @brief 门禁电梯配置设置
+ */
+STATIC void setDoorPhoneLiftConfig(int index, fcmsPnpDoorphoneLiftConfigInfo_t *liftInfo, int liftIndex)
+{
+    char itemName[NAME_LEN_MAX] = {0};
+    char value[NAME_LEN_MAX] = {0};
+
+    if (!liftInfo)
+    {
+        logError(gFcmsPnpLogName, "liftInfo is NULL!");
+        return;
+    }
+    if (index < 1 || index > LIFT_CONTROL_LIFT_MAX) 
+    {
+        logError(gFcmsPnpLogName, "Invalid index: %d", index);
+        return;
+    }
+
+    fcmsPnpDoorphoneSingleLiftConfigInfo_t *cfg = &liftInfo->singleLiftConfig[liftIndex];
+
+    // 公共配置项
+    snprintf(itemName, sizeof(itemName), "%s", CONFIG_LC_DEVICE_LOCATION);
+    snprintf(value, sizeof(value), "%d", liftInfo->deviceLocation);
+    configItemValueSet(CONFIG_LC_MODULE, "", itemName, value);
+
+    // 拼接格式化配置项
+    snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_IP);
+    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, cfg->serverIp);
+
+    snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_PORT);
+    snprintf(value, sizeof(value), "%d", cfg->serverPort);
+    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, value);
+
+    snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_ENABLE);
+    snprintf(value, sizeof(value), "%d", cfg->liftEnable);
+    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, value);
+
+    snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_USERNAME);
+    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, cfg->userName);
+
+    snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_PASSWD);
+    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, cfg->passwd);
+
+    return;
+}
+
+STATIC void delIndoorLiftConfig(int index)
+{
+    char itemName[NAME_LEN_MAX] = {0};
+    int ret = 0;
+
+    snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_INDOOR_LIFT_ENABLE);
+    ret = configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_INDOOR_PREFIX, itemName, "0");
+
+    snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_INDOOR_LIFT_LABLE);
+    ret = configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_INDOOR_PREFIX, itemName, "");
+
+    snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_INDOOR_LIFT_HTTP_URL);
+    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_INDOOR_PREFIX, itemName, "");
+
+    snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_INDOOR_LIFT_ICON);
+    configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_INDOOR_PREFIX, itemName, "2");            
+    return;
+}
+/**
+ * @brief 室内机电梯配置设置
+ */
+STATIC void setIndoorLiftConfig(int index, fcmsPnpIndoorLiftConfigInfo_t *liftInfo, int liftIndex)
+{
+    char itemName[NAME_LEN_MAX] = {0};
+    char value[NAME_LEN_MAX] = {0};
+    int ret = 0;
+    char url[PNP_MQTT_BUFFER_SIZE_256] = {0};
+
+    fcmsPnpIndoorSingleLiftConfigInfo_t *cfg = &liftInfo->singleLiftConfig[liftIndex];
+
+    snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_INDOOR_LIFT_ENABLE);
+    snprintf(value, sizeof(value), "%d", cfg->liftEnable);
+    ret = configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_INDOOR_PREFIX, itemName, value);
+
+    snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_INDOOR_LIFT_LABLE);
+    ret = configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_INDOOR_PREFIX, itemName, cfg->lable);
+
+    snprintf(itemName, sizeof(itemName),"%s", CONFIG_LC_DEVICE_LOCATION);
+    snprintf(value, sizeof(value), "%d", liftInfo->deviceLocation);
+    ret = configItemValueSet(CONFIG_LC_MODULE, "", itemName, value);
+    
+    if(strlen(liftInfo->singleLiftConfig[liftIndex].url) != 0)      
+    {
+        snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_INDOOR_LIFT_HTTP_URL);
+        configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_INDOOR_PREFIX, itemName, liftInfo->singleLiftConfig[liftIndex].url);     
+    }  
+    else
+    {
+        snprintf(url, sizeof(url), "%s%s:%s@%s:%d/cgi-ec?floor=%d&cmd=ce&role=%s","http://", cfg->userName, cfg->passwd, cfg->serverIp, cfg->serverPort, liftInfo->deviceLocation, cfg->mac);
+        snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_INDOOR_LIFT_HTTP_URL);
+        configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_INDOOR_PREFIX, itemName, url);
+    }
+
+    return;
+}
+
+/**
+ * @brief 填充pnp dbInfo信息
+ */
+STATIC void updateDoorphoneDbInfo(fcmsPnpDbInfo_t *dbInfo, fcmsPnpDoorphoneLiftConfigInfo_t *liftInfo, int liftIndex, int index)
+{
+    fcmsPnpDoorphoneSingleLiftConfigInfo_t *cfg = &liftInfo->singleLiftConfig[liftIndex];
+
+    snprintf(dbInfo->location, sizeof(dbInfo->location), "%s%d;", FCMS_PNP_LOCALTION_LIFT, index);
+    snprintf(dbInfo->mac, sizeof(dbInfo->mac), "%s", cfg->mac);
+    snprintf(dbInfo->ip, sizeof(dbInfo->ip), "%s", cfg->serverIp);
+    dbInfo->port = cfg->serverPort;
+    snprintf(dbInfo->doorUsername, sizeof(dbInfo->doorUsername), "%s", cfg->userName);
+    snprintf(dbInfo->doorPassword, sizeof(dbInfo->doorPassword), "%s", cfg->passwd);
+
+    return;
+}
+
+/**
+ * @brief 填充pnp dbInfo信息
+ */
+STATIC void updateIndoorDbInfo(fcmsPnpDbInfo_t *dbInfo, fcmsPnpIndoorLiftConfigInfo_t *liftInfo, int liftIndex, int index)
+{
+    fcmsPnpIndoorSingleLiftConfigInfo_t *cfg = &liftInfo->singleLiftConfig[liftIndex];
+
+    snprintf(dbInfo->location, sizeof(dbInfo->location), "%s%d;", FCMS_PNP_LOCALTION_LIFT, index);
+    snprintf(dbInfo->mac, sizeof(dbInfo->mac), "%s", cfg->mac);
+    snprintf(dbInfo->ip, sizeof(dbInfo->ip), "%s", cfg->serverIp);
+    dbInfo->port = cfg->serverPort;
+    snprintf(dbInfo->doorUsername, sizeof(dbInfo->doorUsername), "%s", cfg->userName);
+    snprintf(dbInfo->doorPassword, sizeof(dbInfo->doorPassword), "%s", cfg->passwd);
+
+    return;
+}
+
+
+/**
+ * @brief 检查门禁电梯配置数据是否与数据库中的信息一致
+ */
+STATIC bool_t DoorPhoneCheckLcConfigEqualsDbInfo(int index, fcmsPnpDbInfo_t dbInfo)
+{
+    char *devIp = NULL;
+    int32_t port = 0;
+    char *userName = NULL;
+    char *passwd = NULL;
+
+    if(index == 1)
+    {
+        devIp = getLiftControlServer1Ip();
+        port = getLiftControlServer1Port();
+        userName = getLiftControlLift1UserName();
+        passwd = getLiftControlLift1Passwd();        
+    }
+    else if (index == 2)
+    {
+        devIp = getLiftControlServer2Ip();
+        port = getLiftControlServer2Port();
+        userName = getLiftControlLift2UserName();
+        passwd = getLiftControlLift2Passwd(); 
+    }
+
+    bool_t ipMatch = !strcmp(devIp, dbInfo.ip);
+    bool_t userMatch = !strcmp(userName, dbInfo.doorUsername);
+    bool_t passwdMatch = !strcmp(passwd, dbInfo.doorPassword);
+    bool_t portMatch = (port == dbInfo.port);
+
+    return ipMatch && userMatch && passwdMatch && portMatch;
+}
+
+/**
+ * @brief 检查室内机电梯配置数据是否与数据库中的信息一致
+ */
+STATIC bool_t IndoorCheckLcConfigEqualsDbInfo(int index, fcmsPnpDbInfo_t dbInfo)
+{
+    int32_t deviceLocation = 0;
+    char *configUrl = NULL;
+    char url[256] = {0};
+    configUrl = getIndoorLiftControlLiftHttpUrl(index);
+    
+    deviceLocation = getLiftControlDeviceLocation();
+    snprintf(url, sizeof(url), "%s%s:%s@%s:%d/cgi-ec?floor=%d&cmd=ce&role=%s","http://",dbInfo.doorUsername, dbInfo.doorPassword, dbInfo.ip, dbInfo.port, deviceLocation, dbInfo.mac);
+    
+    return (0 == strcmp(configUrl, url) ? TRUE : FALSE);
+}
+
+/**
+ * @brief 检查电梯配置数据是否与数据库中的信息一致
+ */
+STATIC bool_t liftControlCheckConfigEqualsDbInfo(int index, fcmsPnpDbInfo_t dbInfo)
+{
+    pnpMqttClientDeviceType_e deviceType = fcmsPnpDeviceTypeGet();
+    if(deviceType == PNP_DEVICE_CLIENT_DOOR_PHONE)
+    {
+        return DoorPhoneCheckLcConfigEqualsDbInfo(index, dbInfo);
+    }
+    else if(deviceType == PNP_DEVICE_CLIENT_INDOORS)
+    {    
+        return IndoorCheckLcConfigEqualsDbInfo(index, dbInfo);
+    }
+
+    return FALSE;
+}
+
+/**
+ * @brief 主任务事件处理-门禁电梯配置
+ */
+status_t fcmsPnpDoorphoneLiftConfigHandle(fcmsPnpDoorphoneLiftConfigInfo_t *liftInfo)
+{
+    fcmsPnpDbInfo_t dbInfo = {0};
+    fcmsPnpBindInfo_t bindInfo = {0};
+    status_t ret = ERROR;
+    char *locationPtr = NULL;
+    int32_t liftIndex;
+    int32_t id;
+    int32_t liftNum;
+    int32_t index;
+
+    liftNum = liftInfo->liftNum;
+    for(liftIndex = 0; liftIndex < liftNum; liftIndex++)
+    {
+        index = getFreeLiftIndex();
+
+        id = fcmsPnpGetIdByMac(liftInfo->singleLiftConfig[liftIndex].mac);
+        if(PNP_LIFT_LIST_DEL != liftInfo->action)
+        {            
+            if(id > 0) //modify
+            {
+                fcmsPnpInfoGetByMac(liftInfo->singleLiftConfig[liftIndex].mac, &dbInfo);
+
+                if(NULL != (locationPtr = strstr(dbInfo.location,FCMS_PNP_LOCALTION_LIFT)))
+                {
+                    fcmsPnpLocationParse(locationPtr, FCMS_PNP_LOCALTION_LIFT, bindInfo.location, sizeof(bindInfo.location));
+                    if(bindInfo.location == NULL)
+                    {
+                        logWarn(gFcmsPnpLogName, "%s bindInfo.location is NULL!", __FUNCTION__);
+                        continue;
+                    }
+                    index = atoi(bindInfo.location);
+
+                    if(liftControlCheckConfigEqualsDbInfo(index, dbInfo))
+                    {
+                        setDoorPhoneLiftConfig(index, liftInfo, liftIndex);
+                        updateDoorphoneDbInfo(&dbInfo, liftInfo, liftIndex, index);
+                        fcmsPnpInfoSetById(id, &dbInfo);     
+                    }
+                    else
+                    {
+                        //do nothing
+                    }
+  
+                }        
+            }
+            else if(index != 0)       //add
+            {
+                setDoorPhoneLiftConfig(index, liftInfo, liftIndex);
+                updateDoorphoneDbInfo(&dbInfo, liftInfo, liftIndex, index);
+                fcmsPnpInfoAdd(&dbInfo);
+            }
+
+            ret = configApply();
+            if(ret) 
+            {
+                logWarn(gFcmsPnpLogName, "%s configApply error! code=%d", __FUNCTION__, configErrNoGet());
+            }
+        }
+
+        //del
+        else if(id > 0)  
+        {
+            if(fcmsPnpInfoGetByMac(liftInfo->singleLiftConfig[liftIndex].mac, &dbInfo) == OK &&
+               (locationPtr = strstr(dbInfo.location, FCMS_PNP_LOCALTION_LIFT)))
+            {
+                fcmsPnpLocationParse(locationPtr, FCMS_PNP_LOCALTION_LIFT, bindInfo.location, sizeof(bindInfo.location));
+                if(bindInfo.location == NULL)
+                {
+                    logWarn(gFcmsPnpLogName, "%s bindInfo.location is NULL!", __FUNCTION__);
+                    continue;
+                }
+                index = atoi(bindInfo.location);
+
+                if(liftControlCheckConfigEqualsDbInfo(index, dbInfo))
+                {
+                    delDoorPhoneLiftConfig(index);
+                    fcmsPnpInfoDelById(id);
+
+                    ret = configApply();
+                    if(ret) 
+                    {
+                        logWarn(gFcmsPnpLogName, "%s configApply error! code=%d", __FUNCTION__, configErrNoGet());
+                    }
+                }
+                else
+                {
+                    //do nothing
+                }
+
+            }
+        }
+    }
+
+    ret = configSave();
+    if(ret) 
+    {
+        logWarn(gFcmsPnpLogName, "%s configSave error! code=%d", __FUNCTION__, configErrNoGet());
+    }
+    return OK;
+}
+
+/**
+ * @brief 主任务事件处理-室内机电梯配置
+ */
+STATIC status_t fcmsPnpIndoorLiftConfigHandle(fcmsPnpIndoorLiftConfigInfo_t *liftInfo)
+{
+    fcmsPnpDbInfo_t dbInfo = {0};
+    fcmsPnpBindInfo_t bindInfo = {0};
+    status_t ret = ERROR;
+    int i = 0, liftIndex = 0;
+    int location = 0;
+    int32_t id = 0;
+    char value[NAME_LEN_MAX] = {0};
+    char itemName[NAME_LEN_MAX] = {0};
+    int32_t index = 0;
+    char *locationPtr = NULL;
+
+    int liftNum = liftInfo->liftNum;
+
+    for(liftIndex = 0; liftIndex < liftNum; liftIndex++)
+    {
+        index = getFreeLiftIndex();
+        memset(value,0,sizeof(value));
+
+        id = fcmsPnpGetIdByMac(liftInfo->singleLiftConfig[liftIndex].mac);
+        if(0 < id && PNP_LIFT_LIST_DEL != liftInfo->action)   //modify
+        {
+            ret = fcmsPnpInfoGetByMac(liftInfo->singleLiftConfig[liftIndex].mac, &dbInfo);
+            if(NULL != (locationPtr = strstr(dbInfo.location,FCMS_PNP_LOCALTION_LIFT)))
+            {
+                fcmsPnpLocationParse(locationPtr, FCMS_PNP_LOCALTION_LIFT, bindInfo.location, sizeof(bindInfo.location));
+                if(bindInfo.location == NULL)
+                {
+                    logWarn(gFcmsPnpLogName, "%s bindInfo.location is NULL!", __FUNCTION__);
+                    continue;
+                }
+                index = atoi(bindInfo.location);  
+
+                if(liftControlCheckConfigEqualsDbInfo(index, dbInfo))
+                {
+                    setIndoorLiftConfig(index, liftInfo, liftIndex);
+                    updateIndoorDbInfo(&dbInfo, liftInfo, liftIndex, index);
+                    fcmsPnpInfoSetById(id, &dbInfo); 
+                }
+                ret = configApply();
+                if(ret)
+                {
+                    logWarn(gFcmsPnpLogName, "%s configApply error! error code = [%d]", __FUNCTION__,configErrNoGet());
+                }
+            }            
+        }
+        else if(0 >= id && PNP_LIFT_LIST_DEL != liftInfo->action && 0 != index)   //add
+        {
+            if(1 == index || 2 == index)
+            {
+                setIndoorLiftConfig(index, liftInfo, liftIndex);
+                updateIndoorDbInfo(&dbInfo, liftInfo, liftIndex, index);
+                fcmsPnpInfoAdd(&dbInfo);                                                                                             
+            }
+            ret = configApply();
+            if(ret)
+            {
+                logWarn(gFcmsPnpLogName, "%s configApply error! error code = [%d]", __FUNCTION__,configErrNoGet());
+            }
+        
+        }
+
+        else if(0 < id && PNP_LIFT_LIST_DEL == liftInfo->action)
+        {
+            ret = fcmsPnpInfoGetByMac(liftInfo->singleLiftConfig[liftIndex].mac, &dbInfo);
+            if(NULL != (locationPtr = strstr(dbInfo.location,FCMS_PNP_LOCALTION_LIFT)))
+            {
+                fcmsPnpLocationParse(locationPtr, FCMS_PNP_LOCALTION_LIFT, bindInfo.location, sizeof(bindInfo.location));                
+                if(bindInfo.location == NULL)
+                {
+                    logWarn(gFcmsPnpLogName, "%s bindInfo.location is NULL!", __FUNCTION__);
+                    continue;
+                }
+                index = atoi(bindInfo.location);
+
+                if(liftControlCheckConfigEqualsDbInfo(index, dbInfo))
+                {
+                    delIndoorLiftConfig(index);                   
+                    fcmsPnpInfoDelById(id);
+
+                    ret = configApply();
+                    if(ret) 
+                    {
+                        logWarn(gFcmsPnpLogName, "%s configApply error! code=%d", __FUNCTION__, configErrNoGet());
+                    }
+                }
+            }
+        }    
+    }
+    ret = configSave();
+    if(ret)
+    {
+        logWarn(gFcmsPnpLogName, "%s configSave error! error code = [%d]", __FUNCTION__,configErrNoGet());
+    }         
+    return OK;
+}
+
+/**
  * @brief msg发送接口
  */
 STATIC status_t fcmsPnpMsgSend(fcmsPnpMsgInfo_t *msg)
@@ -2153,6 +3119,29 @@ STATIC void fcmsPnpTaskCenter()
                 uFree(msg.data.disableInfo);
                 msg.data.disableInfo = NULL;
             }
+        }
+        else if(FCMS_PNP_LIFT_CONTROL_CONFIG_EVENT == msg.event)
+        {
+            pnpMqttClientDeviceType_e deviceType = fcmsPnpDeviceTypeGet();
+            if(deviceType == PNP_DEVICE_CLIENT_DOOR_PHONE)
+            {
+                if(msg.data.doorphoneLiftConfigInfo)
+                {
+                    fcmsPnpDoorphoneLiftConfigHandle(msg.data.doorphoneLiftConfigInfo);
+                    uFree(msg.data.doorphoneLiftConfigInfo);
+                    msg.data.doorphoneLiftConfigInfo = NULL;                
+                }
+            }
+            else if(deviceType == PNP_DEVICE_CLIENT_INDOORS)
+            {
+                if(msg.data.indoorLiftConfigInfo)
+                {
+                    fcmsPnpIndoorLiftConfigHandle(msg.data.indoorLiftConfigInfo);
+                    uFree(msg.data.indoorLiftConfigInfo);
+                    msg.data.indoorLiftConfigInfo = NULL;                
+                }                   
+            }
+
         }
         else
         {

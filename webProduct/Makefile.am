@@ -11,6 +11,7 @@ AM_CPPFLAGS = -I$(top_srcdir)/external/linux/$(CHIP)/include \
               -I$(top_srcdir)/security/include \
               -I$(top_srcdir)/security/include/config \
               -I$(top_srcdir)/egs/include \
+              -I$(top_srcdir)/lc/include \
               -I$(top_srcdir)/imCore/include \
               -I$(top_srcdir)/webProduct/include \
               -I$(top_srcdir)/platform/$(CHIP)/include

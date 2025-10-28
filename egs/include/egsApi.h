@@ -83,6 +83,7 @@ extern "C" {
 #define EGS_PROFILE_ARRAY_NUM      10
 #define EGS_PROFILE_ARRAY_LEN      NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM
 #define EGS_GENDER_MAX_LEN         (16)
+#define EGS_FLOOR_ACCESS_MAX_LEN   256
 
 #define EGS_BUFFER_LEN_32_BYTES     32
 #define EGS_BUFFER_LEN_64_BYTES     64
@@ -90,6 +91,8 @@ extern "C" {
 #define EGS_BUFFER_LEN_256_BYTES    256
 #define EGS_BUFFER_LEN_512_BYTES    512
 #define EGS_BUFFER_LEN_1024_BYTES   1024
+
+#define FLOOR_ACCESS_ALL           "-1000"
 
 #define EGS_QR_STRING_BUFFER_LEN_BYTES   EGS_BUFFER_LEN_1024_BYTES
 
@@ -362,7 +365,14 @@ typedef struct
     double faceSimilarity;
     egsFaceRectInfo_t faceRect;
     egsCardReaderType_e cardType;  /*type为card时生效*/
+    char floorAccess[EGS_FLOOR_ACCESS_MAX_LEN];
 }egsRelayOpenInfo_t;
+
+typedef struct 
+{
+    char ownerId[EGS_NUMBER_MAX_LEN];
+    char floorAccess[EGS_FLOOR_ACCESS_MAX_LEN];
+}liftControlOpenDoorMsgInfo_t;
 
 /**
  * @brief Resizable/dynamic vector in C.

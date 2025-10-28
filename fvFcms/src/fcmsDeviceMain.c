@@ -562,6 +562,7 @@ status_t fcmsDeviceMoudleInit()
     infoHandle.onMqttGroupCalleHandleCb = fcmsPnpCallGroupMsgSend;
     infoHandle.onMqttCallModeSetCb = fcmsPnpCallModeSet;
     infoHandle.onMqttBaseInfoChangeHandleCb = fcmsPnpBaseInfoUpdateMsgSend;
+    infoHandle.onMqttLiftControlHandleCb = fcmsPnpLiftControlMsgSend;
     mqttInfoHandleCbRegistry(&infoHandle);
 
     return OK;
