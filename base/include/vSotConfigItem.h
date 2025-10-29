@@ -688,6 +688,11 @@ extern "C" {
 #define CONFIG_SERIAL_BAUD_RATE      "Baud Rate         :"
 #define CONFIG_SERIAL_INTERVAL       "Command Interval  :"
 
+/*autoMated globle*/
+#define CONFIG_AUTOMATED_MODE        "<AUTOMATED CONFIG MODULE>"
+#define CONFIG_AUTOMATED_ALIAS       "automatedConf"
+#define CONFIG_AUTOMATED_ENABLE      "Automated Enable  :"
+
 #ifdef __cplusplus
 }
 #endif /* __cplusplus */
