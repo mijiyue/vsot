@@ -233,6 +233,22 @@ STATIC int32_t gEgsPersonCurPageIndex = 1;
 STATIC egsSummaryInfo_t gWebEgsPersonInfo;
 STATIC int32_t gWebEgsPersonInfoIndex = -1;
 
+//判断输入字符串是否至少包含一个可显示字符
+bool_t isValidStr(const char *str) {
+    if (str == NULL) {
+        return FALSE;
+    }
+    // 跳过开头的空白字符
+    while (*str != '\0' && isspace((unsigned char)*str)) {
+        str++;
+    }
+    // 如果已经到末尾，说明全是空白字符或是空字符串
+    if (*str == '\0') {
+        return FALSE;
+    }
+    return TRUE;
+}
+
 RLSTATUS egsPersonAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
 {
     imTableExecResult_e result;
@@ -294,7 +310,7 @@ RLSTATUS egsPersonAdd(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *
     CgiLookup(pEnv, "EgsPersonTimes", value, 8);
     info.times = atoi(value);
     CgiLookup(pEnv, "EgsPersonName", info.name, NAME_LEN_MAX);
-    if(NULL==info.name || 0==strlen(info.name))
+    if(NULL==info.name || isValidStr(info.name)==FALSE )
     {
         VD_ERROR_ClearError("IP");
         VD_ERROR_RegisterError("IP", -9225, NULL);

@@ -546,6 +546,23 @@ imTableExecResult_e egsProfileInfoSetById(egsProfileInfo_t *info, int32_t id)
     return IM_TABLE_SUCCESS;
 }
 
+//判断是不是时间字符串
+bool_t isTimeStr(const char *str)
+{
+    if (str == NULL || *str == '\0') {
+        return FALSE;
+    }
+    while (*str != '\0') {
+        char c = *str;
+        // 检查是否为数字或冒号或空格
+        if (!((c >= '0' && c <= '9') || c == ':' || c == ' ')) {
+            return FALSE;
+        }
+        str++;
+    }
+    return TRUE;
+}
+
 /*加数据库*/
 imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
 {
@@ -564,6 +581,11 @@ imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
     if (NULL == info)
     {
         logError(egsProfileLogName, "%s: param error.", __FUNCTION__);
+        return IM_TABLE_INVALID_INFO;
+    }
+
+    if (isValidStr(info->name)==FALSE || isTimeStr(info->sTime)==FALSE || isTimeStr(info->eTime)==FALSE)
+    {
         return IM_TABLE_INVALID_INFO;
     }
 

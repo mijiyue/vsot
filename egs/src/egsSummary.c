@@ -997,6 +997,20 @@ imTableExecResult_e egsSummaryUpdateInsertInit(sqlite3_stmt **stmt)
     return IM_TABLE_SUCCESS;
 }
 
+//判断字符串是否仅由字母和数字组成
+bool isAlnumOnly(const char *s)
+{
+    if (s == NULL) {
+        return false;
+    }
+    for (size_t i = 0; s[i] != '\0'; i++) {
+        if (!isalnum((unsigned char)s[i])) {
+            return false;
+        }
+    }
+    return true;
+}
+
 imTableExecResult_e egsSummaryUpdateInsertProcess(sqlite3_stmt* stmt, egsSummaryInfo_t *info)
 {
     int32_t res;
@@ -1013,6 +1027,12 @@ imTableExecResult_e egsSummaryUpdateInsertProcess(sqlite3_stmt* stmt, egsSummary
     {
         return ret;
     }
+
+    if ( isValidStr(info->name)==FALSE || isAlnumOnly(info->cardId)==FALSE || isAlnumOnly(info->pwd)==FALSE )
+    {
+        //ret = IM_TABLE_INVALID_INFO;
+        return ret;
+    } 
 
     relay = info->relay;
     if (RELAY_INVALID == relay || relay > RELAY_MAX || TRUE == egsRelayMaxErrorCheck(info->relay))
