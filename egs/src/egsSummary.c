@@ -91,7 +91,10 @@ status_t egsSummaryGetListToInfo(sDbResult_t searchResult, egsSummaryInfo_t *inf
         info->id = atoi(searchResult.result[column+0]);
     }
 
-    snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+1]);
+    if (searchResult.result[column+1])
+    {
+        snprintf(info->name, sizeof(info->name), "%s", searchResult.result[column+1]);
+    }
 
     if (searchResult.result[column+2])
     {
@@ -108,7 +111,10 @@ status_t egsSummaryGetListToInfo(sDbResult_t searchResult, egsSummaryInfo_t *inf
         info->relay = atoi(searchResult.result[column+4]);
     }
 
-    snprintf(info->profile, sizeof(info->profile), "%s", searchResult.result[column+5]);
+    if (searchResult.result[column+5])
+    {
+        snprintf(info->profile, sizeof(info->profile), "%s", searchResult.result[column+5]);
+    }
 
     if (searchResult.result[column+6])
     {
@@ -119,38 +125,83 @@ status_t egsSummaryGetListToInfo(sDbResult_t searchResult, egsSummaryInfo_t *inf
     {
         info->source = atoi(searchResult.result[column+7]);
     }
+    if (searchResult.result[column+8])
+    {
+        snprintf(info->refId, sizeof(info->refId), "%s", searchResult.result[column+8]);
 
-    snprintf(info->refId, sizeof(info->refId), "%s", searchResult.result[column+8]);
-    snprintf(info->ownerId, sizeof(info->profile), "%s", searchResult.result[column+9]);
-    
+    }
+    if (searchResult.result[column+9])
+    {
+        snprintf(info->ownerId, sizeof(info->profile), "%s", searchResult.result[column+9]);
+    }
 
     if (searchResult.result[column+10])
     {
         info->cardType = atoi(searchResult.result[column+10]);
     }
 
-    snprintf(info->cardId, sizeof(info->cardId), "%s", searchResult.result[column+11]);
+    if (searchResult.result[column+11])
+    {
+        snprintf(info->cardId, sizeof(info->cardId), "%s", searchResult.result[column+11]);
+    }
     
     if (searchResult.result[column+12])
     {
         info->pwdType = atoi(searchResult.result[column+12]);
     }
     
-    snprintf(info->number, sizeof(info->number), "%s", searchResult.result[column+13]);
-    snprintf(info->secNumber, sizeof(info->secNumber), "%s", searchResult.result[column+14]);
-    snprintf(info->pwd, sizeof(info->pwd), "%s", searchResult.result[column+15]);
-    snprintf(info->location, sizeof(info->location), "%s", searchResult.result[column+16]);
+    if (searchResult.result[column+13])
+    {
+        snprintf(info->number, sizeof(info->number), "%s", searchResult.result[column+13]);
+    }
+
+    if (searchResult.result[column+14])
+    {
+        snprintf(info->secNumber, sizeof(info->secNumber), "%s", searchResult.result[column+14]);
+    }
+
+    if (searchResult.result[column+15])
+    {
+        snprintf(info->pwd, sizeof(info->pwd), "%s", searchResult.result[column+15]);
+    }
+
+    if (searchResult.result[column+16])
+    {
+        snprintf(info->location, sizeof(info->location), "%s", searchResult.result[column+16]);
+    }
+
 
     if (searchResult.result[column+17])
     {
         info->faceId = strtoull(searchResult.result[column+17], NULL, 0);
     }
 
-    snprintf(info->picturePath , sizeof(info->picturePath), "%s", searchResult.result[column+18]);
-    snprintf(info->featurePath , sizeof(info->featurePath), "%s", searchResult.result[column+19]);
-    snprintf(info->qrNumber , sizeof(info->qrNumber), "%s", searchResult.result[column+20]);
-    snprintf(info->bluetoothUsrId , sizeof(info->bluetoothUsrId), "%s", searchResult.result[column+21]);
-    snprintf(info->floorAccess , sizeof(info->floorAccess), "%s", searchResult.result[column+22]);
+    if (searchResult.result[column+18])
+    {
+        snprintf(info->picturePath , sizeof(info->picturePath), "%s", searchResult.result[column+18]);
+    }
+
+    if (searchResult.result[column+19])
+    {
+        snprintf(info->featurePath , sizeof(info->featurePath), "%s", searchResult.result[column+19]);
+    }
+   
+    if (searchResult.result[column+20])
+    {
+        snprintf(info->qrNumber , sizeof(info->qrNumber), "%s", searchResult.result[column+20]);
+    }
+
+    if (searchResult.result[column+21])
+    {
+        snprintf(info->bluetoothUsrId , sizeof(info->bluetoothUsrId), "%s", searchResult.result[column+21]);
+    }
+
+    if (searchResult.result[column+22])
+    {
+        snprintf(info->floorAccess , sizeof(info->floorAccess), "%s", searchResult.result[column+22]);
+    }
+
+
 
     return OK;
 }
@@ -1087,15 +1138,10 @@ imTableExecResult_e egsSummaryUpdateInsertProcess(sqlite3_stmt* stmt, egsSummary
     sqlite3_bind_int(stmt, EGS_ITEM_PERSON_ISSUING_DB_NUM, time(NULL));/*sql语句的第3个问号*/
     sqlite3_bind_int(stmt, EGS_ITEM_PERSON_SOURCE_DB_NUM, info->source);
     
-    if(strlen(info->refId))
-    {
-        sqlite3_bind_text(stmt, EGS_ITEM_PERSON_REF_ID_DB_NUM, info->refId, strlen(info->refId), NULL);
-    }
 
-    if(strlen(info->ownerId))
-    {
-        sqlite3_bind_text(stmt, EGS_ITEM_PERSON_OWNER_DB_NUM, info->ownerId, strlen(info->ownerId), NULL);
-    }
+    sqlite3_bind_text(stmt, EGS_ITEM_PERSON_REF_ID_DB_NUM, info->refId, strlen(info->refId), NULL);
+
+    sqlite3_bind_text(stmt, EGS_ITEM_PERSON_OWNER_DB_NUM, info->ownerId, strlen(info->ownerId), NULL);
 
     //sqlite3_bind_text(stmt, EGS_ITEM_PERSON_OWNER_DB_NUM, itemArray[itemPos[EGS_ITEM_POS_OWNER]], strlen(itemArray[itemPos[EGS_ITEM_POS_OWNER]]), NULL);
     sqlite3_bind_int(stmt, EGS_ITEM_PERSON_CARD_TYPE_DB_NUM, info->cardType);

@@ -172,6 +172,12 @@ STATIC status_t egsDbTransferToWholeTable(egsTransferInfo_t* transfer)
 
            for (j = searchResult->column; j < (searchResult->row+1)*(searchResult->column); j+=searchResult->column)
            {
+
+                for (k = 0; k < transfer->backUpColumn; k++)
+                {
+                    memset(transfer->columnValueList[k].columnValue, 0, URL_LEN_MAX); //先清空，否则result是空指针的时候，uStrSafeCopy直接return，会保留上次的内容
+                }
+
                for (k = 0; k < transfer->backUpColumn; k++)
                {                    
                     if (transfer->findMap == FALSE)
