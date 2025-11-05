@@ -202,6 +202,8 @@ AC_CONFIG_FILES([Makefile
                  serial/include/Makefile
                  lc/Makefile
                  lc/include/Makefile
+                 automated/Makefile
+                 automated/include/Makefile
                  test/Makefile
                  test/demo/Makefile])
 AC_OUTPUT
