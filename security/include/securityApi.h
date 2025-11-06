@@ -247,6 +247,24 @@ typedef struct
     bool_t resetCodeChanged;
 }imOutputLineRegConfigEvent_t;
 
+typedef enum {
+    IM_SENSOR_EVENT_NONE,
+    IM_SENSOR_EVENT_DOOR_CLOSED,     //开门后检测到门超时关了
+    IM_SENSOR_EVENT_DOOR_NOT_CLOSED,  //开门后检测到门超时没关
+    IM_SENSOR_EVENT_FORCED_OPEN,     //门磁检测到非法开门   
+} imSensorEventType_e;
+
+/**
+ * @brief sensor触发/复位事件通知其他模块
+ */
+typedef struct
+{
+    int32_t index; /**< 输入口编号，从1开始*/
+    int32_t trigger;  /*0是复位，1是触发*/
+    imSensorEventType_e eventType;
+}imSensorRaiseInfo_t;
+
+
 /**
  * @brief 检查铃声名字是否合法
  */

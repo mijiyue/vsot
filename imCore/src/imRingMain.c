@@ -81,6 +81,7 @@ STATIC imRingTonePriorityInfo_t g_priorityTable[]={
                                         {PLAY_TYPE_RING,CFM_RING_REASON_IO,          7},
                                         {PLAY_TYPE_RING,CFM_RING_REASON_TAMPER,      11},
                                         {PLAY_TYPE_RING,CFM_RING_REASON_433,         10},
+                                        {PLAY_TYPE_RING,CFM_RING_REASON_FORCE_ENTRY, 11}, 
                                         {PLAY_TYPE_RING,CFM_RING_REASON_MAX,         1}, //各种提示音的reason，比如开门等
                                         /*tone*/
                                         {PLAY_TYPE_TONE,TONE_NONE,                   12},//特殊指代停止tone时候的类型(0)，方便参数统一处理 
@@ -439,7 +440,7 @@ STATIC bool_t imRingTonePriorityCheckProcess(imPlayInfo_t * playInfo)
     newPriority = imRingGetEventPriority(playInfo);
     if (gImRingInfo.is_start)                       /*当前正在播铃声*/
     {
-        if (newPriority > gImRingInfo.curPriority || (playInfo->playType == PLAY_TYPE_RING && (playInfo->ringInfo.reason == CFM_RING_REASON_MAX || playInfo->ringInfo.reason == CFM_RING_REASON_TAMPER) )) //高优先级打断，要保存当前信息到待恢复链表
+        if (newPriority > gImRingInfo.curPriority || (playInfo->playType == PLAY_TYPE_RING && (playInfo->ringInfo.reason == CFM_RING_REASON_MAX || playInfo->ringInfo.reason == CFM_RING_REASON_TAMPER || playInfo->ringInfo.reason == CFM_RING_REASON_FORCE_ENTRY) )) //高优先级打断，要保存当前信息到待恢复链表
         {
             vSotInfo(imRingLogName, "Interrupt.\n");
 

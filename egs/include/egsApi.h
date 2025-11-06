@@ -65,6 +65,7 @@ extern "C" {
 #define EGS_VOICE_PLEASE_PASS              "pleasePass.wav"
 #define EGS_VOICE_VERIFICATION_FAIL        "verificationFailure.wav"
 #define EGS_VOICE_INQUIRE_FAIL             "inquireFailed.wav"
+#define EGS_VOICE_FORCE_ENTRY              "forcedEntry.mp3"
 
 #define EGS_HEALTH_CODE_INFO_EVENT   "EGS_HEALTH_CODE_INFO"
 #define EGS_HEALTH_CODE_GET_EVENT    "EGS_HEALTH_CODE_GET"
