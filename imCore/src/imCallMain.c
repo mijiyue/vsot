@@ -425,7 +425,7 @@ void imLineoutControlProcess(int32_t chan, cfmCallState_e state)
                 {
                     curCallLineoutState = 1;
                 }
-                else if ((pmValidateSipProtocolByLine(callInfo->dialedNumInfo.line)))
+                else if ((pmValidateSipProtocolByLine(callInfo->dialedNumInfo.line)) && CALL_FEATURE_TYPE_INTERCOM != callInfo->dialedNumInfo.featureType)/*sip包含对讲需要排除*/
                 {
                     if ((CALL_DIR_INCOMING == callInfo->callDirection) && (strstr(pLineoutTriggerState, "Talking(Called)") || strstr(pLineoutTriggerState, "Talking(Sip)")))/*兼容之前Talking(Sip)配置*/
                     {
