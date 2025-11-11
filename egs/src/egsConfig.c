@@ -38,6 +38,7 @@ typedef struct
     int32_t wiegandBits;    /*0  26  34*/
     int32_t wiegandParityCheck;
     int32_t wiegandPwdOutput; /*0:disable 1:Hikvision */
+    char *wiegandPwdEscape;
     int32_t phantomPwd;
     int32_t enableDoorSensor[RELAY_MAX];
     int32_t doorSensorDelay[RELAY_MAX];
@@ -89,6 +90,7 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_WIEGAND_BITS,         (addr_t)&gEgsConfig.wiegandBits,         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_WIEGAND_PARITY_CHECK, (addr_t)&gEgsConfig.wiegandParityCheck,  CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_WIEGAND_PWD_OUTPUT,   (addr_t)&gEgsConfig.wiegandPwdOutput,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_WIEGAND_PWD_ESCAPE,   (addr_t)&gEgsConfig.wiegandPwdEscape,    CONFIG_ITEM_DATA_STRING,            URL_LEN_MAX,          CONFIG_ITEM_ACCESS_NOT_EXPORT,    NULL,        NULL,          0},
     {CONFIG_EGS_PHANTOM_PWD,          (addr_t)&gEgsConfig.phantomPwd,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_ENABLE_SENSOR1,       (addr_t)&gEgsConfig.enableDoorSensor[RELAY_1],         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_ENABLE_SENSOR2,       (addr_t)&gEgsConfig.enableDoorSensor[RELAY_2],         CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
@@ -237,6 +239,7 @@ STATIC void egsConfigInitByDefault()
     gEgsConfig.nucleicAcidAnomalyPrompting = uStrGetCopy("2");
     gEgsConfig.verificationAnomalyPrompting = uStrGetCopy("2");
     gEgsConfig.faceTempRange = uStrGetCopy("3630-3720");
+    gEgsConfig.wiegandPwdEscape = uStrGetCopy("11110000;11100001;11010010;11000011;10110100;10100101;10010110;10000111;01111000;01101001;01011010;01001011");
 }
 
 
@@ -263,6 +266,7 @@ STATIC addr_t egsConfigTableCopyCb(int32_t groupId, int32_t index)
         dataTable->nucleicAcidAnomalyPrompting = uStrGetCopy(gEgsConfig.nucleicAcidAnomalyPrompting);
         dataTable->verificationAnomalyPrompting = uStrGetCopy(gEgsConfig.verificationAnomalyPrompting);
         dataTable->faceTempRange = uStrGetCopy(gEgsConfig.faceTempRange);
+        dataTable->wiegandPwdEscape = uStrGetCopy(gEgsConfig.wiegandPwdEscape);
     }
 
     return (addr_t)dataTable;
@@ -290,6 +294,7 @@ STATIC void egsConfigTableDestroyCb(addr_t dataTable)
         uFree(tmp->nucleicAcidAnomalyPrompting);
         uFree(tmp->verificationAnomalyPrompting);
         uFree(tmp->faceTempRange);
+        uFree(tmp->wiegandPwdEscape);
         uFree(tmp);
     }
 }
