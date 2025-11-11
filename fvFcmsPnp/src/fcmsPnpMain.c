@@ -16,7 +16,9 @@
 #include "lcApi.h"
 #include "lcConfig.h"
 #include "configApi.h"
+#include "pfmDoorAccess.h"
 
+#include <string.h>
 #include <stdlib.h>
 #include <arpa/inet.h>
 
@@ -687,196 +689,471 @@ STATIC status_t fcmsPnpBindCallInfoGet(fcmsPnpBindInfo_t *bindInfo,fcmsPnpDbInfo
     return OK;
 }
 
+
 /**
- * @brief 设备管理添加设备处理
+ * 生成门禁设备访问URL，并写入指定的缓冲区
+ * 
+ * @param[in,out] targetBuffer 用于存储生成的URL的目标地址（如bindInfo->oldInfo或bindInfo->newInfo）
+ * @param[in]     bufferSize   目标区域的大小（防止越界）
+ * @param[in]     doorUsername 访问门设备的用户名
+ * @param[in]     doorPasswd   访问门设备的密码
+ * @param[in]     ip           门设备的IP地址
+ * @param[in]     accessCode   门设备的accessCode
  */
-STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
+static void doorAccessUrlCreate(char *targetBuffer, size_t bufferSize, const doorAccessUrlCreateParams *params)
+{
+    if (targetBuffer == NULL || bufferSize <= 0 || params == NULL) 
+    {
+        return;
+    }
+    if (params->doorUsername == NULL || params->doorPasswd == NULL ||
+        params->ip == NULL || params->accessCode == NULL) 
+    {
+        return;
+    }
+
+    snprintf(targetBuffer, bufferSize,
+            "http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=%s", 
+            params->doorUsername, params->doorPasswd, params->ip, params->accessCode);
+
+    return;
+}
+
+
+/**
+ * @brief 检查 doors 数组中是否存在元素的 egsDoorDtmf 非空
+ * 
+ * @param doors      结构体数组（元素包含 egsDoorDtmf 字段）
+ * @param doorCount  数组中元素的数量
+ * 
+ * @return bool_t 存在 egsDoorDtmf 非空的元素时返回 true，否则返回 false
+ */
+bool_t hasValidEgsDoorDtmf(const mqttEgsDoorInfo_t *doors, int doorCount) 
+{
+    int i = 0;
+    if (doors == NULL || doorCount <= 0) {
+        return FALSE;
+    }
+
+    for (i = 0; i < doorCount; i++) {
+        if (strlen(doors[i].egsDoorDtmf) > 0) {
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
+
+
+// 释放设备组成员链表
+STATIC void freeGroupMemberList(ulist_t *groupMemberList) 
+{
+    if (groupMemberList == NULL) return;
+
+    pnpMqttGroupMemberInfo_t *member = NULL;
+
+    while (NULL != (member = (pnpMqttGroupMemberInfo_t *)uListRemove(groupMemberList, 0))) 
+    {
+        uFree(member);
+    }
+
+    uListUninit(groupMemberList);
+
+    return;
+}
+
+
+// 初始化门禁访问信息
+STATIC void initDoorAccessInfo(doorAccessInfo_t *info, pnpMqttDeviceManagerInfo_t *device, int32_t line) 
+{
+    memset(info, 0, sizeof(*info));
+    
+    uStrSafeCopy(info->name, sizeof(info->name), device->name);
+    uStrSafeCopy(info->deviceMac, sizeof(info->deviceMac), device->mac);
+    uStrSafeCopy(info->number, sizeof(info->number), device->sipNumber);
+    info->line = line;
+    info->source = DOORACCESS_SOURCE_SERVER;
+
+    for (int i = 0; i < PNP_MQTT_DOORS_MUN_MAX; i++) 
+    {
+        switch (device->egsDoors[i].egsDoorNo) 
+        {
+            case 1:
+                uStrSafeCopy(info->lockName, sizeof(info->lockName), device->egsDoors[i].egsDoorName);
+                uStrSafeCopy(info->accessCode, sizeof(info->accessCode), device->egsDoors[i].egsDoorDtmf);
+                uStrSafeCopy(info->password, sizeof(info->password), device->egsDoors[i].egsDoorDtmf);
+                break;
+
+            case 2:
+                uStrSafeCopy(info->lock2Name, sizeof(info->lock2Name), device->egsDoors[i].egsDoorName);
+                uStrSafeCopy(info->lock2AccessCode, sizeof(info->lock2AccessCode), device->egsDoors[i].egsDoorDtmf);
+                uStrSafeCopy(info->lock2Password, sizeof(info->lock2Password), device->egsDoors[i].egsDoorDtmf);
+                break;
+
+            default:
+                break;
+        }
+    }
+    
+    return;
+}
+
+
+STATIC void addDoorAccessAndUpdateLocation(doorAccessInfo_t *doorAccessInfo, 
+                                           pnpMqttDeviceManagerInfo_t *device,
+                                           fcmsPnpDbInfo_t *dbInfo)
+{
+    addDoorAccessResult_e addResult = DOORACCESS_ADD_ERROR;
+    bool_t firstAddSuccess = FALSE;
+    char firstIdStr[32] = {0};
+
+    addResult = addDoorAccess(doorAccessInfo);
+    if (DOORACCESS_ADD_SUCCESS == addResult && doorAccessInfo->id > 0) 
+    {
+        snprintf(firstIdStr, sizeof(firstIdStr), "%d", doorAccessInfo->id);
+
+        uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), FCMS_PNP_LOCALTION_ACCESS);
+        uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), firstIdStr);
+        firstAddSuccess = TRUE;
+    }
+
+    // 重置并准备第二次添加（P2P模式）
+    doorAccessInfo->id = 0;
+    doorAccessInfo->line = DOOR_PHONE_LIST_P2P;
+    uStrSafeCopy(doorAccessInfo->number, sizeof(doorAccessInfo->number), device->ip);
+    
+    addResult = addDoorAccess(doorAccessInfo);
+    if (DOORACCESS_ADD_SUCCESS == addResult && doorAccessInfo->id > 0) 
+    {
+        char secondIdStr[32] = {0};
+        snprintf(secondIdStr, sizeof(secondIdStr), "%d", doorAccessInfo->id);
+
+        if (firstAddSuccess) 
+        {
+            uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), ",");
+            uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), secondIdStr);
+        } 
+        else 
+        {
+            uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), FCMS_PNP_LOCALTION_ACCESS);
+            uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), secondIdStr);
+        }
+    }
+    
+    if (firstAddSuccess || (DOORACCESS_ADD_SUCCESS == addResult))
+    {
+        uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), ";");
+    }
+
+    return;
+}
+
+
+// 处理非公共EGS设备的绑定
+STATIC void processNonPublicEgsBindInfo(pnpMqttDeviceManagerInfo_t *device, 
+                                       fcmsPnpDbInfo_t *dbInfo, 
+                                       fcmsPnpBindInfo_t *bindInfo)
+{
+    // 处理联系人绑定回调
+    if (gfcmsPnpBindHandle.onFcmsPnpContactHandleCb) 
+    {
+        fcmsPnpBindCallInfoGet(bindInfo, dbInfo);
+
+        uStrSafeCopy(bindInfo->newName, sizeof(bindInfo->newName), device->name);
+        bindInfo->deviceType = device->type;
+        bindInfo->appType = device->appType;
+
+        gfcmsPnpBindHandle.onFcmsPnpContactHandleCb(FCMS_PNP_SET, bindInfo);
+
+        uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), bindInfo->location);
+        uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), ";");
+
+        memset(bindInfo, 0, sizeof(*bindInfo));
+    }
+
+    // 处理RTSP绑定回调
+    if (0 != strlen(dbInfo->ip) && 0 != strlen(dbInfo->username) && 0 != strlen(dbInfo->password) &&
+        gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb) 
+    {
+        snprintf(bindInfo->newInfo, sizeof(bindInfo->newInfo), 
+                "rtsp://%s:%s@%s/h264/stream.live0", dbInfo->username, dbInfo->password, dbInfo->ip);
+        uStrSafeCopy(bindInfo->newName, sizeof(bindInfo->newName), device->name);
+
+        gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb(FCMS_PNP_SET, bindInfo);
+
+        uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), bindInfo->location);
+        uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), ";");
+    }
+
+    return;
+}
+
+
+STATIC void processOpenDoorHandleAndLocation(mqttEgsDoorInfo_t *doors,
+                                            fcmsPnpDbInfo_t *dbInfo,
+                                            pnpMqttDeviceManagerInfo_t *device,
+                                            fcmsPnpBindInfo_t *bindInfo)
+{
+    const char* prefix = FCMS_PNP_LOCALTION_DOOR;
+    const char* separator = PNP_DOOR_SEPARATOR;
+    const char* noAccess = PNP_DOOR_NO_ACCESS;
+    int32_t validCount = 0;
+    int32_t i = 0;
+
+    for (i = 0; i < PNP_MQTT_DOORS_MUN_MAX; i++) 
+    {
+        const char* content = noAccess;
+        if (strlen(doors[i].egsDoorDtmf) > 0) 
+        {
+            memset(bindInfo, 0, sizeof(*bindInfo));
+
+            doorAccessUrlCreateParams accessParams = {
+                .doorUsername = dbInfo->doorUsername,
+                .doorPasswd = dbInfo->doorPassword,
+                .ip = dbInfo->ip,
+                .accessCode = doors[i].egsDoorDtmf
+            };
+            
+            doorAccessUrlCreate(bindInfo->newInfo, sizeof(bindInfo->newInfo), &accessParams);
+            
+            uStrSafeCopy(bindInfo->newName, sizeof(bindInfo->newName), device->name);
+
+            gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_SET, bindInfo);
+
+            if (strlen(bindInfo->location) > 0) 
+            {
+                content = bindInfo->location;
+
+                content += strlen(prefix);
+            }
+        }
+
+        // 拼接location
+        if (validCount == 0) 
+        {
+            uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), prefix);
+        } 
+        else 
+        {
+            uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), separator);
+        }
+        uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), content);
+        validCount++;
+    }
+    uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), ";");
+
+    return;
+}
+
+
+// 处理门禁设备
+STATIC void processDoorPhonePnpDeviceAdd(pnpMqttDeviceManagerInfo_t *device, fcmsPnpDbInfo_t *dbInfo, fcmsPnpBindInfo_t *bindInfo, pnpMqttBaseInfoChangeInfo_t *baseInfo) 
+{
+    pnpMqttGroupMemberInfo_t *member = NULL;
+
+    while (NULL != uListGet(device->groupMemberList, 0)) 
+    {
+        member = (pnpMqttGroupMemberInfo_t *)uListRemove(device->groupMemberList, 0);
+
+        int32_t id = fcmsPnpGetIdByMac(member->mac);
+
+        if (0 < id) 
+        {
+            uStrSafeCopy(baseInfo->ip, sizeof(baseInfo->ip), member->ip);
+            uStrSafeCopy(baseInfo->mac, sizeof(baseInfo->mac), member->mac);
+            fcmsPnpBaseInfoUpdateMsgSend(baseInfo);
+
+            memset(baseInfo, 0, sizeof(*baseInfo));
+        } 
+        else 
+        {
+            uStrSafeCopy(dbInfo->mac, sizeof(dbInfo->mac), member->mac);
+            uStrSafeCopy(dbInfo->sip, sizeof(dbInfo->sip), member->sipNumber);
+            uStrSafeCopy(dbInfo->ip, sizeof(dbInfo->ip), member->ip);
+            dbInfo->deviceType = member->type;
+            dbInfo->callMode = gCallMode;
+            dbInfo->source = FCMS_PNP_SOURCE_CLOUD;
+            fcmsPnpInfoAdd(dbInfo);
+
+            if (gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb) 
+            {
+                fcmsPnpBindCallInfoGet(bindInfo, dbInfo);
+                uStrSafeCopy(bindInfo->newName, sizeof(bindInfo->newName), device->name);
+                gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb(FCMS_PNP_SET, bindInfo);
+                uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), bindInfo->location);
+                uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), ";");
+                memset(baseInfo, 0, sizeof(*baseInfo));
+            }
+        }
+
+        uFree(member);
+        fcmsPnpInfoSetById(dbInfo->id, dbInfo);
+        memset(dbInfo, 0, sizeof(*dbInfo));
+    }
+    freeGroupMemberList(device->groupMemberList);
+    device->groupMemberList = NULL;
+
+    return;
+}
+
+
+STATIC void processH501XPnpDeviceAdd(pnpMqttDeviceManagerInfo_t *device, fcmsPnpDbInfo_t *dbInfo, fcmsPnpBindInfo_t *bindInfo, pnpMqttBaseInfoChangeInfo_t *baseInfo) 
+{
+    pnpMqttGroupMemberInfo_t *member = NULL;
+    while (NULL != uListGet(device->groupMemberList, 0)) 
+    {
+        member = (pnpMqttGroupMemberInfo_t *)uListRemove(device->groupMemberList, 0);
+        int32_t id = fcmsPnpGetIdByMac(member->mac);
+
+        if (0 < id) 
+        {
+            uStrSafeCopy(baseInfo->ip, sizeof(baseInfo->ip), member->ip);
+            uStrSafeCopy(baseInfo->mac, sizeof(baseInfo->mac), member->mac);
+            fcmsPnpBaseInfoUpdateMsgSend(baseInfo);
+            memset(baseInfo, 0, sizeof(*baseInfo));
+        } 
+        else 
+        {
+            uStrSafeCopy(dbInfo->mac, sizeof(dbInfo->mac), member->mac);
+            uStrSafeCopy(dbInfo->sip, sizeof(dbInfo->sip), member->sipNumber);
+            uStrSafeCopy(dbInfo->ip, sizeof(dbInfo->ip), member->ip);
+            dbInfo->callMode = gCallMode;
+            dbInfo->source = FCMS_PNP_SOURCE_CLOUD;
+            fcmsPnpInfoAdd(dbInfo);
+
+            if (gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb) 
+            {
+                fcmsPnpBindCallInfoGet(bindInfo, dbInfo);
+                bindInfo->deviceType = device->type;
+                uStrSafeCopy(bindInfo->newName, sizeof(bindInfo->newName), device->name);
+                gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb(FCMS_PNP_SET, bindInfo);
+                uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), bindInfo->location);
+                uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), ";");
+                memset(bindInfo, 0, sizeof(*bindInfo));
+            }
+        }
+
+        uFree(member);
+        fcmsPnpInfoSetById(dbInfo->id, dbInfo);
+        memset(dbInfo, 0, sizeof(*dbInfo));
+    }
+    freeGroupMemberList(device->groupMemberList);
+    device->groupMemberList = NULL;
+
+    return;
+}
+
+
+// 处理室内机设备
+STATIC void processIndoorPnpDeviceAdd(pnpMqttDeviceManagerInfo_t *device, fcmsPnpDbInfo_t *dbInfo, fcmsPnpBindInfo_t *bindInfo, doorAccessInfo_t *doorAccessInfo) 
+{
+    int32_t id = fcmsPnpGetIdByMac(device->mac);
+    pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
+    bool_t deviceIsDoorphone = TRUE;
+
+    if (0 < id) 
+    {
+        uStrSafeCopy(baseInfo.ip, sizeof(baseInfo.ip), device->ip);
+        uStrSafeCopy(baseInfo.mac, sizeof(baseInfo.mac), device->mac);
+        uStrSafeCopy(baseInfo.username, sizeof(baseInfo.username), device->username);
+        uStrSafeCopy(baseInfo.password, sizeof(baseInfo.password), device->password);
+        uStrSafeCopy(baseInfo.doorUsername, sizeof(baseInfo.doorUsername), device->doorUsername);
+        uStrSafeCopy(baseInfo.doorPassword, sizeof(baseInfo.doorPassword), device->doorPassword);
+        uStrSafeCopy(baseInfo.name, sizeof(baseInfo.name), device->name);
+      
+        fcmsPnpBaseInfoUpdateMsgSend(&baseInfo);
+    } 
+    else 
+    {
+        uStrSafeCopy(dbInfo->deviceName, sizeof(dbInfo->deviceName), device->name);
+        uStrSafeCopy(dbInfo->mac, sizeof(dbInfo->mac), device->mac);
+        uStrSafeCopy(dbInfo->sip, sizeof(dbInfo->sip), device->sipNumber);
+        uStrSafeCopy(dbInfo->ip, sizeof(dbInfo->ip), device->ip);
+        uStrSafeCopy(dbInfo->username, sizeof(dbInfo->username), device->username);
+        uStrSafeCopy(dbInfo->password, sizeof(dbInfo->password), device->password);
+        uStrSafeCopy(dbInfo->doorUsername, sizeof(dbInfo->doorUsername), device->doorUsername);
+        uStrSafeCopy(dbInfo->doorPassword, sizeof(dbInfo->doorPassword), device->doorPassword);
+        dbInfo->callMode = gCallMode;
+        dbInfo->source = FCMS_PNP_SOURCE_CLOUD;
+        dbInfo->deviceType = device->type;
+        fcmsPnpInfoAdd(dbInfo);
+
+        initDoorAccessInfo(doorAccessInfo, device, DOOR_PHONE_LIST_AUTO);
+
+        //判断是否是门禁设备
+        if(strlen(doorAccessInfo->accessCode) > 0 || strlen(doorAccessInfo->lock2AccessCode) > 0)
+        {
+            deviceIsDoorphone = TRUE;
+        }
+        else
+        {
+            deviceIsDoorphone = FALSE;
+        }
+
+        if(deviceIsDoorphone == TRUE)
+        {
+            addDoorAccessAndUpdateLocation(doorAccessInfo, device, dbInfo);
+        }
+
+        if (!device->isPublicEgs) 
+        {
+            processNonPublicEgsBindInfo(device, dbInfo, bindInfo);
+        }
+
+        bool_t hasVaildDtmf = hasValidEgsDoorDtmf(device->egsDoors, PNP_MQTT_DOORS_MUN_MAX);
+
+        if (0 != strlen(dbInfo->ip) && 0 != strlen(dbInfo->doorUsername) && 0 != strlen(dbInfo->doorPassword) &&
+            hasVaildDtmf && gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb && (deviceIsDoorphone == TRUE)) 
+        {
+            processOpenDoorHandleAndLocation(device->egsDoors, dbInfo, device, bindInfo);
+        }
+
+        fcmsPnpInfoSetById(dbInfo->id, dbInfo);
+        memset(dbInfo, 0, sizeof(*dbInfo));
+    }
+
+    return;
+}
+
+
+STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList) 
 {
     fcmsPnpDbInfo_t dbInfo = {0};
     fcmsPnpBindInfo_t bindInfo = {0};
     pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
-    pnpMqttGroupMemberInfo_t *groupMemberInfo = NULL;
     pnpMqttDeviceManagerInfo_t *deviceManageInfo = NULL;
     status_t ret = ERROR;
-    int32_t id = 0;
     pnpMqttClientDeviceType_e deviceType = fcmsPnpDeviceTypeGet();
+    doorAccessInfo_t doorAccessInfo = {0};
 
-    while(NULL != (deviceManageInfo = (pnpMqttDeviceManagerInfo_t *)uListRemove(deviceManageList,0)))//遍历链表
+    while (NULL != (deviceManageInfo = (pnpMqttDeviceManagerInfo_t *)uListRemove(deviceManageList, 0))) 
     {
-        if(PNP_DEVICE_CLIENT_DOOR_PHONE == deviceType)
+        if (deviceType == PNP_DEVICE_CLIENT_DOOR_PHONE) 
         {
-            while(NULL != uListGet(deviceManageInfo->groupMemberList,0))
-            {
-                groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0);
-                id = fcmsPnpGetIdByMac(groupMemberInfo->mac);
-                if(0 < id)
-                {
-                    uStrSafeCopy(baseInfo.ip,sizeof(baseInfo.ip),groupMemberInfo->ip);
-                    uStrSafeCopy(baseInfo.mac,sizeof(baseInfo.mac),groupMemberInfo->mac);
-                    fcmsPnpBaseInfoUpdateMsgSend(&baseInfo);
-                    memset(&baseInfo,0,sizeof(pnpMqttBaseInfoChangeInfo_t));
-                }
-                else
-                {   
-                    uStrSafeCopy(dbInfo.mac,sizeof(dbInfo.mac),groupMemberInfo->mac);
-                    uStrSafeCopy(dbInfo.sip,sizeof(dbInfo.sip),groupMemberInfo->sipNumber);
-                    uStrSafeCopy(dbInfo.ip,sizeof(dbInfo.ip),groupMemberInfo->ip);
-                    dbInfo.deviceType = groupMemberInfo->type;
-                    dbInfo.callMode = gCallMode;
-                    dbInfo.source = FCMS_PNP_SOURCE_CLOUD;
-                    fcmsPnpInfoAdd(&dbInfo);
-                    if(gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb)
-                    {
-                        fcmsPnpBindCallInfoGet(&bindInfo,&dbInfo);
-                        uStrSafeCopy(bindInfo.newName,sizeof(bindInfo.newName),deviceManageInfo->name);
-                        gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb(FCMS_PNP_SET,&bindInfo);
-                        uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),bindInfo.location);
-                        uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
-                        memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
-                    }
-                }
-                
-                uFree(groupMemberInfo);
-                groupMemberInfo = NULL;
-                fcmsPnpInfoSetById(dbInfo.id,&dbInfo);
-                memset(&dbInfo,0,sizeof(fcmsPnpDbInfo_t));
-            }
-            uListUninit(deviceManageInfo->groupMemberList);
-            deviceManageInfo->groupMemberList = NULL;
-        }
-        else if(PNP_DEVICE_CLIENT_INDOORS == deviceType)
-        {   
-            id = fcmsPnpGetIdByMac(deviceManageInfo->mac);
-            if(0 < id)
-            {
-                uStrSafeCopy(baseInfo.ip,sizeof(baseInfo.ip),deviceManageInfo->ip);
-                uStrSafeCopy(baseInfo.mac,sizeof(baseInfo.mac),deviceManageInfo->mac);
-                uStrSafeCopy(baseInfo.username,sizeof(baseInfo.username),deviceManageInfo->username);
-                uStrSafeCopy(baseInfo.password,sizeof(baseInfo.password),deviceManageInfo->password);
-                uStrSafeCopy(baseInfo.doorUsername,sizeof(baseInfo.doorUsername),deviceManageInfo->doorUsername);
-                uStrSafeCopy(baseInfo.doorPassword,sizeof(baseInfo.doorPassword),deviceManageInfo->doorPassword);
-                uStrSafeCopy(baseInfo.name,sizeof(baseInfo.name),deviceManageInfo->name);
-                fcmsPnpBaseInfoUpdateMsgSend(&baseInfo);
-                memset(&baseInfo,0,sizeof(pnpMqttBaseInfoChangeInfo_t));
-            }
-            else
-            {
-                uStrSafeCopy(dbInfo.deviceName,sizeof(dbInfo.deviceName),deviceManageInfo->name);
-                uStrSafeCopy(dbInfo.mac,sizeof(dbInfo.mac),deviceManageInfo->mac);
-                uStrSafeCopy(dbInfo.sip,sizeof(dbInfo.sip),deviceManageInfo->sipNumber);
-                uStrSafeCopy(dbInfo.ip,sizeof(dbInfo.ip),deviceManageInfo->ip);
-                uStrSafeCopy(dbInfo.username,sizeof(dbInfo.username),deviceManageInfo->username);
-                uStrSafeCopy(dbInfo.password,sizeof(dbInfo.password),deviceManageInfo->password);
-                uStrSafeCopy(dbInfo.doorUsername,sizeof(dbInfo.doorUsername),deviceManageInfo->doorUsername);
-                uStrSafeCopy(dbInfo.doorPassword,sizeof(dbInfo.doorPassword),deviceManageInfo->doorPassword);
-                dbInfo.callMode = gCallMode;
-                dbInfo.source = FCMS_PNP_SOURCE_CLOUD;
-                dbInfo.deviceType = deviceManageInfo->type;
-                fcmsPnpInfoAdd(&dbInfo);
-
-                if(gfcmsPnpBindHandle.onFcmsPnpContactHandleCb)
-                {
-                    fcmsPnpBindCallInfoGet(&bindInfo,&dbInfo);
-                    uStrSafeCopy(bindInfo.newName,sizeof(bindInfo.newName),deviceManageInfo->name);
-                    bindInfo.deviceType = deviceManageInfo->type;
-                    bindInfo.appType = deviceManageInfo->appType;
-                    gfcmsPnpBindHandle.onFcmsPnpContactHandleCb(FCMS_PNP_SET,&bindInfo);
-                    uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),bindInfo.location);
-                    uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
-                    memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
-                }
-
-                if(0 != strlen(dbInfo.ip) && 0 != strlen(dbInfo.username) && 0 != strlen(dbInfo.password))
-                {
-                    if(gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb)
-                    {
-                        snprintf(bindInfo.newInfo, sizeof(bindInfo.newInfo),"rtsp://%s:%s@%s/h264/stream.live0",dbInfo.username,dbInfo.password,dbInfo.ip);
-                        uStrSafeCopy(bindInfo.newName,sizeof(bindInfo.newName),deviceManageInfo->name);
-                        gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb(FCMS_PNP_SET,&bindInfo);
-                        uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),bindInfo.location);
-                        uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
-                    }
-                }
-
-                if(0 != strlen(dbInfo.ip) && 0 != strlen(dbInfo.doorUsername) && 0 != strlen(dbInfo.doorPassword))
-                {
-                    if(gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb)
-                    {
-                        snprintf(bindInfo.newInfo,sizeof(bindInfo.newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",
-                                                                                dbInfo.doorUsername,dbInfo.doorPassword,dbInfo.ip);
-                        uStrSafeCopy(bindInfo.newName,sizeof(bindInfo.newName),deviceManageInfo->name);
-                        gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_SET,&bindInfo);
-                        uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),bindInfo.location);
-                        uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
-                        memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
-                    }
-                }
-                fcmsPnpInfoSetById(dbInfo.id,&dbInfo);
-                memset(&dbInfo,0,sizeof(fcmsPnpDbInfo_t));
-            }
-        }
-        else if(PNP_PNP_DEVICE_CLIENT_H501X == deviceType)
+            processDoorPhonePnpDeviceAdd(deviceManageInfo, &dbInfo, &bindInfo, &baseInfo);
+        } 
+        else if (deviceType == PNP_DEVICE_CLIENT_INDOORS) 
         {
-            while(NULL != uListGet(deviceManageInfo->groupMemberList,0))
-            {
-                groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0);
-                id = fcmsPnpGetIdByMac(groupMemberInfo->mac);
-                if(0 < id)
-                {
-                    uStrSafeCopy(baseInfo.ip,sizeof(baseInfo.ip),groupMemberInfo->ip);
-                    uStrSafeCopy(baseInfo.mac,sizeof(baseInfo.mac),groupMemberInfo->mac);
-                    fcmsPnpBaseInfoUpdateMsgSend(&baseInfo);
-                    memset(&baseInfo,0,sizeof(pnpMqttBaseInfoChangeInfo_t));
-                }
-                else
-                {
-                    uStrSafeCopy(dbInfo.mac,sizeof(dbInfo.mac),groupMemberInfo->mac);
-                    uStrSafeCopy(dbInfo.sip,sizeof(dbInfo.sip),groupMemberInfo->sipNumber);
-                    uStrSafeCopy(dbInfo.ip,sizeof(dbInfo.ip),groupMemberInfo->ip);
-                    dbInfo.callMode = gCallMode;
-                    dbInfo.source = FCMS_PNP_SOURCE_CLOUD;
-                    fcmsPnpInfoAdd(&dbInfo);
-                    if(gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb)
-                    {
-                        fcmsPnpBindCallInfoGet(&bindInfo,&dbInfo);
-                        bindInfo.deviceType = deviceManageInfo->type;
-                        uStrSafeCopy(bindInfo.newName,sizeof(bindInfo.newName),deviceManageInfo->name);
-                        gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb(FCMS_PNP_SET,&bindInfo);
-                        uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),bindInfo.location);
-                        uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
-                        memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
-                    }
-                }
-                
-                uFree(groupMemberInfo);
-                groupMemberInfo = NULL;
-                fcmsPnpInfoSetById(dbInfo.id,&dbInfo);
-                memset(&dbInfo,0,sizeof(fcmsPnpDbInfo_t));
-            }
-            uListUninit(deviceManageInfo->groupMemberList);
-            deviceManageInfo->groupMemberList = NULL;
-        }
-        else
+            processIndoorPnpDeviceAdd(deviceManageInfo, &dbInfo, &bindInfo, &doorAccessInfo);
+        } 
+        else if (deviceType == PNP_PNP_DEVICE_CLIENT_H501X) 
+        {
+            processH501XPnpDeviceAdd(deviceManageInfo, &dbInfo, &bindInfo, &baseInfo);
+        } 
+        else 
         {
             //do nothing
         }
-        if(deviceManageInfo->groupMemberList)
-        {
-            while(NULL != (groupMemberInfo = (pnpMqttGroupMemberInfo_t *)uListRemove(deviceManageInfo->groupMemberList,0)))
-            {
-                uFree(groupMemberInfo);
-                groupMemberInfo = NULL;
-            }
-            uListUninit(deviceManageInfo->groupMemberList);
-            deviceManageInfo->groupMemberList = NULL;
-        }
+
+        freeGroupMemberList(deviceManageInfo->groupMemberList);
+        deviceManageInfo->groupMemberList = NULL;
         uFree(deviceManageInfo);
         deviceManageInfo = NULL;
     }
     ret = configSave();
-    if(ret)
-    {
-        logWarn(gFcmsPnpLogName, "%s configSave error! error code = [%d]", __FUNCTION__,configErrNoGet());
+    if (ret) {
+        logWarn(gFcmsPnpLogName, "%s configSave error! error code = [%d]", __FUNCTION__, configErrNoGet());
     }
     uListUninit(deviceManageList);
     deviceManageList = NULL;
@@ -912,12 +1189,154 @@ STATIC status_t fcmsPnpDeviceModifyProcess(ulist_t *deviceManageList)
     return OK;
 }
 
+
+/**
+ * RTSP的特殊处理：拼接RTSP URL
+ */
+STATIC void rtspDelSpecialHandle(fcmsPnpDbInfo_t *dbInfo, fcmsPnpBindInfo_t *bindInfo) 
+{
+    snprintf(bindInfo->newInfo, sizeof(bindInfo->newInfo), 
+            "rtsp://%s:%s@%s/h264/stream.live0", dbInfo->username, dbInfo->password, dbInfo->ip);
+
+    return;
+}
+
+
+/**
+ * 门相关特殊处理函数：解析门编号、生成访问URL、循环触发门删除回调
+ * @param dbInfo 设备数据库信息
+ * @param bindInfo 绑定信息
+ */
+STATIC void doorAccessDelSpecialHandle(fcmsPnpDbInfo_t *dbInfo, fcmsPnpBindInfo_t *bindInfo) 
+{
+    int32_t egsDoorsLocation[PNP_MQTT_DOORS_MUN_MAX] = {0};
+    int32_t egsDoorsNum = 0;
+    ulist_t *doorAccessList = NULL;
+    doorAccessInfo_t *doorAccess = NULL;
+    int index = 0;
+    int i = 0;
+    char *locationPtr = NULL;
+
+    egsDoorsNum = parseDoorNumbers(bindInfo->location, egsDoorsLocation, PNP_MQTT_DOORS_MUN_MAX);
+
+    if (egsDoorsNum > PNP_MQTT_DOORS_MUN_MAX) 
+    {
+        egsDoorsNum = PNP_MQTT_DOORS_MUN_MAX;
+    }
+
+    pfmDoorAccessListGetByMac(dbInfo->mac, &doorAccessList);
+
+    int32_t listSize = uListSize(doorAccessList);
+
+    for(i = 0; i < listSize; i++)
+    {
+        doorAccess = (doorAccessInfo_t *) uListRemove(doorAccessList, 0);
+        if(doorAccess != NULL)
+        {
+            if(0 == i)
+            {
+                for (index = 0; index < egsDoorsNum; index++) 
+                {
+                    if (egsDoorsLocation[index] == atoi(PNP_DOOR_NO_ACCESS)) 
+                    {
+                        continue;
+                    }
+
+                    snprintf(bindInfo->location, sizeof(bindInfo->location), "%d", egsDoorsLocation[index]);
+                    const char *accessCode = (index == 0) ? doorAccess->accessCode : doorAccess->lock2AccessCode;
+
+                    doorAccessUrlCreateParams accessParams = {
+                        .doorUsername = dbInfo->doorUsername,
+                        .doorPasswd   = dbInfo->doorPassword,
+                        .ip           = dbInfo->ip,
+                        .accessCode   = accessCode
+                    };
+
+                    doorAccessUrlCreate(bindInfo->newInfo, sizeof(bindInfo->newInfo), &accessParams);
+                    
+                    if (gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb) 
+                    {
+                        gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_DEL, bindInfo);
+                    }
+                }   
+            }
+            delDoorAccess(doorAccess->id);
+        }
+        uFree(doorAccess); 
+    }
+    pfmDoorAccessListFree(doorAccessList);
+
+    return;
+}
+
+
+STATIC void accessDelSpecialHandle(fcmsPnpDbInfo_t *dbInfo, fcmsPnpBindInfo_t *bindInfo) 
+{
+    ulist_t *doorAccessList = NULL;
+    doorAccessInfo_t *doorAccess = NULL;
+    int i = 0;
+    
+    pfmDoorAccessListGetByMac(dbInfo->mac, &doorAccessList);
+
+    int32_t listSize = uListSize(doorAccessList);
+
+    for(i = 0; i < listSize; i++)
+    {
+        doorAccess = (doorAccessInfo_t *) uListRemove(doorAccessList, 0);
+        if(doorAccess != NULL)
+        {
+            delDoorAccess(doorAccess->id);
+        }
+        uFree(doorAccess); 
+    }
+    pfmDoorAccessListFree(doorAccessList);
+
+    return;
+}
+
+
+/**
+ * 通用处理函数：解析location信息并触发对应配置的删除操作
+ *
+ * @param dbInfo       设备数据库信息结构体指针
+ * @param bindInfo     绑定信息结构体指针
+ * @param keyword      配置类型关键字（如FCMS_PNP_LOCALTION_CONTACTS)
+ * @param callback     配置删除的回调函数指针
+ * @param specialHandle 特殊处理函数指针，用于处理特定配置的额外逻辑
+ */
+STATIC void processPnpDeviceDel(fcmsPnpDbInfo_t *dbInfo, fcmsPnpBindInfo_t *bindInfo, const char *keyword,
+                                void (*callback)(fcmsPnpAction_e, fcmsPnpBindInfo_t*),
+                                void (*specialHandle)(fcmsPnpDbInfo_t*, fcmsPnpBindInfo_t*)) 
+{
+
+    char *locationPtr = strstr(dbInfo->location, keyword);
+    if (locationPtr == NULL) 
+    {
+        return;
+    }
+
+    memset(bindInfo->location, 0, sizeof(bindInfo->location));
+    fcmsPnpLocationParse(locationPtr, keyword, bindInfo->location, sizeof(bindInfo->location));
+
+    if (specialHandle != NULL) 
+    {
+        specialHandle(dbInfo, bindInfo);
+    }
+
+    if (callback != NULL) 
+    {
+        callback(FCMS_PNP_DEL, bindInfo);
+    }
+
+    return;
+}
+
+
 /**
  * @brief 设备管理删除设备详细处理
  */
 STATIC status_t fcmsPnpDeviceManageDelProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBindInfo_t *bindInfo,fcmsPnpSource_e source)
 {
-    char *locationPtr = NULL;
     status_t ret = ERROR;
 
     if (dbInfo->source != source)
@@ -935,78 +1354,18 @@ STATIC status_t fcmsPnpDeviceManageDelProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBin
         uStrSafeCopy(bindInfo->newInfo,sizeof(bindInfo->newInfo),dbInfo->ip);
     }
 
-    if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_CONTACTS)))
-    {
-        memset(bindInfo->location,0,sizeof(bindInfo->location));
-        fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_CONTACTS,bindInfo->location,sizeof(bindInfo->location));
-        if(gfcmsPnpBindHandle.onFcmsPnpContactHandleCb)
-        {
-            gfcmsPnpBindHandle.onFcmsPnpContactHandleCb(FCMS_PNP_DEL,bindInfo);
-        }
-    }
-    else
-    {
-        //do nothing
-    }
+    processPnpDeviceDel(dbInfo, bindInfo, FCMS_PNP_LOCALTION_CONTACTS, gfcmsPnpBindHandle.onFcmsPnpContactHandleCb, NULL);
 
-    if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_DSS_CALL)))
-    {
-        memset(bindInfo->location,0,sizeof(bindInfo->location));
-        fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_DSS_CALL,bindInfo->location,sizeof(bindInfo->location));
-        if(gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb)
-        {
-            gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb(FCMS_PNP_DEL,bindInfo);
-        }
-    }
-    else
-    {
-        //do nothing
-    }
+    processPnpDeviceDel(dbInfo, bindInfo, FCMS_PNP_LOCALTION_DSS_CALL, gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb, NULL);
 
-    if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_RTSP)))
-    {
-        memset(bindInfo,0,sizeof(fcmsPnpBindInfo_t));
-        fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_RTSP,bindInfo->location,sizeof(bindInfo->location));
-        snprintf(bindInfo->newInfo, sizeof(bindInfo->newInfo),"rtsp://%s:%s@%s/h264/stream.live0",dbInfo->username,dbInfo->password,dbInfo->ip);
-        if(gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb)
-        {
-            gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb(FCMS_PNP_DEL,bindInfo);
-        }
-    }
-    else
-    {
-        //do nothing
-    }
+    processPnpDeviceDel(dbInfo, bindInfo, FCMS_PNP_LOCALTION_RTSP, gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb, rtspDelSpecialHandle);
 
-    if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_DOOR)))
-    {
-        memset(bindInfo,0,sizeof(fcmsPnpBindInfo_t));
-        fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_DOOR,bindInfo->location,sizeof(bindInfo->location));
-        snprintf(bindInfo->newInfo,sizeof(bindInfo->newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo->doorUsername,dbInfo->doorPassword,dbInfo->ip);
-        if(gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb)
-        {
-            gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_DEL,bindInfo);
-        }
-    }
-    else
-    {
-        //do nothing
-    }
+    processPnpDeviceDel(dbInfo, bindInfo, FCMS_PNP_LOCALTION_DOOR, gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb, doorAccessDelSpecialHandle);
 
-    if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_CONFERENCE)))
-    {
-        memset(bindInfo->location,0,sizeof(bindInfo->location));
-        fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_CONFERENCE,bindInfo->location,sizeof(bindInfo->location));
+    processPnpDeviceDel(dbInfo, bindInfo, FCMS_PNP_LOCALTION_ACCESS, NULL, accessDelSpecialHandle);
 
-        if(gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb)
-        {
-            gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb(FCMS_PNP_DEL,bindInfo);
-        }
-    }
-    else
-    {
-        //do nothing
-    }
+    processPnpDeviceDel(dbInfo, bindInfo, FCMS_PNP_LOCALTION_CONFERENCE, gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb, NULL);
+
     ret = configSave();
     if(ret)
     {
@@ -1739,6 +2098,44 @@ STATIC status_t fcmsPnpGroupCallUpdateProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBas
     return OK;
 }
 
+
+/**
+ * @brief 解析字符串中的门编号列表，转换为整数数组
+ * 
+ * 例如："1,2,3" 会被解析为 [1, 2, 3]，非数字部分会被 atoi 自动处理（参考 atoi 规则）。
+ * 
+ * @param[in]  str       待解析的字符串
+ * @param[out] arr       存储解析结果的整数数组
+ * @param[in]  maxCount  数组的最大容量
+ * 
+ * @return int 实际解析到的整数数量（0 表示解析失败或无有效元素）
+ */
+int parseDoorNumbers(const char *str, int *arr, int maxCount)
+{
+    if (str == NULL || arr == NULL) return 0;
+
+    char buf[128];
+    strncpy(buf, str, sizeof(buf)-1);
+    buf[sizeof(buf)-1] = '\0';
+
+    int count = 0;
+    char *saveptr;  // 用于保存分割状态的指针（线程安全的关键）
+    char *token = strtok_r(buf, ",", &saveptr);  // 第一次调用：传入缓冲区和 saveptr
+
+    while (token != NULL && count < maxCount)
+    {
+        arr[count++] = atoi(token);
+
+        token = strtok_r(NULL, ",", &saveptr);
+    }
+
+    return count;
+}
+
+
+/**
+ * @brief 局域网更新-ip和认证信息都改变
+ */
 STATIC void setLiftUserPasswd(int index, const char *username, const char *passwd)
 {
     char itemName[NAME_LEN_MAX] = {0};
@@ -1751,6 +2148,8 @@ STATIC void setLiftUserPasswd(int index, const char *username, const char *passw
         snprintf(itemName, sizeof(itemName),"%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_PASSWD);
         configItemValueSet(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, passwd);
     }
+
+    return;
 }
 
 STATIC void setDoorPhoneServerIp(int index, const char *ip)
@@ -1879,6 +2278,126 @@ STATIC void fcmsPnpProcessLiftDoorAuthChange(fcmsPnpDbInfo_t *dbInfo,
 }
 
 
+/**
+ * 查找整数数组中第一个不等于目标值的元素索引
+ * 
+ * @param arr 整数数组
+ * @param arrSize 数组长度
+ * @param target 目标整数
+ * @return 找到时返回索引（0开始），未找到返回 -1
+ */
+int findFirstIntNotEqual(const int* arr, size_t arrSize, int target) 
+{
+    int i = 0;
+
+    if (arr == NULL || arrSize == 0) 
+    {
+        return -1;
+    }
+
+    for (i = 0; i < arrSize; i++) 
+    {
+        if (arr[i] != target) 
+        {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+
+/**
+ * @brief 处理门禁访问信息变更
+ * 
+ * 该函数用于在门禁设备的IP或Auth发生变更时，更新openDoor Url
+ * 
+ * @param[in] dbInfo       数据库信息结构体指针
+ * @param[in] updateInfo   设备更新信息结构体指针
+ * @param[in,out] bindInfo 设备绑定信息结构体指针
+ * @param[in] locationPtr  门位置信息字符串指针，用于解析门的编号
+ * @param[in] isIpChange   是否IpChange
+ * @param[in] isAuthChange 是否AuthChange
+ */
+STATIC void fcmsPnpProcessDoorAccessInfoChange(fcmsPnpDbInfo_t *dbInfo, 
+                                       fcmsPnpBaseInfoUpdateInfo_t *updateInfo, 
+                                       fcmsPnpBindInfo_t *bindInfo, 
+                                       char *locationPtr,
+                                       bool_t isIpChange, 
+                                       bool_t isAuthChange)
+{
+    int32_t egsDoorsLocation[PNP_MQTT_DOORS_MUN_MAX] = {0};
+    int32_t egsDoorsNum = 0;
+    ulist_t *doorAccessList = NULL;
+    doorAccessInfo_t *doorAccess = NULL;
+    int32_t index = -1;
+    int i = 0;
+
+    const char *newIp = isIpChange ? updateInfo->ip : dbInfo->ip;
+    const char *oldIp = dbInfo->ip;
+    const char *newUser = isAuthChange ? updateInfo->doorUsername : dbInfo->doorUsername;
+    const char *oldUser = dbInfo->doorUsername;
+    const char *newPwd = isAuthChange ? updateInfo->doorPassword : dbInfo->doorPassword;
+    const char *oldPwd = dbInfo->doorPassword;
+
+    fcmsPnpLocationParse(locationPtr, FCMS_PNP_LOCALTION_DOOR, bindInfo->location, sizeof(bindInfo->location));
+    egsDoorsNum = parseDoorNumbers(bindInfo->location, egsDoorsLocation, PNP_MQTT_DOORS_MUN_MAX);
+    
+    pfmDoorAccessListGetByMac(dbInfo->mac, &doorAccessList);
+
+    int32_t listSize = uListSize(doorAccessList);
+
+    for(i = 0; i < listSize; i++)
+    {
+        doorAccess = (doorAccessInfo_t *) uListRemove(doorAccessList, 0);
+        if(doorAccess != NULL)
+        {
+            if (doorAccess->id > 0 && i == 0) 
+            {
+                int index = 0;
+                for (index = 0; index < PNP_MQTT_DOORS_MUN_MAX; index++) 
+                {
+                    if(egsDoorsLocation[index] == atoi(PNP_DOOR_NO_ACCESS))
+                    {
+                        continue;
+                    }
+
+                    memset(bindInfo, 0, sizeof(fcmsPnpBindInfo_t));
+
+                    snprintf(bindInfo->location, sizeof(bindInfo->location), "%d", egsDoorsLocation[index]);
+                    const char *code = (index == 0) ? doorAccess->accessCode : doorAccess->lock2AccessCode;
+
+                    // 1. 处理 newInfo：初始化新参数结构体并调用函数
+                    doorAccessUrlCreateParams newAccessParams = {
+                        .doorUsername = newUser,
+                        .doorPasswd   = newPwd,
+                        .ip           = newIp,
+                        .accessCode   = code
+                    };
+                    doorAccessUrlCreate(bindInfo->newInfo, sizeof(bindInfo->newInfo), &newAccessParams);
+
+                    // 2. 处理 oldInfo：初始化旧参数结构体并调用函数
+                    doorAccessUrlCreateParams oldAccessParams = {
+                        .doorUsername = oldUser,
+                        .doorPasswd   = oldPwd,
+                        .ip           = oldIp,
+                        .accessCode   = code
+                    };
+                    doorAccessUrlCreate(bindInfo->oldInfo, sizeof(bindInfo->oldInfo), &oldAccessParams);
+
+                    if (gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb) 
+                    {
+                        gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_MODIFY, bindInfo);
+                    }
+                }
+            }
+        }
+        uFree(doorAccess); 
+    }
+    pfmDoorAccessListFree(doorAccessList);
+
+    return;
+}
 
 /**
  * @brief 局域网更新-ip和认证信息都改变
@@ -1894,6 +2413,7 @@ STATIC status_t fcmsPnpIpAndAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBas
     int32_t deviceLocation = 0;
     char itemName[NAME_LEN_MAX] = {0};
     pnpMqttClientDeviceType_e deviceType = PNP_DEVICE_CLIENT_INDOORS;
+    int i = 0;
 
     if(PNP_MQTT_CALL_MODE_LOCAL == gCallMode)
     {
@@ -1943,6 +2463,42 @@ STATIC status_t fcmsPnpIpAndAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBas
         //do nothing
     }
 
+    if(NULL != (locationPtr = strstr(dbInfo->location, FCMS_PNP_LOCALTION_DOOR)))
+    {
+        fcmsPnpProcessDoorAccessInfoChange(dbInfo, updateInfo, &bindInfo, locationPtr, TRUE, FALSE);
+    }
+    else
+    {
+        //do nothing
+    }
+
+    if(NULL != (locationPtr = strstr(dbInfo->location, FCMS_PNP_LOCALTION_ACCESS)))
+    {
+        ulist_t *doorAccessList = NULL;
+        doorAccessInfo_t *doorAccess = NULL;
+
+        pfmDoorAccessListGetByMac(dbInfo->mac, &doorAccessList);
+
+        int32_t listSize = uListSize(doorAccessList);
+
+        for(i = 0; i < listSize; i++)
+        {
+            doorAccess = (doorAccessInfo_t *) uListRemove(doorAccessList, 0);
+            if(doorAccess->line == DOOR_PHONE_LIST_P2P)
+            {
+                uStrSafeCopy(&doorAccess->number, sizeof(doorAccess->number), updateInfo->ip);
+                setDoorAccessInfo(doorAccess);
+            }
+            uFree(doorAccess); 
+        }
+        pfmDoorAccessListFree(doorAccessList);
+
+    }
+    else
+    {
+        //do nothing
+    }
+
 
     if(TRUE == rtspAuthChange)
     {
@@ -1971,16 +2527,9 @@ STATIC status_t fcmsPnpIpAndAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBas
 
     if(TRUE == doorAuthChange)
     {
-        if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_DOOR)))
+        if(NULL != (locationPtr = strstr(dbInfo->location, FCMS_PNP_LOCALTION_DOOR)))
         {
-            memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
-            fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_DOOR,bindInfo.location,sizeof(bindInfo.location));
-            snprintf(bindInfo.newInfo,sizeof(bindInfo.newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",updateInfo->doorUsername,updateInfo->doorPassword,updateInfo->ip);
-            snprintf(bindInfo.oldInfo,sizeof(bindInfo.oldInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo->doorUsername,dbInfo->doorPassword,dbInfo->ip);
-            if(gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb)
-            {
-                gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_MODIFY,&bindInfo);
-            }
+            fcmsPnpProcessDoorAccessInfoChange(dbInfo, updateInfo, &bindInfo, locationPtr, TRUE, TRUE);
         }
         else
         {
@@ -2026,6 +2575,7 @@ STATIC status_t fcmsPnpIpChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUp
     int32_t deviceLocation = 0;
     char itemName[NAME_LEN_MAX] = {0};
     pnpMqttClientDeviceType_e deviceType = PNP_DEVICE_CLIENT_INDOORS;
+    int i = 0; 
 
     if(PNP_MQTT_CALL_MODE_LOCAL == gCallMode)
     {
@@ -2081,16 +2631,36 @@ STATIC status_t fcmsPnpIpChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUp
         //do nothing
     }
 
-    if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_DOOR)))
+    if(NULL != (locationPtr = strstr(dbInfo->location, FCMS_PNP_LOCALTION_DOOR)))
     {
-        memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
-        fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_DOOR,bindInfo.location,sizeof(bindInfo.location));
-        snprintf(bindInfo.newInfo,sizeof(bindInfo.newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo->doorUsername,dbInfo->doorPassword,updateInfo->ip);
-        snprintf(bindInfo.oldInfo,sizeof(bindInfo.oldInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo->doorUsername,dbInfo->doorPassword,dbInfo->ip);
-        if(gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb)
+        fcmsPnpProcessDoorAccessInfoChange(dbInfo, updateInfo, &bindInfo, locationPtr, TRUE, FALSE);
+    }
+    else
+    {
+        //do nothing
+    }
+
+    if(NULL != (locationPtr = strstr(dbInfo->location, FCMS_PNP_LOCALTION_ACCESS)))
+    {
+        ulist_t *doorAccessList = NULL;
+        doorAccessInfo_t *doorAccess = NULL;
+
+        pfmDoorAccessListGetByMac(dbInfo->mac, &doorAccessList);
+
+        int32_t listSize = uListSize(doorAccessList);
+
+        for(i = 0; i < listSize; i++)
         {
-            gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_MODIFY,&bindInfo);
+            doorAccess = (doorAccessInfo_t *) uListRemove(doorAccessList, 0);
+            if(doorAccess->line == DOOR_PHONE_LIST_P2P)
+            {
+                uStrSafeCopy(&doorAccess->number, sizeof(doorAccess->number), updateInfo->ip);
+                setDoorAccessInfo(doorAccess);
+            }
+            uFree(doorAccess); 
         }
+        pfmDoorAccessListFree(doorAccessList);
+
     }
     else
     {
@@ -2254,14 +2824,7 @@ STATIC status_t fcmsPnpAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfo
     {
         if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_DOOR)))
         {
-            memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
-            fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_DOOR,bindInfo.location,sizeof(bindInfo.location));
-            snprintf(bindInfo.newInfo,sizeof(bindInfo.newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",updateInfo->doorUsername,updateInfo->doorPassword,dbInfo->ip);
-            snprintf(bindInfo.oldInfo,sizeof(bindInfo.oldInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo->doorUsername,dbInfo->doorPassword,dbInfo->ip);
-            if(gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb)
-            {
-                gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_MODIFY,&bindInfo);
-            }
+            fcmsPnpProcessDoorAccessInfoChange(dbInfo, updateInfo, &bindInfo, locationPtr, FALSE, TRUE);
         }
         else
         {

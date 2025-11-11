@@ -18,6 +18,7 @@
 #include "logApi.h"
 #include "mmiApi.h"
 #include "nmApi.h"
+#include "propApi.h"
 
 #include <stdlib.h>
 #include <string.h>

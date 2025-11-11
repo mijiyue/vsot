@@ -13,12 +13,13 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-//存储位置格式："groupCall:xxx;contacts:xxx;dssCall:xxx;rtsp:xxxx;door:xxx;"xxx为index
+//存储位置格式："groupCall:xxx;contacts:xxx;dssCall:xxx;rtsp:xxxx;door:xxx,xxx;"xxx为index
 #define FCMS_PNP_LOCALTION_GROUP_CALL       "groupCall:"
 #define FCMS_PNP_LOCALTION_CONTACTS         "contacts:"
 #define FCMS_PNP_LOCALTION_DSS_CALL         "dssCall:"
 #define FCMS_PNP_LOCALTION_RTSP             "rtsp:"
 #define FCMS_PNP_LOCALTION_DOOR             "door:"
+#define FCMS_PNP_LOCALTION_ACCESS           "access:"
 #define FCMS_PNP_LOCALTION_LIFT             "lift:"
 #define FCMS_PNP_LOCALTION_CONFERENCE       "Conference:"
 

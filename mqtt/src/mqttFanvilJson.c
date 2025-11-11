@@ -165,6 +165,7 @@
 #define FV_JSON_KEY_GROUP_MODIFY_MACS           "modifyMacs"
 #define FV_JSON_KEY_GROUP_CALL_MODIFY           "modify"
 #define FV_JSON_KEY_IP                          "ip"
+#define FV_JSON_KEY_EGS_DOORS                   "egsDoors"
 
 #define FV_JSON_KEY_CALLER_NUMBER             "callerNumber"          //通话主叫号码
 #define FV_JSON_KEY_ANSWER_NUMBER           "answerNumber"          //通话被叫号码
@@ -187,6 +188,11 @@
 #define FV_JSON_KEY_DOOR_PASSWORD      "doorPassword"
 
 #define FCMS_PNP_FDDP_KEY_HTTP_PORT    "httpPort"
+#define FV_JSON_KEY_EGS_DOORS          "egsDoors"
+
+#define FV_JSON_KEY_DOOR_NO           "doorNo"
+#define FV_JSON_KEY_DOOR_NAME         "doorName"
+#define FV_JSON_KEY_DTMF              "dtmf"
 
 #define FV_JSON_MSG_TYPE_REGISTER      "register"
 
@@ -222,6 +228,12 @@
 
 #define FV_JSON_MSG_TYPE_DEVICE_MANAGE_ADD_ACT "device_manage_add_act"
 #define FV_JSON_MSG_TYPE_DEVICE_MANAGE_ADD_ACK "device_manage_add_ack"
+
+#define FV_JSON_MSG_TYPE_PUBLIC_EGS_ADD_ACT     "public_egs_add_act"
+#define FV_JSON_MSG_TYPE_PUBLIC_EGS_ADD_ACK     "public_egs_add_ack"
+
+#define FV_JSON_MSG_TYPE_PUBLIC_EGS_DELETE_ACT  "public_egs_delete_act"
+#define FV_JSON_MSG_TYPE_PUBLIC_EGS_DELETE_ACK  "public_egs_delete_ack"
 
 #define FV_JSON_MSG_TYPE_DEVICE_MANAGE_DELETE_ACT "device_manage_delete_act"
 #define FV_JSON_MSG_TYPE_DEVICE_MANAGE_DELETE_ACK "device_manage_delete_ack"
@@ -408,6 +420,8 @@ const char *fvMsgTypeStrGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY:      return FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY;
         case MQTT_FV_MSG_TYPE_CALL_SEQUENCE_NOTIFY:  return FV_JSON_MSG_TYPE_CALL_SEQUENCE_NOTIFY;
         case MQTT_FV_MSG_TYPE_ALARM_ZONE_SET:     return FV_JSON_MSG_TYPE_DEVICE_ARMING_ACT;
+        case MQTT_FV_MSG_TYPE_PUBLIC_EGS_ADD:            return FV_JSON_MSG_TYPE_PUBLIC_EGS_ADD_ACT;
+        case MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE:         return FV_JSON_MSG_TYPE_PUBLIC_EGS_DELETE_ACT;
 
         default:                                 return "";
     }    
@@ -448,6 +462,8 @@ const char *fvMsgTypeAckGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_LIFT_CONTROL_CONFIG:         return FV_JSON_MSG_TYPE_LIFT_CONTROL_CONFIG_ACK;
         case MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY:             return FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY_ACK;
         case MQTT_FV_MSG_TYPE_CALL_SEQUENCE_NOTIFY:         return FV_JSON_MSG_TYPE_CALL_SEQUENCE_NOTIFY_ACK;
+        case MQTT_FV_MSG_TYPE_PUBLIC_EGS_ADD:                   return FV_JSON_MSG_TYPE_PUBLIC_EGS_ADD_ACK;
+        case MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE:                   return FV_JSON_MSG_TYPE_PUBLIC_EGS_DELETE_ACK;
 
         default:                                 return "";
     }    
@@ -658,6 +674,7 @@ char *fvInformMsgCreate(int32_t eventCode)
             cJSON_AddStringToObject(skills,"",FV_JSON_KEY_SKILLS_BLUETOOTH);
         }
 
+        cJSON_AddStringToObject(skills,"","dtmf");
         alarmMode = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE,"",CONFIG_VSOT_INPUT_ALARM_MODE);
         if(MQTT_ALARM_MODE_NONE != alarmMode)
         {
@@ -2349,10 +2366,11 @@ STATIC status_t mqttParseRtspStream(char *url,mqttDeviceManagerInfo_t *listItem)
     return OK;
 }
 
-STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list)
+STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list, bool_t isPublicEgs)
 {
     cJSON *jsonItem = NULL;
     cJSON *membersArray = NULL;
+    cJSON *egsDoorsArray = NULL;
     cJSON *macsArray = NULL;
     cJSON *ipArray = NULL;
     cJSON *typeArray = NULL;
@@ -2360,6 +2378,8 @@ STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list)
     mqttDeviceManagerInfo_t *listItem = NULL;
     int32_t membersTotal = 0;
     int32_t membersCount = 0;
+    int32_t egsDoorsTotal = 0;
+    int32_t egsDoorsCount = 0;
 
     listItem = (mqttDeviceManagerInfo_t *)uMalloc(sizeof(mqttDeviceManagerInfo_t));
     if(listItem)
@@ -2413,7 +2433,59 @@ STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list)
         {
             uStrSafeCopy(listItem->doorPassword,sizeof(listItem->doorPassword),jsonItem->valuestring);
         }
+        
+        if(egsDoorsArray = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_EGS_DOORS))
+        {
+            egsDoorsTotal = cJSON_GetArraySize(egsDoorsArray);
+            if(0 < egsDoorsTotal)
+            {
+                if(egsDoorsTotal > MQTT_EGS_DOORS_MAX_NUM)
+                {
+                    egsDoorsTotal = MQTT_EGS_DOORS_MAX_NUM;
+                }
 
+                for(egsDoorsCount = 0; egsDoorsCount < egsDoorsTotal; egsDoorsCount++)
+                {
+                    cJSON *egsDoorObject = NULL;
+                    egsDoorObject = cJSON_GetArrayItem(egsDoorsArray, egsDoorsCount);
+                    if(NULL == egsDoorObject)
+                    {
+                        return ERROR;
+                    }
+                    cJSON *no   = cJSON_GetObjectItem(egsDoorObject, FV_JSON_KEY_DOOR_NO);
+                    cJSON *name = cJSON_GetObjectItem(egsDoorObject, FV_JSON_KEY_DOOR_NAME);
+                    cJSON *dtmf = cJSON_GetObjectItem(egsDoorObject, FV_JSON_KEY_DTMF);
+
+                    if (cJSON_IsNumber(no))
+                    {
+                        listItem->egsDoors[egsDoorsCount].egsDoorNo = no->valueint;
+                    }
+
+                    if (cJSON_IsString(name))
+                    {
+                        uStrSafeCopy(listItem->egsDoors[egsDoorsCount].egsDoorName,
+                                    sizeof(listItem->egsDoors[egsDoorsCount].egsDoorName), 
+                                    name->valuestring);
+                    }
+                    if (cJSON_IsString(dtmf))
+                    {
+                        uStrSafeCopy(listItem->egsDoors[egsDoorsCount].egsDoorDtmf,
+                                    sizeof(listItem->egsDoors[egsDoorsCount].egsDoorDtmf), 
+                                    dtmf->valuestring);
+                    }
+                }
+            }
+        }
+
+        if(isPublicEgs)
+        {
+            listItem->isPublicEgs = TRUE;
+        }
+        else
+        {
+            listItem->isPublicEgs = FALSE;
+        }
+        
         if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_APP_TYPE))
         {
             listItem->appType = jsonItem->valueint;
@@ -3001,6 +3073,14 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         {
             dst->type = MQTT_FV_MSG_TYPE_LIFT_CONTROL_CONFIG;
         }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_PUBLIC_EGS_ADD_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_PUBLIC_EGS_ADD;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_PUBLIC_EGS_DELETE_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE;
+        }
         else
         {
             logWarn(mqttFvJsonLogName, "%s msgType fail ",__FUNCTION__);
@@ -3052,10 +3132,43 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
                     {
                         if (arrayItem = cJSON_GetArrayItem(array, i))
                         {
-                            mqttDeviceManageParse(arrayItem,deviceList);
+                            mqttDeviceManageParse(arrayItem, deviceList, FALSE);
                         }
                     }
                     gMqttInfoHandle.onMqttDeviceManageHandleCb(deviceList,MQTT_LIST_SET);
+                }
+                else
+                {
+                    logError(mqttFvJsonLogName, "[%s][%d] deviceList is NULL!",__FUNCTION__,__LINE__);
+                    ret = ERROR;
+                    goto funcExit;
+                }
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "[%s][%d] DeviceManage add cb is NULL!",__FUNCTION__,__LINE__);
+        }
+    }
+    else if(MQTT_FV_MSG_TYPE_PUBLIC_EGS_ADD == dst->type)
+    {
+        if(gMqttInfoHandle.onMqttDeviceManageHandleCb)
+        {
+            ulist_t *deviceList = NULL;
+            if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+            {
+                deviceList = uListInit(FALSE);
+                if(deviceList)
+                {
+                    total = cJSON_GetArraySize(array); 
+                    for(i = 0; i < total; i++)
+                    {
+                        if (arrayItem = cJSON_GetArrayItem(array, i))
+                        {
+                            mqttDeviceManageParse(arrayItem,deviceList, TRUE);
+                        }
+                    }
+                    gMqttInfoHandle.onMqttDeviceManageHandleCb(deviceList, MQTT_LIST_SET);
                 }
                 else
                 {
@@ -3085,7 +3198,7 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
                     {
                         if (arrayItem = cJSON_GetArrayItem(array, i))
                         {
-                            mqttDeviceManageParse(arrayItem,deviceList);
+                            mqttDeviceManageParse(arrayItem,deviceList,FALSE);
                         }
                     }
                     gMqttInfoHandle.onMqttDeviceManageHandleCb(deviceList,MQTT_LIST_MODIFY);
@@ -3118,7 +3231,40 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
                     {
                         if (arrayItem = cJSON_GetArrayItem(array, i))
                         {
-                            mqttDeviceManageParse(arrayItem,deviceList);
+                            mqttDeviceManageParse(arrayItem,deviceList,FALSE);
+                        }
+                    }
+                    gMqttInfoHandle.onMqttDeviceManageHandleCb(deviceList,MQTT_LIST_DEL);
+                }
+                else
+                {
+                    logError(mqttFvJsonLogName, "[%s][%d] deviceList is NULL!",__FUNCTION__,__LINE__);
+                    ret = ERROR;
+                    goto funcExit;
+                }
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "[%s][%d] DeviceManage delete cb is NULL!",__FUNCTION__,__LINE__);
+        }
+    }
+    else if(MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE == dst->type)
+    {
+        if(gMqttInfoHandle.onMqttDeviceManageHandleCb)
+        {
+            ulist_t *deviceList = NULL;
+            if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+            {
+                deviceList = uListInit(FALSE);
+                if(deviceList)
+                {
+                    total = cJSON_GetArraySize(array); 
+                    for(i = 0; i < total; i++)
+                    {
+                        if (arrayItem = cJSON_GetArrayItem(array, i))
+                        {
+                            mqttDeviceManageParse(arrayItem,deviceList,FALSE);
                         }
                     }
                     gMqttInfoHandle.onMqttDeviceManageHandleCb(deviceList,MQTT_LIST_DEL);

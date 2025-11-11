@@ -21,6 +21,13 @@ extern "C" {
 #define FCMS_PNP_SIP_LEN                16
 #define FCMS_PNP_NAME_LEN               64
 
+#define PNP_MQTT_DOORS_MUN_MAX      2
+#define PNP_DOOR_NO_ACCESS          "-1"
+#define PNP_DOOR_SEPARATOR          ","
+
+#define DOOR_PHONE_LIST_P2P         0
+#define DOOR_PHONE_LIST_AUTO        -1
+
 #define PNP_MQTT_BUFFER_SIZE_16      16
 #define PNP_MQTT_BUFFER_SIZE_32      32
 #define PNP_MQTT_BUFFER_SIZE_64      64

@@ -67,6 +67,8 @@ typedef enum
     MQTT_FV_MSG_TYPE_FRP_START,
     
     MQTT_FV_MSG_TYPE_LIFT_CONTROL_CONFIG,
+    MQTT_FV_MSG_TYPE_PUBLIC_EGS_ADD,
+    MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE,
     MQTT_FV_MSG_TYPE_MAX,
 }mqttFvMsgType_e;
 
@@ -133,6 +135,13 @@ typedef struct
 
 typedef struct
 {
+    int  egsDoorNo;
+    char egsDoorName[MQTT_BUFFER_SIZE_64];
+    char egsDoorDtmf[MQTT_BUFFER_SIZE_64];
+}egsDoorInfo_t;
+
+typedef struct
+{
     char nameOld[NAME_LEN_MAX];
     char name[NAME_LEN_MAX];
     char mac[MQTT_BUFFER_SIZE_16];
@@ -144,7 +153,9 @@ typedef struct
     ulist_t *groupMemberList;
     char doorUsername[MQTT_BUFFER_SIZE_32];
     char doorPassword[MQTT_BUFFER_SIZE_64];
+    egsDoorInfo_t egsDoors[MQTT_EGS_DOORS_MAX_NUM];
     mqttClientAppType_e appType;
+    bool_t isPublicEgs;
 }mqttDeviceManagerInfo_t;
 
 typedef struct
