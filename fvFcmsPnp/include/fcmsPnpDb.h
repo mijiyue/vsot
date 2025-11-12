@@ -327,6 +327,17 @@ status_t fcmsPnpConfInfoGetByIndex(int32_t rowIndex, fcmsPnpDbInfo_t *info);
  */
 status_t fcmsPnpConfDbTableClear();
 
+/**
+ * @brief 根据IP地址查询对应的MAC地址
+ * @param ip 要查询的IP地址
+ * @param username 输出参数，查询到的用户名
+ * @param userLen 用户名缓冲区长度
+ * @param password 输出参数，查询到的密码
+ * @param passlen 密码缓冲区长度
+ * @return status_t 成功返回OK，失败返回ERROR
+ */
+status_t fcmsPnpDbGetUserPassByIp(const char *ip, char *username, int userLen, char *password, int passLen);
+
 #ifdef __cplusplus
 }
 #endif

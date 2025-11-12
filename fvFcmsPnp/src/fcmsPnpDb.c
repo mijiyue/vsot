@@ -1384,3 +1384,105 @@ status_t fcmsPnpConfDbTableClear()
     logInfo(gFcmsPnpDbLog, "%s OK.", __FUNCTION__);
     return OK;
 }
+
+
+/**
+ * @brief 根据IP地址查询对应的用户名和密码
+ * @param ip 要查询的IP地址
+ * @param username 输出参数，查询到的用户名
+ * @param userLen 用户名缓冲区长度
+ * @param password 输出参数，密码
+ * @param passLen 密码缓冲区长度
+ * @return status_t 成功返回OK，失败返回ERROR
+ */
+status_t fcmsPnpDbGetUserPassByIp(const char *ip, char *username, int userLen, char *password, int passLen)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t foundUsername = -1;
+    int32_t foundPassword = -1;
+    int32_t i = 0;
+
+    // 参数校验
+    if (NULL == ip || NULL == username || userLen <= 0 || NULL == password || passLen <= 0)
+    {
+        logError(gFcmsPnpDbLog, "%s: param error - ip:%p, username:%p (len:%d), password:%p (len:%d).", 
+                __FUNCTION__, ip, username, userLen, password, passLen);
+        return ERROR;
+    }
+
+    if (strlen(ip) == 0)
+    {
+        logError(gFcmsPnpDbLog, "%s: ip is empty string.", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (NULL == gfcmsPnpDbPtr)
+    {
+        logInfo(gFcmsPnpDbLog, "%s: Database not opened.", __FUNCTION__);
+        return ERROR;
+    }
+
+    memset(username, 0, userLen);
+    memset(password, 0, passLen);
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*"); 
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, "devIp");
+    uStrSafeCopy(searchInfo.columnValue, sizeof(searchInfo.columnValue), ip); 
+    searchInfo.limitNums = 1;
+
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_LATEST, &searchInfo, &searchResult);
+    if (OK != status)
+    {
+        logInfo(gFcmsPnpDbLog, "%s: sDbSearch failed. Error: '%s'", __FUNCTION__, 
+                searchResult.erroMsg ? searchResult.erroMsg : "Unknown");
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return ERROR;
+    }
+
+    if (searchResult.row != 1 || searchResult.column < 1)
+    {
+        logDebug(gFcmsPnpDbLog, "%s: Device not found for IP %s (row: %d, col: %d)", 
+                 __FUNCTION__, ip, searchResult.row, searchResult.column);
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return ERROR;
+    }
+
+    int32_t columnCount = searchResult.column;
+    int32_t index = 0;
+    for (index = 0; index < columnCount; index++)
+    {
+        const char *colName = searchResult.result[index];
+        const char *colValue = searchResult.result[columnCount + index];
+
+        if (!colName || !colValue)
+            continue;
+
+        if (strcasecmp(colName, "username") == 0)
+        {
+            uStrSafeCopy(username, userLen, colValue);
+            foundUsername = 0;
+        }
+        else if (strcasecmp(colName, "password") == 0)
+        {
+            uStrSafeCopy(password, passLen, colValue);
+            foundPassword = 0;
+        }
+    }
+
+    sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+
+    if (0 != foundUsername || 0 != foundPassword)
+    {
+        return ERROR;
+    }
+
+    logDebug(gFcmsPnpDbLog, "%s: IP %s -> username='%s', password='%s'", 
+             __FUNCTION__, ip, username, password[0] ? "***" : "(empty)");
+
+    return OK;
+}

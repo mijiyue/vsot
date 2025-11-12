@@ -45,6 +45,7 @@
 
 STATIC char *connectFlsLogName = "fv.connect.fls";
 STATIC bool_t gRequestRunning = FALSE;
+STATIC fcmsConnectedCb_t g_fcmsConnectedCb = NULL;
 
 
 STATIC void fcmsConnectInfoParse(char *mqttUrl,fvlReqMqttClientInfo_t *dst)
@@ -294,6 +295,11 @@ STATIC status_t sipAdapterConfigReset(bool_t enablePlatform)
     return OK;
 }
 
+void fcmsConnectedCallbackRegister(fcmsConnectedCb_t cb)
+{
+    g_fcmsConnectedCb = cb;
+}
+
 STATIC status_t devGetMqttClientInfo(char *platformUrl)
 {
     fvlReqMqttClientInfo_t info;
@@ -355,6 +361,10 @@ STATIC status_t devGetMqttClientInfo(char *platformUrl)
                     ret = sprintf(cmd, "%s%s%s", info.password, mac, MQTT_FANVIL_MAGIC);
                     fcmsGetHEXDigestByMemory(cmd, ret, digestStr);
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_PWD, digestStr);
+                    if (g_fcmsConnectedCb)
+                    {
+                        g_fcmsConnectedCb();
+                    }
                     configApply();
 
                     uFree(postData);

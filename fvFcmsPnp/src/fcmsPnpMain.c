@@ -4365,3 +4365,25 @@ status_t fcmsPnpMoudleUninit()
     
     return OK;
 }
+
+status_t fcmsPnpGetUserPassByIp(const char *ip, char *username, int userLen, char *password, int passLen)
+{
+	if(ip == NULL || username == NULL || password == NULL){
+		logError("fcmsPnpMain", "%s: Input parameter is NULL (ip=%p, uername=%p, password=%p).", __FUNCTION__, (void*)ip, (void*)username, (void*)password);
+		return ERROR;
+	}
+    // 1. 初始化输出缓冲区
+    memset(username, 0, userLen);
+    memset(password, 0, passLen);
+
+    // 2. 调用数据库层函数
+    status_t dbStatus = fcmsPnpDbGetUserPassByIp(ip, username, userLen, password, passLen);
+    if (OK != dbStatus)
+    {
+        logInfo("fcmsPnpMain", "%s: Failed to get username or password for IP %s. DB layer returned error.", 
+                __FUNCTION__, ip);
+        return dbStatus;
+    }
+
+    return OK;
+}
