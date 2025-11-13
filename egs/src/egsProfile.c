@@ -750,7 +750,7 @@ int egsProfileHttpExport(int32_t socket, const char *clientIp, char *query)
             memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
             uStrSafeCopy(type, sizeof(type), egsProfileTypeStrGet(info.type));
             imTimetoStr(timeStr, info.issuingTime, sizeof(timeStr));
-            Len = sprintf(extraHeaderInfo, "%s,%s,%s,%s,%s,%d,%s\n", info.name, type, info.date, info.sTime, info.eTime, info.source, timeStr);
+            Len = sprintf(extraHeaderInfo, "%s,%s,%s,%s,%s,%s,%s\n", info.name, type, info.date, info.sTime, info.eTime, (info.source >= 100 ? "Server":"Local"), timeStr);
 
             mtHttpSendMsgBody(socket, extraHeaderInfo, Len);
         }
