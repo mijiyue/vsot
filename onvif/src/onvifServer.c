@@ -130,13 +130,12 @@ STATIC int32_t onvifServerSetAuthInfo(struct soap *soap)
                         return soap_wsse_verify_Password(soap, password);
                     }
 
-                    soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
-                    return 401;
+                    return soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
                 }
             }
         }
         soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
-        return 401;
+        return soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
     }
     else
     {
