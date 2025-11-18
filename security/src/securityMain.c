@@ -1633,12 +1633,12 @@ STATIC status_t infoInputDeviceState(char *dotName, char *buf, int32_t size)
     {
         case IM_INPUT_STATE_LOW:
         {
-            uStrSafeCopy(buf, size, "open");
+            uStrSafeCopy(buf, size, "close");
             break;
         }
         case IM_INPUT_STATE_HIGH:
         {
-            uStrSafeCopy(buf, size, "close");
+            uStrSafeCopy(buf, size, "open");
             break;
         }
         default:
