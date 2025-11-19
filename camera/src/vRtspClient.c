@@ -7,9 +7,18 @@
 #include "liveRtspClient.h"
 #include "LiveStreamApi.h"
 
+typedef enum
+{
+    RTSP_CLIENT_WORK_MODE_INVILD = -1,
+    RTSP_CLIENT_WORK_MODE_UDP = 0,
+    RTSP_CLIENT_WORK_MODE_TCP = 1,
+    RTSP_CLIENT_WORK_MODE_MAX,
+}rtspClientWorkMode_e;
+
 STATIC const char *rtspClientLogTag = "rtsp.client";
 STATIC RtpH264DataStreamReceiveCb gReceiveCb = NULL;
 STATIC RtpH264DataStreamCloseCb gCloseCb = NULL;
+STATIC rtspClientWorkMode_e gRtspClientWorkMode = RTSP_CLIENT_WORK_MODE_INVILD;
 
 STATIC void vRtspClientDataStreamReceiveCb(uint32_t flag, const liveRtspDataStream_t* dataStream)
 {
@@ -58,6 +67,12 @@ status_t vRtspClientDataStreamCbRegister(RtpH264DataStreamReceiveCb receiveCb, R
 STATIC int32_t vRtspClientGetRtspClientWorkMode()
 {
     int32_t rtspClientWorkMode = 0;
+
+    if (RTSP_CLIENT_WORK_MODE_INVILD < gRtspClientWorkMode && gRtspClientWorkMode < RTSP_CLIENT_WORK_MODE_MAX)
+    {
+        return gRtspClientWorkMode;
+    }
+
     rtspClientWorkMode = configItemValueGetInteger(RTSP_CONFIG_MODULE, "", RTSP_CLIENT_WORK_MODE);
 
     return rtspClientWorkMode;
@@ -90,6 +105,19 @@ uint32_t vRtspClientCreate(const char* url)
         logError(rtspClientLogTag, "%s: created unsuccessfully!\n",  __FUNCTION__);
     }
 
+    if (0 == uStrTailCaseCmp(url, ";udp"))
+    {
+        gRtspClientWorkMode = RTSP_CLIENT_WORK_MODE_UDP;
+    }
+    else if (0 == uStrTailCaseCmp(url, ";tcp"))
+    {
+        gRtspClientWorkMode = RTSP_CLIENT_WORK_MODE_TCP;
+    }
+    else
+    {
+        gRtspClientWorkMode = RTSP_CLIENT_WORK_MODE_INVILD;
+    }
+
     return ret;
 }
 
@@ -102,6 +130,7 @@ void vRtspClientShutDown(uint32_t flag)
         return;
     }
 
+    gRtspClientWorkMode = RTSP_CLIENT_WORK_MODE_INVILD;
     liveRtspClientShutDown(flag);
     logInfo(rtspClientLogTag, "%s: shutdown successfully!\n",  __FUNCTION__);
 }
