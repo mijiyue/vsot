@@ -131,6 +131,7 @@ STATIC status_t egsMqttEventDoorCtrlProcess(mqttEventDoorCtrlInfo_t *doorCtrlInf
     egsRelayOpenInfo_t openInfo;
     int32_t i = 0;
     int32_t total = 0;
+    int32_t doorNum = 0;
 
     if (!doorCtrlInfo)
     {
@@ -148,7 +149,9 @@ STATIC status_t egsMqttEventDoorCtrlProcess(mqttEventDoorCtrlInfo_t *doorCtrlInf
     uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, doorCtrlInfo->ctrlInfo.user);
     while (i < total)
     {
-        if (doorCtrlInfo->ctrlInfo.index[i] > 0 && doorCtrlInfo->ctrlInfo.index[i] <= sysInfoGetDoorNums())
+        doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
+    
+        if (doorCtrlInfo->ctrlInfo.index[i] > 0 && doorCtrlInfo->ctrlInfo.index[i] <= doorNum)
         {
             openInfo.relayIndex = doorCtrlInfo->ctrlInfo.index[i]-1;
             if (MQTT_DOOR_OPEN == doorCtrlInfo->ctrlInfo.action[i])

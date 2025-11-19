@@ -1,6 +1,6 @@
 /**
  * @file webActionUrl.c
- * @brief vSot imCti 模块在网页上的接口
+ * @brief vSot imCti 模锟斤拷锟斤拷锟斤拷页锟较的接匡拷
  * @author Shawn 2019-01-23
  */
 #include "webActionUrl.h"

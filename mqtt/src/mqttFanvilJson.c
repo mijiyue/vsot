@@ -17,7 +17,6 @@
 #include "vSotConfigItem.h"
 #include "propApi.h"
 #include "mtApi.h"
-#include "fvRinoLinkMain.h"
 #include "lb.h"
 #include "sysInfoApi.h"
 #include "sipApi.h"
@@ -538,6 +537,8 @@ char *fvInformMsgCreate(int32_t eventCode)
     char itemName[64], itemValue[64];
     int32_t devType;
     int32_t doorNum = 0;
+    int32_t faceSupport = 0;
+    int32_t bluetoothSupport = 0;
     mqttFcmsAlarmMode_e alarmMode = MQTT_ALARM_MODE_NONE;
     char url[URL_LEN_MAX];
     char username[USERNAME_LEN_MAX], password[PASSWORD_LEN_MAX];
@@ -601,7 +602,7 @@ char *fvInformMsgCreate(int32_t eventCode)
     cJSON_AddStringToObject(data, FV_JSON_KEY_DEVICE_LAST_TIME, timeStr);
 
     //从配置项获取当前的设备类型，此处先固定写为室内机
-    doorNum = sysInfoGetDoorNums();
+    doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
     if(0 == doorNum)
     {
         devType = DEVICE_CLIENT_INDOORS;
@@ -644,12 +645,15 @@ char *fvInformMsgCreate(int32_t eventCode)
     }
     if(skills = cJSON_CreateArray())
     {
-        if(sysInfoGetFaceSupport())
+
+        faceSupport = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_FACE);
+        if(faceSupport)
         {
             cJSON_AddStringToObject(skills,"",FV_JSON_KEY_SKILLS_FACE);
         }
 
-        if(sysInfoGetBlueToothSupport())
+        bluetoothSupport = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_BLUETOOTH);
+        if(bluetoothSupport)
         {
             cJSON_AddStringToObject(skills,"",FV_JSON_KEY_SKILLS_BLUETOOTH);
         }
@@ -1035,7 +1039,11 @@ char *fvCallLogMsgCreate(pfmCallLogInfo_t *callLogInfo)
     if(data = cJSON_CreateObject())
     {
         memset(mac, 0, sizeof(mac));
-        aid = fvRinoLinkAidGet();
+        if(gFvRinoLinkCallbacks.onFvRinoLinkAidGetCb != NULL)
+        {
+            aid = gFvRinoLinkCallbacks.onFvRinoLinkAidGetCb();
+        }
+
         snprintf(mac,sizeof(mac),"%d",aid);
 
         cJSON_AddStringToObject(data, FV_JSON_KEY_ANSWER_NUMBER, callLogInfo->number);
@@ -1085,7 +1093,10 @@ char *fvChannelChangeMsgCreate(mqttChannelChangeInfo_t *info)
 
     if(data = cJSON_CreateObject())
     {
-        snprintf(from,sizeof(from),"%d",fvRinoLinkAidGet());
+        if(gFvRinoLinkCallbacks.onFvRinoLinkAidGetCb != NULL)
+        {
+            snprintf(from,sizeof(from),"%d",gFvRinoLinkCallbacks.onFvRinoLinkAidGetCb());
+        }
         cJSON_AddStringToObject(data, FV_JSON_KEY_SIP_FROM, from);
         cJSON_AddStringToObject(data, FV_JSON_KEY_SIP_TO, info->appId);
         cJSON_AddStringToObject(data, FV_JSON_KEY_CHANNEL_NAME, info->channelName);
@@ -1189,7 +1200,10 @@ char *fvSipUpMsgCreate(char *sipData,lbSipHeader_t *sipHeader, char *channel)
         return NULL;
     }
     cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
-    cJSON_AddNumberToObject(root, FV_JSON_KEY_AID, fvRinoLinkAidGet());
+    if(gFvRinoLinkCallbacks.onFvRinoLinkAidGetCb != NULL)
+    {
+        cJSON_AddNumberToObject(root, FV_JSON_KEY_AID, gFvRinoLinkCallbacks.onFvRinoLinkAidGetCb());
+    }
     cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_FROM, sipHeader->from);
     cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_TO, sipHeader->to);
     cJSON_AddStringToObject(root, FV_JSON_KEY_CALL_ID, sipHeader->callID);
@@ -1570,7 +1584,10 @@ status_t fvRinoInfoAckMsgParse(mqtt_client_t *client, char *src, int32_t size, m
         if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_AID)) 
         {
             mqttClientFanvilSipTopicSubcribe(client,item->valueint);
-            fvRinoLinkUidSet(item->valueint);
+            if(gFvRinoLinkCallbacks.onFvRinoLinkUidSetCb)
+            {
+                gFvRinoLinkCallbacks.onFvRinoLinkUidSetCb(item->valueint);
+            }
         }
         else
         {
@@ -1621,7 +1638,11 @@ status_t fvRinoInfoAckMsgParse(mqtt_client_t *client, char *src, int32_t size, m
             goto funcExit;
         }
 
-        fvRinoLinkStart(&pstSNParam,item->valuestring);
+        if(gFvRinoLinkCallbacks.onFvRinoLinkStartCb != NULL)
+        {
+            gFvRinoLinkCallbacks.onFvRinoLinkStartCb((void *)&pstSNParam, item->valuestring);
+        }
+
     }
     else
     {
@@ -2644,9 +2665,13 @@ STATIC status_t mqttLiftControlIndoorConfigInfoFree(mqttLiftControlConfigInfo_t 
     }
     mqttDoorphoneLiftItem_t *DoorphoneLiftNode;
     mqttIndoorLiftItem_t *IndoorLiftNode;
+    int32_t doorNum = 0;
+
     if(list->liftList)
     {
-        if(0 == sysInfoGetDoorNums()) //indoor
+        doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
+    
+        if(0 == doorNum) //indoor
         {
             while ((IndoorLiftNode = (mqttIndoorLiftItem_t *)uListRemove(list->liftList, 0)) != NULL)
             {
@@ -3365,6 +3390,7 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
     }
     else if(MQTT_FV_MSG_TYPE_LIFT_CONTROL_CONFIG == dst->type)
     {
+        int32_t doorNum = 0;
         if(gMqttInfoHandle.onMqttLiftControlHandleCb)
         {            
             mqttLiftControlConfigInfo_t liftConfig;
@@ -3373,8 +3399,9 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 
             if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
             {
+                doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
 
-                if(0 == sysInfoGetDoorNums()) //indoor
+                if(0 == doorNum) //indoor
                 {
                     mqttLiftControlIndoorConfigInfoParse(item, &liftConfig);
                 }
@@ -3879,7 +3906,7 @@ status_t fvNotifyMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 
 status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 {
-    fvRinoLinkTokenAckInfo_t tokenInfo = {0};
+    mqttFvRinoLinkTokenAckInfo_t tokenInfo = {0};
     cJSON *root, *item, *data, *rtcToekn;
     int32_t ret = OK;
     bool_t checkRes;
@@ -4025,7 +4052,10 @@ status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         ret = ERROR;
         goto funcExit;
     }
-    fvRinoLinkTokenSet(&tokenInfo);
+    if(gFvRinoLinkCallbacks.onFvRinoLinkTokenSetCb != NULL)
+    {
+        gFvRinoLinkCallbacks.onFvRinoLinkTokenSetCb(&tokenInfo);
+    }
 funcExit:
     if(root)
         cJSON_Delete(root);
@@ -4041,7 +4071,7 @@ status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
     char remoteNumber[16] = {0};
     char channelStr[MAX_CHANNEL_NAME_LENGTH] = {0};
 
-    if(MQTT_SIP_REGISTER != fvRinoLinkSipRegGet())
+    if((gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb != NULL) && (0 != gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb()))
     {
         logError(mqttFvJsonLogName, "%s rino not connect", __FUNCTION__);
         return ERROR;
@@ -4080,7 +4110,10 @@ status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
     {
         if(0 == strncmp(item->valuestring,"SIP/2.0 183",strlen("SIP/2.0 183")))
         {
-            fvRinoLinkRecvSipPreview(remoteNumber);
+            if(gFvRinoLinkCallbacks.onFvRinoLinkRecvSipPreviewCb != NULL)
+            {
+                gFvRinoLinkCallbacks.onFvRinoLinkRecvSipPreviewCb(remoteNumber);
+            }
         }
         else
         {
@@ -4089,13 +4122,17 @@ status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 
         if(0 == strncmp(item->valuestring,"INVITE",strlen("INVITE")))
         {
-            if(FALSE == fvRinoLinkChannelHaveCheck(remoteNumber))
+            if((gFvRinoLinkCallbacks.onFvRinoLinkCallChannelHaveCheckCb != NULL) && 
+               (FALSE == gFvRinoLinkCallbacks.onFvRinoLinkCallChannelHaveCheckCb(remoteNumber)))
             {
                 if(NULL != strstr(item->valuestring,"X-Monitor"))
                 {
                     monitor = TRUE;
                 }
-                fvRinoLinkChannelBound(remoteNumber,channelStr,monitor);
+                if(gFvRinoLinkCallbacks.onFvRinoLinkChannelBoundCb != NULL)
+                {
+                    gFvRinoLinkCallbacks.onFvRinoLinkChannelBoundCb(remoteNumber,channelStr,monitor);
+                }
             }
         }
         else

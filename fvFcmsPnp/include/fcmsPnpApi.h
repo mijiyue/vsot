@@ -125,6 +125,25 @@ extern status_t fcmsPnpGetDeviceNameByIp(char *ip, char *deviceName, int deviceN
  */
 extern status_t fcmsPnpSetDeviceNameByIp(char *ip, char *deviceName);
 
+
+/**
+ * @brief 通过ip查询pnp数据库中对应的用户名和密码
+ * @param ip ip地址
+ * @param username 要查询的用户名
+ * @param userLen 用户名缓冲区长度
+ * @param password 要查询的密码
+ * @param passLen 密码缓冲区长度
+ * @return OK/ERROR
+ */
+extern status_t fcmsPnpGetUserPassByIp(const char *ip, char *username, int userLen, char *password, int passLen);
+
+
+/**
+ * @brief fcmsPnp模块初始化
+ * @return OK/ERROR
+ */
+status_t fcmsPnpMoudleInit();
+
 #ifdef __cplusplus
 }
 #endif

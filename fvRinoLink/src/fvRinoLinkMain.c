@@ -11,7 +11,7 @@
 #include "fvRinoLinkList.h"
 #include "uMem.h"
 #include "cameraApi.h"
-
+#include "mqttApi.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -1421,18 +1421,6 @@ STATIC status_t fvRinoLinkSipServerTypeChangeCb(char *eventName, void *handle, i
     return OK;
 }
 
-status_t fvRinoLinkMoudleInit()
-{
-    char itemName[NAME_LEN_MAX] = {0};
-    gRegisterStatus = MQTT_SIP_NO_REGISTER;
-    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);//0正常rtp传输 43共享一路外挂filter
-    gSipServerType = configItemValueGetInteger(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName);
-    Rinolink_RegisterStatusCallback(sdk_StatusCallback);
-    Rinolink_RegisterCmdCallback(sdk_CmdDataCallback);
-    uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)fvRinoLinkSipServerTypeChangeCb, NULL);
-    uEventCare(CFM_EVENT_PHONE_CALL_EXIST_CHANGED, (EVENTPROCESS)fvRinoLinkCallChangedProcess, NULL);
-    return OK;
-}
 
 status_t fvRinoLinkMoudleUninit()
 {
@@ -1444,5 +1432,30 @@ status_t fvRinoLinkMoudleUninit()
     fvRinoLinkCallListUninit();
     uEventClear(CONFIG_EVENT_NAME, (EVENTPROCESS)fvRinoLinkSipServerTypeChangeCb, NULL);
     uEventClear(CFM_EVENT_PHONE_CALL_EXIST_CHANGED, (EVENTPROCESS)fvRinoLinkCallChangedProcess, NULL);
+    return OK;
+}
+
+status_t fvRinoLinkMoudleInit()
+{
+    char itemName[NAME_LEN_MAX] = {0};
+    gRegisterStatus = MQTT_SIP_NO_REGISTER;
+    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);//0正常rtp传输 43共享一路外挂filter
+    gSipServerType = configItemValueGetInteger(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName);
+    Rinolink_RegisterStatusCallback(sdk_StatusCallback);
+    Rinolink_RegisterCmdCallback(sdk_CmdDataCallback);
+
+    regFvRinoLinkStartCb(fvRinoLinkStart);
+    regFvRinoLinkAidGetCb(fvRinoLinkAidGet);
+    regFvRinoLinkTokenSetCb(fvRinoLinkTokenSet);
+    regFvRinoLinkUidSetCb(fvRinoLinkUidSet);
+    regFvRinoLinkSipRegGetCb(fvRinoLinkSipRegGet);
+    regFvRinoLinkRecvSipPreviewCb(fvRinoLinkRecvSipPreview);
+    regFvRinoLinkCallChannelHaveCheckCb(fvRinoLinkCallChannelHaveCheck);
+    regFvRinoLinkChannelBoundCb(fvRinoLinkChannelBound);
+    regFvRinoLinkChannelUseUnboundCb(fvRinoLinkChannelUseUnbound);
+    regFvRinoLinkChannelNameGetCb(fvRinoLinkChannelNameGet);
+
+    uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)fvRinoLinkSipServerTypeChangeCb, NULL);
+    uEventCare(CFM_EVENT_PHONE_CALL_EXIST_CHANGED, (EVENTPROCESS)fvRinoLinkCallChangedProcess, NULL);
     return OK;
 }

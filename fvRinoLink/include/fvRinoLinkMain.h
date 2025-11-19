@@ -12,22 +12,9 @@ extern "C" {
 #endif
 #endif
 
-typedef struct
-{
-    char channelName[64];
-    char remoteNumber[16];
-    int32_t uid;
-    bool_t rejoin;
-    int32_t connectId;
-    mqttChannelNameType_e type;
-}fvRinoLinkTokenGetInfo_t;
+typedef mqttFvRinoLinkTokenGetInfo_t fvRinoLinkTokenGetInfo_t;
 
-typedef struct
-{
-    fvRinoLinkTokenGetInfo_t tokenGetInfo;
-    int32_t timeout;
-    char tokenStr[MAX_TOKEN_LENGTH];
-}fvRinoLinkTokenAckInfo_t;
+typedef mqttFvRinoLinkTokenAckInfo_t fvRinoLinkTokenAckInfo_t;
 
 typedef struct
 {

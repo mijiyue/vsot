@@ -13,6 +13,7 @@
 #include "imUtils.h"
 #include "uAsyncCall.h"
 #include "osa.h"
+#include "osaSocket.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -493,6 +494,118 @@ status_t fcmsPnpInfoGetByIndex(int32_t rowIndex, fcmsPnpDbInfo_t *info)
     
 }
 
+/**
+ * @brief 将号码中的*转换为.
+ */
+void fcmsPnpChangeStarToDotFormat(char *number)
+{
+    int32_t i = 0;
+
+    if (NULL == number)
+    {
+        return;
+    }
+
+    for (i=0; i<strlen(number); i++)
+    {
+        if (number[i] == '*')
+        {
+            number[i] = '.';
+        }
+    }
+}
+
+/**
+ * @brief 检验字符串是否是IP地址
+ * @pram string 要验证的字符串
+ * @return 如果不是IP，返回-1
+ */
+int32_t fcmsPnpIsValidateIpFormat(char *string)
+{
+    char ipDotNumber[4];
+    char *searchStart = NULL;
+    char *index = NULL;
+    char *endIndex = NULL;
+    int32_t number = 0;
+    int32_t i = 0;
+    char newIpNumber[48] = {'\0'};
+    
+    
+    if (string==NULL || strlen(string)==0)
+    {
+        return -1;
+    }
+
+    memset(newIpNumber, 0, sizeof(newIpNumber));
+    uStrSafeCopy(newIpNumber, sizeof(newIpNumber), string);
+
+    fcmsPnpChangeStarToDotFormat(newIpNumber);
+
+    if (sockIsValidAddr(newIpNumber))
+    {
+        return 0;
+    }
+    else
+    {
+        return -1;
+    }
+
+}
+
+/**
+ * @brief 检验号码是否是IP地址，可以是带端口的号码
+ * @param number 要检查的号码
+ * @return 如果不是IP 返回-1
+ */
+int32_t fcmsPnpNumberIsIp(char *number)
+{
+    int32_t ret = 0;
+    char *str = NULL;
+    char *pLeftBracket = NULL;
+    char *pRightBracket = NULL;
+    char ipStr[48];
+
+    if (NULL == number)
+    {
+        return -1;
+    }
+
+    memset(ipStr, 0, sizeof(ipStr));
+    str = strchr(number,':');
+
+    pLeftBracket = strchr(number, '[');
+    if (pLeftBracket)
+    {
+        pRightBracket = strchr(pLeftBracket, ']');
+    }
+    
+    if (pLeftBracket && pRightBracket && pRightBracket>pLeftBracket)
+    {
+        if (str>pLeftBracket && str<pRightBracket)
+        {
+            str = strchr(pRightBracket+1, ':');
+        }
+    }
+    
+    if (str)
+    {
+        uStrnSafeCopy(ipStr, sizeof(ipStr), number, str-number);
+    }
+    else
+    {
+        snprintf(ipStr, sizeof(ipStr), "%s", number);
+    }
+    
+    ret = fcmsPnpIsValidateIpFormat(ipStr);
+
+    if (ret < 0)
+    {
+        logWarn(gFcmsPnpDbLog, "num=[%s] is ip? ret = %d", ipStr, ret);
+    }
+    
+    return ret;
+}
+
 fcmsPnpDeviceType_e fcmsPnpGetDeviceTypeByNumber(char *number)
 {
     searchInfo_t searchInfo;
@@ -518,7 +631,7 @@ fcmsPnpDeviceType_e fcmsPnpGetDeviceTypeByNumber(char *number)
     searchInfo.type = TYPE_EQUAL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
 
-    if(-1 == imNumberIsIp(number))
+    if(-1 == fcmsPnpNumberIsIp(number))
     {
         uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, FCMS_PNP_ITEM_DEV_SIP);
     }

@@ -53,6 +53,73 @@ STATIC status_t mqttConnectRetry();
 STATIC void mqttClientDestroy(mqtt_client_t *client);
 STATIC status_t mqttStop();
 
+
+fvRinoLinkCbRegistry_t gFvRinoLinkCallbacks = 
+{
+    .onFvRinoLinkStartCb = NULL,
+    .onFvRinoLinkAidGetCb = NULL,
+    .onFvRinoLinkTokenSetCb = NULL,
+    .onFvRinoLinkUidSetCb = NULL,
+    .onFvRinoLinkSipRegGetCb = NULL,
+    .onFvRinoLinkRecvSipPreviewCb = NULL,
+    .onFvRinoLinkCallChannelHaveCheckCb = NULL,
+    .onFvRinoLinkChannelBoundCb = NULL,
+    .onFvRinoLinkChannelUseUnboundCb = NULL,
+    .onFvRinoLinkChannelNameGetCb = NULL
+};
+
+void regFvRinoLinkStartCb(fvRinoLinkStartCb callback) 
+{
+    gFvRinoLinkCallbacks.onFvRinoLinkStartCb = callback;
+}
+
+void regFvRinoLinkAidGetCb(fvRinoLinkAidGetCb callback) 
+{
+    gFvRinoLinkCallbacks.onFvRinoLinkAidGetCb = callback;
+}
+
+void regFvRinoLinkTokenSetCb(fvRinoLinkTokenSetCb callback) 
+{
+    gFvRinoLinkCallbacks.onFvRinoLinkTokenSetCb = callback;
+}
+
+void regFvRinoLinkUidSetCb(fvRinoLinkUidSetCb callback) 
+{
+    gFvRinoLinkCallbacks.onFvRinoLinkUidSetCb = callback;
+}
+
+void regFvRinoLinkSipRegGetCb(fvRinoLinkSipRegGetCb callback) 
+{
+    gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb = callback;
+}
+
+void regFvRinoLinkRecvSipPreviewCb(fvRinoLinkRecvSipPreviewCb callback) 
+{
+    gFvRinoLinkCallbacks.onFvRinoLinkRecvSipPreviewCb = callback;
+}
+
+void regFvRinoLinkCallChannelHaveCheckCb(fvRinoLinkCallChannelHaveCheckCb callback)
+{
+    gFvRinoLinkCallbacks.onFvRinoLinkCallChannelHaveCheckCb = callback;
+}
+
+void regFvRinoLinkChannelBoundCb(fvRinoLinkChannelBoundCb callback)
+{
+    gFvRinoLinkCallbacks.onFvRinoLinkChannelBoundCb = callback;
+}
+
+void regFvRinoLinkChannelUseUnboundCb(fvRinoLinkChannelUseUnboundCb callback)
+{
+    gFvRinoLinkCallbacks.onFvRinoLinkChannelUseUnboundCb = callback;
+}
+
+void regFvRinoLinkChannelNameGetCb(fvRinoLinkChannelNameGetCb callback)
+{
+    gFvRinoLinkCallbacks.onFvRinoLinkChannelNameGetCb = callback;
+}
+
+
+
 const char *mqttEventToString(mqttEventType_e event)
 {    
     switch(event)
@@ -143,7 +210,11 @@ STATIC status_t mqttSipAdapterConfigSet(int32_t state)
 
 STATIC status_t mqttSipRegChangeProcess(mqttSipRegisterType_e type)
 {
-    mqttSipRegisterType_e fvRinoStatus = fvRinoLinkSipRegGet();
+    mqttSipRegisterType_e fvRinoStatus;
+    if(gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb != NULL)
+    {
+        fvRinoStatus = gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb();
+    }
 	int32_t getState = REGISTER_FAILED;
 	int32_t getReason = REGISTER_403;
 	int32_t setState = REGISTER_FAILED;
@@ -770,11 +841,11 @@ STATIC void mqttTaskCenter()
                     msg.u.topicInfo = NULL;
                 }
                 continue;
-#endif
             case MQTT_EVENT_ALARM_STOP:
                 imRingToneStopWithReason(IM_TONE_RING, CFM_RING_REASON_DEFAULT);
                 gMqttContext.alarmRingStart = FALSE;
                 continue;
+#endif
             case MQTT_EVENT_ALARM_REPORT:
                 if (msg.u.alarmReportInfo)
                 {
@@ -1009,6 +1080,7 @@ bool_t mqttAlarmRingStateGet()
     return gMqttContext.alarmRingStart;
 }
 
+#ifdef MQTT_WEB_TOPIC_ENABLE
 status_t mqttAlarmRingStop()
 {
     mqttMsgInfo_t msg;
@@ -1023,6 +1095,7 @@ status_t mqttAlarmRingStop()
     
     return mqttMsgSend(&msg);
 }
+#endif
 
 status_t mqttTopicSend(int32_t qos, char *topicFilter, char *payload)
 {
@@ -1403,6 +1476,7 @@ STATIC int32_t mqttClientBaseInfoEventProcess(char * eventName, void * handle, i
 
 STATIC status_t mqttStart()
 {
+    int32_t faceSupport;
     if (!mqttConfigEnableGet())
     {
         return OK;
@@ -1417,7 +1491,9 @@ STATIC status_t mqttStart()
     }
 
     mqttMsgIdListInit();
-    if(sysInfoGetFaceSupport())
+    faceSupport = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_FACE);
+       
+    if(faceSupport)
     {
         mqttMsgSizeSet(MQTT_SUPPORT_FACE_BUFFER_SIZE);
     }
@@ -1556,11 +1632,15 @@ client_state_t mqttClientStateGet()
 mqttSipRegisterType_e mqttSipLinkCheck()
 {
     mqttSipRegisterType_e ret = MQTT_SIP_NO_REGISTER;
-    if(MQTT_SIP_REGISTER == mqttSipRegGet() && MQTT_SIP_REGISTER == fvRinoLinkSipRegGet())
+    if(MQTT_SIP_REGISTER == mqttSipRegGet() && 
+       (gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb != NULL) && 
+       (MQTT_SIP_REGISTER == gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb()))
     {
         ret = SIP_REGISTER_SUCCESS;
     }
-    else if(MQTT_SIP_NO_REGISTER == mqttSipRegGet() && MQTT_SIP_NO_REGISTER == fvRinoLinkSipRegGet())
+    else if(MQTT_SIP_NO_REGISTER == mqttSipRegGet() &&
+            (gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb != NULL) && 
+            (MQTT_SIP_REGISTER == gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb()))
     {
         ret = SIP_REGISTER_ERROR_404;
     }
@@ -1570,7 +1650,8 @@ mqttSipRegisterType_e mqttSipLinkCheck()
         {
             ret = SIP_REGISTER_ERROR_403;
         }
-        else if(MQTT_SIP_NO_REGISTER == fvRinoLinkSipRegGet())
+        else if((gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb != NULL) && 
+                (MQTT_SIP_NO_REGISTER == gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb()))
         {
             ret = SIP_REGISTER_ERROR_408;
         }
@@ -1595,19 +1676,30 @@ status_t mqttSipMessageSend(char *data, lbSipHeader_t *sipHeader)
     {
         if(0 == strncmp(data,"INVITE",strlen("INVITE")))
         {
-            if(FALSE == fvRinoLinkCallChannelHaveCheck(sipHeader->to))
+            if((gFvRinoLinkCallbacks.onFvRinoLinkCallChannelHaveCheckCb != NULL) && 
+               (FALSE == gFvRinoLinkCallbacks.onFvRinoLinkCallChannelHaveCheckCb(sipHeader->to)))
             {
-                fvRinoLinkChannelUseUnbound(sipHeader->to);
+                if(gFvRinoLinkCallbacks.onFvRinoLinkChannelUseUnboundCb != NULL)
+                {
+                    gFvRinoLinkCallbacks.onFvRinoLinkChannelUseUnboundCb(sipHeader->to);
+                }
             }
         }
         else if(0 == strncmp(data,"SIP/2.0 1",strlen("SIP/2.0 1")))
         {
-            if(FALSE == fvRinoLinkChannelHaveCheck(sipHeader->to))
+            if((gFvRinoLinkCallbacks.onFvRinoLinkCallChannelHaveCheckCb != NULL) && 
+               (FALSE == gFvRinoLinkCallbacks.onFvRinoLinkCallChannelHaveCheckCb(sipHeader->to)))
             {
-                fvRinoLinkChannelUseUnbound(sipHeader->to);
+                if(gFvRinoLinkCallbacks.onFvRinoLinkChannelUseUnboundCb != NULL)
+                {
+                    gFvRinoLinkCallbacks.onFvRinoLinkChannelUseUnboundCb(sipHeader->to);
+                }
             }
         }
-        mqttFanvilSipUpSend(gMqttContext.client, data,sipHeader,fvRinoLinkChannelNameGet(sipHeader->to));
+        if(gFvRinoLinkCallbacks.onFvRinoLinkChannelNameGetCb != NULL)
+        {
+            mqttFanvilSipUpSend(gMqttContext.client, data,sipHeader,gFvRinoLinkCallbacks.onFvRinoLinkChannelNameGetCb(sipHeader->to));
+        }    
     }
     return OK;
 }
