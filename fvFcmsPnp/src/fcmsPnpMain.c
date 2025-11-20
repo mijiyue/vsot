@@ -15,6 +15,7 @@
 #include "fddpApi.h"
 #include "lcApi.h"
 #include "lcConfig.h"
+#include "configApi.h"
 
 #include <stdlib.h>
 #include <arpa/inet.h>
@@ -1603,7 +1604,7 @@ STATIC void setLiftHttpUrlConfig(const char *username, const char *password, con
 {
     char url[256] = {0};
     char itemName[NAME_LEN_MAX] = {0};
-    int deviceLocation = getLiftControlDeviceLocation();
+    int deviceLocation = configItemValueGetInteger(CONFIG_LC_MODULE, "", CONFIG_LC_DEVICE_LOCATION);
 
     snprintf(url, sizeof(url), "http://%s:%s@%s:%d/cgi-ec?floor=%d&cmd=ce&role=%s", username, password, ip, port, deviceLocation, mac);
 
@@ -2767,25 +2768,27 @@ STATIC void updateIndoorDbInfo(fcmsPnpDbInfo_t *dbInfo, fcmsPnpIndoorLiftConfigI
  */
 STATIC bool_t DoorPhoneCheckLcConfigEqualsDbInfo(int index, fcmsPnpDbInfo_t dbInfo)
 {
-    char *devIp = NULL;
+    char devIp[64] = {0};
     int32_t port = 0;
-    char *userName = NULL;
-    char *passwd = NULL;
+    char userName[64] = {0};
+    char passwd[64] = {0};
+    char itemName[64] = {0};
 
-    if(index == 1)
-    {
-        devIp = getLiftControlServer1Ip();
-        port = getLiftControlServer1Port();
-        userName = getLiftControlLift1UserName();
-        passwd = getLiftControlLift1Passwd();        
-    }
-    else if (index == 2)
-    {
-        devIp = getLiftControlServer2Ip();
-        port = getLiftControlServer2Port();
-        userName = getLiftControlLift2UserName();
-        passwd = getLiftControlLift2Passwd(); 
-    }
+    memset(itemName, 0, sizeof(itemName));
+    snprintf(itemName, sizeof(itemName), "%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_PORT);
+    port = configItemValueGetInteger(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName);
+
+    memset(itemName, 0, sizeof(itemName));
+    snprintf(itemName, sizeof(itemName), "%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_IP);
+    configItemValueGetWithLen(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, devIp, sizeof(devIp));
+
+    memset(itemName, 0, sizeof(itemName));
+    snprintf(itemName, sizeof(itemName), "%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_USERNAME);
+    configItemValueGetWithLen(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, userName, sizeof(userName));
+
+    memset(itemName, 0, sizeof(itemName));
+    snprintf(itemName, sizeof(itemName), "%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_PASSWD);
+    configItemValueGetWithLen(CONFIG_LC_MODULE, CONFIG_LC_PREFIX, itemName, passwd, sizeof(passwd));
 
     bool_t ipMatch = !strcmp(devIp, dbInfo.ip);
     bool_t userMatch = !strcmp(userName, dbInfo.doorUsername);
@@ -2801,11 +2804,15 @@ STATIC bool_t DoorPhoneCheckLcConfigEqualsDbInfo(int index, fcmsPnpDbInfo_t dbIn
 STATIC bool_t IndoorCheckLcConfigEqualsDbInfo(int index, fcmsPnpDbInfo_t dbInfo)
 {
     int32_t deviceLocation = 0;
-    char *configUrl = NULL;
+    char configUrl[256] = {0};
     char url[256] = {0};
-    configUrl = getIndoorLiftControlLiftHttpUrl(index);
+    char itemName[64];
+
+    memset(itemName, 0, sizeof(itemName));
+    snprintf(itemName, sizeof(itemName), "%s%d %s", LIFT_CONTROL_PREFIX, index, CONFIG_LC_INDOOR_LIFT_HTTP_URL);
+    configItemValueGetWithLen(CONFIG_LC_MODULE, CONFIG_LC_INDOOR_PREFIX, itemName, configUrl, sizeof(configUrl));
     
-    deviceLocation = getLiftControlDeviceLocation();
+    deviceLocation = configItemValueGetInteger(CONFIG_LC_MODULE, "", CONFIG_LC_DEVICE_LOCATION);;
     snprintf(url, sizeof(url), "%s%s:%s@%s:%d/cgi-ec?floor=%d&cmd=ce&role=%s","http://",dbInfo.doorUsername, dbInfo.doorPassword, dbInfo.ip, dbInfo.port, deviceLocation, dbInfo.mac);
     
     return (0 == strcmp(configUrl, url) ? TRUE : FALSE);
