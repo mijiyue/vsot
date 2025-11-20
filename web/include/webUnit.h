@@ -15,6 +15,7 @@ extern "C"
 #define KVD_InputDsskey             "dsskey"
 #define KVD_InputSwitch             "switch"
 #define KVD_InputSensor             "sensor"
+#define KVD_InputWirelessKey        "wirelesskey"
 
 #define kVD_SelectedString          "SELECTED"
 #define kVD_CheckBoxOn              "ON"

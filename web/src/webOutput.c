@@ -24,6 +24,7 @@ STATIC char *imWebOutputLogName = "vsot.web.output";
 STATIC int32_t sgWebCurrentOutputIndex = 0;
 STATIC int32_t sgWebOutputRingTypeIndex = 0;
 STATIC int32_t sgWebOutputDssKeyIndex = 0;
+STATIC int32_t sgWebOutputWirelessKeyIndex = 0;
 
 void webOutputNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
@@ -1099,6 +1100,16 @@ void webOutputByDsskeyRead(environment *pEnv, void *pOutputBuf, void *pObject, s
     }
 }
 
+void webOutputKeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[VSOT_ITEM_NAME_MAX_LEN];
+
+    memset(itemName, 0 ,sizeof(itemName));
+    
+    snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_VSOT_OUTPUT_PREFIX, sgWebCurrentOutputIndex+1, CONFIG_VSOT_OUTPUT_DSSKEY_ENABLE);
+    configItemValueGetWithLen(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_OUTPUT_LIST, itemName, pOutputBuf, kMagicMarkupBufferSize);
+}
+
 STATIC RLSTATUS webOutputActionWrite(char *itemName, char *value)
 {
     char pValue[VSOT_VALUE_MAX_LEN];
@@ -1110,7 +1121,7 @@ STATIC RLSTATUS webOutputActionWrite(char *itemName, char *value)
 
     memset(pValue, 0, sizeof(pValue));
 
-    if (NULL != strstr(value, KVD_InputDsskey))
+    if (NULL != strstr(value, KVD_InputDsskey) || NULL != strstr(value, KVD_InputWirelessKey))
     {
         snprintf(pValue, sizeof(pValue), "%s", value);
     }
@@ -1174,6 +1185,42 @@ void webOutputDssKeyIndexRead(environment *pEnv, void *pOutputBuf, void *pObject
 void webOutputDssKeyPlusRead()
 {
     sgWebOutputDssKeyIndex++;
+}
+
+void webOutputWirelessKeyInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sgWebOutputWirelessKeyIndex = 0;
+}
+
+void webOutputWirelessKeyIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL != pOutputBuf)
+    {
+        snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%d", (sgWebOutputWirelessKeyIndex+1));
+    }
+}
+
+void webOutputWirelessKeyPlusRead()
+{
+    sgWebOutputWirelessKeyIndex++;
+}
+
+void webOutputWirelessKeyNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+
+    num = configItemValueGetInteger(CONFIG_MODULE_PROP, "", CONFIG_PROP_WIRELESS_KEY_NUMS);
+
+    if (num < 0)
+    {
+        vSotError(imWebOutputLogName, "get number falied!\n");
+        sprintf((char *)pOutputBuf, "%d", 0);
+        return;
+    }
+    else
+    {
+        sprintf((char *)pOutputBuf, "%d", num);
+    }
 }
 
 void webOutputRingTabInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
