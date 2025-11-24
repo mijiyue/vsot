@@ -2786,7 +2786,14 @@ STATIC status_t egsKeypadInputReceivedProcess(egsKeypadInputEvent_t *keypadInfo)
     gEgsContext.callChan = -1;
 
     dtmf = dmKeyToChar(keypadInfo->key);
-    if ('#' == dtmf)
+    if (WIEGAND_MODE_OUT==egsConfigWiegandModeGet() && WIEGAND_OUTPUT_FREUND == egsConfigWiegandPwdOutputGet())
+    {
+        memset(&pwdRecvinfo, 0, sizeof(egspwdRecvInfo_t));
+        pwdRecvinfo.pwd[0] = dtmf;
+        pwdRecvinfo.pwd[1] = '\0';
+        egsPwdReceivedProcess(&pwdRecvinfo);
+    }
+    else if ('#' == dtmf)
     {
         if (strlen(gEgsContext.dtmfBuf) == 0)
         {
@@ -3726,6 +3733,10 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
     if (WIEGAND_MODE_OUT==egsConfigWiegandModeGet() && WIEGAND_OUTPUT_DISABLE!=egsConfigWiegandPwdOutputGet())
     {
         egswiegandPwdOutput(pwdInfo->pwd);
+        if (WIEGAND_OUTPUT_FREUND == egsConfigWiegandPwdOutputGet())
+        {
+            return OK;
+        }
     }
 
     if (!egsConfigPwdEnableGet())

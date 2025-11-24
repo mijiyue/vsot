@@ -218,7 +218,8 @@ typedef enum
 {
     WIEGAND_OUTPUT_DISABLE = 0,
     WIEGAND_OUTPUT_HIK,          /*Hikvision*/
-    WIEGAND_OUTPUT_BIN,          
+    WIEGAND_OUTPUT_BIN,    
+    WIEGAND_OUTPUT_FREUND,       /*Freund*/      
 }wiegandOutputDevice_e;
 
 
