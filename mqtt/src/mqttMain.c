@@ -156,7 +156,7 @@ STATIC status_t mqttSipRegChangeProcess(mqttSipRegisterType_e type)
 		if(MQTT_SIP_REGISTER == fvRinoStatus)
 		{
 			setState = REGISTER_SUCESS;
-			setReason = REGISTER_SUCESS;
+			setReason = REGISTER_REGISTERED;
 		}
 		else
 		{

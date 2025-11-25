@@ -128,7 +128,7 @@ STATIC status_t fvRinoLinkSipRegChangeProcess(mqttSipRegisterType_e type)
         if(MQTT_SIP_REGISTER == fvMqttStatus)
         {
             setState = REGISTER_SUCESS;
-            setReason = REGISTER_SUCESS;
+            setReason = REGISTER_REGISTERED;
         }
         else
         {
