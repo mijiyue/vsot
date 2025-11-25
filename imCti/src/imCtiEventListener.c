@@ -13,6 +13,7 @@
 #include "outputConfig.h"
 #include "uMem.h"
 #include "uString.h"
+#include "autoTestApi.h"
 
 #include "ctiApi.h"
 #include "uEvent.h"
@@ -31,8 +32,10 @@ STATIC int32_t imCtiNoiseEventProcess(char *eventName, void *handle,int32_t *eve
 STATIC int32_t imCtiVMDEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 STATIC int32_t imCtiPersonDetectEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 STATIC int32_t imCtiKeywordEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
+STATIC int32_t imCtiEchoEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize);
 
 STATIC char *imCtiEvtListenerLogName = "vsot.imCti.evt-listener";
+STATIC autoTestResult_e gAutoTestEchoResult = eAutoTestNotTested;
 
 status_t imCtiEventListenerInit()
 {
@@ -45,6 +48,8 @@ status_t imCtiEventListenerInit()
     uEventCare(IM_SECURITY_VMD_TRIGGER, (EVENTPROCESS)imCtiVMDEventProcess, NULL);
     uEventCare(IM_SECURITY_PERSON_DETECT_TRIGGER, (EVENTPROCESS)imCtiPersonDetectEventProcess, NULL);
     uEventCare(IM_DEVICE_KEYWORD_STATE, (EVENTPROCESS)imCtiKeywordEventProcess, NULL);
+    uEventCare("AUTO_TEST_RESULT_EVENT", (EVENTPROCESS)imCtiEchoEventProcess, NULL);
+
     return OK;
 }
 
@@ -56,6 +61,7 @@ status_t imCtiEventListenerUninit()
     uEventClear(IM_SECURITY_DOOR_SENSOR_TRIGGER, (EVENTPROCESS)imCtiDoorSensorChangedEventProcess, NULL);
     uEventClear(IM_EVENT_UART_ACTION_URI_EVENT, (EVENTPROCESS)imCtiUartEventProcess, NULL);
     uEventClear(IM_SECURITY_VMD_TRIGGER, (EVENTPROCESS)imCtiVMDEventProcess, NULL);
+    uEventClear("AUTO_TEST_RESULT_EVENT", (EVENTPROCESS)imCtiEchoEventProcess, NULL);
     
     return OK;
 }
@@ -279,5 +285,55 @@ STATIC int32_t imCtiKeywordEventProcess(char *eventName, void *handle,int32_t *e
     }
 
     imCtiActionUrlMsgSendByType(VSOT_ACTION_URL_KEYWORD, -1);
+    return 0;
+}
+
+STATIC int32_t imCtiEchoEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
+{
+    autoTestResultEvent_t *result = NULL;
+    int32_t trigger = 0;
+
+    if (NULL == eventParam)
+    {
+        vSotError(imCtiEvtListenerLogName, "param invalid.\n");
+        return -1;
+    }
+
+    result = (autoTestResultEvent_t *)eventParam;
+    if (eAutoTestTypeEcho != result->type)
+    {
+        vSotError(imCtiEvtListenerLogName, "type is not echo.\n");
+        return -1;
+    }
+
+    if (eAutoTestSuccess != result->result && eAutoTestFailure != result->result)
+    {
+        vSotError(imCtiEvtListenerLogName, "result is invalid.[%d]\n", result->result);
+        return -1;
+    }
+
+    if (gAutoTestEchoResult == result->result)
+    {
+        vSotDebug(imCtiEvtListenerLogName, "echo result no change.[%d]\n", result->result);
+        return 0;
+    }
+
+    if (eAutoTestSuccess == result->result)
+    {
+        trigger = 0;
+    }
+    else if (eAutoTestFailure == result->result)
+    {
+        trigger = 1;
+    }
+    else
+    {
+        vSotError(imCtiEvtListenerLogName, "result is invalid.[%d]\n", result->result);
+        return -1;
+    }
+
+    gAutoTestEchoResult = result->result;
+
+    imCtiActionUrlMsgSendByType(VSOT_ACTION_URL_ECHO, trigger);
     return 0;
 }

@@ -26,6 +26,7 @@
 #include "curl_client.h"
 #include "imUtils.h"
 #include "e_os.h"
+#include "autoTestApi.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -494,9 +495,10 @@ void imCtiActionUrlAlarmReport(imCtiActionUrlType_e type, ctiActionUrlCommonEven
             }
             break;
         }
+        case CTI_AUTO_TEST_EVENT:
         case CTI_EGS_OPENING_LOG:
         {
-            if ((TRUE == ctiActionUrlCommonEventConcerned(event)) && VSOT_ACTION_URL_NONE == type)
+            if ((TRUE == ctiActionUrlCommonEventConcerned(event)) && (VSOT_ACTION_URL_NONE == type || VSOT_ACTION_URL_ECHO == type))
             {
                 if (NULL == data)
                 {
@@ -610,6 +612,7 @@ void imCtiActionUrlMsgSendByType(imCtiActionUrlType_e type, int32_t outputMode)
     int inputNum = 0;
     int inputIndex = 0;
     int sensorIndex = 0;
+    void *data = NULL;
     ctiActionReportType_e reportType = CTI_ACTION_REPORT_URL;
     
     ctiActionUrlCommonEvent_e commonEvent = 0;
@@ -622,6 +625,11 @@ void imCtiActionUrlMsgSendByType(imCtiActionUrlType_e type, int32_t outputMode)
     {
         commonEvent = CTI_EGS_RUNNING_STATE;
     }
+    else if (VSOT_ACTION_URL_ECHO == type)
+    {
+        commonEvent = CTI_AUTO_TEST_EVENT; 
+        data = &outputMode;
+    }
     else
     {
         vSotDebug(imCtiActionUrlLogName, "commonEvent is 0.\n");
@@ -629,7 +637,7 @@ void imCtiActionUrlMsgSendByType(imCtiActionUrlType_e type, int32_t outputMode)
 
     if(0 != commonEvent)
     {
-        imCtiActionUrlAlarmReport(type, commonEvent, NULL);
+        imCtiActionUrlAlarmReport(type, commonEvent, data);
     }
     
     memset(temp, 0 ,sizeof(temp));
@@ -956,6 +964,13 @@ char *imCtiActionUrlAlarmMsgJsonGet(ctiActionUrlCommonEvent_e type, void * data)
             cJSON_AddStringToObject(dataObj, "currentPic", relayLogs->currentPic);
             
             cJSON_AddItemToObject(rootObj, "data", dataObj);
+            break;
+        }
+        case CTI_AUTO_TEST_EVENT:
+        {
+            vSotDebug(imCtiActionUrlLogName, "autoTestResult data:[%d]\n", *(autoTestResult_e *)data);
+
+            cJSON_AddNumberToObject(rootObj, "data", *(autoTestResult_e *)data);
             break;
         }
         default:
