@@ -38,7 +38,10 @@ STATIC pnpMqttCallMode_e gCallMode = PNP_MQTT_CALL_MODE_LOCAL;
 STATIC fcmsPnpBindHandleCbRegistry_t gfcmsPnpBindHandle = {.onFcmsPnpContactHandleCb = NULL,
                                                             .onFcmsPnpOpenDoorHandleCb = NULL,
                                                             .onFcmsPnpConferenceHandleCb = NULL,
-                                                            .onFcmsPnpRtspHandleCb = NULL
+                                                            .onFcmsPnpRtspHandleCb = NULL,
+                                                            .onFcmsPnpDssCallHandleCb = NULL,
+                                                            .onFcmsPnpSupportCheckCb = NULL,
+                                                            .onFcmsPnpConferenceSupportCheckCb = NULL
                                                         };
 
 STATIC fcmsPnpDialCallType_e gDialCallType = FCMS_PNP_DIAL_CALL_NOROMAL;
@@ -58,6 +61,7 @@ STATIC const char *fcmsPnpEventToString(fcmsPnpMsgEvent_e event)
         case FCMS_PNP_CALL_MODE_SET_EVENT:  	        return "call mode set";
         case FCMS_PNP_CLEAR_EVENT:  	                return "info clear";
         case FCMS_PNP_RECV_PNP_DISABLE_EVENT:  	        return "recv pnp disable";
+        case FCMS_PNP_RECV_CONFERENCE_DISABLE_EVENT:  	return "conference disable";
         default:									    return "invalid event";
     }
 }
@@ -70,6 +74,50 @@ status_t fcmsPnpBindHandleCbRegistry(fcmsPnpBindHandleCbRegistry_t *infoHandle)
         return ERROR;
     }
     memcpy(&gfcmsPnpBindHandle,infoHandle,sizeof(fcmsPnpBindHandleCbRegistry_t));
+    return OK;
+}
+
+bool_t fcmsPnpDeviceSupportCheck(pnpConferenceMatchResult_e service, pnpMqttClientDeviceType_e deviceType)
+{
+    if (FCMS_PNP_TYPE == service && NULL != gfcmsPnpBindHandle.onFcmsPnpSupportCheckCb)
+    {
+        return gfcmsPnpBindHandle.onFcmsPnpSupportCheckCb(deviceType);
+    }
+    else if (PNP_CONFERENCE_TYPE == service && NULL != gfcmsPnpBindHandle.onFcmsPnpConferenceSupportCheckCb)
+    {
+        return gfcmsPnpBindHandle.onFcmsPnpConferenceSupportCheckCb(deviceType);
+    }
+
+    return FALSE;
+}
+
+
+status_t fcmsPnpGetDeviceNameByIp(char *ip, char *deviceName, int deviceNameSize)
+{
+    fcmsPnpDbInfo_t dbInfoTemp = {0};
+    status_t ret = fcmsPnpConfInfoGetByIp(ip, &dbInfoTemp);
+    
+    if (deviceName != NULL && deviceNameSize > 0) 
+    {
+        snprintf(deviceName, deviceNameSize, "%s", dbInfoTemp.deviceName);
+    } 
+    else 
+    {
+        return ERROR;
+    }
+
+
+    return ret;
+}
+
+
+status_t fcmsPnpSetDeviceNameByIp(char *ip, char *deviceName)
+{
+    fcmsPnpDbInfo_t dbInfoTemp = {0};
+    status_t ret = fcmsPnpConfInfoGetByIp(ip, &dbInfoTemp);
+
+    conferenceSetOtherDeviceNameHandle(dbInfoTemp.mac, deviceName);
+
     return OK;
 }
 
@@ -446,6 +494,25 @@ status_t fcmsPnpFddpMsgSend(ulist_t *fddpList)
     return OK;
 }
 
+status_t conferenceFddpMsgSend(ulist_t *fddpList)
+{
+    fcmsPnpMsgInfo_t msg;
+    status_t ret = ERROR;
+
+    memset(&msg, 0, sizeof(fcmsPnpMsgInfo_t));
+    msg.event = FCMS_PNP_FDDP_CONFERENCE_DEVICE_MANAGE_EVENT;
+
+    msg.data.fddpList = fddpList;
+    ret = fcmsPnpMsgSend(&msg);
+    if (ret != OK)
+    {
+        fcmsPnpFddpListFree(fddpList);
+        logError(gFcmsPnpLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
+
 status_t fcmsPnpBaseInfoUpdateMsgSend(pnpMqttBaseInfoChangeInfo_t *baseInfo)
 {
     fcmsPnpMsgInfo_t msg;
@@ -543,7 +610,7 @@ status_t fcmsPnpInfoClearMsgSend(fcmsPnpSource_e source)
     return OK;
 }
 
-status_t fcmsPnpRecvPnpDisableMsgSend(char *mac)
+status_t fcmsPnpRecvPnpDisableMsgSend(char *mac, pnpConferenceMatchResult_e type)
 {
     fcmsPnpMsgInfo_t msg;
     status_t ret = ERROR;
@@ -555,7 +622,15 @@ status_t fcmsPnpRecvPnpDisableMsgSend(char *mac)
     }
 
     memset(&msg, 0, sizeof(fcmsPnpMsgInfo_t));
-    msg.event = FCMS_PNP_RECV_PNP_DISABLE_EVENT;
+    if (FCMS_PNP_TYPE == type)
+    {
+        msg.event = FCMS_PNP_RECV_PNP_DISABLE_EVENT;
+    }
+    else
+    {
+        msg.event = FCMS_PNP_RECV_CONFERENCE_DISABLE_EVENT;
+    }
+    
     msg.data.disableInfo = (fcmsPnpRecvPnpDisableInfo_t *)uMalloc(sizeof(fcmsPnpRecvPnpDisableInfo_t));
     if(!msg.data.disableInfo)
     {
@@ -650,11 +725,11 @@ STATIC status_t fcmsPnpDeviceAddProcess(ulist_t *deviceManageList)
                     dbInfo.callMode = gCallMode;
                     dbInfo.source = FCMS_PNP_SOURCE_CLOUD;
                     fcmsPnpInfoAdd(&dbInfo);
-                    if(gfcmsPnpBindHandle.onFcmsPnpContactHandleCb)
+                    if(gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb)
                     {
                         fcmsPnpBindCallInfoGet(&bindInfo,&dbInfo);
                         uStrSafeCopy(bindInfo.newName,sizeof(bindInfo.newName),deviceManageInfo->name);
-                        gfcmsPnpBindHandle.onFcmsPnpContactHandleCb(FCMS_PNP_SET,&bindInfo);
+                        gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb(FCMS_PNP_SET,&bindInfo);
                         uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),bindInfo.location);
                         uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
                         memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
@@ -845,6 +920,12 @@ STATIC status_t fcmsPnpDeviceManageDelProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBin
     char *locationPtr = NULL;
     status_t ret = ERROR;
 
+    if (dbInfo->source != source)
+    {
+        logWarn(gFcmsPnpLogName, "%s dbInfo->source different clean source", __FUNCTION__);
+        return OK;
+    }
+
     if(FCMS_PNP_SOURCE_CLOUD == source)
     {
         fcmsPnpBindCallInfoGet(bindInfo,dbInfo);
@@ -872,14 +953,9 @@ STATIC status_t fcmsPnpDeviceManageDelProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBin
     {
         memset(bindInfo->location,0,sizeof(bindInfo->location));
         fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_DSS_CALL,bindInfo->location,sizeof(bindInfo->location));
-        if(gfcmsPnpBindHandle.onFcmsPnpContactHandleCb)
+        if(gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb)
         {
-            gfcmsPnpBindHandle.onFcmsPnpContactHandleCb(FCMS_PNP_DEL,bindInfo);   
-        }
-
-        if(gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb)
-        {
-            gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb(FCMS_PNP_DEL,bindInfo);
+            gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb(FCMS_PNP_DEL,bindInfo);
         }
     }
     else
@@ -910,6 +986,21 @@ STATIC status_t fcmsPnpDeviceManageDelProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBin
         if(gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb)
         {
             gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_DEL,bindInfo);
+        }
+    }
+    else
+    {
+        //do nothing
+    }
+
+    if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_CONFERENCE)))
+    {
+        memset(bindInfo->location,0,sizeof(bindInfo->location));
+        fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_CONFERENCE,bindInfo->location,sizeof(bindInfo->location));
+
+        if(gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb)
+        {
+            gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb(FCMS_PNP_DEL,bindInfo);
         }
     }
     else
@@ -1442,6 +1533,7 @@ STATIC status_t fcmsPnpFddpDeviceManageHandle(ulist_t *fddpList)
         listItem = NULL;
 
         id = fcmsPnpGetIdByMac(dbInfo.mac);
+
         if(0 < id)
         {
             uStrSafeCopy(baseInfo.ip,sizeof(baseInfo.ip),dbInfo.ip);
@@ -1465,12 +1557,11 @@ STATIC status_t fcmsPnpFddpDeviceManageHandle(ulist_t *fddpList)
                 memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
             }
 
-            if(gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb)
+            if(gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb)
             {
-                bindInfo.deviceType = dbInfo.deviceType;
                 uStrSafeCopy(bindInfo.newInfo,sizeof(bindInfo.newInfo),dbInfo.ip);
                 uStrSafeCopy(bindInfo.newName,sizeof(bindInfo.newName),dbInfo.deviceName);
-                gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb(FCMS_PNP_SET,&bindInfo);
+                gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb(FCMS_PNP_SET,&bindInfo);
                 uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),bindInfo.location);
                 uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
                 memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
@@ -1499,9 +1590,88 @@ STATIC status_t fcmsPnpFddpDeviceManageHandle(ulist_t *fddpList)
                     uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
                     memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
                 }
+            } 
+            fcmsPnpInfoSetById(dbInfo.id,&dbInfo);
+        }        
+    }
+    ret = configSave();
+    if(ret)
+    {
+        logWarn(gFcmsPnpLogName, "%s configSave error! error code = [%d]", __FUNCTION__,configErrNoGet());
+    }
+    uListUninit(fddpList);
+    fddpList = NULL;
+
+    return OK;
+}
+
+/**
+ * @brief 主任务事件处理-会议fddp获取数据处理
+ */
+STATIC status_t fcmsPnpFddpConferenceDeviceManageHandle(ulist_t *fddpList)
+{
+    fcmsPnpDbInfo_t dbInfo = {0};
+    fcmsPnpBindInfo_t bindInfo = {0};
+    fcmsPnpFddpInfo_t *listItem = NULL;
+    pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
+    int32_t id = 0;
+    status_t ret = ERROR;
+    
+    while(NULL != (listItem = (fcmsPnpFddpInfo_t *)uListRemove(fddpList,0)))//遍历链表
+    {
+        memset(&dbInfo,0,sizeof(fcmsPnpDbInfo_t));
+        if(NULL != listItem->response)
+        {
+            uStrSafeCopy(dbInfo.mac,sizeof(dbInfo.mac),listItem->response->mac);
+            uStrSafeCopy(dbInfo.ip,sizeof(dbInfo.ip),listItem->response->ip);
+            dbInfo.deviceType = listItem->response->deviceType;
+            uStrSafeCopy(dbInfo.deviceName,sizeof(dbInfo.deviceName),listItem->response->deviceName);
+            fddpDiscoveryInfoFree(listItem->response);
+        }
+        dbInfo.callMode = gCallMode;
+        dbInfo.source = FCMS_PNP_CONFERENCE_LOCAL;
+        if(NULL != listItem->authInfo)
+        {
+            uStrSafeCopy(dbInfo.username,sizeof(dbInfo.username),listItem->authInfo->username);
+            uStrSafeCopy(dbInfo.password,sizeof(dbInfo.password),listItem->authInfo->password);
+            uStrSafeCopy(dbInfo.doorUsername,sizeof(dbInfo.doorUsername),listItem->authInfo->doorUsername);
+            uStrSafeCopy(dbInfo.doorPassword,sizeof(dbInfo.doorPassword),listItem->authInfo->doorPassword);
+            uFree(listItem->authInfo);
+            listItem->authInfo = NULL;
+        }
+
+        uFree(listItem);
+        listItem = NULL;
+
+        id = fcmsPnpGetConfIdByMac(dbInfo.mac);
+
+        if(0 < id)
+        {
+            uStrSafeCopy(baseInfo.ip,sizeof(baseInfo.ip),dbInfo.ip);
+            uStrSafeCopy(baseInfo.mac,sizeof(baseInfo.mac),dbInfo.mac);
+            uStrSafeCopy(baseInfo.username,sizeof(baseInfo.username),dbInfo.username);
+            uStrSafeCopy(baseInfo.password,sizeof(baseInfo.password),dbInfo.password);
+            uStrSafeCopy(baseInfo.name,sizeof(baseInfo.name),dbInfo.deviceName);
+            fcmsPnpBaseInfoUpdateMsgSend(&baseInfo);
+            memset(&baseInfo,0,sizeof(pnpMqttBaseInfoChangeInfo_t));
+        }
+        else
+        {
+            fcmsPnpConfInfoAdd(&dbInfo);
+
+            if(gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb)
+            {
+                bindInfo.deviceType = dbInfo.deviceType;
+                uStrSafeCopy(bindInfo.newInfo,sizeof(bindInfo.newInfo),dbInfo.ip);
+                uStrSafeCopy(bindInfo.newName,sizeof(bindInfo.newName),dbInfo.deviceName);
+                gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb(FCMS_PNP_SET,&bindInfo);
+                uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),bindInfo.location);
+                uStrSafeCat(dbInfo.location,sizeof(dbInfo.location),";");
+
+                memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
             }
 
-            fcmsPnpInfoSetById(dbInfo.id,&dbInfo);
+            fcmsPnpConfInfoSetById(dbInfo.id,&dbInfo);
         }        
     }
     ret = configSave();
@@ -1747,9 +1917,9 @@ STATIC status_t fcmsPnpIpAndAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBas
         {
             memset(bindInfo.location,0,sizeof(bindInfo.location));
             fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_DSS_CALL,bindInfo.location,sizeof(bindInfo.location));
-            if(gfcmsPnpBindHandle.onFcmsPnpContactHandleCb)
+            if(gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb)
             {
-                gfcmsPnpBindHandle.onFcmsPnpContactHandleCb(FCMS_PNP_MODIFY,&bindInfo);   
+                gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb(FCMS_PNP_MODIFY,&bindInfo);   
             }
         }
         else
@@ -1869,11 +2039,6 @@ STATIC status_t fcmsPnpIpChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUp
             {
                 gfcmsPnpBindHandle.onFcmsPnpContactHandleCb(FCMS_PNP_MODIFY,&bindInfo);
             }
-
-            if(gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb)
-            {
-                gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb(FCMS_PNP_MODIFY,&bindInfo);
-            }
         }
         else
         {
@@ -1884,14 +2049,9 @@ STATIC status_t fcmsPnpIpChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUp
         {
             memset(bindInfo.location,0,sizeof(bindInfo.location));
             fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_DSS_CALL,bindInfo.location,sizeof(bindInfo.location));
-            if(gfcmsPnpBindHandle.onFcmsPnpContactHandleCb)
+            if(gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb)
             {
-                gfcmsPnpBindHandle.onFcmsPnpContactHandleCb(FCMS_PNP_MODIFY,&bindInfo);   
-            }
-
-            if(gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb)
-            {
-                gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb(FCMS_PNP_MODIFY,&bindInfo);
+                gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb(FCMS_PNP_MODIFY,&bindInfo);   
             }
         }
         else
@@ -1937,6 +2097,23 @@ STATIC status_t fcmsPnpIpChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUp
         //do nothing
     }
 
+    if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_CONFERENCE)))
+    {
+        memset(bindInfo.location,0,sizeof(bindInfo.location));
+        fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_CONFERENCE,bindInfo.location,sizeof(bindInfo.location));
+        uStrSafeCopy(bindInfo.newInfo,sizeof(bindInfo.newInfo),updateInfo->ip);
+        uStrSafeCopy(bindInfo.oldInfo,sizeof(bindInfo.oldInfo),dbInfo->ip);
+        if(gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb)
+        {
+            gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb(FCMS_PNP_MODIFY,&bindInfo);
+        }
+        uStrSafeCopy(dbInfo->ip,sizeof(dbInfo->ip),updateInfo->ip);
+    }
+    else
+    {
+        //do nothing
+    }
+    
     if(NULL != (locationPtr = strstr(dbInfo->location, FCMS_PNP_LOCALTION_LIFT)))
     {
         fcmsPnpProcessLiftIpChange(dbInfo, updateInfo, locationPtr);
@@ -2141,6 +2318,19 @@ STATIC status_t fcmsPnpNameChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfo
         //do nothing
     }
 
+    if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_DSS_CALL)))
+    {
+        fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_DSS_CALL,bindInfo.location,sizeof(bindInfo.location));
+        if(gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb)
+        {
+            gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb(FCMS_PNP_MODIFY,&bindInfo);
+        }
+    }
+    else
+    {
+        //do nothing
+    }
+
     if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_RTSP)))
     {
         memset(bindInfo.location,0,sizeof(bindInfo.location));
@@ -2162,6 +2352,20 @@ STATIC status_t fcmsPnpNameChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfo
         if(gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb)
         {
             gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_MODIFY,&bindInfo);
+        }
+    }
+    else
+    {
+        //do nothing
+    }
+
+    if(NULL != (locationPtr = strstr(dbInfo->location,FCMS_PNP_LOCALTION_CONFERENCE)))
+    {
+        memset(bindInfo.location,0,sizeof(bindInfo.location));
+        fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_CONFERENCE,bindInfo.location,sizeof(bindInfo.location));
+        if(gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb)
+        {
+            gfcmsPnpBindHandle.onFcmsPnpConferenceHandleCb(FCMS_PNP_MODIFY,&bindInfo);
         }
     }
     else
@@ -2295,6 +2499,56 @@ STATIC status_t fcmsPnpBaseInfoUpdateHandle(fcmsPnpBaseInfoUpdateInfo_t *updateI
             //do nothing
         }
         fcmsPnpInfoSetById(dbInfo.id,&dbInfo);
+
+        memset(&dbInfo,0,sizeof(fcmsPnpDbInfo_t));
+        ipChange = FALSE;
+    }
+    else
+    {
+        //do nothing
+    }
+
+    ret = fcmsPnpConfInfoGetByMac(updateInfo->mac, &dbInfo);
+    if (OK == ret)
+    {
+        if(0 != strlen(dbInfo.ip))
+        {
+            if(0 != strlen(updateInfo->ip) && 0 != strcmp(dbInfo.ip, updateInfo->ip))
+            {
+                ipChange = TRUE;
+            }
+            else
+            {
+                //do nothing
+            }
+        }
+        else
+        {
+            //do nothing
+        }
+
+        if(TRUE == ipChange)
+        {
+            fcmsPnpIpChangeProcess(&dbInfo,updateInfo);
+        }
+
+        if(0 != strlen(dbInfo.deviceName))
+        {
+            if(0 != strlen(updateInfo->name) && 0 != strcmp(dbInfo.deviceName, updateInfo->name))
+            {
+                fcmsPnpNameChangeProcess(&dbInfo,updateInfo);
+            }
+            else
+            {
+                //do nothing
+            }
+        }
+        else
+        {
+            //do nothing
+        }
+
+        fcmsPnpConfInfoSetById(dbInfo.id,&dbInfo);
     }
     else
     {
@@ -2457,7 +2711,8 @@ STATIC status_t fcmsPnpInfoClearHandle(fcmsPnpClearInfo_t *clearInfo)
     fcmsPnpDbInfo_t dbInfo = {0};
     fcmsPnpBindInfo_t bindInfo = {0};
     int32_t i = 0;
-    int32_t infoTotal = fcmsPnpListTotalGet();
+    // int32_t infoTotal = fcmsPnpListTotalGet();
+    int32_t infoTotal = 0;
     status_t ret = ERROR;
     int32_t index = 0;
     int32_t configSize = 0;
@@ -2465,64 +2720,114 @@ STATIC status_t fcmsPnpInfoClearHandle(fcmsPnpClearInfo_t *clearInfo)
     char value[NAME_LEN_MAX] = {0};
     char itemName[NAME_LEN_MAX] = {0};
 
-    for(i = 0; i < infoTotal; i++)
+    if (FCMS_PNP_SOURCE_LOCAL == clearInfo->source)
     {
-        ret = fcmsPnpInfoGetByIndex(i,&dbInfo);
-        if(OK == ret)
+        infoTotal = fcmsPnpListTotalGet();
+        for(i = 0; i < infoTotal; i++)
         {
-            if(NULL != (locationPtr = strstr(dbInfo.location,FCMS_PNP_LOCALTION_GROUP_CALL)))
+            ret = fcmsPnpInfoGetByIndex(i,&dbInfo);
+            if(OK == ret)
             {
-                fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_GROUP_CALL,bindInfo.location,sizeof(bindInfo.location));
-                configSize = configGroupTotalNumberGet(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST);
-                for(index = 1; index <= configSize;index++)
+                if(NULL != (locationPtr = strstr(dbInfo.location,FCMS_PNP_LOCALTION_GROUP_CALL)))
                 {
-                    snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,index,CONFIG_CFM_DIALPLAN_NUMBER);
-                    configItemValueGetWithLen(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_LIST, itemName, value, sizeof(value));
-                    uStrnSafeCopy(bindInfo.newInfo,sizeof(bindInfo.newInfo),(bindInfo.location+strlen(FCMS_PNP_LOCALTION_GROUP_CALL)),strlen(bindInfo.location+strlen(FCMS_PNP_LOCALTION_GROUP_CALL))-1);
-                    if(0 == strcmp(bindInfo.newInfo,value))
+                    fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_GROUP_CALL,bindInfo.location,sizeof(bindInfo.location));
+                    configSize = configGroupTotalNumberGet(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST);
+                    for(index = 1; index <= configSize;index++)
                     {
-                        configGroupDelete(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST,index);
-                        ret = configApply();
-                        if(ret)
+                        snprintf(itemName,sizeof(itemName),"%s%d %s",DIALPLAN_PREFIX,index,CONFIG_CFM_DIALPLAN_NUMBER);
+                        configItemValueGetWithLen(CONFIG_CFM_MODULE, CONFIG_CFM_DIALPLAN_LIST, itemName, value, sizeof(value));
+                        uStrnSafeCopy(bindInfo.newInfo,sizeof(bindInfo.newInfo),(bindInfo.location+strlen(FCMS_PNP_LOCALTION_GROUP_CALL)),strlen(bindInfo.location+strlen(FCMS_PNP_LOCALTION_GROUP_CALL))-1);
+                        if(0 == strcmp(bindInfo.newInfo,value))
                         {
-                            logWarn(gFcmsPnpLogName, "%s configApply error! error code = [%d]", __FUNCTION__,configErrNoGet());
+                            configGroupDelete(CONFIG_CFM_MODULE,CONFIG_CFM_DIALPLAN_LIST,index);
+                            ret = configApply();
+                            if(ret)
+                            {
+                                logWarn(gFcmsPnpLogName, "%s configApply error! error code = [%d]", __FUNCTION__,configErrNoGet());
+                            }
+                            break;
                         }
-                        break;
                     }
                 }
+                else
+                {
+                    //do nothing
+                }
+                fcmsPnpDeviceManageDelProcess(&dbInfo,&bindInfo,clearInfo->source);
             }
             else
             {
                 //do nothing
             }
-            fcmsPnpDeviceManageDelProcess(&dbInfo,&bindInfo,clearInfo->source);
+
+            memset(&dbInfo,0,sizeof(fcmsPnpDbInfo_t));
+            memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
         }
-        memset(&dbInfo,0,sizeof(fcmsPnpDbInfo_t));
-        memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
+
+        fcmsPnpDbTableClear();
     }
+    else if (FCMS_PNP_CONFERENCE_LOCAL == clearInfo->source)
+    {
+        infoTotal = fcmsPnpConfListTotalGet();
+        for(i = 0; i < infoTotal; i++)
+        {
+            ret = fcmsPnpConfInfoGetByIndex(i,&dbInfo);
+            if(OK == ret)
+            {
+                fcmsPnpDeviceManageDelProcess(&dbInfo,&bindInfo,clearInfo->source);
+            }
+            else
+            {
+                //do nothing
+            }
+
+            memset(&dbInfo,0,sizeof(fcmsPnpDbInfo_t));
+            memset(&bindInfo,0,sizeof(fcmsPnpBindInfo_t));
+        }
+
+        fcmsPnpConfDbTableClear();
+    }
+
     ret = configSave();
     if(ret)
     {
         logWarn(gFcmsPnpLogName, "%s configSave error! error code = [%d]", __FUNCTION__,configErrNoGet());
     }
-    fcmsPnpDbTableClear();
     return OK;
 }
 
 /**
  * @brief 主任务事件处理-绑定数据清除处理
  */
-STATIC status_t fcmsPnpRecvPnpDisableHandle(fcmsPnpRecvPnpDisableInfo_t *disableInfo)
+STATIC status_t fcmsPnpRecvPnpDisableHandle(fcmsPnpRecvPnpDisableInfo_t *disableInfo, pnpConferenceMatchResult_e type)
 {
     fcmsPnpDbInfo_t dbInfo = {0};
     fcmsPnpBindInfo_t bindInfo = {0};
     status_t ret = ERROR;
 
-    ret = fcmsPnpInfoGetByMac(disableInfo->mac, &dbInfo);
-    if(OK == ret && FCMS_PNP_SOURCE_LOCAL == dbInfo.source)
+    if (FCMS_PNP_TYPE == type)
     {
-        fcmsPnpDeviceManageDelProcess(&dbInfo,&bindInfo,FCMS_PNP_SOURCE_LOCAL);
-        fcmsPnpInfoDelById(dbInfo.id);
+        ret = fcmsPnpInfoGetByMac(disableInfo->mac, &dbInfo);
+        if(OK == ret)
+        {
+            if (FCMS_PNP_SOURCE_LOCAL == dbInfo.source)
+            {
+                fcmsPnpDeviceManageDelProcess(&dbInfo,&bindInfo,FCMS_PNP_SOURCE_LOCAL);
+                fcmsPnpInfoDelById(dbInfo.id);
+            }
+        }
+    }
+    else if (PNP_CONFERENCE_TYPE == type)
+    {
+        ret = fcmsPnpConfInfoGetByMac(disableInfo->mac, &dbInfo);
+        if(OK == ret)
+        {
+            if (FCMS_PNP_CONFERENCE_LOCAL == dbInfo.source)
+            {
+                fcmsPnpDeviceManageDelProcess(&dbInfo,&bindInfo,FCMS_PNP_CONFERENCE_LOCAL);
+                fcmsPnpConfInfoDelById(dbInfo.id);
+            }
+        }
     }
 
     return OK;
@@ -3128,7 +3433,7 @@ STATIC void fcmsPnpTaskCenter()
         {
             if(msg.data.disableInfo)
             {
-                fcmsPnpRecvPnpDisableHandle(msg.data.disableInfo);
+                fcmsPnpRecvPnpDisableHandle(msg.data.disableInfo, FCMS_PNP_TYPE);
                 uFree(msg.data.disableInfo);
                 msg.data.disableInfo = NULL;
             }
@@ -3154,7 +3459,22 @@ STATIC void fcmsPnpTaskCenter()
                     msg.data.indoorLiftConfigInfo = NULL;                
                 }                   
             }
-
+        }
+        else if(FCMS_PNP_RECV_CONFERENCE_DISABLE_EVENT == msg.event)
+        {
+            if(msg.data.disableInfo)
+            {
+                fcmsPnpRecvPnpDisableHandle(msg.data.disableInfo, PNP_CONFERENCE_TYPE);
+                uFree(msg.data.disableInfo);
+                msg.data.disableInfo = NULL;
+            }
+        }
+        else if(FCMS_PNP_FDDP_CONFERENCE_DEVICE_MANAGE_EVENT == msg.event)
+        {
+            if(msg.data.fddpList)
+            {
+                fcmsPnpFddpConferenceDeviceManageHandle(msg.data.fddpList);
+            }
         }
         else
         {

@@ -26,7 +26,6 @@ STATIC configErrNo_e uiScrollIntervalValueCheckCb(const char *value);
 STATIC configErrNo_e uiTemperatureValueCheckCb(const char *value);
 STATIC configErrNo_e uiFaceMaxSimilarityValueCheckCb(const char *value);
 STATIC configErrNo_e uiKitModeValueCheckCb(const char *value);
-STATIC configErrNo_e uifamilyCallValueCheckCb(const char *value);
 
 STATIC char *uiConfigLogName = "vsot.backlight.uiConfig";
 STATIC uiConfig_t gUIConfig;
@@ -70,7 +69,6 @@ STATIC configItem_t gUIConfigTable[] =
     {CONFIG_UI_BAN_OUTGOING_PROMPT,        (addr_t)&gUIConfig.banOutgoingPrompt,        CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_HEALTHCODE_DISPLAY_RESULT,  (addr_t)&gUIConfig.healthCodeDisplayResult,  CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_KIT_MODE,                   (addr_t)&gUIConfig.kitMode,                  CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             uiKitModeValueCheckCb,            NULL,    0},
-    {CONFIG_UI_FAMILY_CALL_ENABLED,        (addr_t)&gUIConfig.familyCall,               CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             uifamilyCallValueCheckCb,            NULL,    0},
 };
 
 #define UI_CONFIG_ITEM_NUM (sizeof(gUIConfigTable)/sizeof(configItem_t))
@@ -138,15 +136,6 @@ STATIC configErrNo_e uiTemperatureValueCheckCb(const char *value)
 }
 
 STATIC configErrNo_e uiKitModeValueCheckCb(const char *value)
-{
-    if(0 == atoi(value) || 1 == atoi(value))
-    {
-        return CONF_OK;
-    }
-    return CONF_EVAL_ILLEGAL;
-}
-
-STATIC configErrNo_e uifamilyCallValueCheckCb(const char *value)
 {
     if(0 == atoi(value) || 1 == atoi(value))
     {

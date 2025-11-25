@@ -34,11 +34,27 @@ extern "C" {
 #define EXPORT_FILE_BUF_MAX_SIZE          128
 #define EXPORT_FILE_MAX_FD_READ_SIZE      1024
 
+typedef status_t (*pnpConferenceFddpConfigPreCb)();
+typedef status_t (*pnpConferenceFddpConfigPostCb)();
+
+typedef struct
+{
+    pnpConferenceFddpConfigPreCb onPnpConferenceFddpConfigPreHandle;
+    pnpConferenceFddpConfigPostCb onPnpConferenceFddpConfigPostHandle;
+}pnpConferenceFddpConfigCbRegistry_t;
+
 typedef struct
 {
     int creatTime;
     char name[128];
 }capturePhotoInfo_t;
+
+/**
+ * @brief 会议信息绑定回调注册
+ * @param infoHandle 回调接口
+ * @return OK/ERROR
+ */
+status_t fcmsPnpConferenceBindHandleCbRegistry(pnpConferenceFddpConfigCbRegistry_t *infoHandle);
 
 /**
  * @brief 获取系统支持的报警输入口的个数

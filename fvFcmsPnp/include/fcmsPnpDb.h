@@ -32,6 +32,7 @@ extern "C" {
 #define FCMS_PNP_TABLE_NAME_STR         "fcmsPnp"
 #define FCMS_PNP_TABLE_NAME_STR_V1      "fcmsPnpV1"
 #define FCMS_PNP_TABLE_NAME_STR_V2      "fcmsPnpV2"
+#define FCMS_PNP_TABLE_NAME_CONFERENCE      "PnpConference"
 
 #define FCMS_PNP_TABLE_NAME_LATEST       FCMS_PNP_TABLE_NAME_STR_V2
 
@@ -85,6 +86,24 @@ extern "C" {
     "FCMS_PNP_ITEM_DEV_PORT"         INTEGER\
 );"
 
+#define DB_CREATE_FCMS_PNP_TABLE_CONFERENCE \
+"CREATE TABLE IF NOT EXISTS "FCMS_PNP_TABLE_NAME_CONFERENCE" (\
+    "FCMS_PNP_ITEM_ID"       INTEGER PRIMARY KEY AUTOINCREMENT,\
+    "FCMS_PNP_ITEM_MAC"     text,\
+    "FCMS_PNP_ITEM_SOURCE"   INTEGER,\
+    "FCMS_PNP_ITEM_LOCATION"  text,\
+    "FCMS_PNP_ITEM_DEV_TYPE"  INTEGER,\
+    "FCMS_PNP_ITEM_DEV_NAME"  text,\
+    "FCMS_PNP_ITEM_USERNAME"    text,\
+    "FCMS_PNP_ITEM_PASSWORD"    text,\
+    "FCMS_PNP_ITEM_DEV_IP"    text,\
+    "FCMS_PNP_ITEM_DEV_SIP"     text,\
+    "FCMS_PNP_ITEM_CALL_MODE"     INTEGER,\
+    "FCMS_PNP_ITEM_DOOR_USERNAME"    text,\
+    "FCMS_PNP_ITEM_DOOR_PASSWORD"    text,\
+    "FCMS_PNP_ITEM_DEV_PORT"         INTEGER\
+);"
+
 /**
  * @brief 数据来源
 */
@@ -93,6 +112,7 @@ typedef enum
     FCMS_PNP_SOURCE_UNKNOWN = -1,
     FCMS_PNP_SOURCE_CLOUD = 0,
     FCMS_PNP_SOURCE_LOCAL,
+    FCMS_PNP_CONFERENCE_LOCAL,
 }fcmsPnpSource_e;
 
 /**
@@ -230,6 +250,75 @@ status_t fcmsPnpDeleteDatabase();
  * @return OK/ERROR
  */
 status_t fcmsPnpOpenDatabase();
+
+/*---------------会议接口，使用表2------------------*/
+
+/**
+ * @brief 根据ip获取表2信息
+ * @param mac
+ * @param info 保存获取到的信息
+ * @return OK/ERROR
+ */
+status_t fcmsPnpConfInfoGetByIp(char *ip, fcmsPnpDbInfo_t *info);
+
+/**
+ * @brief 获取表2里面的总数目
+ * @param 
+ * @return 成功返回获取到的数目，失败返回错误码
+ */
+int32_t fcmsPnpConfListTotalGet();
+
+/**
+ * @brief 添加数据库表2信息
+ * @param info 要添加的信息
+ * @return ERROR/OK
+ */
+status_t fcmsPnpConfInfoAdd(fcmsPnpDbInfo_t *info);
+
+/**
+ * @brief 根据id删除数据库表2信息
+ * @param id
+ * @return 返回执行结果
+ */
+status_t fcmsPnpConfInfoDelById(int32_t id);
+
+/**
+ * @brief 根据mac获取表2的id
+ * @param mac
+ * @return 返回执行结果
+ */
+int32_t fcmsPnpGetConfIdByMac(char *mac);
+
+/**
+ * @brief 根据mac获取表2中的信息
+ * @param mac
+ * @param info 保存获取到的信息
+ * @return OK/ERROR
+ */
+status_t fcmsPnpConfInfoGetByMac(char *mac, fcmsPnpDbInfo_t *info);
+
+/**
+ * @brief 根据id更新表2中的信息
+ * @param id 
+ * @param info 要更新的整表信息
+ * @return 返回更新结果
+ */
+status_t fcmsPnpConfInfoSetById(int32_t id, fcmsPnpDbInfo_t *info);
+
+/**
+ *@brief 获取数据库中表2第rowIndex行的数据，0 <= rowIndex < maxNum。
+ *@param rowIndex 指定第几行
+ *@param info 存储获取的信息
+ *@return OK/ERROR
+ */
+status_t fcmsPnpConfInfoGetByIndex(int32_t rowIndex, fcmsPnpDbInfo_t *info);
+
+/**
+ * @brief 删除表2数据
+ * @param 
+ * @return 成功返回获取到的数目，失败返回错误码
+ */
+status_t fcmsPnpConfDbTableClear();
 
 #ifdef __cplusplus
 }

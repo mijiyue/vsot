@@ -19,6 +19,17 @@ extern "C" {
 
 #define FDDP_DEVICE_LOCATION_LEN        16
 
+/**
+ * @brief 传入设备信息和本机设备类型匹配结果
+*/
+typedef enum
+{
+    MISMATCH_TYPE = 0,
+    FCMS_PNP_TYPE,
+    PNP_CONFERENCE_TYPE,
+
+}pnpConferenceMatchResult_e;
+
 /*
 * @brief 获取鉴权信息
 */
@@ -98,6 +109,16 @@ status_t fcmsPnpFddpAdapterInit();
  * @return OK/ERROR
  */
 status_t fcmsPnpFddpMoudleUninit();
+
+/**
+ * @brief fddp通过mac给其他设备发送名称变更的通知
+ * @return OK/ERROR
+ */
+bool_t conferenceSetOtherDeviceNameHandle(char *mac, char *deviceName);
+
+void pnpConferenceFddpConfigPostHandle();
+
+void pnpConferenceFddpConfigPreHandle();
 
 #ifdef __cplusplus
 }
