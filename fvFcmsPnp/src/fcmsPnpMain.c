@@ -767,6 +767,7 @@ STATIC void freeGroupMemberList(ulist_t *groupMemberList)
 // 初始化门禁访问信息
 STATIC void initDoorAccessInfo(doorAccessInfo_t *info, pnpMqttDeviceManagerInfo_t *device, int32_t line) 
 {
+    int i = 0;
     memset(info, 0, sizeof(*info));
     
     uStrSafeCopy(info->name, sizeof(info->name), device->name);
@@ -775,7 +776,7 @@ STATIC void initDoorAccessInfo(doorAccessInfo_t *info, pnpMqttDeviceManagerInfo_
     info->line = line;
     info->source = DOORACCESS_SOURCE_SERVER;
 
-    for (int i = 0; i < PNP_MQTT_DOORS_MUN_MAX; i++) 
+    for (i = 0; i < PNP_MQTT_DOORS_MUN_MAX; i++) 
     {
         switch (device->egsDoors[i].egsDoorNo) 
         {
@@ -918,6 +919,7 @@ STATIC void processOpenDoorHandleAndLocation(mqttEgsDoorInfo_t *doors,
             doorAccessUrlCreate(bindInfo->newInfo, sizeof(bindInfo->newInfo), &accessParams);
             
             uStrSafeCopy(bindInfo->newName, sizeof(bindInfo->newName), device->name);
+            uStrSafeCat(bindInfo->newName, sizeof(bindInfo->newName), doors[i].egsDoorName);
 
             gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_SET, bindInfo);
 

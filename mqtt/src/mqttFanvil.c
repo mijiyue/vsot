@@ -147,6 +147,7 @@ STATIC status_t egsMqttEventDoorCtrlProcess(mqttEventDoorCtrlInfo_t *doorCtrlInf
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
     openInfo.type = RELAY_OPEN_TYPE_MQTT;
     uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, doorCtrlInfo->ctrlInfo.user);
+    uStrSafeCopy(openInfo.ownerId, EGS_NUMBER_MAX_LEN, doorCtrlInfo->ctrlInfo.user);
     while (i < total)
     {
         doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
