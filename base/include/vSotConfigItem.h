@@ -163,6 +163,7 @@ extern "C" {
 #define CONFIG_VSOT_CAMERA_SNAP_VMD             "Snapshot By VMD    :"
 #define CONFIG_VSOT_CAMERA_SNAP_SAVE            "Snapshot Save Mode :"
 #define CONFIG_VSOT_CAMERA_SERVER_TYPE          "Snapshot Server Type:"
+#define CONFIG_VSOT_CAMERA_LIGHT_SENSOR_TIME    "Light Sensor Time  :"
 
 
 /*video stream*/

@@ -323,6 +323,8 @@ typedef status_t (*vSotFaceConfigSetCb)(faceSettingConfig_t *param);
 typedef status_t (*vSotCameraCaptureDataSaveLocalCb)(char *buffer, int32_t totalLen, char *fileName);
 typedef status_t (*vSotCameraVideoChanWithSizeCb)(videoConfInfo_t *conf);
 
+typedef status_t (*vSotCameraLightSensorTimeSetCb)(int32_t time);
+
 /**
 * @brief I10Vcamera注册给VSOT平台camera的回调接口函数数据结构
 * 
@@ -365,6 +367,10 @@ typedef struct
     vSotCameraCaptureDataSaveLocalCb onCameraCaptureDataSaveLocalCb;
     vSotCameraVideoChanWithSizeCb onCameraVideoChanGetWithSizeCb;
 }cameraCbRegistry_t;
+
+status_t cameraLightSensorTimeSetCbRegister(vSotCameraLightSensorTimeSetCb cb);
+
+status_t cameraLightSensorTimeSet(int32_t time);
 
 /**
  * @brief 产品注册回调给camera，camera后续的请求通过此回调通知产品执行特定指令
