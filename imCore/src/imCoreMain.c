@@ -408,6 +408,12 @@ STATIC status_t imCoreKeyPrcocess(vCoreKey_e keyType, vCoreKeyStatus_e status)
         return OK;
     }
 
+    if (KEY_WIRELESS <= keyType && keyType <= KEY_WIRELESS_MAX)
+    {
+        snprintf(dsskeyStr, sizeof(dsskeyStr), "%d",  newKey);   
+        uEventRaise(IM_EVENT_DSSKEY_EVENT, (int32_t *)dsskeyStr, sizeof(dsskeyStr));
+    }
+
     if (KEY_SENSITIVE == keyType)
     {
         if (KEY_STATUS_RELEASED == status)

@@ -667,14 +667,16 @@ status_t webModuleInit()
     DB_CreateEntry("CSG_CallingTriggerStateSets_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, webOutputConfigCallStateRead, webOutputConfigCallStateWrite, NULL, 0);
 
     DB_CreateEntry("VSOT_OutputByInput_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputByInputRead, webOutputByInputWrite, NULL, 0);
-    DB_CreateEntry("VSOT_OutputDsskey_RW", NULL, kDTinteger, kWriteAccess, 0, 0, NULL, NULL, webOutputByDsskeyWrite, NULL, 0);
-    DB_CreateEntry("VSOT_OutputDsskeySelect_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputByDsskeyRead, NULL, NULL, 0);
-    DB_CreateEntry("VSOT_OutputDsskey_RW", NULL, kDTinteger, kWriteAccess, 0, 0, NULL, NULL, webOutputByDsskeyWrite, NULL, 0);
+    DB_CreateEntry("VSOT_OutputDsskey_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webOutputKeyRead, webOutputByDsskeyWrite, NULL, 0);
     DB_CreateEntry("VSOT_OutputDsskeySelect_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputByDsskeyRead, NULL, NULL, 0);
     DB_CreateEntry("OutputDssKey_Index_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputDssKeyIndexRead, NULL, NULL, 0);
     DB_CreateEntry("OutputDssKeyInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputDssKeyInit, NULL, NULL, 0);
     DB_CreateEntry("OutputDssKeyPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputDssKeyPlusRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_OutputDssKey_Condition_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webDssKeyConditionRead, webDssKeyConditionWrite, NULL, 0);
+    DB_CreateEntry("OutputWirelessKeyInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputWirelessKeyInit, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_TotalWirelessKeyNum_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputWirelessKeyNumsRead, NULL, NULL, 0);
+    DB_CreateEntry("OutputWirelessKey_Index_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputWirelessKeyIndexRead, NULL, NULL, 0);
+    DB_CreateEntry("OutputWirelessKeyPlusPlus", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webOutputWirelessKeyPlusRead, NULL, NULL, 0);
 
     DB_CreateEntry("AURL_IndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webActionUrlIndexInit, NULL, NULL, 0);
     DB_CreateEntry("AURL_InputLen_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webActionUrlInputNumsRead, NULL, NULL, 0);

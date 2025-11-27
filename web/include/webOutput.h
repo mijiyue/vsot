@@ -53,6 +53,11 @@ RLSTATUS webOutputSmsResetWrite(environment *pEnv,void *pObject,  void *pInputBu
 void webOutputDssKeyInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webOutputDssKeyIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webOutputDssKeyPlusRead();
+void webOutputWirelessKeyInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webOutputWirelessKeyNumsRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webOutputWirelessKeyIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+void webOutputWirelessKeyPlusRead();
+void webOutputKeyRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webOutputRingTabInit(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 void webOutputRingNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webDtmfRingSelectWrite(environment *pEnv, void *pDest, void *pInputBuf, sbyte *pArgs);

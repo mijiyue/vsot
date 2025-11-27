@@ -1351,13 +1351,12 @@ STATIC int32_t imSecurityDuressAlarmReceivedCb(char * eventName, void * handle, 
     return 0;
 }
 
-
-
 STATIC status_t imSecurityDsskeyReceivedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
     char *dsskeyStr = NULL;
     int32_t num, dsskeyNum;
     imSecurityMsg_t msg;
+    int32_t wirelessNum = 0;
 
     dsskeyStr = (char *)eventParam;
     if (NULL==dsskeyStr || 0==strlen(dsskeyStr))
@@ -1367,18 +1366,27 @@ STATIC status_t imSecurityDsskeyReceivedCb(char * eventName, void * handle, int3
     }
 
     num = dsskeySoftDsskeyGetNums();
+    wirelessNum = configItemValueGetInteger(CONFIG_MODULE_PROP, "", CONFIG_PROP_WIRELESS_KEY_NUMS);
     dsskeyNum = atoi (dsskeyStr);
-    if (dsskeyNum < KEY_SOFTDSS_1 || dsskeyNum >= (KEY_SOFTDSS_1 + num))
+    if (dsskeyNum >= KEY_SOFTDSS_1 && dsskeyNum < (KEY_SOFTDSS_1 + num))
     {
-    	vSotDebug(imsecurityLogName, "key is not dsskey");
-    	return ERROR;
+        memset(&msg, 0, sizeof(imSecurityMsg_t));
+        msg.event = IM_SECURITY_EVENT_DSSKEY;
+        sprintf(dsskeyStr, "dsskey%d", (dsskeyNum - KEY_SOFTDSS_1 + 1));
+    }
+    else if (dsskeyNum >= KEY_WIRELESS && dsskeyNum < (KEY_WIRELESS + wirelessNum))
+    {
+        memset(&msg, 0, sizeof(imSecurityMsg_t));
+        msg.event = IM_SECURITY_EVENT_DSSKEY;
+        sprintf(dsskeyStr, "wirelesskey%d", (dsskeyNum - KEY_WIRELESS + 1));
+    }
+    else
+    {
+        vSotDebug(imsecurityLogName, "key is not dsskey/wirelesskey");
+        return ERROR;
     }
     
-    memset(&msg, 0, sizeof(imSecurityMsg_t));
-    msg.event = IM_SECURITY_EVENT_DSSKEY;
-    sprintf(dsskeyStr, "dsskey%d", (dsskeyNum - KEY_SOFTDSS_1 + 1));
     uStrSafeCopy(msg.u.dsskeyReceived.dsskeyStr, sizeof(msg.u.dsskeyReceived.dsskeyStr), dsskeyStr);
-
     vSotInfo(imsecurityLogName, "dsskeyStr=[%s]", dsskeyStr);
     
     imSecurityMsgSend(&msg);
