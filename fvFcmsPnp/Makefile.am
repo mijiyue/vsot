@@ -1,7 +1,8 @@
 lib_LIBRARIES = libvsot_fcmsPnp.a
 libvsot_fcmsPnp_a_SOURCES =  src/fcmsPnpMain.c \
                                 src/fcmsPnpFddp.c \
-                                src/fcmsPnpDb.c
+                                src/fcmsPnpDb.c \
+                                src/fcmsPnpMsgIdList.c
 
 AM_CPPFLAGS = -I$(top_srcdir)/fvFcmsPnp/include \
               -I$(top_srcdir)/sysInfo/include \
