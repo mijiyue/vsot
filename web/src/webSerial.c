@@ -115,6 +115,11 @@ RLSTATUS webSerialUrlInfoWrite(environment *pEnv, void *pObject, void *pInputBuf
     {
         offset += snprintf(itemName, MAX_IMCTI_URL_LEN, "%s", IM_SERIAL_MODE_UDP);
     }
+    else if (atoi(type) == 0)//none直接清空配置
+    {
+        configItemValueSet(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_UART_URL, "");
+        return OK;
+    }
     else
     {
         return ERROR;
