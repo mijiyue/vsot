@@ -692,7 +692,6 @@ void *readAudioFromSocket(void)
             len = recvfrom(sockfd, data, size, 0, (struct sockaddr *)&client_addr, &addr_len);
             if (len > 0)
             {
-                data[len] = '\0';
                 pos = 0;
                 audioCurRtpTimeStamp = 0;
                 playAudio = FALSE;
@@ -805,13 +804,11 @@ void *readAudioFromSocket(void)
             memset(buffer, 0, sizeof(buffer));
         }
         
-        memset(data, 0, size);
         if (FD_ISSET(sockfdRtcpFd, &readfds))
         {
             len = recvfrom(sockfdRtcpFd, data, size, 0, (struct sockaddr *)&client_addr, &addr_len);
             if (len > 0)
             {
-                data[len] = '\0';
                 pos = 0;
                 playAudio = FALSE;
                 
@@ -904,6 +901,7 @@ void *readVideoFromSocket(void *arg)
     ulist_t *sessionList = NULL;
     int32_t pos;
     uint16_t ret = -1;
+    uint16_t seq = 0, preseq = 0, net_seq = 0;
     fd_set readfds; 
     bool_t playVideo = FALSE;
     uint16_t len = 0, networkOrder = 0;
@@ -931,6 +929,13 @@ void *readVideoFromSocket(void *arg)
     }
 
     set_socket_reuse_options(sockfd);
+
+    int rcv_buf_size = 1024 * 1024; // 1 MB
+    if (setsockopt(sockfd, SOL_SOCKET, SO_RCVBUF, &rcv_buf_size, sizeof(int)) == -1) 
+    {
+        fprintf(stderr, "Set SO_RCVBUF fail: %s\n", strerror(errno));
+        return -1;
+    }
 
     memset(&server_addr, 0, sizeof(server_addr));
     server_addr.sin_family = AF_INET;
@@ -1049,10 +1054,18 @@ void *readVideoFromSocket(void *arg)
             len = recvfrom(sockfd, data, size, 0, (struct sockaddr *)&client_addr, &addr_len);
             if (len > 0)
             {
-                data[len] = '\0';
                 pos = 0;
                 videoCurrRtpTimeStamp = 0;
                 memcpy(&videoCurrRtpTimeStamp, data+4, sizeof(uint32_t));
+                memcpy(&net_seq, data+2, sizeof(uint16_t));
+                seq = ntohs(net_seq);
+
+                if (seq != 0 && seq != preseq + 1)
+                {
+                    logError(rtspServerLogTag, "%s seq error, preseq:%d, seq:%d.", __FUNCTION__, preseq, seq);
+                }
+                preseq = seq;
+
                 playVideo = FALSE;
                 rtspSessionListLock();
                 if (gRtspServerContext)
@@ -1169,13 +1182,11 @@ void *readVideoFromSocket(void *arg)
             memset(buffer, 0, sizeof(buffer));
         }
         
-        memset(data, 0, size);
         if (FD_ISSET(sockfdRtcpFd, &readfds))
         {
             len = recvfrom(sockfdRtcpFd, data, size, 0, (struct sockaddr *)&client_addr, &addr_len);
             if (len > 0)
             {
-                data[len] = '\0';
                 pos = 0;
                 playVideo = FALSE;
 
