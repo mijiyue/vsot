@@ -546,22 +546,42 @@ void egsConfigPhantomPwdSet(int value)
 
 int32_t egsConfigEnableDoorSensorGet(relayIndex_e relayIndex)
 {
+    if(relayIndex > RELAY_ALL || relayIndex <= RELAY_INVALID)
+    {
+        logError(egsConfigLogName, "%s  param error\n", __FUNCTION__);
+        return 0;
+    }
     return gEgsConfig.enableDoorSensor[relayIndex];
 }
 
 void egsConfigEnableDoorSensorSet(relayIndex_e relayIndex, int value)
 {
+    if(relayIndex > RELAY_ALL || relayIndex <= RELAY_INVALID)
+    {
+        logError(egsConfigLogName, "%s  param error\n", __FUNCTION__);
+        return ;
+    }
     gEgsConfig.enableDoorSensor[relayIndex] = value;
 }
 
 
 int32_t egsConfigDoorSensorDelayGet(relayIndex_e relayIndex)
 {
+    if(relayIndex > RELAY_ALL || relayIndex <= RELAY_INVALID)
+    {
+        logError(egsConfigLogName, "%s  param error\n", __FUNCTION__);
+        return 0;
+    }
     return gEgsConfig.doorSensorDelay[relayIndex];
 }
 
 void egsConfigDoorSensorDelaySet(relayIndex_e relayIndex, int value)
 {
+    if(relayIndex > RELAY_ALL || relayIndex <= RELAY_INVALID)
+    {
+        logError(egsConfigLogName, "%s  param error\n", __FUNCTION__);
+        return ;
+    }
     gEgsConfig.doorSensorDelay[relayIndex] = value;
 }
 
@@ -570,6 +590,7 @@ int32_t egsConfigInterlockUnlockMethodGet(relayIndex_e relayIndex)
 {
     if(relayIndex > RELAY_ALL || relayIndex <= RELAY_INVALID)
     {
+        logError(egsConfigLogName, "%s  param error\n", __FUNCTION__);
         return 0;
     }
     return gEgsConfig.interlockUnlockMethod[relayIndex];
@@ -579,6 +600,7 @@ void egsConfigInterlockUnlockMethodSet(relayIndex_e relayIndex, int value)
 {
     if(relayIndex > RELAY_ALL || relayIndex <= RELAY_INVALID)
     {
+        logError(egsConfigLogName, "%s  param error\n", __FUNCTION__);
         return ;
     }
     gEgsConfig.interlockUnlockMethod[relayIndex] = value;

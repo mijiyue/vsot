@@ -169,7 +169,7 @@ STATIC int32_t imCtiTamperChangedEventProcess(char *eventName, void *handle,int3
 }
 STATIC int32_t imCtiDoorSensorChangedEventProcess(char *eventName, void *handle,int32_t *eventParam, size_t paramSize)
 {
-    imInputRaiseInfo_t *sensorInfo = NULL;
+    imSensorRaiseInfo_t *sensorInfo = NULL;
     imCtiActionUrlType_e type = VSOT_ACTION_URL_NONE;
 
     if (NULL == eventParam)
@@ -178,13 +178,24 @@ STATIC int32_t imCtiDoorSensorChangedEventProcess(char *eventName, void *handle,
         return -1;
     }
 
-    sensorInfo = (imInputRaiseInfo_t *)eventParam;
+    sensorInfo = (imSensorRaiseInfo_t *)eventParam;
 
     if (1 == sensorInfo->index)
     {
         if(1 == sensorInfo->trigger)
         {
-            type =  VSOT_ACTION_URL_SENSOR1;
+            if (IM_SENSOR_EVENT_DOOR_NOT_CLOSED == sensorInfo->eventType)
+            {
+                type =  VSOT_ACTION_URL_SENSOR1;
+            }
+            else if (IM_SENSOR_EVENT_FORCED_OPEN == sensorInfo->eventType)
+            {
+                type = VSOT_ACTION_URL_FORCE_OPEN_SENSOR1;
+            }
+            else
+            {
+
+            }
         }
         else
         {
@@ -195,7 +206,18 @@ STATIC int32_t imCtiDoorSensorChangedEventProcess(char *eventName, void *handle,
     {
         if(1 == sensorInfo->trigger)
         {
-            type =  VSOT_ACTION_URL_SENSOR2;
+            if (IM_SENSOR_EVENT_DOOR_NOT_CLOSED == sensorInfo->eventType)
+            {
+                type =  VSOT_ACTION_URL_SENSOR2;
+            }
+            else if (IM_SENSOR_EVENT_FORCED_OPEN == sensorInfo->eventType)
+            {
+                type = VSOT_ACTION_URL_FORCE_OPEN_SENSOR2;
+            }
+            else
+            {
+                
+            }
         }
         else
         {

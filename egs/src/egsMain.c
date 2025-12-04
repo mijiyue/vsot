@@ -93,6 +93,8 @@ STATIC egsBluetoothOpenDoorCb  gEgsBluetoothOpenDoorFunc;
 STATIC egsSnapshotCallback  gEgsSnapshotFunc;
 STATIC int32_t egsAutoOpenCount[RELAY_MAX];   /*记录对应门的自动执行个数*/
 
+static int32_t gEgsDoorForcedOpenFlag[RELAY_MAX] = {0};
+
 STATIC char gEgsMultiMap[EGS_MULTI_MAX][NAME_LEN_MAX] = 
 {
     EGS_CARD_STR,
@@ -1182,7 +1184,7 @@ STATIC status_t egsCardTonePlay(int32_t isAdd, egsCtrlResult_e result)
     return;
 }
 
-STATIC status_t egsDoorSensorTonePlay()
+STATIC status_t egsDoorSensorTonePlay(imSensorEventType_e eventType)
 {
     char *ringTone=NULL;
     char fullPath[FILE_PATH_LEN_MAX];
@@ -1199,24 +1201,35 @@ STATIC status_t egsDoorSensorTonePlay()
         return ERROR;
     }
 
-    if (0 == strcmp(ringTone,"1"))
+
+    if (IM_SENSOR_EVENT_FORCED_OPEN == eventType)
     {
-        imRingTonePlayWithReason(IM_TONE_DOOR_SENSON, EGS_TONE_DOOR_SENSOR, NULL, 1, CFM_RING_REASON_MAX);
-    }
-    else if(0 == strcmp(ringTone,"0"))
-    {
-        return OK;
-    }
-    else if(0 == strcmp(ringTone,"2"))
-    {
-        snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_DOOR_SENSOR);
+        snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_FORCE_ENTRY);
         imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
-        imRingTonePlayWithReason(IM_TONE_DOOR_SENSON, fileName, fullPath, 1, CFM_RING_REASON_MAX);
+        imRingTonePlayWithReason(IM_TONE_DOOR_SENSON, fileName, fullPath, 0, CFM_RING_REASON_FORCE_ENTRY);
     }
     else
     {
-        imRingTonePlayWithReason(IM_TONE_DOOR_SENSON, ringTone, NULL, 1, CFM_RING_REASON_MAX);
-    }    
+        if (0 == strcmp(ringTone,"1"))
+        {
+            imRingTonePlayWithReason(IM_TONE_DOOR_SENSON, EGS_TONE_DOOR_SENSOR, NULL, 1, CFM_RING_REASON_MAX);
+        }
+        else if(0 == strcmp(ringTone,"0"))
+        {
+            return OK;
+        }
+        else if(0 == strcmp(ringTone,"2"))
+        {
+            snprintf(fileName, sizeof(fileName), "%s", EGS_VOICE_DOOR_SENSOR);
+            imToneGetRingPathByCurrentLang(fileName, fullPath, sizeof(fullPath));
+            imRingTonePlayWithReason(IM_TONE_DOOR_SENSON, fileName, fullPath, 1, CFM_RING_REASON_MAX);
+        }
+        else
+        {
+            imRingTonePlayWithReason(IM_TONE_DOOR_SENSON, ringTone, NULL, 1, CFM_RING_REASON_MAX);
+        }   
+    }
+
 }
 
 
@@ -3988,6 +4001,86 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
     return OK;
 }
 
+static status_t egsStopRingIfNoForcedOpen()
+{
+    int32_t i = 0;
+    for (i = RELAY_1; i < RELAY_ALL; i++)
+    {
+        if (gEgsDoorForcedOpenFlag[i])
+        {
+            return ERROR;                 // 还有门被强行打开了，不关音乐
+        }
+    }
+    imRingToneStopWithReason(IM_TONE_DOOR_SENSON, CFM_RING_REASON_FORCE_ENTRY);
+    return OK;
+}
+
+
+/**
+ * @brief 处理输入口作为门磁
+ *
+ * @param inputIndex 从0开始的输入口索引
+ * @param trigger 触发类型：1=触发（开门），0=复位（关门）
+ * @return status_t
+ */
+STATIC status_t egsHandleDoorSensorTrigger(int32_t inputIndex, int32_t trigger)
+{
+    egsLockStatus_e lockStatus = EGS_LOCK_STAUS_INVALID; 
+    egsLockStatus_e sensorStatus = EGS_LOCK_STAUS_INVALID;
+    relayIndex_e relayIndex = 0;
+    int32_t sensorDoorIndex = 0;
+    imSensorRaiseInfo_t info = {0};
+
+    sensorDoorIndex = inputConfigCheckInputActionWithDoorSensorkey(inputIndex);
+    if (sensorDoorIndex <= 0)
+    {
+        return OK;
+    }
+
+    relayIndex = sensorDoorIndex - 1;
+
+    if (1 == trigger)    // 触发开门
+    {
+        if (egsConfigEnableDoorSensorGet(relayIndex))
+        {
+            sensorStatus = egsDoorSensorStatus(relayIndex);
+            lockStatus = egsRelayStatus(relayIndex);
+
+            if (EGS_LOCK_STAUS_OPEN == sensorStatus && EGS_LOCK_STAUS_CLOSED == lockStatus) // 门磁触发（开门），但锁仍处于“关闭”状态 → 非法开门
+            {
+                memset(&info, 0, sizeof(imSensorRaiseInfo_t));
+                info.trigger = 1;
+                info.index = relayIndex + 1;
+                info.eventType = IM_SENSOR_EVENT_FORCED_OPEN;
+                uEventRaise(IM_SECURITY_DOOR_SENSOR_TRIGGER, (int32_t *)&info, sizeof(imSensorRaiseInfo_t));
+                gEgsDoorForcedOpenFlag[relayIndex] = TRUE;
+                logError(egsMainLogName, "%s: door get opened,but relay still close!\n", __FUNCTION__);
+                egsDoorSensorTonePlay(info.eventType);
+            }
+            else
+            {
+                gEgsDoorForcedOpenFlag[relayIndex] = FALSE;
+            }
+        }
+        else
+        {
+            gEgsDoorForcedOpenFlag[relayIndex] = FALSE;
+        }
+    }
+    else if (0 == trigger) // 复位关门
+    {
+        gEgsDoorForcedOpenFlag[relayIndex] = FALSE;
+        egsStopRingIfNoForcedOpen();
+    }
+    else
+    {
+        /* do nothing for invalid trigger value */
+    }
+
+    return OK;
+}
+
+
 int egsGzipDecompress(char *src, int srcLen, char *dst, int dstLen)
 {
     z_stream strm;
@@ -4802,7 +4895,7 @@ STATIC activeUriErr_e egsActiveUriProcess(egsUriRecvInfo_t *recvInfo)
 STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
 {
     egsTimerType_e timerType;
-    imInputRaiseInfo_t info;
+    imSensorRaiseInfo_t info;
 
     if (NULL == expire)
     {
@@ -4893,22 +4986,24 @@ STATIC status_t egsTimerExpireProcess(egsTimerEvent_t *expire)
             {
                 if (egsDoorSensorStatus(relayIndex) == EGS_LOCK_STAUS_OPEN)
                 {
-                    memset(&info, 0, sizeof(imInputRaiseInfo_t));
+                    memset(&info, 0, sizeof(imSensorRaiseInfo_t));
                     info.trigger = 1;
                     info.index = relayIndex+1;
-                    uEventRaise(IM_SECURITY_DOOR_SENSOR_TRIGGER, (int32_t *)&info, sizeof(imInputRaiseInfo_t));
+                    info.eventType = IM_SENSOR_EVENT_DOOR_NOT_CLOSED;
+                    uEventRaise(IM_SECURITY_DOOR_SENSOR_TRIGGER, (int32_t *)&info, sizeof(imSensorRaiseInfo_t));
 
                     logInfo(egsMainLogName, "%s relayIndex %d Not closing \n", __FUNCTION__, relayIndex);
-                    egsDoorSensorTonePlay();
+                    egsDoorSensorTonePlay(info.eventType);
                     gEgsContext.doorSensorTimerId[relayIndex] = uTimerAddSec(egsTimeOutInform, (void *)timerType, egsConfigDoorSensorDelayGet(relayIndex));
 
                 }
                 else
                 {
-                    memset(&info, 0, sizeof(imInputRaiseInfo_t));
+                    memset(&info, 0, sizeof(imSensorRaiseInfo_t));
                     info.trigger = 0;
                     info.index = relayIndex+1;
-                    uEventRaise(IM_SECURITY_DOOR_SENSOR_TRIGGER, (int32_t *)&info, sizeof(imInputRaiseInfo_t));
+                    info.eventType = IM_SENSOR_EVENT_DOOR_CLOSED;
+                    uEventRaise(IM_SECURITY_DOOR_SENSOR_TRIGGER, (int32_t *)&info, sizeof(imSensorRaiseInfo_t));
                     logInfo(egsMainLogName, "%s relayIndex %d is closing \n", __FUNCTION__, relayIndex);
                 }
 
@@ -5834,6 +5929,34 @@ STATIC status_t egsSummaryInfoDelAllProcessCb(char* eventName, void* handle, int
 // }
 
 
+
+
+STATIC status_t egsGetInputTriggerProcessCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
+{
+    imInputRaiseInfo_t *inputInfo = NULL;
+    int32_t inputIndex = 0;
+    int32_t trigger = 0;
+
+    if (NULL == eventParam)
+    {
+        return ERROR;
+    }
+
+    inputInfo = (imInputRaiseInfo_t *)eventParam;
+
+    if (0 >= inputInfo->index || inputConfigGetInputNums() < inputInfo->index)
+    {
+        return ERROR;
+    }
+
+    inputIndex = inputInfo->index - 1;  // 转换为从0开始的数组索引
+    trigger = inputInfo->trigger;
+
+    egsHandleDoorSensorTrigger(inputIndex, trigger);
+
+    return OK;
+}
+
 STATIC status_t egsAccessLogsHttpExport(int32_t socket, const char *clientIp, char *query)
 {
     DIR *dir = NULL;
@@ -6040,6 +6163,8 @@ status_t egsMoudleInit()
     uEventCare(EGS_EVENT_RELAY_OPEN_REPORT, (EVENTPROCESS)egsRelayOpenProcessCb, NULL);
     uEventCare(EGS_EVENT_RELAY_CLOSE_REPORT, (EVENTPROCESS)egsRelayCloseProcessCb, NULL);
     uEventCare(EGS_SUMMARY_INFO_DELALL_DB, (EVENTPROCESS)egsSummaryInfoDelAllProcessCb, NULL);
+    uEventCare(IM_SECURITY_INPUT_TRIGGER, (EVENTPROCESS)egsGetInputTriggerProcessCb, NULL);
+
     //uEventCare(EGS_SUMMARY_INFO_INIT_DB, (EVENTPROCESS)egsSummaryInfoInitProcessCb, NULL);
 
     memset(&proc, 0, sizeof(pfmTimePlanProc_t));
@@ -6176,6 +6301,7 @@ status_t egsMoudleInitKeyProcessAsr()
     uEventCare(EGS_EVENT_RELAY_CLOSE_REPORT, (EVENTPROCESS)egsRelayCloseProcessCb, NULL);
     uEventCare(EGS_SUMMARY_INFO_DELALL_DB, (EVENTPROCESS)egsSummaryInfoDelAllProcessCb, NULL);
     //uEventCare(EGS_SUMMARY_INFO_INIT_DB, (EVENTPROCESS)egsSummaryInfoInitProcessCb, NULL);
+    uEventCare(IM_SECURITY_INPUT_TRIGGER, (EVENTPROCESS)egsGetInputTriggerProcessCb, NULL);
 
     memset(&mqttInfo, 0, sizeof(mqttCbRegistry_t));
     mqttInfo.onEgsProfileGetIDByRefId = egsProfileGetIDByRefId;

@@ -36,6 +36,8 @@ STATIC char *imCtiActionUrlLogName = "vsot.imCti.actionUrl";
 STATIC ulist_t *gImCtiAlarmPendingEventList = NULL;     /**< 待发送告警事件 */
 STATIC SEM_ID gImCtiAlarmSem = NULL;
 
+
+
 status_t imUrlVarReplaceProcess(char *url, imCtiActionUrlType_e type ,char *nameBuf)
 {
     char temp[FILE_NAME_LEN_MAX];
@@ -49,12 +51,8 @@ status_t imUrlVarReplaceProcess(char *url, imCtiActionUrlType_e type ,char *name
         vSotDebug(imCtiActionUrlLogName, "url or nameBuf is NULL\n");
         return ERROR;
     }
-
-    if(0 != strcmp(nameBuf, "alerm") && strlen(nameBuf) > 0)
-    {
-        snprintf(temp, sizeof(temp), "%s", nameBuf);
-    }
-    else
+    
+    if (VSOT_ACTION_URL_INPUT1 <= type && VSOT_ACTION_URL_RST_INPUT3 >= type)//处理input事件的$trigger
     {
         if(VSOT_ACTION_URL_RST_INPUT1 == type || VSOT_ACTION_URL_INPUT1 == type)
         {
@@ -81,15 +79,37 @@ status_t imUrlVarReplaceProcess(char *url, imCtiActionUrlType_e type ,char *name
             sprintf(temp, "%s%d", CONFIG_VSOT_INPUT_PREFIX, index);
         }
     }
+    else if (VSOT_ACTION_URL_SENSOR1 <= type && VSOT_ACTION_URL_RST_SENSOR2 >= type) //处理sensor检测开关门的$trigger
+    {
+        if(VSOT_ACTION_URL_SENSOR1 == type || VSOT_ACTION_URL_FORCE_OPEN_SENSOR1 == type || VSOT_ACTION_URL_RST_SENSOR1 == type)
+        {
+            index = 1;
+        }
+        else if(VSOT_ACTION_URL_SENSOR2 == type || VSOT_ACTION_URL_FORCE_OPEN_SENSOR2 == type || VSOT_ACTION_URL_RST_SENSOR2 == type)
+        {
+            index = 2;
+        }
+        else
+        {
+
+        }
+        memset(temp, 0, sizeof(temp));
+        sprintf(temp, "%s%d", "sensor", index);
+    }
+    else
+    {
+        snprintf(temp, sizeof(temp), "%s", nameBuf);
+    }
+    
 
     uStrReplaceKey(url, MAX_IMCTI_URL_LEN - 1, "$trigger", temp);
 
-    if(0 != strcmp(nameBuf, "alerm"))
+    if (VSOT_ACTION_URL_INPUT1 <= type && VSOT_ACTION_URL_RST_OUTPUT2 >= type)//处理input和output事件的$status
     {
-        if(VSOT_ACTION_URL_OUTPUT1 == type || VSOT_ACTION_URL_OUTPUT2 == type || \
-                VSOT_ACTION_URL_INPUT1 == type || VSOT_ACTION_URL_INPUT2 == type || VSOT_ACTION_URL_INPUT3 == type)
+        if ((VSOT_ACTION_URL_INPUT1 <= type &&  VSOT_ACTION_URL_INPUT3 >= type) ||
+            (VSOT_ACTION_URL_OUTPUT1 <= type && VSOT_ACTION_URL_OUTPUT2 >= type)) // 激活类
         {
-            if(0 == strncmp(temp, "Input", 5))
+            if (VSOT_ACTION_URL_INPUT1 <= type && VSOT_ACTION_URL_INPUT3 >= type)
             {
                 uStrReplaceKey(url, MAX_IMCTI_URL_LEN - 1, "$status", "trigger");
             }
@@ -98,15 +118,15 @@ status_t imUrlVarReplaceProcess(char *url, imCtiActionUrlType_e type ,char *name
                 uStrReplaceKey(url, MAX_IMCTI_URL_LEN - 1, "$status", "open");
             }
         }
-        else if(VSOT_ACTION_URL_RST_OUTPUT1 == type || VSOT_ACTION_URL_RST_OUTPUT2 == type ||\
-                    VSOT_ACTION_URL_RST_INPUT1 == type || VSOT_ACTION_URL_RST_INPUT2 == type || VSOT_ACTION_URL_RST_INPUT3 == type)
+        else if ((VSOT_ACTION_URL_RST_INPUT1 <= type && VSOT_ACTION_URL_RST_INPUT3 >= type) ||
+                (VSOT_ACTION_URL_RST_OUTPUT1 <= type && VSOT_ACTION_URL_RST_OUTPUT2 >= type))  // 复位类
         {
-            if(0 == strncmp(temp, "Input", 5))
-            {                
+            if (VSOT_ACTION_URL_RST_INPUT1 <= type && type <= VSOT_ACTION_URL_RST_INPUT3)
+            {
                 uStrReplaceKey(url, MAX_IMCTI_URL_LEN - 1, "$status", "reset");
             }
             else
-            {                
+            {
                 uStrReplaceKey(url, MAX_IMCTI_URL_LEN - 1, "$status", "close");
             }
         }
@@ -115,7 +135,7 @@ status_t imUrlVarReplaceProcess(char *url, imCtiActionUrlType_e type ,char *name
             vSotDebug(imCtiActionUrlLogName, "Failed to get trigger\n");
         }
     }
-    else if(0 == strcmp(nameBuf, "alerm"))
+    else if (VSOT_ACTION_URL_SENSOR1 <= type && VSOT_ACTION_URL_RST_SENSOR2 >= type) //处理sensor检测开关门的$status
     {
         uStrReplaceKey(url, MAX_IMCTI_URL_LEN - 1, "$status", nameBuf);
     }
@@ -127,6 +147,9 @@ status_t imUrlVarReplaceProcess(char *url, imCtiActionUrlType_e type ,char *name
 
     return OK;
 }
+
+
+
 
 char *imOutputModeEventToString(outputTriggerMode_e outputMode)
 {
@@ -609,6 +632,7 @@ void imCtiActionUrlMsgSendByType(imCtiActionUrlType_e type, int32_t outputMode)
     char temp[NAME_LEN_MAX];
     int32_t line = 0;
     imCtiActionUrlType_e tempType = type;
+    imCtiActionUrlType_e tempUrlConfigType = type;
     int inputNum = 0;
     int inputIndex = 0;
     int sensorIndex = 0;
@@ -642,35 +666,52 @@ void imCtiActionUrlMsgSendByType(imCtiActionUrlType_e type, int32_t outputMode)
     
     memset(temp, 0 ,sizeof(temp));
     vSotDebug(imCtiActionUrlLogName, "imCtiActionUrlMsgSendByType start.\n");
-    if( VSOT_ACTION_URL_SENSOR1 == tempType || VSOT_ACTION_URL_SENSOR2 == tempType)
+    if (VSOT_ACTION_URL_SENSOR1 == tempType || VSOT_ACTION_URL_SENSOR2 == tempType ||
+        VSOT_ACTION_URL_FORCE_OPEN_SENSOR1 == tempType || VSOT_ACTION_URL_FORCE_OPEN_SENSOR2 == tempType)
     {
         inputNum = sysInfoGetInputNums();
         for(inputIndex = 0; inputIndex < inputNum; inputIndex++)
         {
             sensorIndex = inputConfigCheckInputActionWithDoorSensorkey(inputIndex);
-            if(1 == sensorIndex && VSOT_ACTION_URL_SENSOR1 == tempType)
+            if(1 == sensorIndex && 
+               (VSOT_ACTION_URL_SENSOR1 == tempType || VSOT_ACTION_URL_FORCE_OPEN_SENSOR1 == tempType))
             {
-                sprintf(temp, "%s", "alerm");
+                if (VSOT_ACTION_URL_FORCE_OPEN_SENSOR1 == tempType)
+                {
+                    sprintf(temp, "%s", "forced_entry");
+                }
+                else
+                {
+                    sprintf(temp, "%s", "alarm"); 
+                }
                 break;
             }
-            else if(2 == sensorIndex && VSOT_ACTION_URL_SENSOR2 == tempType)
+            else if(2 == sensorIndex && 
+                    (VSOT_ACTION_URL_SENSOR2 == tempType || VSOT_ACTION_URL_FORCE_OPEN_SENSOR2 == tempType))
             {
-                sprintf(temp, "%s", "alerm");
+                if (VSOT_ACTION_URL_FORCE_OPEN_SENSOR2 == tempType)
+                {
+                    sprintf(temp, "%s", "forced_entry");
+                }
+                else
+                {
+                    sprintf(temp, "%s", "alarm");
+                }
                 break;
             }
         }
 
-        if(0 == inputIndex)
+        if(0 == inputIndex)  //sensor事件上报的url复用input url的配置
         {
-            tempType = VSOT_ACTION_URL_INPUT1;
+            tempUrlConfigType = VSOT_ACTION_URL_INPUT1;
         }
         else if(1 == inputIndex)
         {
-            tempType = VSOT_ACTION_URL_INPUT2;
+            tempUrlConfigType = VSOT_ACTION_URL_INPUT2;
         }
         else if(2 == inputIndex)
         {
-            tempType = VSOT_ACTION_URL_INPUT3;
+            tempUrlConfigType = VSOT_ACTION_URL_INPUT3;
         }
         else
         {
@@ -678,7 +719,7 @@ void imCtiActionUrlMsgSendByType(imCtiActionUrlType_e type, int32_t outputMode)
         }
     }
 
-    imCtiConfigActionUrlGet(tempType, url, MAX_IMCTI_URL_LEN-1);
+    imCtiConfigActionUrlGet(tempUrlConfigType, url, MAX_IMCTI_URL_LEN-1);
 
     if(!strlen(temp))
     {
@@ -696,7 +737,7 @@ void imCtiActionUrlMsgSendByType(imCtiActionUrlType_e type, int32_t outputMode)
         return;
     }
 
-        reportType = configItemValueGetInteger(CONFIG_MODULE_CTI, "", CONFIG_CTI_ACTION_URL_REPORT_TYPE);
+    reportType = configItemValueGetInteger(CONFIG_MODULE_CTI, "", CONFIG_CTI_ACTION_URL_REPORT_TYPE);
 
     if (CTI_ACTION_REPORT_SIP_NOTIFY==reportType || CTI_ACTION_REPORT_SIP_INFO==reportType)
     {
