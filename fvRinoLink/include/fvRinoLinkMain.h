@@ -126,7 +126,7 @@ status_t fvRinoLinkRecvSipPreview(char *remoteNum);
 * @param 1.三元组信息 2.犀云服务器地址 
 * @return OK or ERROR
 */
-status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl);
+status_t fvRinoLinkStart(mqttRinolink_SnParam_t  *pstSNParamInfo,char *rinoMqrrUrl);
 
 /**
 * @brief fvRinoLink模块初始化

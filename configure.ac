@@ -181,6 +181,7 @@ AC_CONFIG_FILES([Makefile
                  egs/Makefile
                  egs/include/Makefile
                  mqtt/Makefile
+                 mqtt/include/Makefile
                  fvFcms/Makefile
                  fvFcms/include/Makefile
                  onvif/Makefile
@@ -192,6 +193,7 @@ AC_CONFIG_FILES([Makefile
                  platformAccess/Makefile
                  platformAccess/include/Makefile
                  fvRinoLink/Makefile
+                 fvRinoLink/include/Makefile
                  fvFcmsPnp/Makefile
                  fvFcmsPnp/include/Makefile
                  broadcast/Makefile

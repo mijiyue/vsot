@@ -1544,7 +1544,7 @@ funcExit:
 
 status_t fvRinoInfoAckMsgParse(mqtt_client_t *client, char *src, int32_t size, mqttFvMsgInfo_t *dst)
 {
-    Rinolink_SnParam_t pstSNParam = {0};
+    mqttRinolink_SnParam_t  pstSNParam = {0};
     cJSON *root, *item, *data;
     int32_t ret = OK;
     bool_t checkRes;
@@ -4069,7 +4069,7 @@ status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
     bool_t checkRes;
     bool_t monitor = FALSE;
     char remoteNumber[16] = {0};
-    char channelStr[MAX_CHANNEL_NAME_LENGTH] = {0};
+    char channelStr[MQTT_MAX_CHANNEL_NAME_LENGTH] = {0};
 
     if((gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb != NULL) && (0 != gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb()))
     {

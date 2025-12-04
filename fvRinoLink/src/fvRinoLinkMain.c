@@ -1313,7 +1313,7 @@ STATIC status_t fvRInoLinkCallRegisterToCfm()
     return cfmUiCbRegister(&imRegistry);
 }
 
-status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
+status_t fvRinoLinkStart(mqttRinolink_SnParam_t  *pstSNParamInfo,char *rinoMqrrUrl)
 {
     Rinolink_SnParam_t pstSNParam = {0};
     Rinolink_SdkEnvVar_t pstSdkEnvVar = {0};
@@ -1348,7 +1348,9 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
     }
     logDebug(fvRinoLinkMainLogName, "[%s] rinoMqrrUrl = [%s]!\n",__FUNCTION__,rinoMqrrUrl);
 
-    memcpy(&pstSNParam,pstSNParamInfo,sizeof(Rinolink_SnParam_t));
+    uStrSafeCopy(pstSNParam.pid,sizeof(pstSNParam.pid),pstSNParamInfo->pid);
+    uStrSafeCopy(pstSNParam.uuid,sizeof(pstSNParam.uuid),pstSNParamInfo->uuid);
+    uStrSafeCopy(pstSNParam.secret,sizeof(pstSNParam.secret),pstSNParamInfo->secret);
     pstSdkEnvVar.devType = 1; /**< 设备类型0表示ipc， 1表示bpi, 2表示nvr, 3表示基站 参考 IvyDevType_e 类型定义 */
     pstSdkEnvVar.maxChannels = 1; /**< 最大支持的通道数 */
     pstSdkEnvVar.streanChanels = 1;/**< 通道下支持的码流数量 1:单码流，2:双码流 */

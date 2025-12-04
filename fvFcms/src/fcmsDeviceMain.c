@@ -22,7 +22,7 @@
 #include "fcmsPnpMain.h"
 #include "lb.h"
 
-#include <curl/curl_md5.h>
+#include <openssl/md5.h>
 #define FLS_JSON_KEY_DATA          "data"
 #define FLS_JSON_KEY_USERNAME      "username"
 #define FLS_JSON_KEY_MQTT_URL      "url"
@@ -155,7 +155,7 @@ void fcmsGetHEXDigestByMemory(char *address,long int length, char *digest)
     int32_t j = 0;
         
     memset(md, 0, sizeof(md));
-    Curl_md5_get(md, (unsigned char *)address, length); /* md 16 bytes */
+    MD5((unsigned char *)address, length, md); /* md 16 bytes */
     i = 0;
     j = 0;
     while(i < DIGEST_LENGTH)

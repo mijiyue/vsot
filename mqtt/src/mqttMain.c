@@ -18,7 +18,7 @@
 #include "uMem.h"
 #include "vSotConfigItem.h"
 #include "uString.h"
-#include "fvRinoLinkMain.h"
+// #include "fvRinoLinkMain.h"
 #include "pmProtocol.h"
 #include "dsskeyApi.h"
 

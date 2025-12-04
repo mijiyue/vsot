@@ -13,7 +13,7 @@
 #include "coreBaseDefs.h"
 #include "pfmCallLog.h"
 #include "egsDbApi.h"
-#include "RinoLink_API.h"
+// #include "RinoLink_API.h"
 
 #include <time.h>
 
@@ -51,6 +51,10 @@ extern "C" {
 #define MQTT_EGS_DOORS_MAX_NUM   2
 
 #define MAX_TOKEN_LENGTH 512
+
+#define MQTT_PID_LEN      16
+#define MQTT_UUID_LEN     32
+#define MQTT_SECRET_LEN   128
 
 typedef enum
 {
@@ -174,6 +178,13 @@ typedef enum
     MQTT_SIP_NO_REGISTER = -1,
     MQTT_SIP_REGISTER = 0,
 }mqttSipRegisterType_e;
+
+typedef struct {
+
+	unsigned char 		pid[MQTT_PID_LEN];
+	unsigned char 		uuid[MQTT_UUID_LEN];
+	unsigned char  		secret[MQTT_SECRET_LEN];
+} mqttRinolink_SnParam_t;
 
 typedef struct
 {
@@ -418,7 +429,7 @@ status_t mqttClientMoudleInit();
 status_t mqttClientMoudleUninit();
 
 
-typedef status_t (*fvRinoLinkStartCb)(Rinolink_SnParam_t *, char *);
+typedef status_t (*fvRinoLinkStartCb)(mqttRinolink_SnParam_t  *, char *);
 typedef int32_t  (*fvRinoLinkAidGetCb)(void);
 typedef status_t (*fvRinoLinkTokenSetCb)(mqttFvRinoLinkTokenAckInfo_t*);
 typedef status_t (*fvRinoLinkUidSetCb)(int);
