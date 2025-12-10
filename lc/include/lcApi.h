@@ -39,6 +39,7 @@ extern "C"
 #define LIFT_CONTROL_DEVICE_LOCATION_DEFAULT      1
 #define LIFT_CONTROL_OPEN_ACCESS_TIME_DEFAULT     60
 #define LIFT_CONTROL_INDOOR_LIFT_ENABLE_DEFAULT   0
+#define LIFT_CONTROL_POSITION_DEFAULT             0
 #define LIFT_CONTROL_INDOOR_LIFT1_URL_DEFAULT     "http://admin:admin@192.168.0.1:80/cgi-ec?floor=1&cmd=ce&role=123456"
 #define LIFT_CONTROL_INDOOR_LIFT2_URL_DEFAULT     "http://admin:admin@192.168.0.1:80/cgi-ec?floor=1&cmd=ce&role=123456"
 

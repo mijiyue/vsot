@@ -88,6 +88,7 @@ STATIC configItem_t gliftControlCommomConfigTable[] =
 {
            /*name                                     address                                                type                    length                              level                       error check                      dscp         group id  */
 {CONFIG_LC_DEVICE_LOCATION,              (addr_t)&gLiftControlCommonConfig.deviceLocation,           CONFIG_ITEM_DATA_INT32,         8,                           CONFIG_ITEM_ACCESS_NORMAL,   liftControlFloorCheckCB,               NULL,          0},
+{CONFIG_LC_LIFT_POSITION,                (addr_t)&gLiftControlCommonConfig.liftPosition,             CONFIG_ITEM_DATA_INT32,         8,                           CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,            NULL,          0},
 };
 
 
@@ -425,11 +426,15 @@ int32_t getLiftControlDeviceLocation()
     return gLiftControlCommonConfig.deviceLocation;
 }
 
+int32_t getLiftControlPosition()
+{
+    return gLiftControlCommonConfig.liftPosition;
+}
+
 int32_t getLiftControlOpenTime()
 {
     return gLiftControlConfig.openTime;
 }
-
 
 int32_t getIndoorLiftControlLiftEnable(int32_t index)
 {
@@ -603,7 +608,7 @@ STATIC addr_t liftControlCommonConfigTableCopyCb(int32_t groupId, int32_t index)
         logDebug(liftControlConfigLogName, "%s dataTable uMalloc fail!\n", __FUNCTION__);
         return NULL;
     }
-    dataTable->deviceLocation = gLiftControlCommonConfig.deviceLocation;
+    *dataTable = gLiftControlCommonConfig;
 
     return (addr_t)dataTable;
 }
@@ -699,6 +704,7 @@ STATIC void liftControlICommonConfigInitByDefault(int32_t groupId)
 {
     memset(&gLiftControlCommonConfig, 0, sizeof(vSotLiftControlCommonConfig_t));
     gLiftControlCommonConfig.deviceLocation = LIFT_CONTROL_DEVICE_LOCATION_DEFAULT;
+    gLiftControlCommonConfig.liftPosition =  LIFT_CONTROL_POSITION_DEFAULT;
     return;
 }
 

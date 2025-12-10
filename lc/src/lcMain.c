@@ -186,6 +186,73 @@ STATIC status_t liftControlIndoorCallLiftHandle(liftControlIndoorTaskMsg_t *floo
 }
 
 
+STATIC LiftControlFloorAccess_e liftControlFloorAccessGet(char *pFloorAccess)
+{
+    LiftControlFloorAccess_e eFloorAccessType = LIFT_CONTROL_FLOOR_ACCESS_INVALID;
+
+    if(!pFloorAccess || 0 == strlen(pFloorAccess)) return eFloorAccessType;
+    if (0 == strcmp(pFloorAccess, "all"))
+    {
+        eFloorAccessType = LIFT_CONTROL_FLOOR_ACCESS_ALL;
+    }
+    else if(NULL == strchr(pFloorAccess, ','))
+    {
+        eFloorAccessType = LIFT_CONTROL_FLOOR_ACCESS_SINGLE;
+    }
+    else
+    {
+        eFloorAccessType = LIFT_CONTROL_FLOOR_ACCESS_MULTI;
+    }
+
+    return eFloorAccessType;
+}
+
+STATIC status_t liftControlAutoLightFloorHandle(liftControlOutdoorTaskMsg_t *floor)
+{
+    char url[512] = {0};
+    curlClientParam_t param = {0};
+    const char *base = URL_BASE;
+    liftControlMsgInfo_t info = {0};
+
+    info.server1Ip = getLiftControlServer1Ip();
+    info.server1Port = getLiftControlServer1Port();
+    info.lift1Enable = getLiftControlLift1Enable();
+    info.server2Ip = getLiftControlServer2Ip();
+    info.server2Port = getLiftControlServer2Port();
+    info.lift2Enable = getLiftControlLift2Enable();
+    info.floorNoParameter = getLiftControlFloorNoParameter();
+    info.lift1UserName = getLiftControlLift1UserName();
+    info.lift1Passwd = getLiftControlLift1Passwd();
+    info.lift2UserName = getLiftControlLift2UserName();
+    info.lift2Passwd = getLiftControlLift2Passwd();
+
+    memset(&param, 0, sizeof(param));
+    param.connectTimeout = 5;
+    param.lifeTime = 15;
+    param.method = CURL_METHOD_READ;
+    param.waitRes = FALSE;
+    param.operation = CURL_DATA_OPERATION_BY_CALLBACK;
+    param.u.callBackInfo.userReadCb = liftControlHttpMsgSendCallBack;
+
+    LiftControlFloorAccess_e eFloorAccessType = liftControlFloorAccessGet(floor->floorAccess);
+
+    if(eFloorAccessType == LIFT_CONTROL_FLOOR_ACCESS_SINGLE && info.lift1Enable)
+    {
+        snprintf(url, sizeof(url), "%s%s:%s@%s:%d/cgi-ec?floor=%s&cmd=ce&role=%s",base, info.lift1UserName, info.lift1Passwd, info.server1Ip, info.server1Port, floor->floorAccess, floor->ownerId);
+        param.url = url;
+        int ret = curlClientProcess(&param);
+        memset(url, 0, sizeof(url));
+    }
+
+    if(eFloorAccessType == LIFT_CONTROL_FLOOR_ACCESS_SINGLE && info.lift2Enable)
+    {
+        snprintf(url, sizeof(url), "%s%s:%s@%s:%d/cgi-ec?floor=%s&cmd=ce&role=%s",base, info.lift2UserName, info.lift2Passwd, info.server2Ip, info.server2Port, floor->floorAccess, floor->ownerId);
+        param.url = url;
+        int ret = curlClientProcess(&param);
+    }
+    return OK;
+}
+
 /**
  * @brief msg发送接口
  */
@@ -214,11 +281,22 @@ status_t liftControlCallLiftAndOpenAccess(char *eventName, void *handle, int32_t
     status_t ret = ERROR;
     liftControlOpenDoorMsgInfo_t *newEventParam = (liftControlOpenDoorMsgInfo_t *)eventParam;
     liftControlTaskCenterMsgInfo_t taskMsg;
+    LiftControlPosition_e liftPosition = getLiftControlPosition();
 
     memcpy(taskMsg.data.outdoorTaskMsg.floorAccess, newEventParam->floorAccess, sizeof(taskMsg.data.outdoorTaskMsg.floorAccess));
     memcpy(taskMsg.data.outdoorTaskMsg.ownerId, newEventParam->ownerId, sizeof(taskMsg.data.outdoorTaskMsg.ownerId));
 
-    taskMsg.event = LIFT_CONTROL_CALL_LIFT;
+    /*兼容轿厢内不支持自动点亮时，也开放楼层权限的操作*/
+    if(liftPosition == LIFT_CONTROL_BRIDGE_BOX_INSIDE)
+    {
+        taskMsg.event = LIFT_CONTROL_AUTO_LIGHT_FLOOR;
+    }
+    else
+    {
+        taskMsg.event = LIFT_CONTROL_CALL_LIFT;
+
+    }
+
     ret = liftControlMsgSend(&taskMsg);
     if (ret != OK)
     {
@@ -267,6 +345,10 @@ STATIC void liftControlTaskCenter()
         else if(LIFT_CONTROL_INDOOR_CALL_LIFT == msg.event)
         {
             liftControlIndoorCallLiftHandle(&msg.data);
+        }
+        else if(LIFT_CONTROL_AUTO_LIGHT_FLOOR == msg.event)
+        {
+            liftControlAutoLightFloorHandle(&msg.data);
         }
         else
         {

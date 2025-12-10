@@ -63,9 +63,25 @@ typedef struct
     char *liftHttpUrl;
 }vSotLiftControlIndoorConfig_t;
 
+typedef enum
+{
+    LIFT_CONTROL_UNKNOWN_POSITION = -1,/*无效*/
+    LIFT_CONTROL_BRIDGE_BOX_OUTSIDE = 0,/*轿厢外*/
+    LIFT_CONTROL_BRIDGE_BOX_INSIDE = 1,/*轿厢内*/
+}LiftControlPosition_e;
+
+typedef enum
+{
+    LIFT_CONTROL_FLOOR_ACCESS_INVALID = -1,/*无效*/
+    LIFT_CONTROL_FLOOR_ACCESS_SINGLE = 0,/*单层权限*/
+    LIFT_CONTROL_FLOOR_ACCESS_MULTI = 1,/*多层权限，并非所有*/
+    LIFT_CONTROL_FLOOR_ACCESS_ALL = 2,/*所以权限*/
+}LiftControlFloorAccess_e;
+
 typedef struct 
 {
     int32_t deviceLocation;
+    LiftControlPosition_e liftPosition;
 }vSotLiftControlCommonConfig_t;
 
 addr_t getLiftControlServer1Ip();
@@ -84,6 +100,7 @@ addr_t getLiftControlUrlToTrigerAllFloors();
 addr_t getLiftControlUrlToCloseAllFloors();
 int32_t getLiftControlBeginFloor();
 int32_t getLiftControlDeviceLocation();
+int32_t getLiftControlPosition();
 int32_t getLiftControlOpenTime();
 
 int32_t getIndoorLiftControlLiftEnable(int32_t index);

@@ -28,6 +28,7 @@ typedef enum
     LIFT_CONTROL_CALL_LIFT,
     LIFT_CONTROL_OPEN_FLOOR_ACCESS,
     LIFT_CONTROL_INDOOR_CALL_LIFT,
+    LIFT_CONTROL_AUTO_LIGHT_FLOOR,
 }liftControlMsgEvent_e;
 
 typedef struct

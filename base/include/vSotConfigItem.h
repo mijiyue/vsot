@@ -302,6 +302,7 @@ extern "C" {
 #define CONFIG_LC_BEGIN_FLOOR           "Begin Floor     :"
 #define CONFIG_LC_DEVICE_LOCATION       "Device Location :"
 #define CONFIG_LC_OPEN_TIME             "Open Time       :"
+#define CONFIG_LC_LIFT_POSITION         "Lift Position   :"
 
 #define CONFIG_LC_INDOOR_ALIAS          "liftcontrol"
 #define CONFIG_LC_INDOOR_PREFIX         "--Indoor Lift--:"
