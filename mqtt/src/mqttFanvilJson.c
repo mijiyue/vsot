@@ -139,6 +139,8 @@
 #define FV_JSON_KEY_SKILLS_FACE                 "face"
 #define FV_JSON_KEY_SKILLS_BLUETOOTH            "bluetooth"
 #define FV_JSON_KEY_SKILLS_ARMING               "arming"
+#define FV_JSON_KEY_SKILLS_DTMF                 "dtmf"
+#define FV_JSON_KEY_SKILLS_RELAYNO              "relayNO"
 #define FV_JSON_KEY_ARMING_MODE                 "armingMode"
 #define FV_JSON_KEY_UID                         "uid"
 #define FV_JSON_KEY_CHANNEL_NAME                "channelName"
@@ -674,12 +676,17 @@ char *fvInformMsgCreate(int32_t eventCode)
             cJSON_AddStringToObject(skills,"",FV_JSON_KEY_SKILLS_BLUETOOTH);
         }
 
-        cJSON_AddStringToObject(skills,"","dtmf");
+        cJSON_AddStringToObject(skills,"",FV_JSON_KEY_SKILLS_DTMF);
         alarmMode = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE,"",CONFIG_VSOT_INPUT_ALARM_MODE);
         if(MQTT_ALARM_MODE_NONE != alarmMode)
         {
             cJSON_AddStringToObject(skills,"",FV_JSON_KEY_SKILLS_ARMING);
             cJSON_AddNumberToObject(data,FV_JSON_KEY_ARMING_MODE,alarmMode);
+        }
+
+        if(doorNum > 0)
+        {
+            cJSON_AddStringToObject(skills,"",FV_JSON_KEY_SKILLS_RELAYNO);
         }
 
         cJSON_AddItemToObject(data,FV_JSON_KEY_SKILLS,skills);
