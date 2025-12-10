@@ -216,8 +216,8 @@ status_t egsSummaryGetInfoToList(columnValue_t *columnValueList, egsSummaryInfo_
 
     if (RELAY_INVALID == info->relay || info->relay > RELAY_MAX || TRUE == egsRelayMaxErrorCheck(info->relay))
     {
-        info->relay = RELAY_1;
-        logWarn(egsSummaryLogName, "%s name = [%s] refid = [%s]relay is invalid, use default relay1!\n.", __FUNCTION__,info->name,info->refId);
+        logWarn(egsSummaryLogName, "%s name = [%s] refid = [%s]relay is invalid!\n.", __FUNCTION__,info->name,info->refId);
+        return ERROR;
     }
 
     uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_NAME);
@@ -625,6 +625,7 @@ imTableExecResult_e egsSummaryInfoSetById(egsSummaryInfo_t *info, int32_t id)
     imTableExecResult_e ret = IM_TABLE_SUCCESS;
     columnValue_t *columnValueList = NULL;
     int i = 0;
+    int32_t infoToListResult = OK;
 
     if (NULL == info)
     {
@@ -651,7 +652,14 @@ imTableExecResult_e egsSummaryInfoSetById(egsSummaryInfo_t *info, int32_t id)
         return IM_TABLE_ERROR;
     }
 
-    egsSummaryGetInfoToList(columnValueList, info);
+    infoToListResult = egsSummaryGetInfoToList(columnValueList, info);
+    if(infoToListResult == ERROR)
+    {
+        ret = IM_TABLE_INVALID_INFO;
+        logError(egsSummaryLogName, "%s add to device failed id=[%d].", __FUNCTION__, ret);
+        uFree(columnValueList);
+        return ret;
+    }
     
     sDbBeginTransaction(sDbPtr);
     status = sDbSetRow(sDbPtr, EGS_TABLE_NAME_STR, id, column, columnValueList);
@@ -774,6 +782,7 @@ imTableExecResult_e egsSummaryInfoAdd(egsSummaryInfo_t *info)
     int32_t curNums = 0;
     struct timeval second;
     int32_t facePictureDisplayMode = 0;
+    int32_t infoToListResult = OK;
 
     if(NULL == sDbPtr)
     {
@@ -850,7 +859,15 @@ imTableExecResult_e egsSummaryInfoAdd(egsSummaryInfo_t *info)
         memset(info->picturePath, 0, sizeof(info->picturePath));
     }
 
-    egsSummaryGetInfoToList(columnValueList, info);
+    infoToListResult = egsSummaryGetInfoToList(columnValueList, info);
+    if(infoToListResult == ERROR)
+    {
+        ret = IM_TABLE_INVALID_INFO;
+        logError(egsSummaryLogName, "%s add to device failed id=[%d].", __FUNCTION__, ret);
+        uFree(columnValueList);
+        return ret;
+    }
+
     sDbBeginTransaction(sDbPtr);
     ret = sDbAddRow(sDbPtr, EGS_TABLE_NAME_STR, column, columnValueList);
     if (ret < 0)
@@ -1068,8 +1085,8 @@ imTableExecResult_e egsSummaryUpdateInsertProcess(sqlite3_stmt* stmt, egsSummary
     relay = info->relay;
     if (RELAY_INVALID == relay || relay > RELAY_MAX || TRUE == egsRelayMaxErrorCheck(info->relay))
     {
-        relay = RELAY_1;
-        logWarn(egsSummaryLogName, "%s name = [%s] refid = [%s]relay is invalid, use default relay1!\n.", __FUNCTION__,info->name,info->refId);
+        logWarn(egsSummaryLogName, "%s name = [%s] refid = [%s]relay is invalid!\n.", __FUNCTION__,info->name,info->refId);
+        return ERROR;
     }
 
     gettimeofday(&second,NULL);
