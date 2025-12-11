@@ -13,6 +13,8 @@
 #include "coreBaseDefs.h"
 #include "pfmCallLog.h"
 #include "egsDbApi.h"
+// #include "RinoLink_API.h"
+
 #include <time.h>
 
 #ifdef __cplusplus
@@ -45,6 +47,14 @@ extern "C" {
 #define MQTT_BUFFER_SIZE_32      32
 #define MQTT_BUFFER_SIZE_64      64
 #define MQTT_BUFFER_SIZE_128     128
+
+#define MQTT_EGS_DOORS_MAX_NUM   2
+
+#define MAX_TOKEN_LENGTH 512
+
+#define MQTT_PID_LEN      16
+#define MQTT_UUID_LEN     32
+#define MQTT_SECRET_LEN   128
 
 typedef enum
 {
@@ -169,6 +179,13 @@ typedef enum
     MQTT_SIP_REGISTER = 0,
 }mqttSipRegisterType_e;
 
+typedef struct {
+
+	unsigned char 		pid[MQTT_PID_LEN];
+	unsigned char 		uuid[MQTT_UUID_LEN];
+	unsigned char  		secret[MQTT_SECRET_LEN];
+} mqttRinolink_SnParam_t;
+
 typedef struct
 {
     char mac[MQTT_BUFFER_SIZE_16];
@@ -189,6 +206,22 @@ typedef enum
     MQTT_CALL_MODE_CLOUD = 1,
     MQTT_CALL_MODE_LOCAL,
 }mqttCallMode_e;
+typedef struct
+{
+    char channelName[64];
+    char remoteNumber[16];
+    int32_t uid;
+    bool_t rejoin;
+    int32_t connectId;
+    mqttChannelNameType_e type;
+}mqttFvRinoLinkTokenGetInfo_t;
+
+typedef struct
+{
+    mqttFvRinoLinkTokenGetInfo_t tokenGetInfo;
+    int32_t timeout;
+    char tokenStr[MAX_TOKEN_LENGTH];
+}mqttFvRinoLinkTokenAckInfo_t;
 
 typedef status_t (*alarmHandleResetCb)(int32_t index);
 typedef status_t (*tamperHandleResetCb)();
@@ -394,6 +427,46 @@ status_t mqttClientMoudleInit();
 * @return OK or ERROR
 */
 status_t mqttClientMoudleUninit();
+
+
+typedef status_t (*fvRinoLinkStartCb)(mqttRinolink_SnParam_t  *, char *);
+typedef int32_t  (*fvRinoLinkAidGetCb)(void);
+typedef status_t (*fvRinoLinkTokenSetCb)(mqttFvRinoLinkTokenAckInfo_t*);
+typedef status_t (*fvRinoLinkUidSetCb)(int);
+typedef mqttSipRegisterType_e (*fvRinoLinkSipRegGetCb)(void);
+typedef status_t (*fvRinoLinkRecvSipPreviewCb)(char *);
+typedef bool_t   (*fvRinoLinkCallChannelHaveCheckCb)(char *);
+typedef status_t (*fvRinoLinkChannelBoundCb)(char *, char *, bool_t);
+typedef status_t (*fvRinoLinkChannelUseUnboundCb)(char *);
+typedef char *   (*fvRinoLinkChannelNameGetCb)(char *);
+
+typedef struct 
+{
+    fvRinoLinkStartCb onFvRinoLinkStartCb;
+    fvRinoLinkAidGetCb onFvRinoLinkAidGetCb;
+    fvRinoLinkTokenSetCb onFvRinoLinkTokenSetCb;
+    fvRinoLinkUidSetCb onFvRinoLinkUidSetCb;
+    fvRinoLinkSipRegGetCb onFvRinoLinkSipRegGetCb;
+    fvRinoLinkRecvSipPreviewCb onFvRinoLinkRecvSipPreviewCb;
+    fvRinoLinkCallChannelHaveCheckCb onFvRinoLinkCallChannelHaveCheckCb;
+    fvRinoLinkChannelBoundCb onFvRinoLinkChannelBoundCb;
+    fvRinoLinkChannelUseUnboundCb onFvRinoLinkChannelUseUnboundCb;
+    fvRinoLinkChannelNameGetCb onFvRinoLinkChannelNameGetCb;
+} fvRinoLinkCbRegistry_t;
+
+extern fvRinoLinkCbRegistry_t gFvRinoLinkCallbacks;
+
+void regFvRinoLinkStartCb(fvRinoLinkStartCb callback);
+void regFvRinoLinkAidGetCb(fvRinoLinkAidGetCb callback);
+void regFvRinoLinkTokenSetCb(fvRinoLinkTokenSetCb callback); 
+void regFvRinoLinkUidSetCb(fvRinoLinkUidSetCb callback);
+void regFvRinoLinkSipRegGetCb(fvRinoLinkSipRegGetCb callback);
+void regFvRinoLinkRecvSipPreviewCb(fvRinoLinkRecvSipPreviewCb callback);
+void regFvRinoLinkCallChannelHaveCheckCb(fvRinoLinkCallChannelHaveCheckCb callback);
+void regFvRinoLinkChannelBoundCb(fvRinoLinkChannelBoundCb callback);
+void regFvRinoLinkChannelUseUnboundCb(fvRinoLinkChannelUseUnboundCb callback);
+void regFvRinoLinkChannelNameGetCb(fvRinoLinkChannelNameGetCb callback);
+
 
 #ifdef __cplusplus
 }

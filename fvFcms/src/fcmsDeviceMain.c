@@ -17,13 +17,12 @@
 #include "uString.h"
 #include "cJSON.h"
 #include "mqttFanvil.h"
-#include "fvRinoLinkMain.h"
 #include "sysInfoApi.h"
 #include "fcmsPnpFddp.h"
 #include "fcmsPnpMain.h"
 #include "lb.h"
 
-#include <curl/curl_md5.h>
+#include <openssl/md5.h>
 #define FLS_JSON_KEY_DATA          "data"
 #define FLS_JSON_KEY_USERNAME      "username"
 #define FLS_JSON_KEY_MQTT_URL      "url"
@@ -46,6 +45,8 @@
 
 STATIC char *connectFlsLogName = "fv.connect.fls";
 STATIC bool_t gRequestRunning = FALSE;
+STATIC fcmsConnectedCb_t g_fcmsConnectedCb = NULL;
+
 
 STATIC void fcmsConnectInfoParse(char *mqttUrl,fvlReqMqttClientInfo_t *dst)
 {
@@ -155,7 +156,7 @@ void fcmsGetHEXDigestByMemory(char *address,long int length, char *digest)
     int32_t j = 0;
         
     memset(md, 0, sizeof(md));
-    Curl_md5_get(md, (unsigned char *)address, length); /* md 16 bytes */
+    MD5((unsigned char *)address, length, md); /* md 16 bytes */
     i = 0;
     j = 0;
     while(i < DIGEST_LENGTH)
@@ -193,7 +194,7 @@ STATIC status_t sipAdapterConfigSet()
     configItemValueSet(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER, "0");
     configItemValueSet(FNRP_CONFIG_MODULE, NULL, FNRP_ENABLE, "1");
 
-    doorNum = sysInfoGetDoorNums();
+    doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
     if(0 == doorNum)
     {
         snprintf(itemName, sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_ENBALE_PREVIEW);
@@ -225,7 +226,7 @@ STATIC status_t fcmsLogReportConfigSet(char *platformUrl)
     char itemName[NAME_LEN_MAX] = {0};
     char serverUrl[DISPLAY_INFO_LEN_MAX] = {0};
 
-    doorNum = sysInfoGetDoorNums();
+    doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
     if(0 != doorNum)
     {
         snprintf(serverUrl, sizeof(serverUrl), "%s%s", platformUrl,MQTT_LOG_REPORT_URL_POSTFIX);
@@ -294,6 +295,11 @@ STATIC status_t sipAdapterConfigReset(bool_t enablePlatform)
     return OK;
 }
 
+void fcmsConnectedCallbackRegister(fcmsConnectedCb_t cb)
+{
+    g_fcmsConnectedCb = cb;
+}
+
 STATIC status_t devGetMqttClientInfo(char *platformUrl)
 {
     fvlReqMqttClientInfo_t info;
@@ -355,6 +361,10 @@ STATIC status_t devGetMqttClientInfo(char *platformUrl)
                     ret = sprintf(cmd, "%s%s%s", info.password, mac, MQTT_FANVIL_MAGIC);
                     fcmsGetHEXDigestByMemory(cmd, ret, digestStr);
                     configItemValueSet(CONFIG_MQTT_MODULE, NULL, CONFIG_MQTT_PWD, digestStr);
+                    if (g_fcmsConnectedCb)
+                    {
+                        g_fcmsConnectedCb();
+                    }
                     configApply();
 
                     uFree(postData);
@@ -537,7 +547,7 @@ status_t fcmsDeviceMoudleInit()
     mqttInfoHandleCbRegistry_t infoHandle;
 
     logInfo(connectFlsLogName, "%s", __FUNCTION__);
-    fvRinoLinkMoudleInit();
+    // fvRinoLinkMoudleInit();
     fcmsMqttReconnectCbRegister(devConnectFlsAccServerStart);
     mqttClientMoudleInit();
     platformType = configItemValueGetInteger(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_SERVER_TYPE);
@@ -554,7 +564,7 @@ status_t fcmsDeviceMoudleInit()
         uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)devConnectFlsConfigChangeCb, NULL);
     }
     uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)fcmsSipServerConfigChangeCb, NULL);
-    fcmsPnpMoudleInit();
+    // fcmsPnpMoudleInit();
     dsskeyNumberGroupListGetCbRegister(fcmsPnpDialCallListGetCb);
 
     memset(&infoHandle,0,sizeof(mqttInfoHandleCbRegistry_t));
@@ -571,7 +581,6 @@ status_t fcmsDeviceMoudleInit()
 status_t fcmsDeviceMoudleUninit()
 {
     logInfo(connectFlsLogName, "%s", __FUNCTION__);
-    fvRinoLinkMoudleUninit();
     mqttClientMoudleUninit();
     return OK;
 }

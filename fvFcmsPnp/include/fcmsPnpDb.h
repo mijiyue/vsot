@@ -21,6 +21,13 @@ extern "C" {
 #define FCMS_PNP_SIP_LEN                16
 #define FCMS_PNP_NAME_LEN               64
 
+#define PNP_MQTT_DOORS_MUN_MAX      2
+#define PNP_DOOR_NO_ACCESS          "-1"
+#define PNP_DOOR_SEPARATOR          ","
+
+#define DOOR_PHONE_LIST_P2P         0
+#define DOOR_PHONE_LIST_AUTO        -1
+
 #define PNP_MQTT_BUFFER_SIZE_16      16
 #define PNP_MQTT_BUFFER_SIZE_32      32
 #define PNP_MQTT_BUFFER_SIZE_64      64
@@ -319,6 +326,17 @@ status_t fcmsPnpConfInfoGetByIndex(int32_t rowIndex, fcmsPnpDbInfo_t *info);
  * @return 成功返回获取到的数目，失败返回错误码
  */
 status_t fcmsPnpConfDbTableClear();
+
+/**
+ * @brief 根据IP地址查询对应的MAC地址
+ * @param ip 要查询的IP地址
+ * @param username 输出参数，查询到的用户名
+ * @param userLen 用户名缓冲区长度
+ * @param password 输出参数，查询到的密码
+ * @param passlen 密码缓冲区长度
+ * @return status_t 成功返回OK，失败返回ERROR
+ */
+status_t fcmsPnpDbGetUserPassByIp(const char *ip, char *username, int userLen, char *password, int passLen);
 
 #ifdef __cplusplus
 }

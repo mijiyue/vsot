@@ -17,6 +17,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "sysInfoApi.h"
+#include "fcmsPnpMsgIdList.h"
 
 #define PNP_TASK_NAME               "fcmsPnpTask"
 #define PNP_TASK_PRIORITY           104
@@ -27,6 +28,7 @@
 #define FDPS_START_TASK_STACK_SIZE         4*1024
 
 #define PNP_BROADCAST_FLAG                  "ffffffffffff"
+#define PNP_NO_MAC                          "000000000000"
 #define PNP_REBOOT_BROADCAST_TIMEOUT        6
 #define PNP_BROADCAST_TIMEOUT               3
 #define PNP_UNICAST_TIMEOUT                 2
@@ -42,6 +44,9 @@
 #define FCMS_PNP_FDDP_KEY_PASSWORD  "password"
 #define FCMS_PNP_FDDP_KEY_DOOR_USERNAME  "doorUsername"
 #define FCMS_PNP_FDDP_KEY_DOOR_PASSWORD  "doorPassword"
+#define FCMS_PNP_FDDP_KEY_MAC "nicMac"
+#define FCMS_PNP_FDDP_KEY_VALUE "value"
+#define FCMS_PNP_FDDP_KEY_MSG_ID        "msgId"
 
 #define FCMS_PNP_FDDP_VALUE_NAME_CHANGE   "name"
 #define FCMS_PNP_FDDP_VALUE_BASE_CHANGE   "base"
@@ -64,21 +69,145 @@ STATIC bool_t gFddpConferenceEnable = FALSE;
 STATIC char gFddpPnpName[FCMS_PNP_NAME_LEN] = {0};
 
 STATIC bool_t gPnpScanRun = FALSE;
+STATIC bool_t gInternetState = FALSE;
 STATIC pnpMqttClientDeviceType_e gPnpDeviceType = 0;
 STATIC char gLocation[FDDP_DEVICE_LOCATION_LEN] = {0};
 
 STATIC bool_t gFdpsRun = FALSE;
+STATIC char gMsgIdMac[MAC_LEN_MAX] = {0};
 
+STATIC void fcmsPnpCurTimeGet(char *buf, int32_t size)
+{
+    time_t now;
+    struct tm *tm;
 
+    now = time(NULL);
+    tm = localtime(&now);
+    strftime(buf, size, "%Y-%m-%d %H:%M:%S", tm);
+}
 
+/**
+ * @brief 获取时间戳转为字符串
+ * 
+ */
+#define GET_TIME_MAC_TO_STR(time, mac, bufTime) do {\
+        memset(bufTime,0,sizeof(bufTime));\
+		gettimeofday(&time,NULL);\
+        snprintf(bufTime,sizeof(bufTime),"dev_%s_%ld%ld",mac,time.tv_sec,time.tv_usec);\
+	} while (0)
+
+/**
+ * @brief 获取当前使用的网络接口类型和MAC地址
+ * @param mac [out] 可选的缓冲区，用于接收MAC地址（无冒号格式），可为NULL
+ * @return 网络类型，NM_NET_TYPE_NONE表示无网络连接
+ */
+STATIC nmNetType_e fcmsPnpUsedNicMacGet(char *mac)
+{
+    if(NULL != nmGetLinkProperties(NM_NET_TYPE_ETHERNET))
+    {
+        if (NULL != mac)
+        {
+            nmGetNetMacAddress(NM_NET_TYPE_ETHERNET, mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+        }
+        return NM_NET_TYPE_ETHERNET;
+    }
+    else if(NULL != nmGetLinkProperties(NM_NET_TYPE_WIFI))
+    {
+        if (NULL != mac)
+        {
+            nmGetNetMacAddress(NM_NET_TYPE_WIFI, mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+        }
+        
+        return NM_NET_TYPE_WIFI;
+    }
+
+    return NM_NET_TYPE_NONE;
+}
+
+/**
+ * @brief 等待网络连接就绪
+ * 
+ * 该函数用于等待设备获取有效的网络连接（以太网或WiFi）。
+ * 如果当前无网络连接，会循环检测直到获取到IP地址或超时。
+ * 成功获取网络连接后，会更新全局网络状态标志。
+ * 
+ * @return status_t 返回OK表示网络已就绪，ERROR表示等待超时
+ */
+STATIC status_t fcmsPnpWaitInternet()
+{
+    int times = 0;
+
+    if (FALSE == gInternetState)
+    {
+        while (NULL == nmGetLinkProperties(NM_NET_TYPE_ETHERNET) && NULL == nmGetLinkProperties(NM_NET_TYPE_WIFI))
+        {
+            times++;
+            if(times > 20)
+            {
+                logError(gFddpLogName, "[%s][%d] not get ip!\n", __FUNCTION__, __LINE__);
+                return ERROR;
+            }
+
+            sleep(1);
+        }
+    }
+    gInternetState = TRUE;
+    return OK;
+}
+
+/**
+ * @brief 检查设备是否已存在于链表或是本机设备
+ * 
+ * 该函数首先检查指定的MAC地址是否为本机设备的以太网或WiFi MAC地址，
+ * 如果是则直接返回TRUE（避免将本机设备信息误判为外部设备）。
+ * 然后检查设备信息链表中是否已存在相同MAC地址的设备记录，
+ * 用于在设备发现过程中避免重复添加同一设备。
+ * 
+ * @param list 设备信息链表，包含已发现的fcmsPnpFddpInfo_t设备信息
+ * @param mac 待检查的MAC地址字符串（无冒号格式）
+ * @return bool_t TRUE-设备已存在或是本机设备，FALSE-设备不存在且非本机设备
+ */
 STATIC bool_t fcmsPnpInfoHaveCheck(ulist_t *list,char *mac)
 {
     fcmsPnpFddpInfo_t *fcmsPnpInfo = NULL;
     int pos = 0;
+    char deviceEthMac[MAC_LEN_MAX];
+    char deviceWifiMac[MAC_LEN_MAX];
+
+    nmGetNetMacAddress(NM_NET_TYPE_ETHERNET, deviceEthMac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    nmGetNetMacAddress(NM_NET_TYPE_WIFI, deviceWifiMac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+
+    if(0 == strcmp(mac,deviceEthMac) || 0 == strcmp(mac,deviceWifiMac))
+    {
+        return TRUE;
+    }
+
+    if (NULL == list || NULL == mac || 0 == strlen(mac)) {
+        logWarn(gFddpLogName, "[%s][%d] Invalid parameters: list=%p, mac=%p\n", 
+                __FUNCTION__, __LINE__, list, mac);
+        return FALSE;
+    }
 
     while(NULL != (fcmsPnpInfo = uListGet(list,pos)))
     {
         if(0 == strcmp(mac,fcmsPnpInfo->response->mac))
+        {
+            return TRUE;
+        }
+        pos++;
+    }
+
+    return FALSE;
+}
+
+STATIC bool_t fcmsPnpDiscoveryInfoHaveCheck(ulist_t *list,char *mac)
+{
+    fddpDiscoveryInfo_t *fddpDiscoveryInfo = NULL;
+    int pos = 0;
+
+    while(NULL != (fddpDiscoveryInfo = uListGet(list,pos)))
+    {
+        if(0 == strcmp(mac, fddpDiscoveryInfo->mac))
         {
             return TRUE;
         }
@@ -138,8 +267,16 @@ status_t fcmsPnpNameChangeSend(char *name)
     cJSON *root = NULL;
     ulist_t *response = NULL;
     fddpClientNotifyRequest_t reqData = {0};
+    fddpClientNotifyRequest_t reqUdpData = {0};
     fddpClientOption_t clientInfo = {0};
     status_t ret = ERROR;
+    char dstIp[IP_ADDRESS_LEN_MAX] = {0};
+    char devMac[MAC_LEN_MAX];
+    char timeStr[64];
+    struct timeval time;
+
+    fcmsPnpCurTimeGet(timeStr, 64);
+    GET_TIME_MAC_TO_STR(time,gMsgIdMac,timeStr);
 
     root = cJSON_CreateObject();
     if(NULL == root)
@@ -161,20 +298,44 @@ status_t fcmsPnpNameChangeSend(char *name)
 
     cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_MSG,FCMS_PNP_FDDP_VALUE_NAME_CHANGE);
     cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_NAME,name);
-    reqData.data = cJSON_PrintUnformatted(root);
-    if(reqData.data)
+    cJSON_AddStringToObject(root, FCMS_PNP_FDDP_KEY_MSG_ID, timeStr);
+
+    if(NM_NET_TYPE_ETHERNET == fcmsPnpUsedNicMacGet(NULL))
     {
-        reqData.dataLen = strlen(reqData.data);
-        uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),PNP_BROADCAST_FLAG);
-        clientInfo.ifName = nmDevNicFullNameGet();
-        clientInfo.recvTimeout = 0;
-        ret = fddpClientSendNotify(&clientInfo,&reqData,response);
-        if(OK != ret)
+        reqData.data = cJSON_PrintUnformatted(root);
+        if(reqData.data)
         {
-            logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+            reqData.dataLen = strlen(reqData.data);
+            uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),PNP_BROADCAST_FLAG);
+            clientInfo.ifName = nmDevNicFullNameGet();
+            clientInfo.recvTimeout = 0;
+            ret = fddpClientSendNotify(&clientInfo,&reqData,response);
+            if(OK != ret)
+            {
+                logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+            }
+
+            uFree(reqData.data);
+            reqData.data = NULL;
         }
-        uFree(reqData.data);
-        reqData.data = NULL;
+    }
+    
+    if (NM_NET_TYPE_NONE != fcmsPnpUsedNicMacGet(devMac))
+    {
+        cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_MAC,devMac);
+        reqUdpData.data = cJSON_PrintUnformatted(root);
+        if (reqUdpData.data)
+        {
+            reqUdpData.dataLen = strlen(reqUdpData.data);
+            fddpGetServiceMcastAddr(dstIp, sizeof(dstIp));
+            ret = fddpClientUdpSendNotify(dstIp, 0, &reqUdpData, response);
+            if(OK != ret)
+            {
+                logError(gFddpLogName, "[%s][%d] udp send notify error!\n", __FUNCTION__,__LINE__);
+            }
+            uFree(reqUdpData.data);
+            reqUdpData.data = NULL;
+        }
     }
 
     while (FALSE == uListEol(response, 0))
@@ -247,11 +408,11 @@ STATIC char *conferenceInfoCreate()
 
     if (TRUE == configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_CONFERENCE_ENABLE))
     {
-        cJSON_AddStringToObject(root,"value",FCMS_PNP_FDDP_VALUE_ENABLE);
+        cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_VALUE,FCMS_PNP_FDDP_VALUE_ENABLE);
     }
     else
     {
-        cJSON_AddStringToObject(root,"value",FCMS_PNP_FDDP_VALUE_DISABLE);
+        cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_VALUE,FCMS_PNP_FDDP_VALUE_DISABLE);
     }
 
     data = cJSON_PrintUnformatted(root);
@@ -333,7 +494,7 @@ STATIC int conferenceInfoParse(fddpClientNotifyResponse_t *response)
     if(!root)
     {
         logError(gFddpLogName, "[%s][%d] data parse error!\n", __FUNCTION__,__LINE__);
-        return authInfo;
+        return ret;
     }
 
     logDebug(gFddpLogName, "[%s][%d] mac = [%s]!\n", __FUNCTION__,__LINE__,response->peerMac);
@@ -342,10 +503,12 @@ STATIC int conferenceInfoParse(fddpClientNotifyResponse_t *response)
     {
         if(0 == strcmp(FCMS_PNP_FDDP_VALUE_CONFERENCE_GET,item->valuestring))
         {
-            item = cJSON_GetObjectItem(root,"value");
-            if (0 == strcmp(FCMS_PNP_FDDP_VALUE_ENABLE,item->valuestring))
+            if (item = cJSON_GetObjectItem(root,FCMS_PNP_FDDP_KEY_VALUE))
             {
-                ret = TRUE;
+                if (0 == strcmp(FCMS_PNP_FDDP_VALUE_ENABLE,item->valuestring))
+                {
+                    ret = TRUE;
+                }
             }
         }
         else
@@ -364,15 +527,23 @@ STATIC int conferenceInfoParse(fddpClientNotifyResponse_t *response)
     return ret;
 }
 
-STATIC fcmsPnpAuthInfo_t *fcmsPnpAuthGetHandle(char *mac)
+STATIC fcmsPnpAuthInfo_t *fcmsPnpAuthGetHandle(char *mac, char *ip)
 {
     cJSON *root = NULL;
     ulist_t *responseList = NULL;
+    ulist_t *responseUdp = NULL;
     fddpClientNotifyRequest_t reqData = {0};
+    fddpClientNotifyRequest_t reqUdpData = {0};
     fddpClientOption_t clientInfo = {0};
     fddpClientNotifyResponse_t *responseItem = NULL;
     fcmsPnpAuthInfo_t *authInfo = NULL;
     status_t ret = ERROR;
+    char devMac[MAC_LEN_MAX];
+    char timeStr[64];
+    struct timeval time;
+
+    fcmsPnpCurTimeGet(timeStr, 64);
+    GET_TIME_MAC_TO_STR(time,gMsgIdMac,timeStr);
 
     if(NULL == mac || 0 == strlen(mac))
     {
@@ -396,23 +567,59 @@ STATIC fcmsPnpAuthInfo_t *fcmsPnpAuthGetHandle(char *mac)
         return authInfo;
     }
 
+    responseUdp = uListInit(FALSE);
+    if(NULL == responseUdp)
+    {
+        cJSON_Delete(root);
+        root = NULL;
+
+        uListUninit(responseList);
+        responseList = NULL;
+
+        logError(gFddpLogName, "[%s][%d] list init error!\n", __FUNCTION__,__LINE__);
+        return authInfo;
+    }
+
     logDebug(gFddpLogName, "[%s][%d] mac = [%s]!\n", __FUNCTION__,__LINE__,mac);
 
     cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_MSG,FCMS_PNP_FDDP_VALUE_AUTH_GET);
-    reqData.data = cJSON_PrintUnformatted(root);
-    if(reqData.data)
+    cJSON_AddStringToObject(root, FCMS_PNP_FDDP_KEY_MSG_ID, timeStr);
+
+    if(NM_NET_TYPE_ETHERNET == fcmsPnpUsedNicMacGet(NULL))
     {
-        reqData.dataLen = strlen(reqData.data);
-        uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),mac);
-        clientInfo.ifName = nmDevNicFullNameGet();
-        clientInfo.recvTimeout = PNP_UNICAST_TIMEOUT;
-        ret = fddpClientSendNotify(&clientInfo,&reqData,responseList);
-        if(OK != ret)
+        reqData.data = cJSON_PrintUnformatted(root);
+        if(reqData.data)
         {
-            logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+            reqData.dataLen = strlen(reqData.data);
+            uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),mac);
+            clientInfo.ifName = nmDevNicFullNameGet();
+            clientInfo.recvTimeout = PNP_UNICAST_TIMEOUT;
+            ret = fddpClientSendNotify(&clientInfo,&reqData,responseList);
+            if(OK != ret)
+            {
+                logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+            }
+
+            uFree(reqData.data);
+            reqData.data = NULL;
         }
-        uFree(reqData.data);
-        reqData.data = NULL;
+    }
+    
+    if (NM_NET_TYPE_NONE != fcmsPnpUsedNicMacGet(devMac))
+    {
+        cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_MAC,devMac);
+        reqUdpData.data = cJSON_PrintUnformatted(root);
+        if (reqUdpData.data)
+        {
+            reqUdpData.dataLen = strlen(reqUdpData.data);
+            ret = fddpClientUdpSendNotify(ip, PNP_UNICAST_TIMEOUT, &reqUdpData, responseUdp);
+            if(OK != ret)
+            {
+                logError(gFddpLogName, "[%s][%d] udp send notify error!\n", __FUNCTION__,__LINE__);
+            }
+            uFree(reqUdpData.data);
+            reqUdpData.data = NULL;
+        }
     }
 
     while (FALSE == uListEol(responseList, 0))
@@ -427,23 +634,45 @@ STATIC fcmsPnpAuthInfo_t *fcmsPnpAuthGetHandle(char *mac)
             responseItem = NULL;
         }
     }
-
     uListUninit(responseList);
     responseList = NULL;
+
+    while (FALSE == uListEol(responseUdp, 0))
+    {
+        if((NULL != (responseItem = (fddpClientNotifyResponse_t *)uListRemove(responseUdp,0))))
+        {
+            if(NULL == authInfo)
+            {
+                authInfo = fcmsPnpAuthInfoParse(responseItem);
+            }
+            fddpClientNotifyResponseFree(responseItem);
+            responseItem = NULL;
+        }
+    }
+    uListUninit(responseUdp);
+    responseUdp = NULL;
 
     cJSON_Delete(root);
     root = NULL;
     return authInfo;
 }
 
-STATIC bool_t conferenceEnableGetHandle(char *mac)
+STATIC bool_t conferenceEnableGetHandle(char *mac, char *ip)
 {
     cJSON *root = NULL;
     ulist_t *responseList = NULL;
+    ulist_t *responseUdp = NULL;
     fddpClientNotifyRequest_t reqData = {0};
+    fddpClientNotifyRequest_t reqUdpData = {0};
     fddpClientOption_t clientInfo = {0};
     fddpClientNotifyResponse_t *responseItem = NULL;
     status_t ret = FALSE;
+    char devMac[MAC_LEN_MAX];
+    char timeStr[64];
+    struct timeval time;
+
+    fcmsPnpCurTimeGet(timeStr, 64);
+    GET_TIME_MAC_TO_STR(time,gMsgIdMac,timeStr);
 
     if(NULL == mac || 0 == strlen(mac))
     {
@@ -467,23 +696,59 @@ STATIC bool_t conferenceEnableGetHandle(char *mac)
         return FALSE;
     }
 
+    responseUdp = uListInit(FALSE);
+    if(NULL == responseUdp)
+    {
+        cJSON_Delete(root);
+        root = NULL;
+
+        uListUninit(responseList);
+        responseList = NULL;
+
+        logError(gFddpLogName, "[%s][%d] list init error!\n", __FUNCTION__,__LINE__);
+        return ret;
+    }
+
     logDebug(gFddpLogName, "[%s][%d] mac = [%s]!\n", __FUNCTION__,__LINE__,mac);
 
     cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_MSG,FCMS_PNP_FDDP_VALUE_CONFERENCE_GET);
-    reqData.data = cJSON_PrintUnformatted(root);
-    if(reqData.data)
+    cJSON_AddStringToObject(root, FCMS_PNP_FDDP_KEY_MSG_ID, timeStr);
+
+    if(NM_NET_TYPE_ETHERNET == fcmsPnpUsedNicMacGet(NULL))
     {
-        reqData.dataLen = strlen(reqData.data);
-        uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),mac);
-        clientInfo.ifName = nmDevNicFullNameGet();
-        clientInfo.recvTimeout = CONFERENCE_UNICAST_TIMEOUT;
-        ret = fddpClientSendNotify(&clientInfo,&reqData,responseList);
-        if(OK != ret)
+        reqData.data = cJSON_PrintUnformatted(root);
+        if(reqData.data)
         {
-            logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+            reqData.dataLen = strlen(reqData.data);
+            uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),mac);
+            clientInfo.ifName = nmDevNicFullNameGet();
+            clientInfo.recvTimeout = CONFERENCE_UNICAST_TIMEOUT;
+            ret = fddpClientSendNotify(&clientInfo,&reqData,responseList);
+            if(OK != ret)
+            {
+                logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+            }
+
+            uFree(reqData.data);
+            reqData.data = NULL;
         }
-        uFree(reqData.data);
-        reqData.data = NULL;
+    }
+    
+    if (NM_NET_TYPE_NONE != fcmsPnpUsedNicMacGet(devMac))
+    {
+        cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_MAC,devMac);
+        reqUdpData.data = cJSON_PrintUnformatted(root);
+        if (reqUdpData.data)
+        {
+            reqUdpData.dataLen = strlen(reqUdpData.data);
+            ret = fddpClientUdpSendNotify(ip, PNP_UNICAST_TIMEOUT, &reqUdpData, responseUdp);
+            if(OK != ret)
+            {
+                logError(gFddpLogName, "[%s][%d] udp send notify error!\n", __FUNCTION__,__LINE__);
+            }
+            uFree(reqUdpData.data);
+            reqUdpData.data = NULL;
+        }
     }
 
     while (FALSE == uListEol(responseList, 0))
@@ -495,9 +760,20 @@ STATIC bool_t conferenceEnableGetHandle(char *mac)
             responseItem = NULL;
         }
     }
-
     uListUninit(responseList);
     responseList = NULL;
+
+    while (FALSE == uListEol(responseUdp, 0))
+    {
+        if((NULL != (responseItem = (fddpClientNotifyResponse_t *)uListRemove(responseUdp,0))))
+        {
+            ret = conferenceInfoParse(responseItem);
+            fddpClientNotifyResponseFree(responseItem);
+            responseItem = NULL;
+        }
+    }
+    uListUninit(responseUdp);
+    responseUdp = NULL;
 
     cJSON_Delete(root);
     root = NULL;
@@ -509,9 +785,17 @@ bool_t conferenceSetOtherDeviceNameHandle(char *mac, char *deviceName)
     cJSON *root = NULL;
     ulist_t *responseList = NULL;
     fddpClientNotifyRequest_t reqData = {0};
+    fddpClientNotifyRequest_t reqUdpData = {0};
     fddpClientOption_t clientInfo = {0};
     fddpClientNotifyResponse_t *responseItem = NULL;
     status_t ret = FALSE;
+    fcmsPnpDbInfo_t info = {0};
+    char devMac[MAC_LEN_MAX];
+    char timeStr[64];
+    struct timeval time;
+
+    fcmsPnpCurTimeGet(timeStr, 64);
+    GET_TIME_MAC_TO_STR(time,gMsgIdMac,timeStr);
 
     if(NULL == mac || 0 == strlen(mac))
     {
@@ -534,25 +818,48 @@ bool_t conferenceSetOtherDeviceNameHandle(char *mac, char *deviceName)
         logError(gFddpLogName, "[%s][%d] list init error!\n", __FUNCTION__,__LINE__);
         return FALSE;
     }
-
+    
     logDebug(gFddpLogName, "[%s][%d] mac = [%s]!\n", __FUNCTION__,__LINE__,mac);
 
     cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_MSG,FCMS_PNP_FDDP_VALUE_DEVICENAME_SET);
-    cJSON_AddStringToObject(root,"value",deviceName);
-    reqData.data = cJSON_PrintUnformatted(root);
-    if(reqData.data)
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_VALUE,deviceName);
+    cJSON_AddStringToObject(root, FCMS_PNP_FDDP_KEY_MSG_ID, timeStr);
+
+    if(NM_NET_TYPE_ETHERNET == fcmsPnpUsedNicMacGet(NULL))
     {
-        reqData.dataLen = strlen(reqData.data);
-        uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),mac);
-        clientInfo.ifName = nmDevNicFullNameGet();
-        clientInfo.recvTimeout = CONFERENCE_UNICAST_TIMEOUT;
-        ret = fddpClientSendNotify(&clientInfo,&reqData,responseList);
-        if(OK != ret)
+        reqData.data = cJSON_PrintUnformatted(root);
+        if(reqData.data)
         {
-            logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+            reqData.dataLen = strlen(reqData.data);
+            uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),mac);
+            clientInfo.ifName = nmDevNicFullNameGet();
+            clientInfo.recvTimeout = CONFERENCE_UNICAST_TIMEOUT;
+            ret = fddpClientSendNotify(&clientInfo,&reqData,responseList);
+            if(OK != ret)
+            {
+                logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+            }
+            
+            uFree(reqData.data);
+            reqData.data = NULL;
         }
-        uFree(reqData.data);
-        reqData.data = NULL;
+    }
+
+    if (NM_NET_TYPE_NONE != fcmsPnpUsedNicMacGet(devMac) && OK == fcmsPnpConfInfoGetByMac(mac, &info))
+    {
+        cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_MAC,devMac);
+        reqUdpData.data = cJSON_PrintUnformatted(root);
+        if (reqUdpData.data)
+        {
+            reqUdpData.dataLen = strlen(reqUdpData.data);
+            ret = fddpClientUdpSendNotify(info.ip, CONFERENCE_UNICAST_TIMEOUT, &reqUdpData, responseList);
+            if(OK != ret)
+            {
+                logError(gFddpLogName, "[%s][%d] udp send notify error!\n", __FUNCTION__,__LINE__);
+            }
+            uFree(reqUdpData.data);
+            reqUdpData.data = NULL;
+        }
     }
 
     while (FALSE == uListEol(responseList, 0))
@@ -563,10 +870,9 @@ bool_t conferenceSetOtherDeviceNameHandle(char *mac, char *deviceName)
             responseItem = NULL;
         }
     }
-
     uListUninit(responseList);
     responseList = NULL;
-
+    
     cJSON_Delete(root);
     root = NULL;
     return ret;
@@ -577,8 +883,16 @@ status_t fcmsPnpBaseChangeSend(pnpMqttBaseInfoChangeInfo_t *info)
     cJSON *root = NULL;
     ulist_t *response = NULL;
     fddpClientNotifyRequest_t reqData = {0};
+    fddpClientNotifyRequest_t reqUdpData = {0};
     fddpClientOption_t clientInfo = {0};
     status_t ret = ERROR;
+    char dstIp[IP_ADDRESS_LEN_MAX] = {0};
+    char devMac[MAC_LEN_MAX];
+    char timeStr[64];
+    struct timeval time;
+
+    fcmsPnpCurTimeGet(timeStr, 64);
+    GET_TIME_MAC_TO_STR(time,gMsgIdMac,timeStr);
 
     root = cJSON_CreateObject();
     if(NULL == root)
@@ -586,6 +900,7 @@ status_t fcmsPnpBaseChangeSend(pnpMqttBaseInfoChangeInfo_t *info)
         logError(gFddpLogName, "[%s][%d] root is NULL!\n", __FUNCTION__,__LINE__);
         return ERROR;
     }
+
     response = uListInit(FALSE);
     if(NULL == response)
     {
@@ -604,21 +919,46 @@ status_t fcmsPnpBaseChangeSend(pnpMqttBaseInfoChangeInfo_t *info)
     cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_PASSWORD,info->password);
     cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_DOOR_USERNAME,info->doorUsername);
     cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_DOOR_PASSWORD,info->doorPassword);
-    reqData.data = cJSON_PrintUnformatted(root);
-    if(reqData.data)
+    cJSON_AddStringToObject(root, FCMS_PNP_FDDP_KEY_MSG_ID, timeStr);
+
+    if(NM_NET_TYPE_ETHERNET == fcmsPnpUsedNicMacGet(NULL))
     {
-        reqData.dataLen = strlen(reqData.data);
-        uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),PNP_BROADCAST_FLAG);
-        clientInfo.ifName = nmDevNicFullNameGet();
-        clientInfo.recvTimeout = 0;
-        ret = fddpClientSendNotify(&clientInfo,&reqData,response);
-        if(OK != ret)
+        reqData.data = cJSON_PrintUnformatted(root);
+        if(reqData.data)
         {
-            logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+            reqData.dataLen = strlen(reqData.data);
+            uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),PNP_BROADCAST_FLAG);
+            clientInfo.ifName = nmDevNicFullNameGet();
+            clientInfo.recvTimeout = 0;
+            ret = fddpClientSendNotify(&clientInfo,&reqData,response);
+            if(OK != ret)
+            {
+                logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+            }
+
+            uFree(reqData.data);
+            reqData.data = NULL;
         }
-        uFree(reqData.data);
-        reqData.data = NULL;
     }
+    
+    if (NM_NET_TYPE_NONE != fcmsPnpUsedNicMacGet(devMac))
+    {
+        cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_MAC,devMac);
+        reqUdpData.data = cJSON_PrintUnformatted(root);
+        if (reqUdpData.data)
+        {
+            reqUdpData.dataLen = strlen(reqUdpData.data);
+            fddpGetServiceMcastAddr(dstIp, sizeof(dstIp));
+            ret = fddpClientUdpSendNotify(dstIp, 0, &reqUdpData, response);
+            if(OK != ret)
+            {
+                logError(gFddpLogName, "[%s][%d] udp send notify error!\n", __FUNCTION__,__LINE__);
+            }
+            uFree(reqUdpData.data);
+            reqUdpData.data = NULL;
+        }
+    }
+
     while (FALSE == uListEol(response, 0))
     {
         uListRemoveAndFree(response, 0,fddpClientNotifyResponseFree);
@@ -690,8 +1030,16 @@ STATIC status_t fcmsPnpDisabelSend(pnpConferenceMatchResult_e type)
     cJSON *root = NULL;
     ulist_t *response = NULL;
     fddpClientNotifyRequest_t reqData = {0};
+    fddpClientNotifyRequest_t reqUdpData = {0};
     fddpClientOption_t clientInfo = {0};
     status_t ret = ERROR;
+    char dstIp[IP_ADDRESS_LEN_MAX] = {0};
+    char devMac[MAC_LEN_MAX];
+    char timeStr[64];
+    struct timeval time;
+
+    fcmsPnpCurTimeGet(timeStr, 64);
+    GET_TIME_MAC_TO_STR(time,gMsgIdMac,timeStr);
 
     root = cJSON_CreateObject();
     if(NULL == root)
@@ -718,21 +1066,45 @@ STATIC status_t fcmsPnpDisabelSend(pnpConferenceMatchResult_e type)
     {
         cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_MSG,FCMS_PNP_FDDP_VALUE_CONFERENCE_DISABLE);
     }
+
+    cJSON_AddStringToObject(root, FCMS_PNP_FDDP_KEY_MSG_ID, timeStr);
     
-    reqData.data = cJSON_PrintUnformatted(root);
-    if(reqData.data)
+    if(NM_NET_TYPE_ETHERNET == fcmsPnpUsedNicMacGet(NULL))
     {
-        reqData.dataLen = strlen(reqData.data);
-        uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),PNP_BROADCAST_FLAG);
-        clientInfo.ifName = nmDevNicFullNameGet();
-        clientInfo.recvTimeout = 0;
-        ret = fddpClientSendNotify(&clientInfo,&reqData,response);
-        if(OK != ret)
+        reqData.data = cJSON_PrintUnformatted(root);
+        if(reqData.data)
         {
-            logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+            reqData.dataLen = strlen(reqData.data);
+            uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),PNP_BROADCAST_FLAG);
+            clientInfo.ifName = nmDevNicFullNameGet();
+            clientInfo.recvTimeout = 0;
+            ret = fddpClientSendNotify(&clientInfo,&reqData,response);
+            if(OK != ret)
+            {
+                logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
+            }
+
+            uFree(reqData.data);
+            reqData.data = NULL;
         }
-        uFree(reqData.data);
-        reqData.data = NULL;
+    }
+    
+    if (NM_NET_TYPE_NONE != fcmsPnpUsedNicMacGet(devMac))
+    {
+        cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_MAC,devMac);
+        reqUdpData.data = cJSON_PrintUnformatted(root);
+        if (reqUdpData.data)
+        {
+            reqUdpData.dataLen = strlen(reqUdpData.data);
+            fddpGetServiceMcastAddr(dstIp, sizeof(dstIp));
+            ret = fddpClientUdpSendNotify(dstIp, 0, &reqUdpData, response);
+            if(OK != ret)
+            {
+                logError(gFddpLogName, "[%s][%d] udp send notify error!\n", __FUNCTION__,__LINE__);
+            }
+            uFree(reqUdpData.data);
+            reqUdpData.data = NULL;
+        }
     }
 
     while (FALSE == uListEol(response, 0))
@@ -754,6 +1126,7 @@ STATIC void pnpScanHandle(bool_t reboot)
 {
     fddpClientOption_t clientInfo = {0};
     ulist_t *resultList = NULL;
+    ulist_t *resultListTemp = NULL;
     ulist_t *deviceList = NULL;
     ulist_t *deviceListConference = NULL;
     fddpDiscoveryInfo_t *listItem = NULL;
@@ -765,9 +1138,32 @@ STATIC void pnpScanHandle(bool_t reboot)
     int32_t times = 0;
     nmLinkProperties_t *lp = NULL;
     fcmsPnpAuthInfo_t *authInfo = NULL;
+    nmNetType_e nmNetType = NM_NET_TYPE_NONE;
+    int recvTimeoutUdp = 0;
+    int receiveTimeout = 0;
+    char *ifNameUdp = NULL;
 
     gPnpScanRun = TRUE;
     logDebug(gFddpLogName, "[%s][%d] start!\n", __FUNCTION__,__LINE__);
+
+    if (FALSE == gInternetState)
+    {
+        if (ERROR == fcmsPnpWaitInternet())
+        {
+            gPnpScanRun = FALSE;
+            return;
+        }
+    }
+
+    if(TRUE == reboot)
+    {
+        receiveTimeout = PNP_REBOOT_BROADCAST_TIMEOUT; 
+    }
+    else
+    {
+        receiveTimeout = PNP_BROADCAST_TIMEOUT;
+    }
+
     deviceList = uListInit(FALSE);
     if(NULL == deviceList)
     {
@@ -801,30 +1197,69 @@ STATIC void pnpScanHandle(bool_t reboot)
         return;
     }
 
-    uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),PNP_BROADCAST_FLAG);
-    if(TRUE == reboot)
+    resultListTemp = uListInit(FALSE);
+    if (NULL == resultListTemp)
     {
-        clientInfo.recvTimeout = PNP_REBOOT_BROADCAST_TIMEOUT; 
+        uListUninit(deviceList);
+        deviceList = NULL;
+
+        uListUninit(deviceListConference);
+        deviceListConference = NULL;
+
+        uListUninit(resultList);
+        resultList = NULL;
+
+        logError(gFddpLogName, "[%s][%d] list init error!\n", __FUNCTION__,__LINE__);
+        gPnpScanRun = FALSE;
+        return;
+    }
+
+    nmNetType = fcmsPnpUsedNicMacGet(NULL);
+    if (NM_NET_TYPE_ETHERNET == nmNetType)
+    {
+        // 扫描二层设备
+        uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),PNP_BROADCAST_FLAG);
+        clientInfo.recvTimeout = receiveTimeout;
+        clientInfo.ifName = nmDevNicFullNameGet();
+        retCode = fddpClientSendDiscovery(&clientInfo,resultListTemp);
+
+        // 扫描三层设备
+        ifNameUdp = nmDevNicFullNameGet();
+        retCode = fddpClientUdpSendDiscovery(ifNameUdp, receiveTimeout, resultListTemp);
+    }
+    else if (NM_NET_TYPE_WIFI == nmNetType)
+    {
+        // 扫描三层设备
+        ifNameUdp = nmDevWifiNicFullNameGet();
+        retCode = fddpClientUdpSendDiscovery(ifNameUdp, receiveTimeout, resultListTemp);
     }
     else
     {
-        clientInfo.recvTimeout = PNP_BROADCAST_TIMEOUT;
+        // do nothing
     }
 
-    while(NULL == (lp = nmGetLinkProperties(NM_NET_TYPE_ETHERNET)))
+    if (NM_NET_TYPE_NONE != nmNetType)
     {
-        times++;
-        if(times > PNP_REBOOT_BROADCAST_TIMEOUT)
+        // 去掉二层、三层扫描中mac重复的链表成员
+        while(NULL != (listItem = (fddpDiscoveryInfo_t *)uListRemove(resultListTemp,0)))
         {
-            logError(gFddpLogName, "[%s][%d] not get eth ip!\n", __FUNCTION__, __LINE__);
-            return;
+            if (TRUE != fcmsPnpDiscoveryInfoHaveCheck(resultList,listItem->mac))
+            {
+                uListAppend(resultList, listItem);
+            }
+            else
+            {
+                fddpDiscoveryInfoFree(listItem);
+            }
         }
-
-        sleep(1);
+        uListUninit(resultListTemp);
+        resultListTemp = NULL;
     }
-
-    clientInfo.ifName = nmDevNicFullNameGet();
-    retCode = fddpClientSendDiscovery(&clientInfo,resultList);
+    else
+    {
+        //do nothing
+    }
+    
     if(FDDP_STATUS_OK != retCode)
     {
         logError(gFddpLogName, "[%s][%d] error code = [%d]!\n", __FUNCTION__,__LINE__,retCode);
@@ -840,9 +1275,9 @@ STATIC void pnpScanHandle(bool_t reboot)
             continue;
         }
 
-        if (TRUE == listItem->autoDiscovery && TRUE != fcmsPnpInfoHaveCheck(deviceListConference,listItem->mac) && 0 == strcmp(gLocation,listItem->deviceLocation))
+        if (TRUE == fcmsPnpDeviceSupportCheck(FCMS_PNP_TYPE, listItem->deviceType))
         {
-            if (TRUE == fcmsPnpDeviceSupportCheck(FCMS_PNP_TYPE, listItem->deviceType))
+            if (TRUE == listItem->autoDiscovery && TRUE != fcmsPnpInfoHaveCheck(deviceList,listItem->mac) && 0 == strcmp(gLocation,listItem->deviceLocation))
             {
                 listItemTemp = (fddpDiscoveryInfo_t *)uMalloc(sizeof(fddpDiscoveryInfo_t));
                 if (listItemTemp)
@@ -858,7 +1293,7 @@ STATIC void pnpScanHandle(bool_t reboot)
 
                     if(PNP_DEVICE_CLIENT_DOOR_PHONE == listItem->deviceType)
                     {
-                        authInfo = fcmsPnpAuthGetHandle(listItem->mac);
+                        authInfo = fcmsPnpAuthGetHandle(listItem->mac, listItem->ip);
                     }
 
                     fcmsPnpInfo = (fcmsPnpFddpInfo_t *)uMalloc(sizeof(fcmsPnpFddpInfo_t));
@@ -887,13 +1322,12 @@ STATIC void pnpScanHandle(bool_t reboot)
                 {
                     logError(gFddpLogName, "[%s][%d] malloc error!\n", __FUNCTION__,__LINE__);
                 }
-                
             }
         }
 
-        if (TRUE == conferenceEnableGetHandle(listItem->mac) && TRUE != fcmsPnpInfoHaveCheck(deviceListConference,listItem->mac) && 0 == strcmp(gLocation,listItem->deviceLocation))
+        if (TRUE == fcmsPnpDeviceSupportCheck(PNP_CONFERENCE_TYPE, listItem->deviceType))
         {
-            if (TRUE == fcmsPnpDeviceSupportCheck(PNP_CONFERENCE_TYPE, listItem->deviceType))
+            if (TRUE != fcmsPnpInfoHaveCheck(deviceListConference,listItem->mac) && TRUE == conferenceEnableGetHandle(listItem->mac, listItem->ip) && 0 == strcmp(gLocation,listItem->deviceLocation))
             {
                 listItemTemp = (fddpDiscoveryInfo_t *)uMalloc(sizeof(fddpDiscoveryInfo_t));
                 if (listItemTemp)
@@ -909,7 +1343,7 @@ STATIC void pnpScanHandle(bool_t reboot)
 
                     if(PNP_DEVICE_CLIENT_DOOR_PHONE == listItem->deviceType)
                     {
-                        authInfo = fcmsPnpAuthGetHandle(listItem->mac);
+                        authInfo = fcmsPnpAuthGetHandle(listItem->mac, listItem->ip);
                     }
 
                     fcmsPnpInfo = (fcmsPnpFddpInfo_t *)uMalloc(sizeof(fcmsPnpFddpInfo_t));
@@ -945,6 +1379,7 @@ STATIC void pnpScanHandle(bool_t reboot)
     }
     uListUninit(resultList);
     resultList = NULL;
+
 
     fddpPnpEnable = configItemValueGetInteger(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER);
     if(TRUE == fddpPnpEnable && FALSE == gFcmsEnable)
@@ -1188,9 +1623,24 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
     ulist_t *deviceList = NULL;
     ulist_t *deviceConferenceList = NULL;
     fddpStatusCode_e retCode = -1;
+    char deviceMac[MAC_LEN_MAX];
 
     int PnpEnable = configItemValueGetInteger(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER);
     int ConferenceEnable = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_CONFERENCE_ENABLE);
+
+    if(NM_NET_TYPE_NONE != fcmsPnpUsedNicMacGet(deviceMac) && NULL != discoveryInfo)
+    {
+        if (0 == strcmp(deviceMac, discoveryInfo->mac))
+        {
+            logWarn(gFddpLogName, "[%s][%d] mac same error!\n", __FUNCTION__,__LINE__);
+            return;
+        }
+    }
+    else
+    {
+        logError(gFddpLogName, "[%s][%d] nm net type none!\n", __FUNCTION__,__LINE__);
+        return;
+    }
 
     deviceList = uListInit(FALSE);
     if(NULL == deviceList)
@@ -1231,7 +1681,7 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
 
             if(PNP_DEVICE_CLIENT_DOOR_PHONE == discoveryInfo->deviceType)
             {
-                authInfo = fcmsPnpAuthGetHandle(discoveryInfo->mac);
+                authInfo = fcmsPnpAuthGetHandle(discoveryInfo->mac, discoveryInfo->ip);
             }
 
             fcmsPnpInfo = (fcmsPnpFddpInfo_t *)uMalloc(sizeof(fcmsPnpFddpInfo_t));
@@ -1276,7 +1726,7 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
         }
     }
 
-    if (TRUE == ConferenceEnable && TRUE == conferenceEnableGetHandle(discoveryInfo->mac) && 0 == strcmp(gLocation,discoveryInfo->deviceLocation))
+    if (TRUE == ConferenceEnable && TRUE == conferenceEnableGetHandle(discoveryInfo->mac, discoveryInfo->ip) && 0 == strcmp(gLocation,discoveryInfo->deviceLocation))
     {
         if (TRUE == fcmsPnpDeviceSupportCheck(PNP_CONFERENCE_TYPE, discoveryInfo->deviceType))
         {
@@ -1285,7 +1735,7 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
 
             if(PNP_DEVICE_CLIENT_DOOR_PHONE == discoveryInfo->deviceType)
             {
-                authInfo = fcmsPnpAuthGetHandle(discoveryInfo->mac);
+                authInfo = fcmsPnpAuthGetHandle(discoveryInfo->mac, discoveryInfo->ip);
             }
 
             fcmsPnpInfo = (fcmsPnpFddpInfo_t *)uMalloc(sizeof(fcmsPnpFddpInfo_t));
@@ -1390,6 +1840,7 @@ fddpServerResponseParam_t *fcmsPnpNotifyHandle(fddpServerRequestParam_t *reqData
     cJSON *item = NULL;
     pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
     fddpServerResponseParam_t *result = NULL;
+    char deviceMac[MAC_LEN_MAX];
 
     char itemValue[128] = {0};
     int32_t ret = -1;
@@ -1401,6 +1852,49 @@ fddpServerResponseParam_t *fcmsPnpNotifyHandle(fddpServerRequestParam_t *reqData
         return result;
     }
     logDebug(gFddpLogName, "[%s][%d] src mac = [%s]!\n", __FUNCTION__,__LINE__,reqData->peerMac);
+
+
+    if (0 == strcmp(PNP_NO_MAC, reqData->peerMac))
+    {
+        if(item = cJSON_GetObjectItem(root,FCMS_PNP_FDDP_KEY_MAC))
+        {
+            snprintf(reqData->peerMac, sizeof(reqData->peerMac), "%s", item->valuestring);
+        }
+        else
+        {
+            logError(gFddpLogName, "[%s][%d] mac error!\n", __FUNCTION__,__LINE__);
+        }
+    }
+    else
+    {
+        // do nothing
+    }
+
+    if(item = cJSON_GetObjectItem(root, FCMS_PNP_FDDP_KEY_MSG_ID))
+    {
+        if (TRUE == fcmsPnpMsgIdHaveCheck(item->valuestring))
+        {
+            logWarn(gFddpLogName, "[%s][%d] msg id repeat !\n", __FUNCTION__,__LINE__);
+            return result;
+        }
+    }
+    
+    if(NM_NET_TYPE_NONE != fcmsPnpUsedNicMacGet(deviceMac))
+    {
+        if (0 == strcmp(deviceMac, reqData->peerMac))
+        {
+            cJSON_Delete(root);
+            root = NULL;
+            return result;
+        }
+    }
+    else
+    {
+        cJSON_Delete(root);
+        root = NULL;
+        return result;
+    }
+    
     if(item = cJSON_GetObjectItem(root,FCMS_PNP_FDDP_KEY_MSG))
     {
         if(0 == strcmp(FCMS_PNP_FDDP_KEY_NAME,item->valuestring))
@@ -1464,7 +1958,7 @@ fddpServerResponseParam_t *fcmsPnpNotifyHandle(fddpServerRequestParam_t *reqData
         }
         else if(0 == strcmp(FCMS_PNP_FDDP_VALUE_DEVICENAME_SET,item->valuestring))
         {
-            if(item = cJSON_GetObjectItem(root,"value"))
+            if(item = cJSON_GetObjectItem(root,FCMS_PNP_FDDP_KEY_VALUE))
             {
                 configItemValueGet(FDDP_CONFIG_MODULE, NULL, FDDP_DEVICE_NAME, itemValue);
                 if (0 == strcmp(item->valuestring, itemValue))
@@ -1518,6 +2012,9 @@ status_t fcmsPnpFddpAdapterInit()
 
     configItemValueGetWithLen(FDDP_CONFIG_MODULE, NULL, FDDP_DEVICE_LOCATION,gLocation,sizeof(gLocation));
 
+    nmGetMacAddress(gMsgIdMac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    fcmsPnpMsgIdListInit();
+
     if(((FALSE == gFcmsEnable && TRUE == fddpPnpEnable) || (TRUE == gFddpConferenceEnable)))
     {
         scanDevice();
@@ -1531,5 +2028,6 @@ status_t fcmsPnpFddpAdapterInit()
 
 status_t fcmsPnpFddpMoudleUninit()
 {
+    fcmsPnpMsgIdListUninit();
     return OK;
 }

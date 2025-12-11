@@ -17,7 +17,6 @@
 #include "vSotConfigItem.h"
 #include "propApi.h"
 #include "mtApi.h"
-#include "fvRinoLinkMain.h"
 #include "lb.h"
 #include "sysInfoApi.h"
 #include "sipApi.h"
@@ -166,6 +165,7 @@
 #define FV_JSON_KEY_GROUP_MODIFY_MACS           "modifyMacs"
 #define FV_JSON_KEY_GROUP_CALL_MODIFY           "modify"
 #define FV_JSON_KEY_IP                          "ip"
+#define FV_JSON_KEY_EGS_DOORS                   "egsDoors"
 
 #define FV_JSON_KEY_CALLER_NUMBER             "callerNumber"          //通话主叫号码
 #define FV_JSON_KEY_ANSWER_NUMBER           "answerNumber"          //通话被叫号码
@@ -188,6 +188,11 @@
 #define FV_JSON_KEY_DOOR_PASSWORD      "doorPassword"
 
 #define FCMS_PNP_FDDP_KEY_HTTP_PORT    "httpPort"
+#define FV_JSON_KEY_EGS_DOORS          "egsDoors"
+
+#define FV_JSON_KEY_DOOR_NO           "doorNo"
+#define FV_JSON_KEY_DOOR_NAME         "doorName"
+#define FV_JSON_KEY_DTMF              "dtmf"
 
 #define FV_JSON_MSG_TYPE_REGISTER      "register"
 
@@ -223,6 +228,12 @@
 
 #define FV_JSON_MSG_TYPE_DEVICE_MANAGE_ADD_ACT "device_manage_add_act"
 #define FV_JSON_MSG_TYPE_DEVICE_MANAGE_ADD_ACK "device_manage_add_ack"
+
+#define FV_JSON_MSG_TYPE_PUBLIC_EGS_ADD_ACT     "public_egs_add_act"
+#define FV_JSON_MSG_TYPE_PUBLIC_EGS_ADD_ACK     "public_egs_add_ack"
+
+#define FV_JSON_MSG_TYPE_PUBLIC_EGS_DELETE_ACT  "public_egs_delete_act"
+#define FV_JSON_MSG_TYPE_PUBLIC_EGS_DELETE_ACK  "public_egs_delete_ack"
 
 #define FV_JSON_MSG_TYPE_DEVICE_MANAGE_DELETE_ACT "device_manage_delete_act"
 #define FV_JSON_MSG_TYPE_DEVICE_MANAGE_DELETE_ACK "device_manage_delete_ack"
@@ -409,6 +420,8 @@ const char *fvMsgTypeStrGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY:      return FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY;
         case MQTT_FV_MSG_TYPE_CALL_SEQUENCE_NOTIFY:  return FV_JSON_MSG_TYPE_CALL_SEQUENCE_NOTIFY;
         case MQTT_FV_MSG_TYPE_ALARM_ZONE_SET:     return FV_JSON_MSG_TYPE_DEVICE_ARMING_ACT;
+        case MQTT_FV_MSG_TYPE_PUBLIC_EGS_ADD:            return FV_JSON_MSG_TYPE_PUBLIC_EGS_ADD_ACT;
+        case MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE:         return FV_JSON_MSG_TYPE_PUBLIC_EGS_DELETE_ACT;
 
         default:                                 return "";
     }    
@@ -449,6 +462,8 @@ const char *fvMsgTypeAckGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_LIFT_CONTROL_CONFIG:         return FV_JSON_MSG_TYPE_LIFT_CONTROL_CONFIG_ACK;
         case MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY:             return FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY_ACK;
         case MQTT_FV_MSG_TYPE_CALL_SEQUENCE_NOTIFY:         return FV_JSON_MSG_TYPE_CALL_SEQUENCE_NOTIFY_ACK;
+        case MQTT_FV_MSG_TYPE_PUBLIC_EGS_ADD:                   return FV_JSON_MSG_TYPE_PUBLIC_EGS_ADD_ACK;
+        case MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE:                   return FV_JSON_MSG_TYPE_PUBLIC_EGS_DELETE_ACK;
 
         default:                                 return "";
     }    
@@ -538,6 +553,8 @@ char *fvInformMsgCreate(int32_t eventCode)
     char itemName[64], itemValue[64];
     int32_t devType;
     int32_t doorNum = 0;
+    int32_t faceSupport = 0;
+    int32_t bluetoothSupport = 0;
     mqttFcmsAlarmMode_e alarmMode = MQTT_ALARM_MODE_NONE;
     char url[URL_LEN_MAX];
     char username[USERNAME_LEN_MAX], password[PASSWORD_LEN_MAX];
@@ -601,7 +618,7 @@ char *fvInformMsgCreate(int32_t eventCode)
     cJSON_AddStringToObject(data, FV_JSON_KEY_DEVICE_LAST_TIME, timeStr);
 
     //从配置项获取当前的设备类型，此处先固定写为室内机
-    doorNum = sysInfoGetDoorNums();
+    doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
     if(0 == doorNum)
     {
         devType = DEVICE_CLIENT_INDOORS;
@@ -644,16 +661,20 @@ char *fvInformMsgCreate(int32_t eventCode)
     }
     if(skills = cJSON_CreateArray())
     {
-        if(sysInfoGetFaceSupport())
+
+        faceSupport = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_FACE);
+        if(faceSupport)
         {
             cJSON_AddStringToObject(skills,"",FV_JSON_KEY_SKILLS_FACE);
         }
 
-        if(sysInfoGetBlueToothSupport())
+        bluetoothSupport = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_BLUETOOTH);
+        if(bluetoothSupport)
         {
             cJSON_AddStringToObject(skills,"",FV_JSON_KEY_SKILLS_BLUETOOTH);
         }
 
+        cJSON_AddStringToObject(skills,"","dtmf");
         alarmMode = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE,"",CONFIG_VSOT_INPUT_ALARM_MODE);
         if(MQTT_ALARM_MODE_NONE != alarmMode)
         {
@@ -1035,7 +1056,11 @@ char *fvCallLogMsgCreate(pfmCallLogInfo_t *callLogInfo)
     if(data = cJSON_CreateObject())
     {
         memset(mac, 0, sizeof(mac));
-        aid = fvRinoLinkAidGet();
+        if(gFvRinoLinkCallbacks.onFvRinoLinkAidGetCb != NULL)
+        {
+            aid = gFvRinoLinkCallbacks.onFvRinoLinkAidGetCb();
+        }
+
         snprintf(mac,sizeof(mac),"%d",aid);
 
         cJSON_AddStringToObject(data, FV_JSON_KEY_ANSWER_NUMBER, callLogInfo->number);
@@ -1085,7 +1110,10 @@ char *fvChannelChangeMsgCreate(mqttChannelChangeInfo_t *info)
 
     if(data = cJSON_CreateObject())
     {
-        snprintf(from,sizeof(from),"%d",fvRinoLinkAidGet());
+        if(gFvRinoLinkCallbacks.onFvRinoLinkAidGetCb != NULL)
+        {
+            snprintf(from,sizeof(from),"%d",gFvRinoLinkCallbacks.onFvRinoLinkAidGetCb());
+        }
         cJSON_AddStringToObject(data, FV_JSON_KEY_SIP_FROM, from);
         cJSON_AddStringToObject(data, FV_JSON_KEY_SIP_TO, info->appId);
         cJSON_AddStringToObject(data, FV_JSON_KEY_CHANNEL_NAME, info->channelName);
@@ -1189,7 +1217,10 @@ char *fvSipUpMsgCreate(char *sipData,lbSipHeader_t *sipHeader, char *channel)
         return NULL;
     }
     cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
-    cJSON_AddNumberToObject(root, FV_JSON_KEY_AID, fvRinoLinkAidGet());
+    if(gFvRinoLinkCallbacks.onFvRinoLinkAidGetCb != NULL)
+    {
+        cJSON_AddNumberToObject(root, FV_JSON_KEY_AID, gFvRinoLinkCallbacks.onFvRinoLinkAidGetCb());
+    }
     cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_FROM, sipHeader->from);
     cJSON_AddStringToObject(root, FV_JSON_KEY_SIP_TO, sipHeader->to);
     cJSON_AddStringToObject(root, FV_JSON_KEY_CALL_ID, sipHeader->callID);
@@ -1530,7 +1561,7 @@ funcExit:
 
 status_t fvRinoInfoAckMsgParse(mqtt_client_t *client, char *src, int32_t size, mqttFvMsgInfo_t *dst)
 {
-    Rinolink_SnParam_t pstSNParam = {0};
+    mqttRinolink_SnParam_t  pstSNParam = {0};
     cJSON *root, *item, *data;
     int32_t ret = OK;
     bool_t checkRes;
@@ -1570,7 +1601,10 @@ status_t fvRinoInfoAckMsgParse(mqtt_client_t *client, char *src, int32_t size, m
         if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_AID)) 
         {
             mqttClientFanvilSipTopicSubcribe(client,item->valueint);
-            fvRinoLinkUidSet(item->valueint);
+            if(gFvRinoLinkCallbacks.onFvRinoLinkUidSetCb)
+            {
+                gFvRinoLinkCallbacks.onFvRinoLinkUidSetCb(item->valueint);
+            }
         }
         else
         {
@@ -1621,7 +1655,11 @@ status_t fvRinoInfoAckMsgParse(mqtt_client_t *client, char *src, int32_t size, m
             goto funcExit;
         }
 
-        fvRinoLinkStart(&pstSNParam,item->valuestring);
+        if(gFvRinoLinkCallbacks.onFvRinoLinkStartCb != NULL)
+        {
+            gFvRinoLinkCallbacks.onFvRinoLinkStartCb((void *)&pstSNParam, item->valuestring);
+        }
+
     }
     else
     {
@@ -2328,10 +2366,11 @@ STATIC status_t mqttParseRtspStream(char *url,mqttDeviceManagerInfo_t *listItem)
     return OK;
 }
 
-STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list)
+STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list, bool_t isPublicEgs)
 {
     cJSON *jsonItem = NULL;
     cJSON *membersArray = NULL;
+    cJSON *egsDoorsArray = NULL;
     cJSON *macsArray = NULL;
     cJSON *ipArray = NULL;
     cJSON *typeArray = NULL;
@@ -2339,6 +2378,8 @@ STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list)
     mqttDeviceManagerInfo_t *listItem = NULL;
     int32_t membersTotal = 0;
     int32_t membersCount = 0;
+    int32_t egsDoorsTotal = 0;
+    int32_t egsDoorsCount = 0;
 
     listItem = (mqttDeviceManagerInfo_t *)uMalloc(sizeof(mqttDeviceManagerInfo_t));
     if(listItem)
@@ -2392,7 +2433,59 @@ STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list)
         {
             uStrSafeCopy(listItem->doorPassword,sizeof(listItem->doorPassword),jsonItem->valuestring);
         }
+        
+        if(egsDoorsArray = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_EGS_DOORS))
+        {
+            egsDoorsTotal = cJSON_GetArraySize(egsDoorsArray);
+            if(0 < egsDoorsTotal)
+            {
+                if(egsDoorsTotal > MQTT_EGS_DOORS_MAX_NUM)
+                {
+                    egsDoorsTotal = MQTT_EGS_DOORS_MAX_NUM;
+                }
 
+                for(egsDoorsCount = 0; egsDoorsCount < egsDoorsTotal; egsDoorsCount++)
+                {
+                    cJSON *egsDoorObject = NULL;
+                    egsDoorObject = cJSON_GetArrayItem(egsDoorsArray, egsDoorsCount);
+                    if(NULL == egsDoorObject)
+                    {
+                        return ERROR;
+                    }
+                    cJSON *no   = cJSON_GetObjectItem(egsDoorObject, FV_JSON_KEY_DOOR_NO);
+                    cJSON *name = cJSON_GetObjectItem(egsDoorObject, FV_JSON_KEY_DOOR_NAME);
+                    cJSON *dtmf = cJSON_GetObjectItem(egsDoorObject, FV_JSON_KEY_DTMF);
+
+                    if (cJSON_IsNumber(no))
+                    {
+                        listItem->egsDoors[egsDoorsCount].egsDoorNo = no->valueint;
+                    }
+
+                    if (cJSON_IsString(name))
+                    {
+                        uStrSafeCopy(listItem->egsDoors[egsDoorsCount].egsDoorName,
+                                    sizeof(listItem->egsDoors[egsDoorsCount].egsDoorName), 
+                                    name->valuestring);
+                    }
+                    if (cJSON_IsString(dtmf))
+                    {
+                        uStrSafeCopy(listItem->egsDoors[egsDoorsCount].egsDoorDtmf,
+                                    sizeof(listItem->egsDoors[egsDoorsCount].egsDoorDtmf), 
+                                    dtmf->valuestring);
+                    }
+                }
+            }
+        }
+
+        if(isPublicEgs)
+        {
+            listItem->isPublicEgs = TRUE;
+        }
+        else
+        {
+            listItem->isPublicEgs = FALSE;
+        }
+        
         if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_APP_TYPE))
         {
             listItem->appType = jsonItem->valueint;
@@ -2644,9 +2737,13 @@ STATIC status_t mqttLiftControlIndoorConfigInfoFree(mqttLiftControlConfigInfo_t 
     }
     mqttDoorphoneLiftItem_t *DoorphoneLiftNode;
     mqttIndoorLiftItem_t *IndoorLiftNode;
+    int32_t doorNum = 0;
+
     if(list->liftList)
     {
-        if(0 == sysInfoGetDoorNums()) //indoor
+        doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
+    
+        if(0 == doorNum) //indoor
         {
             while ((IndoorLiftNode = (mqttIndoorLiftItem_t *)uListRemove(list->liftList, 0)) != NULL)
             {
@@ -2976,6 +3073,14 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         {
             dst->type = MQTT_FV_MSG_TYPE_LIFT_CONTROL_CONFIG;
         }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_PUBLIC_EGS_ADD_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_PUBLIC_EGS_ADD;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_PUBLIC_EGS_DELETE_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE;
+        }
         else
         {
             logWarn(mqttFvJsonLogName, "%s msgType fail ",__FUNCTION__);
@@ -3027,10 +3132,43 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
                     {
                         if (arrayItem = cJSON_GetArrayItem(array, i))
                         {
-                            mqttDeviceManageParse(arrayItem,deviceList);
+                            mqttDeviceManageParse(arrayItem, deviceList, FALSE);
                         }
                     }
                     gMqttInfoHandle.onMqttDeviceManageHandleCb(deviceList,MQTT_LIST_SET);
+                }
+                else
+                {
+                    logError(mqttFvJsonLogName, "[%s][%d] deviceList is NULL!",__FUNCTION__,__LINE__);
+                    ret = ERROR;
+                    goto funcExit;
+                }
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "[%s][%d] DeviceManage add cb is NULL!",__FUNCTION__,__LINE__);
+        }
+    }
+    else if(MQTT_FV_MSG_TYPE_PUBLIC_EGS_ADD == dst->type)
+    {
+        if(gMqttInfoHandle.onMqttDeviceManageHandleCb)
+        {
+            ulist_t *deviceList = NULL;
+            if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+            {
+                deviceList = uListInit(FALSE);
+                if(deviceList)
+                {
+                    total = cJSON_GetArraySize(array); 
+                    for(i = 0; i < total; i++)
+                    {
+                        if (arrayItem = cJSON_GetArrayItem(array, i))
+                        {
+                            mqttDeviceManageParse(arrayItem,deviceList, TRUE);
+                        }
+                    }
+                    gMqttInfoHandle.onMqttDeviceManageHandleCb(deviceList, MQTT_LIST_SET);
                 }
                 else
                 {
@@ -3060,7 +3198,7 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
                     {
                         if (arrayItem = cJSON_GetArrayItem(array, i))
                         {
-                            mqttDeviceManageParse(arrayItem,deviceList);
+                            mqttDeviceManageParse(arrayItem,deviceList,FALSE);
                         }
                     }
                     gMqttInfoHandle.onMqttDeviceManageHandleCb(deviceList,MQTT_LIST_MODIFY);
@@ -3093,7 +3231,40 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
                     {
                         if (arrayItem = cJSON_GetArrayItem(array, i))
                         {
-                            mqttDeviceManageParse(arrayItem,deviceList);
+                            mqttDeviceManageParse(arrayItem,deviceList,FALSE);
+                        }
+                    }
+                    gMqttInfoHandle.onMqttDeviceManageHandleCb(deviceList,MQTT_LIST_DEL);
+                }
+                else
+                {
+                    logError(mqttFvJsonLogName, "[%s][%d] deviceList is NULL!",__FUNCTION__,__LINE__);
+                    ret = ERROR;
+                    goto funcExit;
+                }
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "[%s][%d] DeviceManage delete cb is NULL!",__FUNCTION__,__LINE__);
+        }
+    }
+    else if(MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE == dst->type)
+    {
+        if(gMqttInfoHandle.onMqttDeviceManageHandleCb)
+        {
+            ulist_t *deviceList = NULL;
+            if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
+            {
+                deviceList = uListInit(FALSE);
+                if(deviceList)
+                {
+                    total = cJSON_GetArraySize(array); 
+                    for(i = 0; i < total; i++)
+                    {
+                        if (arrayItem = cJSON_GetArrayItem(array, i))
+                        {
+                            mqttDeviceManageParse(arrayItem,deviceList,FALSE);
                         }
                     }
                     gMqttInfoHandle.onMqttDeviceManageHandleCb(deviceList,MQTT_LIST_DEL);
@@ -3365,6 +3536,7 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
     }
     else if(MQTT_FV_MSG_TYPE_LIFT_CONTROL_CONFIG == dst->type)
     {
+        int32_t doorNum = 0;
         if(gMqttInfoHandle.onMqttLiftControlHandleCb)
         {            
             mqttLiftControlConfigInfo_t liftConfig;
@@ -3373,8 +3545,9 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 
             if(item = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)) 
             {
+                doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
 
-                if(0 == sysInfoGetDoorNums()) //indoor
+                if(0 == doorNum) //indoor
                 {
                     mqttLiftControlIndoorConfigInfoParse(item, &liftConfig);
                 }
@@ -3879,7 +4052,7 @@ status_t fvNotifyMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 
 status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 {
-    fvRinoLinkTokenAckInfo_t tokenInfo = {0};
+    mqttFvRinoLinkTokenAckInfo_t tokenInfo = {0};
     cJSON *root, *item, *data, *rtcToekn;
     int32_t ret = OK;
     bool_t checkRes;
@@ -4025,7 +4198,10 @@ status_t fvTokenAckMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         ret = ERROR;
         goto funcExit;
     }
-    fvRinoLinkTokenSet(&tokenInfo);
+    if(gFvRinoLinkCallbacks.onFvRinoLinkTokenSetCb != NULL)
+    {
+        gFvRinoLinkCallbacks.onFvRinoLinkTokenSetCb(&tokenInfo);
+    }
 funcExit:
     if(root)
         cJSON_Delete(root);
@@ -4039,9 +4215,9 @@ status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
     bool_t checkRes;
     bool_t monitor = FALSE;
     char remoteNumber[16] = {0};
-    char channelStr[MAX_CHANNEL_NAME_LENGTH] = {0};
+    char channelStr[MQTT_MAX_CHANNEL_NAME_LENGTH] = {0};
 
-    if(MQTT_SIP_REGISTER != fvRinoLinkSipRegGet())
+    if((gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb != NULL) && (0 != gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb()))
     {
         logError(mqttFvJsonLogName, "%s rino not connect", __FUNCTION__);
         return ERROR;
@@ -4080,7 +4256,10 @@ status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
     {
         if(0 == strncmp(item->valuestring,"SIP/2.0 183",strlen("SIP/2.0 183")))
         {
-            fvRinoLinkRecvSipPreview(remoteNumber);
+            if(gFvRinoLinkCallbacks.onFvRinoLinkRecvSipPreviewCb != NULL)
+            {
+                gFvRinoLinkCallbacks.onFvRinoLinkRecvSipPreviewCb(remoteNumber);
+            }
         }
         else
         {
@@ -4089,13 +4268,17 @@ status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 
         if(0 == strncmp(item->valuestring,"INVITE",strlen("INVITE")))
         {
-            if(FALSE == fvRinoLinkChannelHaveCheck(remoteNumber))
+            if((gFvRinoLinkCallbacks.onFvRinoLinkCallChannelHaveCheckCb != NULL) && 
+               (FALSE == gFvRinoLinkCallbacks.onFvRinoLinkCallChannelHaveCheckCb(remoteNumber)))
             {
                 if(NULL != strstr(item->valuestring,"X-Monitor"))
                 {
                     monitor = TRUE;
                 }
-                fvRinoLinkChannelBound(remoteNumber,channelStr,monitor);
+                if(gFvRinoLinkCallbacks.onFvRinoLinkChannelBoundCb != NULL)
+                {
+                    gFvRinoLinkCallbacks.onFvRinoLinkChannelBoundCb(remoteNumber,channelStr,monitor);
+                }
             }
         }
         else

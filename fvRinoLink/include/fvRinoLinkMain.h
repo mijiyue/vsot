@@ -12,22 +12,9 @@ extern "C" {
 #endif
 #endif
 
-typedef struct
-{
-    char channelName[64];
-    char remoteNumber[16];
-    int32_t uid;
-    bool_t rejoin;
-    int32_t connectId;
-    mqttChannelNameType_e type;
-}fvRinoLinkTokenGetInfo_t;
+typedef mqttFvRinoLinkTokenGetInfo_t fvRinoLinkTokenGetInfo_t;
 
-typedef struct
-{
-    fvRinoLinkTokenGetInfo_t tokenGetInfo;
-    int32_t timeout;
-    char tokenStr[MAX_TOKEN_LENGTH];
-}fvRinoLinkTokenAckInfo_t;
+typedef mqttFvRinoLinkTokenAckInfo_t fvRinoLinkTokenAckInfo_t;
 
 typedef struct
 {
@@ -139,7 +126,7 @@ status_t fvRinoLinkRecvSipPreview(char *remoteNum);
 * @param 1.三元组信息 2.犀云服务器地址 
 * @return OK or ERROR
 */
-status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl);
+status_t fvRinoLinkStart(mqttRinolink_SnParam_t  *pstSNParamInfo,char *rinoMqrrUrl);
 
 /**
 * @brief fvRinoLink模块初始化

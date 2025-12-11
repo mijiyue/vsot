@@ -40,6 +40,23 @@ typedef struct
 
 }pnpMqttGroupMemberInfo_t;
 
+
+// 定义门禁URL创建所需的参数结构体
+typedef struct {
+    const char *doorUsername;  // 门禁用户名
+    const char *doorPasswd;    // 门禁密码
+    const char *ip;            // 门禁设备IP地址
+    const char *accessCode;    // 门禁授权码
+} doorAccessUrlCreateParams;
+
+
+typedef struct
+{
+    int  egsDoorNo;
+    char egsDoorName[PNP_MQTT_BUFFER_SIZE_64];
+    char egsDoorDtmf[PNP_MQTT_BUFFER_SIZE_64];
+}mqttEgsDoorInfo_t;
+
 typedef struct
 {
     char nameOld[NAME_LEN_MAX];
@@ -53,7 +70,9 @@ typedef struct
     ulist_t *groupMemberList;
     char doorUsername[PNP_MQTT_BUFFER_SIZE_32];
     char doorPassword[PNP_MQTT_BUFFER_SIZE_64];
+    mqttEgsDoorInfo_t egsDoors[PNP_MQTT_DOORS_MUN_MAX];
     pnpMqttClientAppType_e appType;
+    bool_t isPublicEgs;  //标识是否是公共区域门禁
 }pnpMqttDeviceManagerInfo_t;
 
 typedef enum

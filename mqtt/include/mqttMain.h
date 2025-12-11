@@ -34,6 +34,8 @@ extern "C" {
 
 #define MQTT_TOPIC_SIZE           64
 
+#define MQTT_MAX_CHANNEL_NAME_LENGTH 64
+
 typedef struct
 {
     char *cmdReq;

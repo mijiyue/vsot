@@ -35,6 +35,9 @@ status_t fcmsDeviceMoudleInit();
  */
 status_t fcmsDeviceMoudleUninit();
 
+typedef void (*fcmsConnectedCb_t)(void);
+void fcmsConnectedCallbackRegister(fcmsConnectedCb_t cb);
+
 #ifdef __cplusplus
 }
 #endif

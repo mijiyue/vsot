@@ -11,7 +11,7 @@
 #include "fvRinoLinkList.h"
 #include "uMem.h"
 #include "cameraApi.h"
-
+#include "mqttApi.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -128,7 +128,7 @@ STATIC status_t fvRinoLinkSipRegChangeProcess(mqttSipRegisterType_e type)
         if(MQTT_SIP_REGISTER == fvMqttStatus)
         {
             setState = REGISTER_SUCESS;
-            setReason = REGISTER_SUCESS;
+            setReason = REGISTER_REGISTERED;
         }
         else
         {
@@ -1313,7 +1313,7 @@ STATIC status_t fvRInoLinkCallRegisterToCfm()
     return cfmUiCbRegister(&imRegistry);
 }
 
-status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
+status_t fvRinoLinkStart(mqttRinolink_SnParam_t  *pstSNParamInfo,char *rinoMqrrUrl)
 {
     Rinolink_SnParam_t pstSNParam = {0};
     Rinolink_SdkEnvVar_t pstSdkEnvVar = {0};
@@ -1348,7 +1348,9 @@ status_t fvRinoLinkStart(Rinolink_SnParam_t *pstSNParamInfo,char *rinoMqrrUrl)
     }
     logDebug(fvRinoLinkMainLogName, "[%s] rinoMqrrUrl = [%s]!\n",__FUNCTION__,rinoMqrrUrl);
 
-    memcpy(&pstSNParam,pstSNParamInfo,sizeof(Rinolink_SnParam_t));
+    uStrSafeCopy(pstSNParam.pid,sizeof(pstSNParam.pid),pstSNParamInfo->pid);
+    uStrSafeCopy(pstSNParam.uuid,sizeof(pstSNParam.uuid),pstSNParamInfo->uuid);
+    uStrSafeCopy(pstSNParam.secret,sizeof(pstSNParam.secret),pstSNParamInfo->secret);
     pstSdkEnvVar.devType = 1; /**< 设备类型0表示ipc， 1表示bpi, 2表示nvr, 3表示基站 参考 IvyDevType_e 类型定义 */
     pstSdkEnvVar.maxChannels = 1; /**< 最大支持的通道数 */
     pstSdkEnvVar.streanChanels = 1;/**< 通道下支持的码流数量 1:单码流，2:双码流 */
@@ -1421,18 +1423,6 @@ STATIC status_t fvRinoLinkSipServerTypeChangeCb(char *eventName, void *handle, i
     return OK;
 }
 
-status_t fvRinoLinkMoudleInit()
-{
-    char itemName[NAME_LEN_MAX] = {0};
-    gRegisterStatus = MQTT_SIP_NO_REGISTER;
-    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);//0正常rtp传输 43共享一路外挂filter
-    gSipServerType = configItemValueGetInteger(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName);
-    Rinolink_RegisterStatusCallback(sdk_StatusCallback);
-    Rinolink_RegisterCmdCallback(sdk_CmdDataCallback);
-    uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)fvRinoLinkSipServerTypeChangeCb, NULL);
-    uEventCare(CFM_EVENT_PHONE_CALL_EXIST_CHANGED, (EVENTPROCESS)fvRinoLinkCallChangedProcess, NULL);
-    return OK;
-}
 
 status_t fvRinoLinkMoudleUninit()
 {
@@ -1444,5 +1434,30 @@ status_t fvRinoLinkMoudleUninit()
     fvRinoLinkCallListUninit();
     uEventClear(CONFIG_EVENT_NAME, (EVENTPROCESS)fvRinoLinkSipServerTypeChangeCb, NULL);
     uEventClear(CFM_EVENT_PHONE_CALL_EXIST_CHANGED, (EVENTPROCESS)fvRinoLinkCallChangedProcess, NULL);
+    return OK;
+}
+
+status_t fvRinoLinkMoudleInit()
+{
+    char itemName[NAME_LEN_MAX] = {0};
+    gRegisterStatus = MQTT_SIP_NO_REGISTER;
+    snprintf(itemName,sizeof(itemName), "%s%d %s", SIP_LINE_PREFIX, 1, SIP_SERVER_TYPE);//0正常rtp传输 43共享一路外挂filter
+    gSipServerType = configItemValueGetInteger(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD, itemName);
+    Rinolink_RegisterStatusCallback(sdk_StatusCallback);
+    Rinolink_RegisterCmdCallback(sdk_CmdDataCallback);
+
+    regFvRinoLinkStartCb(fvRinoLinkStart);
+    regFvRinoLinkAidGetCb(fvRinoLinkAidGet);
+    regFvRinoLinkTokenSetCb(fvRinoLinkTokenSet);
+    regFvRinoLinkUidSetCb(fvRinoLinkUidSet);
+    regFvRinoLinkSipRegGetCb(fvRinoLinkSipRegGet);
+    regFvRinoLinkRecvSipPreviewCb(fvRinoLinkRecvSipPreview);
+    regFvRinoLinkCallChannelHaveCheckCb(fvRinoLinkCallChannelHaveCheck);
+    regFvRinoLinkChannelBoundCb(fvRinoLinkChannelBound);
+    regFvRinoLinkChannelUseUnboundCb(fvRinoLinkChannelUseUnbound);
+    regFvRinoLinkChannelNameGetCb(fvRinoLinkChannelNameGet);
+
+    uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)fvRinoLinkSipServerTypeChangeCb, NULL);
+    uEventCare(CFM_EVENT_PHONE_CALL_EXIST_CHANGED, (EVENTPROCESS)fvRinoLinkCallChangedProcess, NULL);
     return OK;
 }

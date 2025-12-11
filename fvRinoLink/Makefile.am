@@ -6,6 +6,7 @@ AM_CPPFLAGS = -I$(top_srcdir)/fvRinoLink/include \
               -I$(top_srcdir)/mqtt/include \
               -I$(top_srcdir)/mqtt/include/common \
               -I$(top_srcdir)/mqtt/include/mqtt \
+              -I$(top_srcdir)/fvFcms/include \
               -I$(top_srcdir)/mqtt/include/network \
               -I$(top_srcdir)/mqtt/include/platform/linux \
               -I$(top_srcdir)/security/include \
@@ -15,3 +16,5 @@ AM_CPPFLAGS = -I$(top_srcdir)/fvRinoLink/include \
               -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/external/linux/$(CHIP)/include \
               -I$(top_srcdir)/platform/$(CHIP)/include
+
+SUBDIRS =include
