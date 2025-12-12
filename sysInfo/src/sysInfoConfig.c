@@ -294,7 +294,7 @@ STATIC configGroup_t sysInfoConfigGroupTable[] =
     },
 };
 
-STATIC status_t sysInfoConfigInit()
+status_t sysInfoConfigInit()
 {
     moduleConfigRegistry_t propRegistry;
     moduleAliasInfo_t moduleAlias;

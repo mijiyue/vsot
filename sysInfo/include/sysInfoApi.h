@@ -202,6 +202,8 @@ status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, sysRomP
 
 int sysGetDirOldFileProcess(char *dirPath, capturePhotoInfo_t *fileName);
 
+status_t sysInfoConfigInit();
+
 #ifdef __cplusplus
 }
 #endif
