@@ -4,6 +4,8 @@ libvsot_fcmsPnp_a_SOURCES =  src/fcmsPnpMain.c \
                                 src/fcmsPnpDb.c \
                                 src/fcmsPnpMsgIdList.c
 
+include $(top_srcdir)/common.mk
+
 AM_CPPFLAGS = -I$(top_srcdir)/fvFcmsPnp/include \
               -I$(top_srcdir)/sysInfo/include \
               -I$(top_srcdir)/security/include \

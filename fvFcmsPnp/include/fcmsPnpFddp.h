@@ -12,6 +12,7 @@
 #include "fddpApi.h"
 #include "fcmsPnpDb.h"
 #include "fcmsPnpApi.h"
+#include "cJSON.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -29,6 +30,13 @@ typedef enum
     PNP_CONFERENCE_TYPE,
 
 }pnpConferenceMatchResult_e;
+
+typedef enum
+{
+    SEND_TYPE_FDDP = 0,
+    SEND_TYPE_UDP,
+    SEND_TYPE_ALL,
+}fcmsPnpSendMethod_e;
 
 /*
 * @brief 获取鉴权信息
@@ -61,6 +69,16 @@ typedef struct
     char doorUsername[PNP_MQTT_BUFFER_SIZE_32];
     char doorPassword[PNP_MQTT_BUFFER_SIZE_64];
 }pnpMqttBaseInfoChangeInfo_t;
+
+typedef struct
+{
+    cJSON *root;
+    int32_t recvTimeout;
+    char *dstMac;
+    char *dstIp;
+    ulist_t *responseList;
+    ulist_t *responseUdpList;
+}fcmsPnpNotify_t;
 
 /**
  * @brief 设置当前处于的模式
@@ -114,7 +132,7 @@ status_t fcmsPnpFddpMoudleUninit();
  * @brief fddp通过mac给其他设备发送名称变更的通知
  * @return OK/ERROR
  */
-bool_t conferenceSetOtherDeviceNameHandle(char *mac, char *deviceName);
+bool_t conferenceSetOtherDeviceNameHandle(char *mac, char *deviceName, char *ip);
 
 void pnpConferenceFddpConfigPostHandle();
 

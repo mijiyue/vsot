@@ -118,7 +118,7 @@ status_t fcmsPnpSetDeviceNameByIp(char *ip, char *deviceName)
     fcmsPnpDbInfo_t dbInfoTemp = {0};
     status_t ret = fcmsPnpConfInfoGetByIp(ip, &dbInfoTemp);
 
-    conferenceSetOtherDeviceNameHandle(dbInfoTemp.mac, deviceName);
+    conferenceSetOtherDeviceNameHandle(dbInfoTemp.mac, deviceName, ip);
 
     return OK;
 }
