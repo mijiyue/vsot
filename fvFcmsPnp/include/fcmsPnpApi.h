@@ -115,6 +115,11 @@ extern status_t fcmsPnpFdpsStarSend(char *mac);
 extern status_t setFcmsPnpCallTypeControl(bool_t enableControl);
 
 /**
+ * @brief 扫描周围设备
+ */
+extern void fcmsPnpScanDevice();
+
+/**
  * @brief 根据IP获取数据库中保存的设备名
  * @return OK/ERROR
  */

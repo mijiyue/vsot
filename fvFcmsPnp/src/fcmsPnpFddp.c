@@ -1124,7 +1124,6 @@ STATIC void pnpScanHandle(bool_t reboot)
         return;
     }
 
-
     nmNetType = fcmsPnpUsedNicMacGet(NULL);
 #ifdef __DUAL_ETHERNET_SUPPORT__
     if (NM_NET_TYPE_ETHERNET == nmNetType || NM_NET_TYPE_ETHERNET_1 == nmNetType)
@@ -1915,6 +1914,23 @@ fddpServerResponseParam_t *fcmsPnpNotifyHandle(fddpServerRequestParam_t *reqData
     root = NULL;
 
     return result;
+}
+
+void fcmsPnpScanDevice()
+{
+    bool_t fddpPnpEnable = FALSE;
+    bool_t fddpConferenceEnable = FALSE;
+    fddpPnpEnable = configItemValueGetInteger(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER);
+    fddpConferenceEnable = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_CONFERENCE_ENABLE);
+
+    if(((FALSE == gFcmsEnable && TRUE == fddpPnpEnable) || (TRUE == fddpConferenceEnable)))
+    {
+        scanDevice();
+    }
+    else
+    {
+        //do nothing
+    }
 }
 
 status_t fcmsPnpFddpAdapterInit()

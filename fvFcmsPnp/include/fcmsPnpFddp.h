@@ -134,6 +134,11 @@ status_t fcmsPnpFddpMoudleUninit();
  */
 bool_t conferenceSetOtherDeviceNameHandle(char *mac, char *deviceName, char *ip);
 
+/**
+ * @brief 扫描周围设备
+ */
+void fcmsPnpScanDevice();
+
 void pnpConferenceFddpConfigPostHandle();
 
 void pnpConferenceFddpConfigPreHandle();
