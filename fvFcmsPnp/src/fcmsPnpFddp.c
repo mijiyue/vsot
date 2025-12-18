@@ -317,7 +317,9 @@ STATIC status_t fcmsPnpSendNotify(fcmsPnpNotify_t *info, fcmsPnpSendMethod_e met
             clientInfo.ifName = nmDevNicFullNameGet();
 #endif
             clientInfo.recvTimeout = info->recvTimeout;
+            logDebug(gFddpLogName, "[%s] notify_fddp: %s, %s\n", __FUNCTION__,info->dstMac, info->dstIp);
             ret = fddpClientSendNotify(&clientInfo,&reqData,info->responseList);
+            logDebug(gFddpLogName, "[%s] notify_fddp finish!\n", __FUNCTION__);
             if(OK != ret)
             {
                 logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
@@ -335,7 +337,9 @@ STATIC status_t fcmsPnpSendNotify(fcmsPnpNotify_t *info, fcmsPnpSendMethod_e met
         if (reqUdpData.data)
         {
             reqUdpData.dataLen = strlen(reqUdpData.data);
+            logDebug(gFddpLogName, "[%s] notify_udp: %s, %s\n", __FUNCTION__,info->dstMac, info->dstIp);
             ret = fddpClientUdpSendNotify(info->dstIp, info->recvTimeout, &reqUdpData, info->responseUdpList);
+            logDebug(gFddpLogName, "[%s] notify_udp finish!\n", __FUNCTION__);
             if(OK != ret)
             {
                 logError(gFddpLogName, "[%s][%d] udp send notify error!\n", __FUNCTION__,__LINE__);
@@ -590,7 +594,7 @@ STATIC int conferenceInfoParse(fddpClientNotifyResponse_t *response)
     return ret;
 }
 
-STATIC fcmsPnpAuthInfo_t *fcmsPnpAuthGetHandle(char *mac, char *ip)
+STATIC fcmsPnpAuthInfo_t *fcmsPnpAuthGetHandle(char *mac, char *ip, fcmsPnpSendMethod_e method)
 {
     cJSON *root = NULL;
     ulist_t *responseList = NULL;
@@ -652,7 +656,7 @@ STATIC fcmsPnpAuthInfo_t *fcmsPnpAuthGetHandle(char *mac, char *ip)
     notifyInfo.responseList = responseList;
     notifyInfo.responseUdpList = responseUdp;
 
-    ret = fcmsPnpSendNotify(&notifyInfo, SEND_TYPE_ALL);
+    ret = fcmsPnpSendNotify(&notifyInfo, method);
 
     while (FALSE == uListEol(responseList, 0))
     {
@@ -689,7 +693,7 @@ STATIC fcmsPnpAuthInfo_t *fcmsPnpAuthGetHandle(char *mac, char *ip)
     return authInfo;
 }
 
-STATIC bool_t conferenceEnableGetHandle(char *mac, char *ip)
+STATIC bool_t conferenceEnableGetHandle(char *mac, char *ip, fcmsPnpSendMethod_e method)
 {
     cJSON *root = NULL;
     ulist_t *responseList = NULL;
@@ -750,7 +754,7 @@ STATIC bool_t conferenceEnableGetHandle(char *mac, char *ip)
     notifyInfo.responseList = responseList;
     notifyInfo.responseUdpList = responseUdp;
 
-    fcmsPnpSendNotify(&notifyInfo, SEND_TYPE_ALL);
+    fcmsPnpSendNotify(&notifyInfo, method);
 
     while (FALSE == uListEol(responseList, 0))
     {
@@ -1029,27 +1033,151 @@ STATIC status_t fcmsPnpDisabelSend(pnpConferenceMatchResult_e type)
     return OK;
 }
 
+STATIC void fcmsPnpSetDeviceList(ulist_t *resultList, ulist_t *deviceListPnp, ulist_t *deviceListConference, fcmsPnpSendMethod_e method)
+{
+    fddpDiscoveryInfo_t *listItem = NULL;
+    fddpDiscoveryInfo_t *listItemTemp = NULL;
+    fcmsPnpAuthInfo_t *authInfo = NULL;
+    fcmsPnpFddpInfo_t *fcmsPnpInfo = NULL;
+
+    while(NULL != (listItem = (fddpDiscoveryInfo_t *)uListRemove(resultList,0)))
+    {
+        if(/*NULL == listItem->description || */NULL == listItem->deviceLocation || NULL == listItem->deviceName 
+            || NULL == listItem->ip || NULL == listItem->mac/* || NULL == listItem->model */
+            /*|| NULL == listItem->softwareVersion*/)
+        {
+            fddpDiscoveryInfoFree(listItem);
+            continue;
+        }
+
+        if (TRUE == fcmsPnpDeviceSupportCheck(FCMS_PNP_TYPE, listItem->deviceType))
+        {
+            if (TRUE == listItem->autoDiscovery && TRUE != fcmsPnpInfoHaveCheck(deviceListPnp,listItem->mac) && 0 == strcmp(gLocation,listItem->deviceLocation))
+            {
+                listItemTemp = (fddpDiscoveryInfo_t *)uMalloc(sizeof(fddpDiscoveryInfo_t));
+                if (listItemTemp)
+                {
+                    listItemTemp->description = uStrGetCopy(listItem->description);
+                    listItemTemp->deviceLocation = uStrGetCopy(listItem->deviceLocation);
+                    listItemTemp->deviceName = uStrGetCopy(listItem->deviceName);
+                    listItemTemp->deviceType = listItem->deviceType;
+                    listItemTemp->ip = uStrGetCopy(listItem->ip);
+                    listItemTemp->mac = uStrGetCopy(listItem->mac);
+                    listItemTemp->model = uStrGetCopy(listItem->model);
+                    listItemTemp->softwareVersion = uStrGetCopy(listItem->softwareVersion);
+
+                    if(PNP_DEVICE_CLIENT_DOOR_PHONE == listItem->deviceType)
+                    {
+                        authInfo = fcmsPnpAuthGetHandle(listItem->mac, listItem->ip, method);
+                    }
+
+                    fcmsPnpInfo = (fcmsPnpFddpInfo_t *)uMalloc(sizeof(fcmsPnpFddpInfo_t));
+                    if(fcmsPnpInfo)
+                    {
+                        fcmsPnpInfo->response = listItemTemp;
+                        fcmsPnpInfo->authInfo = authInfo;
+                        uListAppend(deviceListPnp,(addr_t)fcmsPnpInfo);
+
+                        logDebug(gFddpLogName, "[%s] Pnp add new devcie, ip: %s, mac: %s!\n", __FUNCTION__, listItemTemp->ip, listItemTemp->mac);
+
+                        authInfo = NULL;
+                        fcmsPnpInfo = NULL;
+                    }
+                    else
+                    {
+                        fddpDiscoveryInfoFree(listItemTemp);
+                        if(authInfo)
+                        {
+                            uFree(authInfo);
+                            authInfo = NULL;
+                        }
+                        logError(gFddpLogName, "[%s][%d] malloc error!\n", __FUNCTION__,__LINE__);
+                    }
+
+                    listItemTemp = NULL;
+                }
+                else
+                {
+                    logError(gFddpLogName, "[%s][%d] malloc error!\n", __FUNCTION__,__LINE__);
+                }
+            }
+        }
+
+        if (TRUE == fcmsPnpDeviceSupportCheck(PNP_CONFERENCE_TYPE, listItem->deviceType))
+        {
+            if (TRUE != fcmsPnpInfoHaveCheck(deviceListConference,listItem->mac) && TRUE == conferenceEnableGetHandle(listItem->mac, listItem->ip, method) && 0 == strcmp(gLocation,listItem->deviceLocation))
+            {
+                listItemTemp = (fddpDiscoveryInfo_t *)uMalloc(sizeof(fddpDiscoveryInfo_t));
+                if (listItemTemp)
+                {
+                    listItemTemp->description = uStrGetCopy(listItem->description);
+                    listItemTemp->deviceLocation = uStrGetCopy(listItem->deviceLocation);
+                    listItemTemp->deviceName = uStrGetCopy(listItem->deviceName);
+                    listItemTemp->deviceType = listItem->deviceType;
+                    listItemTemp->ip = uStrGetCopy(listItem->ip);
+                    listItemTemp->mac = uStrGetCopy(listItem->mac);
+                    listItemTemp->model = uStrGetCopy(listItem->model);
+                    listItemTemp->softwareVersion = uStrGetCopy(listItem->softwareVersion);
+
+                    if(PNP_DEVICE_CLIENT_DOOR_PHONE == listItem->deviceType)
+                    {
+                        authInfo = fcmsPnpAuthGetHandle(listItem->mac, listItem->ip, method);
+                    }
+
+                    fcmsPnpInfo = (fcmsPnpFddpInfo_t *)uMalloc(sizeof(fcmsPnpFddpInfo_t));
+                    if(fcmsPnpInfo)
+                    {
+                        fcmsPnpInfo->response = listItemTemp;
+                        fcmsPnpInfo->authInfo = authInfo;
+                        uListAppend(deviceListConference,(addr_t)fcmsPnpInfo);
+
+                        logDebug(gFddpLogName, "[%s] Conference add new devcie, ip: %s, mac: %s!\n", __FUNCTION__, listItemTemp->ip, listItemTemp->mac);
+
+                        authInfo = NULL;
+                        fcmsPnpInfo = NULL;
+                    }
+                    else
+                    {
+                        fddpDiscoveryInfoFree(listItemTemp);
+                        if(authInfo)
+                        {
+                            uFree(authInfo);
+                            authInfo = NULL;
+                        }
+                        logError(gFddpLogName, "[%s][%d] malloc error!\n", __FUNCTION__,__LINE__);
+                    }
+
+                    listItemTemp = NULL;
+                }
+                else
+                {
+                    logError(gFddpLogName, "[%s][%d] malloc error!\n", __FUNCTION__,__LINE__);
+                }
+            }
+        }
+
+        fddpDiscoveryInfoFree(listItem);
+    }
+}
+
 /**
  * @brief 即插即用功能
  */
 STATIC void pnpScanHandle(bool_t reboot)
 {
     fddpClientOption_t clientInfo = {0};
-    ulist_t *resultList = NULL;
-    ulist_t *resultListTemp = NULL;
+    ulist_t *layer2Results = NULL;
+    ulist_t *layer3Results = NULL;
+    ulist_t *tempResults = NULL;
     ulist_t *deviceList = NULL;
     ulist_t *deviceListConference = NULL;
     fddpDiscoveryInfo_t *listItem = NULL;
-    fddpDiscoveryInfo_t *listItemTemp = NULL;
     fcmsPnpFddpInfo_t *fcmsPnpInfo = NULL;
     fddpStatusCode_e retCode = -1;
     bool_t fddpPnpEnable = FALSE;
     bool_t pnpConferenceEnable = FALSE;
-    int32_t times = 0;
-    nmLinkProperties_t *lp = NULL;
     fcmsPnpAuthInfo_t *authInfo = NULL;
     nmNetType_e nmNetType = NM_NET_TYPE_NONE;
-    int recvTimeoutUdp = 0;
     int receiveTimeout = 0;
     char *ifNameUdp = NULL;
 
@@ -1093,8 +1221,8 @@ STATIC void pnpScanHandle(bool_t reboot)
         return;
     }
 
-    resultList = uListInit(FALSE);
-    if(NULL == resultList)
+    layer2Results = uListInit(FALSE);
+    if(NULL == layer2Results)
     {
         uListUninit(deviceList);
         deviceList = NULL;
@@ -1107,8 +1235,8 @@ STATIC void pnpScanHandle(bool_t reboot)
         return;
     }
 
-    resultListTemp = uListInit(FALSE);
-    if (NULL == resultListTemp)
+    tempResults = uListInit(FALSE);
+    if (NULL == tempResults)
     {
         uListUninit(deviceList);
         deviceList = NULL;
@@ -1116,8 +1244,28 @@ STATIC void pnpScanHandle(bool_t reboot)
         uListUninit(deviceListConference);
         deviceListConference = NULL;
 
-        uListUninit(resultList);
-        resultList = NULL;
+        uListUninit(layer2Results);
+        layer2Results = NULL;
+
+        logError(gFddpLogName, "[%s][%d] list init error!\n", __FUNCTION__,__LINE__);
+        gPnpScanRun = FALSE;
+        return;
+    }
+
+    layer3Results = uListInit(FALSE);
+    if (NULL == layer3Results)
+    {
+        uListUninit(deviceList);
+        deviceList = NULL;
+
+        uListUninit(deviceListConference);
+        deviceListConference = NULL;
+
+        uListUninit(layer2Results);
+        layer2Results = NULL;
+
+        uListUninit(tempResults);
+        tempResults = NULL;
 
         logError(gFddpLogName, "[%s][%d] list init error!\n", __FUNCTION__,__LINE__);
         gPnpScanRun = FALSE;
@@ -1125,7 +1273,7 @@ STATIC void pnpScanHandle(bool_t reboot)
     }
 
     nmNetType = fcmsPnpUsedNicMacGet(NULL);
-#ifdef __DUAL_ETHERNET_SUPPORT__
+#ifdef __PLATFORM_MASTER_V4__
     if (NM_NET_TYPE_ETHERNET == nmNetType || NM_NET_TYPE_ETHERNET_1 == nmNetType)
 #else
     if (NM_NET_TYPE_ETHERNET == nmNetType)
@@ -1142,7 +1290,22 @@ STATIC void pnpScanHandle(bool_t reboot)
             clientInfo.ifName = FCMS_PNP_FDDP_ETH1;
         }
 #endif
-        retCode = fddpClientSendDiscovery(&clientInfo,resultListTemp);
+        retCode = fddpClientSendDiscovery(&clientInfo,tempResults);
+
+
+        // 去掉二层扫描中mac重复的链表成员
+        while(NULL != (listItem = (fddpDiscoveryInfo_t *)uListRemove(tempResults,0)))
+        {
+            if (TRUE != fcmsPnpDiscoveryInfoHaveCheck(layer2Results,listItem->mac))
+            {
+                uListAppend(layer2Results, listItem);
+                logDebug(gFddpLogName, "[%s] layer2 device: %s\n", __FUNCTION__,listItem->mac);
+            }
+            else
+            {
+                fddpDiscoveryInfoFree(listItem);
+            }
+        }      
 
         // 扫描三层设备
         ifNameUdp = nmDevNicFullNameGet();
@@ -1152,166 +1315,63 @@ STATIC void pnpScanHandle(bool_t reboot)
             ifNameUdp = FCMS_PNP_FDDP_ETH1;
         }
 #endif
-        retCode = fddpClientUdpSendDiscovery(ifNameUdp, receiveTimeout, resultListTemp);
+        retCode = fddpClientUdpSendDiscovery(ifNameUdp, receiveTimeout, layer3Results);
     }
     else if (NM_NET_TYPE_WIFI == nmNetType)
     {
         // 扫描三层设备
         ifNameUdp = nmDevWifiNicFullNameGet();
-        retCode = fddpClientUdpSendDiscovery(ifNameUdp, receiveTimeout, resultListTemp);
+        retCode = fddpClientUdpSendDiscovery(ifNameUdp, receiveTimeout, layer3Results);
     }
     else
     {
         // do nothing
     }
 
-    if (NM_NET_TYPE_NONE != nmNetType)
+
+    // 去掉三层扫描中mac重复的链表成员
+    while(NULL != (listItem = (fddpDiscoveryInfo_t *)uListRemove(layer3Results,0)))
     {
-        // 去掉二层、三层扫描中mac重复的链表成员
-        while(NULL != (listItem = (fddpDiscoveryInfo_t *)uListRemove(resultListTemp,0)))
+        if (TRUE != fcmsPnpDiscoveryInfoHaveCheck(tempResults,listItem->mac))
         {
-            if (TRUE != fcmsPnpDiscoveryInfoHaveCheck(resultList,listItem->mac))
-            {
-                uListAppend(resultList, listItem);
-            }
-            else
-            {
-                fddpDiscoveryInfoFree(listItem);
-            }
+            uListAppend(tempResults, listItem);
+            logDebug(gFddpLogName, "[%s] layer3 device: %s\n", __FUNCTION__,listItem->mac);
         }
-        uListUninit(resultListTemp);
-        resultListTemp = NULL;
+        else
+        {
+            fddpDiscoveryInfoFree(listItem);
+        }
     }
-    else
+ 
+
+    // 去掉三层扫描中，二层的mac重复的链表成员
+    while(NULL != (listItem = (fddpDiscoveryInfo_t *)uListRemove(tempResults,0)))
     {
-        //do nothing
+        if (TRUE != fcmsPnpDiscoveryInfoHaveCheck(layer2Results,listItem->mac))
+        {
+            uListAppend(layer3Results, listItem);
+            
+        }
+        else
+        {
+            fddpDiscoveryInfoFree(listItem);
+        }
     }
+    uListUninit(tempResults);
+    tempResults = NULL;
     
     if(FDDP_STATUS_OK != retCode)
     {
         logError(gFddpLogName, "[%s][%d] error code = [%d]!\n", __FUNCTION__,__LINE__,retCode);
     }
 
-    while(NULL != (listItem = (fddpDiscoveryInfo_t *)uListRemove(resultList,0)))
-    {
-        if(/*NULL == listItem->description || */NULL == listItem->deviceLocation || NULL == listItem->deviceName 
-            || NULL == listItem->ip || NULL == listItem->mac/* || NULL == listItem->model */
-            /*|| NULL == listItem->softwareVersion*/)
-        {
-            fddpDiscoveryInfoFree(listItem);
-            continue;
-        }
+    fcmsPnpSetDeviceList(layer2Results, deviceList, deviceListConference, SEND_TYPE_FDDP);
+    uListUninit(layer2Results);
+    layer2Results = NULL;
 
-        if (TRUE == fcmsPnpDeviceSupportCheck(FCMS_PNP_TYPE, listItem->deviceType))
-        {
-            if (TRUE == listItem->autoDiscovery && TRUE != fcmsPnpInfoHaveCheck(deviceList,listItem->mac) && 0 == strcmp(gLocation,listItem->deviceLocation))
-            {
-                listItemTemp = (fddpDiscoveryInfo_t *)uMalloc(sizeof(fddpDiscoveryInfo_t));
-                if (listItemTemp)
-                {
-                    listItemTemp->description = uStrGetCopy(listItem->description);
-                    listItemTemp->deviceLocation = uStrGetCopy(listItem->deviceLocation);
-                    listItemTemp->deviceName = uStrGetCopy(listItem->deviceName);
-                    listItemTemp->deviceType = listItem->deviceType;
-                    listItemTemp->ip = uStrGetCopy(listItem->ip);
-                    listItemTemp->mac = uStrGetCopy(listItem->mac);
-                    listItemTemp->model = uStrGetCopy(listItem->model);
-                    listItemTemp->softwareVersion = uStrGetCopy(listItem->softwareVersion);
-
-                    if(PNP_DEVICE_CLIENT_DOOR_PHONE == listItem->deviceType)
-                    {
-                        authInfo = fcmsPnpAuthGetHandle(listItem->mac, listItem->ip);
-                    }
-
-                    fcmsPnpInfo = (fcmsPnpFddpInfo_t *)uMalloc(sizeof(fcmsPnpFddpInfo_t));
-                    if(fcmsPnpInfo)
-                    {
-                        fcmsPnpInfo->response = listItemTemp;
-                        fcmsPnpInfo->authInfo = authInfo;
-                        uListAppend(deviceList,(addr_t)fcmsPnpInfo);
-
-                        logDebug(gFddpLogName, "[%s] Pnp add new devcie, ip: %s, mac: %s!\n", __FUNCTION__, listItemTemp->ip, listItemTemp->mac);
-
-                        authInfo = NULL;
-                        fcmsPnpInfo = NULL;
-                    }
-                    else
-                    {
-                        fddpDiscoveryInfoFree(listItemTemp);
-                        if(authInfo)
-                        {
-                            uFree(authInfo);
-                            authInfo = NULL;
-                        }
-                        logError(gFddpLogName, "[%s][%d] malloc error!\n", __FUNCTION__,__LINE__);
-                    }
-
-                    listItemTemp = NULL;
-                }
-                else
-                {
-                    logError(gFddpLogName, "[%s][%d] malloc error!\n", __FUNCTION__,__LINE__);
-                }
-            }
-        }
-
-        if (TRUE == fcmsPnpDeviceSupportCheck(PNP_CONFERENCE_TYPE, listItem->deviceType))
-        {
-            if (TRUE != fcmsPnpInfoHaveCheck(deviceListConference,listItem->mac) && TRUE == conferenceEnableGetHandle(listItem->mac, listItem->ip) && 0 == strcmp(gLocation,listItem->deviceLocation))
-            {
-                listItemTemp = (fddpDiscoveryInfo_t *)uMalloc(sizeof(fddpDiscoveryInfo_t));
-                if (listItemTemp)
-                {
-                    listItemTemp->description = uStrGetCopy(listItem->description);
-                    listItemTemp->deviceLocation = uStrGetCopy(listItem->deviceLocation);
-                    listItemTemp->deviceName = uStrGetCopy(listItem->deviceName);
-                    listItemTemp->deviceType = listItem->deviceType;
-                    listItemTemp->ip = uStrGetCopy(listItem->ip);
-                    listItemTemp->mac = uStrGetCopy(listItem->mac);
-                    listItemTemp->model = uStrGetCopy(listItem->model);
-                    listItemTemp->softwareVersion = uStrGetCopy(listItem->softwareVersion);
-
-                    if(PNP_DEVICE_CLIENT_DOOR_PHONE == listItem->deviceType)
-                    {
-                        authInfo = fcmsPnpAuthGetHandle(listItem->mac, listItem->ip);
-                    }
-
-                    fcmsPnpInfo = (fcmsPnpFddpInfo_t *)uMalloc(sizeof(fcmsPnpFddpInfo_t));
-                    if(fcmsPnpInfo)
-                    {
-                        fcmsPnpInfo->response = listItemTemp;
-                        fcmsPnpInfo->authInfo = authInfo;
-                        uListAppend(deviceListConference,(addr_t)fcmsPnpInfo);
-
-                        logDebug(gFddpLogName, "[%s] Conference add new devcie, ip: %s, mac: %s!\n", __FUNCTION__, listItemTemp->ip, listItemTemp->mac);
-
-                        authInfo = NULL;
-                        fcmsPnpInfo = NULL;
-                    }
-                    else
-                    {
-                        fddpDiscoveryInfoFree(listItemTemp);
-                        if(authInfo)
-                        {
-                            uFree(authInfo);
-                            authInfo = NULL;
-                        }
-                        logError(gFddpLogName, "[%s][%d] malloc error!\n", __FUNCTION__,__LINE__);
-                    }
-
-                    listItemTemp = NULL;
-                }
-                else
-                {
-                    logError(gFddpLogName, "[%s][%d] malloc error!\n", __FUNCTION__,__LINE__);
-                }
-            }
-        }
-
-        fddpDiscoveryInfoFree(listItem);
-    }
-    uListUninit(resultList);
-    resultList = NULL;
+    fcmsPnpSetDeviceList(layer3Results, deviceList, deviceListConference, SEND_TYPE_UDP);
+    uListUninit(layer3Results);
+    layer3Results = NULL;
 
 
     fddpPnpEnable = configItemValueGetInteger(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER);
@@ -1614,7 +1674,7 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
 
             if(PNP_DEVICE_CLIENT_DOOR_PHONE == discoveryInfo->deviceType)
             {
-                authInfo = fcmsPnpAuthGetHandle(discoveryInfo->mac, discoveryInfo->ip);
+                authInfo = fcmsPnpAuthGetHandle(discoveryInfo->mac, discoveryInfo->ip, SEND_TYPE_ALL);
             }
 
             fcmsPnpInfo = (fcmsPnpFddpInfo_t *)uMalloc(sizeof(fcmsPnpFddpInfo_t));
@@ -1663,14 +1723,14 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
 
     if (TRUE == fcmsPnpDeviceSupportCheck(PNP_CONFERENCE_TYPE, discoveryInfo->deviceType))
     {
-        if (TRUE == ConferenceEnable && TRUE == conferenceEnableGetHandle(discoveryInfo->mac, discoveryInfo->ip) && 0 == strcmp(gLocation,discoveryInfo->deviceLocation))
+        if (TRUE == ConferenceEnable && TRUE == conferenceEnableGetHandle(discoveryInfo->mac, discoveryInfo->ip, SEND_TYPE_ALL) && 0 == strcmp(gLocation,discoveryInfo->deviceLocation))
         {
             logDebug(gFddpLogName, "[%s][%d] mac = [%s] type = [%d] location = [%s]!\n", 
                         __FUNCTION__,__LINE__,discoveryInfo->mac,discoveryInfo->deviceType,discoveryInfo->deviceLocation);
 
             if(PNP_DEVICE_CLIENT_DOOR_PHONE == discoveryInfo->deviceType)
             {
-                authInfo = fcmsPnpAuthGetHandle(discoveryInfo->mac, discoveryInfo->ip);
+                authInfo = fcmsPnpAuthGetHandle(discoveryInfo->mac, discoveryInfo->ip, SEND_TYPE_ALL);
             }
 
             fcmsPnpInfo = (fcmsPnpFddpInfo_t *)uMalloc(sizeof(fcmsPnpFddpInfo_t));
