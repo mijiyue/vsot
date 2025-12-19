@@ -27,7 +27,7 @@ STATIC bool_t egsRelayMaxErrorCheck(relayIndex_e relay)
     int32_t doorNum = sysInfoGetDoorNums();
     if(1 == doorNum)
     {
-        if(RELAY_1 < relay)
+        if(RELAY_1 < relay && relay < RELAY_ALL)
         {
             return TRUE;
         }
@@ -218,6 +218,12 @@ status_t egsSummaryGetInfoToList(columnValue_t *columnValueList, egsSummaryInfo_
     {
         logWarn(egsSummaryLogName, "%s name = [%s] refid = [%s]relay is invalid!\n.", __FUNCTION__,info->name,info->refId);
         return ERROR;
+    }
+    
+    if(sysInfoGetDoorNums() == 1 && info->relay == RELAY_ALL)
+    {
+        info->relay = RELAY_1;
+        logWarn(egsSummaryLogName, "%s: Only 1 relay is supported,relay all maps to relay 1", __FUNCTION__);
     }
 
     uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, EGS_ITEM_PERSON_NAME);
@@ -1087,6 +1093,12 @@ imTableExecResult_e egsSummaryUpdateInsertProcess(sqlite3_stmt* stmt, egsSummary
     {
         logWarn(egsSummaryLogName, "%s name = [%s] refid = [%s]relay is invalid!\n.", __FUNCTION__,info->name,info->refId);
         return ERROR;
+    }
+
+    if(sysInfoGetDoorNums() == 1 && info->relay == RELAY_ALL)
+    {
+        relay = RELAY_1;
+        logWarn(egsSummaryLogName, "%s: Only 1 relay is supported,relay all maps to relay 1", __FUNCTION__);
     }
 
     gettimeofday(&second,NULL);
