@@ -1618,6 +1618,9 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
     fddpStatusCode_e retCode = -1;
     char deviceMac[MAC_LEN_MAX];
 
+    int32_t deviceListSent = FALSE;
+    int32_t deviceConferenceListSent = FALSE;
+
     int PnpEnable = configItemValueGetInteger(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER);
     int ConferenceEnable = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_CONFERENCE_ENABLE);
 
@@ -1713,6 +1716,7 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
             }
 
             fcmsPnpFddpMsgSend(deviceList);
+            deviceListSent = TRUE;
         }
         else
         {
@@ -1768,12 +1772,24 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
             }
 
             conferenceFddpMsgSend(deviceConferenceList);
+            deviceConferenceListSent = TRUE;
         }
         else
         {
             uListUninit(deviceConferenceList);
             deviceConferenceList = NULL;
         }
+    }
+    if (!deviceListSent && deviceList)
+    {
+        uListUninit(deviceList);
+        deviceList = NULL;
+    }
+
+    if (!deviceConferenceListSent && deviceConferenceList)
+    {
+        uListUninit(deviceConferenceList);
+        deviceConferenceList = NULL;
     }
 }
 
