@@ -694,7 +694,7 @@ egsLockStatus_e egsRelayStatus(relayIndex_e index)
         logError(egsMainLogName, "%s output %d get failed !\n", __FUNCTION__, index+1);
         lockStatus = EGS_LOCK_STAUS_INVALID;
     }
-    else if (status == outputConfigGetOutputDefaultState())
+    else if (status == outputConfigGetOutputDefaultState(index))
     {
         lockStatus = EGS_LOCK_STAUS_CLOSED;
     }
