@@ -535,6 +535,15 @@ RLSTATUS webUiDefaultStandbyModeRead(environment *pEnv, void *pOutputBuf, void *
     return OK;
 }
 
+RLSTATUS webUiDefaultThemeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t defaultTheme = 0;
+
+    defaultTheme = configItemValueGetInteger(CONFIG_UI_MODULE, "", CONFIG_UI_DEFAULT_THEME);
+    sprintf((char *)pOutputBuf, "%d", defaultTheme);
+    return OK;
+}
+
 RLSTATUS webUiDefaultStandbyModeWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
 {
     configItemValueSet(CONFIG_UI_MODULE, "", CONFIG_UI_DEFAULT_STANDBY_MODE, (char *)pInputBuf);
@@ -979,6 +988,7 @@ status_t webModuleInit()
 
     /* UI CONFIG MODULE */
     DB_CreateEntry("UI_StandbyMode_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webUiDefaultStandbyModeRead, webUiDefaultStandbyModeWrite, NULL, 0);
+    DB_CreateEntry("UI_DefaultTheme_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webUiDefaultThemeRead, NULL, NULL, 0);
 
     /*serial module*/
     DB_CreateEntry("VSOT_SerialType_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webEnableTypeRead, webEnableTypeWrite, NULL, 0);
