@@ -1304,7 +1304,7 @@ STATIC void egsRelayClose(egsRelayOpenInfo_t *closeInfo, relayIndex_e relay, rel
     if (gEgsContext.alwaysOpen && (gEgsContext.alwaysIndex == relayIndex2 || gEgsContext.alwaysIndex == RELAY_ALL))
     {
         logDebug(egsMainLogName, "%s relay%d is alwaysOpen", __FUNCTION__, relay+1);
-        if (closeInfo->type == RELAY_OPEN_TYPE_WEB || closeInfo->type == RELAY_OPEN_TYPE_TIME_PLAN || closeInfo->type == RELAY_OPEN_TYPE_HTTP_API || closeInfo->type == RELAY_OPEN_TYPE_TR069)
+        if (closeInfo->type == RELAY_OPEN_TYPE_MQTT || closeInfo->type == RELAY_OPEN_TYPE_WEB || closeInfo->type == RELAY_OPEN_TYPE_TIME_PLAN || closeInfo->type == RELAY_OPEN_TYPE_HTTP_API || closeInfo->type == RELAY_OPEN_TYPE_TR069)
         {
             logDebug(egsMainLogName, "%s %d relay%d close\n", __FUNCTION__, __LINE__, relayIndex2 + 1);
 

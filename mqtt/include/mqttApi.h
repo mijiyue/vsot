@@ -77,6 +77,7 @@ typedef enum
 {
     MQTT_DOOR_CLOSE = 0, 
     MQTT_DOOR_OPEN,
+    MQTT_DOOR_OPEN_ALWAYS,
 }mqttDoorAction_e;
 
 typedef enum

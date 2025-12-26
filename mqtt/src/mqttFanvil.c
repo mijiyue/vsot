@@ -159,9 +159,18 @@ STATIC status_t egsMqttEventDoorCtrlProcess(mqttEventDoorCtrlInfo_t *doorCtrlInf
             {
                 uEventRaise("EGS_EVENT_RELAY_OPEN_REPORT", &openInfo, sizeof(egsRelayOpenInfo_t));
             }
-            else
+            else if(MQTT_DOOR_OPEN_ALWAYS == doorCtrlInfo->ctrlInfo.action[i])
+            {
+                openInfo.isAlways = TRUE;
+                uEventRaise("EGS_EVENT_RELAY_OPEN_REPORT", &openInfo, sizeof(egsRelayOpenInfo_t));
+            }
+            else if(MQTT_DOOR_CLOSE == doorCtrlInfo->ctrlInfo.action[i])
             {
                 uEventRaise("EGS_EVENT_RELAY_CLOSE_REPORT", &openInfo, sizeof(egsRelayOpenInfo_t));
+            }
+            else
+            {
+                logInfo(mqttFanvilLogName, "%s door action error, action = [%d]!\n", __FUNCTION__, doorCtrlInfo->ctrlInfo.action[i]);
             }
             doorCtrlInfo->resultInfo.result[i] = MQTT_RESULT_SUCCESS;
         }

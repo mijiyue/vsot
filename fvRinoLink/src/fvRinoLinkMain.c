@@ -1360,6 +1360,9 @@ status_t fvRinoLinkStart(mqttRinolink_SnParam_t  *pstSNParamInfo,char *rinoMqrrU
     // uStrSafeCopy(pstSdkEnvVar.country,sizeof(pstSdkEnvVar.country), "86");
     uStrSafeCopy(pstSdkEnvVar.mqttserverurl,sizeof(pstSdkEnvVar.mqttserverurl), rinoMqrrUrl); 
     uStrSafeCopy(pstSdkEnvVar.configfilePath,sizeof(pstSdkEnvVar.configfilePath), FV_RINO_INFO_PATH_USER);/**< SDK内部配置文件存放路径，要求可读写，掉电不丢失 */
+    pstSdkEnvVar.min_bwe_bitrate = 1130;
+    pstSdkEnvVar.max_bwe_bitrate = 2260;
+    pstSdkEnvVar.start_bwe_bitrate = 1600;
 
     memset(mac, 0, sizeof(mac));
     nmGetMacAddress(mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
