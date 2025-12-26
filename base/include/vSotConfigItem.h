@@ -543,6 +543,7 @@ extern "C" {
 #define CONFIG_UI_HEALTHCODE_DISPLAY_RESULT         "HealthCode Display Result:" //健康码结果显示时间
 #define CONFIG_UI_DISPLAY_IP                        "Display IP:"   //设置IP是否可见
 #define CONFIG_UI_Wake_Mode                         "Wake Mode:"    //设置解锁模式
+#define CONFIG_UI_DIAL_DISPLAY_INTERFACE            "Dial Display Interface:"    //dial窗口显示模式，0是默认的拨号+快捷列表，1是优先显示快捷列表
 
 //fcms套装设置
 #define CONFIG_UI_KIT_MODE                          "Kit Mode:"    //设置解锁模式
