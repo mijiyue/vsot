@@ -1273,7 +1273,7 @@ STATIC void pnpScanHandle(bool_t reboot)
     }
 
     nmNetType = fcmsPnpUsedNicMacGet(NULL);
-#ifdef __PLATFORM_MASTER_V4__
+#ifdef __DUAL_ETHERNET_SUPPORT__
     if (NM_NET_TYPE_ETHERNET == nmNetType || NM_NET_TYPE_ETHERNET_1 == nmNetType)
 #else
     if (NM_NET_TYPE_ETHERNET == nmNetType)
