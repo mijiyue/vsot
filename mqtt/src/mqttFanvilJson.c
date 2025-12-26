@@ -603,7 +603,7 @@ char *fvInformMsgCreate(int32_t eventCode)
     cJSON_AddStringToObject(data, FV_JSON_KEY_NETMASK, inet_ntoa(inetAddr));
     inetAddr.s_addr = gateway;
     cJSON_AddStringToObject(data, FV_JSON_KEY_GATEWAY, inet_ntoa(inetAddr));
-    nmGetGetPrimerDns(NM_NET_TYPE_ETHERNET,dnsStr, sizeof(dnsStr));
+    nmGetGetPrimerDns(NM_NET_TYPE_NONE,dnsStr, sizeof(dnsStr));
     cJSON_AddStringToObject(data, FV_JSON_KEY_DNS, dnsStr);
 
     cJSON_AddNumberToObject(data, FV_JSON_KEY_EVENT_CODE, eventCode);
@@ -917,7 +917,7 @@ char *fvDevBasicInfoCreate(mqttFvMsgInfo_t *cmdMsg)
     cJSON_AddStringToObject(sysInfo, FV_JSON_KEY_NETMASK, inet_ntoa(inetAddr));
     inetAddr.s_addr = gateway;
     cJSON_AddStringToObject(sysInfo, FV_JSON_KEY_GATEWAY, inet_ntoa(inetAddr));
-    nmGetGetPrimerDns(NM_NET_TYPE_ETHERNET,dnsStr, sizeof(dnsStr));
+    nmGetGetPrimerDns(NM_NET_TYPE_NONE,dnsStr, sizeof(dnsStr));
     cJSON_AddStringToObject(sysInfo, FV_JSON_KEY_DNS, dnsStr);
     cJSON_AddItemToObject(data, FV_JSON_KEY_SYS_INFO, sysInfo);
 
