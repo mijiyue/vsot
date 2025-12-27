@@ -3,6 +3,7 @@
 #include <string.h>
 #include <unistd.h>
 #include <signal.h>
+#include <dirent.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 
@@ -16,15 +17,18 @@
 
 #define FRPC_CONFIG_PATH    "/userdata/frpc.ini"
 #define FRPC_BIN_NAME       "xfrpc"
-#define FRPC_XFRPC_NETSTAT_CMD       "netstat -ntp 2>/dev/null | grep \"ESTABLISHED.*xfrpc\""
+//#define FRPC_XFRPC_NETSTAT_CMD       "netstat -ntp 2>/dev/null | grep \"ESTABLISHED.*xfrpc\""
 
 #define FRPC_CMD_CONNECT_TIMEOUT 900  //frp无访问超时时间
 #define FRPC_INTERVAL_CHECK_TIME 60  //frp检测周期
+#define MAX_FIELDS               32  //解析 /proc/net/ 等文件时的最大字段数，防止数组越界
+#define MAX_LINE_LEN             1024
 
 #define FRPC_START_CHECK_TASK_NAME              "frpcStartCheckTask"
 #define FRPC_START_CHECK_TASK_PRIORITY          104
 #define FRPC_START_CHECK_TASK_STACK_SIZE        4*1024
 #define FRPC_START_CHECK_MAX_COUNT              5
+#define TCP_ESTABLISHED                         0x01
 
 STATIC int32_t gFrpcDurationCheckTimerId = -1;
 STATIC int32_t gFrpcTimeOutCloseTimerId = -1;
@@ -73,8 +77,7 @@ STATIC status_t ipFrpcIniSubdomainGet(const char* file_path, char* result, size_
                 }
                 // 去掉值末尾的空白字符
                 size_t value_length = strcspn(value_start, "\n\r ");
-                strncpy(result, value_start, result_size - 1);
-                result[value_length] = '\0';
+                snprintf(result, result_size, "%.*s", (int)value_length, value_start);
 
                 if(NULL != file)
                 {
@@ -96,32 +99,125 @@ STATIC status_t ipFrpcIniSubdomainGet(const char* file_path, char* result, size_
     return ERROR;
 }
 
-STATIC int ipFrpcNetstatConnectNumGet()
-{
-    FILE *fp = NULL;
-    char line[1024];
-    int line_count = 0;
+// 获取进程 PID（使用 pidof）
+static pid_t get_pid_by_name(const char *process_name) {
+    if (!process_name) return -1;
 
-    fp = popen(FRPC_XFRPC_NETSTAT_CMD, "r");
-    if (fp == NULL)
-    {
-        perror("Failed to run command");
+    char command[256];
+    snprintf(command, sizeof(command), "pidof %s", process_name);
+    FILE *fp = popen(command, "r");
+    if (!fp) return -1;
+
+    char buffer[64] = {0};
+    pid_t pid = -1;
+    if (fgets(buffer, sizeof(buffer), fp) != NULL) {
+        pid = (pid_t)atoi(buffer);
+    }
+    pclose(fp);
+    return pid;
+}
+
+// 根据 inode 查询 /proc/net/tcp 中的 TCP 状态
+static int get_tcp_state_by_inode(unsigned long target_inode, unsigned int *state) {
+    const char *files[] = { "/proc/net/tcp", "/proc/net/tcp6" };
+    size_t num_files = sizeof(files) / sizeof(files[0]);
+
+    size_t i = 0;
+    
+    for (i = 0; i < num_files; i++) {
+        FILE *fp = fopen(files[i], "r");
+        if (!fp) continue;
+
+        char line[MAX_LINE_LEN];
+        fgets(line, sizeof(line), fp); // skip header
+
+        while (fgets(line, sizeof(line), fp)) {
+            char *fields[MAX_FIELDS];
+            int n = 0;
+            char *p = strtok(line, " \t\n");
+            while (p && n < MAX_FIELDS) {
+                fields[n++] = p;
+                p = strtok(NULL, " \t\n");
+            }
+
+            if (n < 10) continue; // inode at index 9
+
+            unsigned long inode = strtoul(fields[9], NULL, 10);
+            if (inode == target_inode) {
+                unsigned int st = (unsigned int)strtoul(fields[3], NULL, 16);
+                *state = st;
+                fclose(fp);
+                return 0;
+            }
+        }
+        fclose(fp);
+    }
+    return -1; 
+}
+
+// 统计指定 PID 的 ESTABLISHED TCP 连接数
+static int count_established_connections(pid_t pid) {
+    if (pid <= 0) return -1;
+
+    char fd_path[64];
+    snprintf(fd_path, sizeof(fd_path), "/proc/%d/fd", (int)pid);
+    DIR *dir = opendir(fd_path);
+    if (!dir) {
+        logError(frpLogName,"opendir failed");
+        return -1;
+    }
+
+    struct dirent *entry;
+    int count = 0;
+
+    while ((entry = readdir(dir)) != NULL) {
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0)
+            continue;
+
+        char link_path[128];
+        snprintf(link_path, sizeof(link_path), "%s/%s", fd_path, entry->d_name);
+		
+        char link_target[128] = {0};
+        ssize_t len = readlink(link_path, link_target, sizeof(link_target) - 1);
+        if (len <= 0) continue;
+        link_target[len] = '\0';
+        // 判断是否为 socket
+        if (strncmp(link_target, "socket:[", 8) == 0) {
+            char *inode_str = link_target + 8;
+            char *end = strchr(inode_str, ']');
+            if (!end) continue;
+            *end = '\0';
+            if (!isdigit((unsigned char)*inode_str)) continue;
+
+            unsigned long inode = strtoul(inode_str, NULL, 10);
+            unsigned int state;
+            //统计 ESTABLISHED TCP
+            if (get_tcp_state_by_inode(inode, &state) == 0 && state == TCP_ESTABLISHED) {
+                count++;
+            }
+             
+        }
+    }
+
+    closedir(dir);
+    return count;
+}
+
+// 获取 xfrpc 进程的 ESTABLISHED 连接数
+STATIC int ipFrpcNetstatConnectNumGet() 
+{
+    pid_t pid = get_pid_by_name(FRPC_BIN_NAME);
+    if (pid == -1) {
+        logError(frpLogName, "Process '%s' not found.pid:%d\n", FRPC_BIN_NAME,pid);
+        return 0;
+    }
+    int line_count = count_established_connections(pid);
+    if (line_count < 0) {
+        logError(frpLogName, "Failed to get TCP connections for pid %d\n", (int)pid);
         return 0;
     }
 
-    while(fgets(line, sizeof(line), fp) != NULL)
-    {
-        line_count++;
-    }
-
-    if(fp)
-    {
-        pclose(fp);
-        fp = NULL;
-    }
-
     logDebug(frpLogName, "xfrpc connect socket num = [%d]", line_count);
-
     return line_count;
 }
 
