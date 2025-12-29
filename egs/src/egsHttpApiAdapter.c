@@ -3115,8 +3115,6 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     char temp[32] = {'\0'};
     char *extraJsonInfo = NULL;
     int32_t snapshotMode = securityConfigIncludeSnapshotEnableGet();
-    int32_t facePictureDisplayMode = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_FACE_SETTING, CONFIG_VSOT_FACE_PICTURE_DISPLAY_MODE);
-    int32_t includeFaceRecognition = FALSE;
     if (NULL == receiveInfo)
     {
         logError(egsHttpApiLogName, "%s receive Info is NULL!!\n", __FUNCTION__);
@@ -3131,26 +3129,33 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     openInfo.reason = receiveInfo->u.openInfo.reason;
     uStrSafeCopy(openInfo.extra, sizeof(openInfo.extra), receiveInfo->u.openInfo.extra);
 
-    includeFaceRecognition = (openInfo.type == RELAY_OPEN_TYPE_FACE || \
-                              openInfo.type == RELAY_OPEN_TYPE_FACE_AND_CARD || \
-                              openInfo.type == RELAY_OPEN_TYPE_FACE_AND_PWD);
 
-    if (includeFaceRecognition)
+    if (snapshotMode & SECURITY_CONFIG_SNAPSHOT_SCENE_BIT) // 上报场景图
     {
-        if (snapshotMode & SECURITY_CONFIG_SNAPSHOT_SCENE_BIT) // 上报场景图
+        if (0 != strlen(receiveInfo->u.openInfo.extraSnapshotPicture)) //优先使用额外抓拍的图片,编码后及时删除
+        {   
+            imPictureToBase64(receiveInfo->u.openInfo.extraSnapshotPicture, recordPic, IM_PIC_BASE64);
+            if (remove(receiveInfo->u.openInfo.extraSnapshotPicture) != 0)
+            {
+                logError(egsHttpApiLogName, "%s: Failed to remove picture at %s\n", __FUNCTION__, receiveInfo->u.openInfo.recordPic);
+            }
+        }
+        else
         {
             imPictureToBase64(receiveInfo->u.openInfo.recordPic, recordPic, IM_PIC_BASE64);
         }
-        if (snapshotMode & SECURITY_CONFIG_SNAPSHOT_FACE_BIT) // 上报场景中的人脸图
-        {
-            imPictureToBase64(receiveInfo->u.openInfo.currentPic, currentPic, IM_PIC_BASE64);
-        }
-        if (snapshotMode & SECURITY_CONFIG_SNAPSHOT_FACE_RECOGNITION_BIT) // 上报人脸识别图
-        {
-            imPictureToBase64(receiveInfo->u.openInfo.facePic, facePic, IM_PIC_BASE64);
-        }
-        uStrSafeCopy(openInfo.refID, sizeof(openInfo.refID), receiveInfo->u.openInfo.refID);
     }
+
+    if (snapshotMode & SECURITY_CONFIG_SNAPSHOT_FACE_BIT) // 上报场景中的人脸图
+    {
+        imPictureToBase64(receiveInfo->u.openInfo.currentPic, currentPic, IM_PIC_BASE64);
+    }
+    if (snapshotMode & SECURITY_CONFIG_SNAPSHOT_FACE_RECOGNITION_BIT) // 上报人脸识别图
+    {
+        imPictureToBase64(receiveInfo->u.openInfo.facePic, facePic, IM_PIC_BASE64);
+    }
+    uStrSafeCopy(openInfo.refID, sizeof(openInfo.refID), receiveInfo->u.openInfo.refID);
+    
 
     if(receiveInfo->u.openInfo.type == RELAY_OPEN_TYPE_QR_CODE || receiveInfo->u.openInfo.type == RELAY_OPEN_TYPE_CARD)
     {
@@ -3180,14 +3185,8 @@ char *egsDeviceLogCreatByJson(egsReportInfo_t *receiveInfo)
     if (0 != strlen(recordPic))
     {
         cJSONAddItemToObjectForHttpApi(openInfoItem, "snapshot", recordPic); //场景图
-        if ((snapshotMode & SECURITY_CONFIG_SNAPSHOT_SCENE_BIT) && facePictureDisplayMode == 0) //额外抓拍的图片上报完要删除
-        {
-            if (remove(receiveInfo->u.openInfo.recordPic) != 0)
-            {
-                logError(egsHttpApiLogName, "%s: Failed to remove picture at %s\n", __FUNCTION__, openInfo.recordPic);
-            }
-        }
     }
+    
     if (0 != strlen(currentPic))
     {
         cJSONAddItemToObjectForHttpApi(openInfoItem, "faceSnapshot", currentPic); //场景图裁出来的人脸
@@ -3272,6 +3271,7 @@ char *egsDeviceLogNoFaceInfoCreatByJson(egsReportInfo_t *receiveInfo)
     openInfo.relayIndex = receiveInfo->u.openInfo.relayIndex+1;
     openInfo.reason = receiveInfo->u.openInfo.reason;
     uStrSafeCopy(openInfo.recordPic, sizeof(openInfo.recordPic), receiveInfo->u.openInfo.recordPic);
+    uStrSafeCopy(openInfo.extraSnapshotPicture, sizeof(openInfo.extraSnapshotPicture), receiveInfo->u.openInfo.extraSnapshotPicture);
 
     uStrSafeCopy(openInfo.extra, sizeof(openInfo.extra), receiveInfo->u.openInfo.extra);
 
@@ -3320,13 +3320,13 @@ char *egsDeviceLogNoFaceInfoCreatByJson(egsReportInfo_t *receiveInfo)
 
     if(snapshotMode & SECURITY_CONFIG_SNAPSHOT_SCENE_BIT)
     {
-        if (strlen(openInfo.recordPic) > 0 && access(openInfo.recordPic, F_OK) == 0)
+        if (strlen(openInfo.extraSnapshotPicture) > 0 && access(openInfo.extraSnapshotPicture, F_OK) == 0)
         {
-            imPictureToBase64(openInfo.recordPic, snapShotPic, IM_PIC_BASE64); // 转换图片为Base64编码
+            imPictureToBase64(openInfo.extraSnapshotPicture, snapShotPic, IM_PIC_BASE64); // 转换图片为Base64编码
             cJSONAddItemToObjectForHttpApi(openInfoItem, "snapshot", snapShotPic);
-            if(remove(openInfo.recordPic) != 0)
+            if(remove(openInfo.extraSnapshotPicture) != 0)
             {
-                logError(egsHttpApiLogName, "%s: Failed to remove picture at %s\n", __FUNCTION__, openInfo.recordPic);
+                logError(egsHttpApiLogName, "%s: Failed to remove picture at %s\n", __FUNCTION__, openInfo.extraSnapshotPicture);
             }
         }
 
@@ -4557,7 +4557,7 @@ STATIC status_t cameraCaptureLogReportServer(egsReportInfo_t* reportInfo)
     char timeStr[64] = {0};
     char *dataJson = NULL;
     char *serverUrl = NULL;
-
+    char *picPathToUse = NULL;
     serverUrl = securityConfigRelayLogSeverAddrGet();
 
     if (NULL == serverUrl || strlen(serverUrl) == 0)
@@ -4635,10 +4635,27 @@ STATIC status_t cameraCaptureLogReportServer(egsReportInfo_t* reportInfo)
 
     if(TRUE == securityConfigIncludeSnapshotEnableGet())
     {
-        if (0 != strlen(reportInfo->u.openInfo.recordPic) && 0 == access(reportInfo->u.openInfo.recordPic, F_OK))
+        //优先使用extraSnapshotPicture，如果没有则使用recordPic
+
+        if (0 != strlen(reportInfo->u.openInfo.extraSnapshotPicture) && 
+            0 == access(reportInfo->u.openInfo.extraSnapshotPicture, F_OK))
+        {
+            picPathToUse = reportInfo->u.openInfo.extraSnapshotPicture;
+        }
+        else if (0 != strlen(reportInfo->u.openInfo.recordPic) && 
+                 0 == access(reportInfo->u.openInfo.recordPic, F_OK))
+        {
+            picPathToUse = reportInfo->u.openInfo.recordPic;
+        }
+        else
+        {
+            //do nothing
+        }
+        
+        if (picPathToUse != NULL)
         {
             //传输图片
-            fd = open(reportInfo->u.openInfo.recordPic, O_RDONLY);
+            fd = open(picPathToUse, O_RDONLY);
             if (fd != -1)
             {
                 while(1)
@@ -4661,12 +4678,11 @@ STATIC status_t cameraCaptureLogReportServer(egsReportInfo_t* reportInfo)
                 logError(egsHttpApiLogName, "[%s][%d]open error!", __FUNCTION__,__LINE__);
             }
 
-            //开门类型不是face，把图片删除
-            if (RELAY_OPEN_TYPE_FACE != reportInfo->u.openInfo.type)
+            if (picPathToUse == reportInfo->u.openInfo.extraSnapshotPicture) // 使用额外抓图的图片，使用后需要删除
             {
-                if(remove(reportInfo->u.openInfo.recordPic) != 0)
+                if(remove(picPathToUse) != 0)
                 {
-                    logError(egsHttpApiLogName, "%s: Failed to remove picture at %s\n", __FUNCTION__, reportInfo->u.openInfo.recordPic);
+                    logError(egsHttpApiLogName, "%s: Failed to remove picture at %s\n", __FUNCTION__, picPathToUse);
                 }
             }
             else
@@ -4676,7 +4692,7 @@ STATIC status_t cameraCaptureLogReportServer(egsReportInfo_t* reportInfo)
         }
         else
         {
-            logError(egsHttpApiLogName, "[%s][%d]snapshot path error[%s].", __FUNCTION__,__LINE__,reportInfo->u.openInfo.recordPic);
+            logError(egsHttpApiLogName, "[%s][%d] no valid picture.", __FUNCTION__,__LINE__);
         }
     }
     else
@@ -4831,12 +4847,12 @@ status_t egsReportEventHandleProcess(char* eventName, void* handle, int32_t* eve
     {
         if (EGS_REPORT_RELAY_OPEN == reportInfo->type && 
             RELAY_OPEN_TYPE_FACE != reportInfo->u.openInfo.type && 
-            0 != strlen(reportInfo->u.openInfo.recordPic) && 
-            0 == access(reportInfo->u.openInfo.recordPic, F_OK))
+            0 != strlen(reportInfo->u.openInfo.extraSnapshotPicture) && 
+            0 == access(reportInfo->u.openInfo.extraSnapshotPicture, F_OK))
         {
-            if(remove(reportInfo->u.openInfo.recordPic) != 0)
+            if(remove(reportInfo->u.openInfo.extraSnapshotPicture) != 0)
             {
-                logError(egsHttpApiLogName, "%s: Failed to remove picture at %s\n", __FUNCTION__, reportInfo->u.openInfo.recordPic);
+                logError(egsHttpApiLogName, "%s: Failed to remove picture at %s\n", __FUNCTION__, reportInfo->u.openInfo.extraSnapshotPicture);
             }
         }
         logError(egsHttpApiLogName, "%s send error !\n", __FUNCTION__);
@@ -4991,3 +5007,4 @@ status_t egsApiProductHttpInit()
     
     return OK;
 }
+

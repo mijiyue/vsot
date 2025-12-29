@@ -77,7 +77,7 @@
 #define EGS_HEALTH_CODE_STATUS_GREY         "01"
 #define EGS_HEALTH_CODE_STATUS_YELLOW       "10"
 #define EGS_HEALTH_CODE_STATUS_RED          "11"
-#define EGS_HTTP_SNAPSHOT_PATH              "/tmp"
+#define EGS_HTTP_SNAPSHOT_PATH              "/userdata"
 
 STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info);
 STATIC void egsRelayClose(egsRelayOpenInfo_t *closeInfo, relayIndex_e relay, relayIndex_e *relaySign, relayIndex_e *relayReport);
@@ -338,8 +338,8 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
         snapshotResult = gEgsSnapshotFunc(EGS_HTTP_SNAPSHOT_PATH, fileName);
         if(snapshotResult == OK)
         {
-            memset(reportInfo.u.openInfo.recordPic, 0, sizeof(reportInfo.u.openInfo.recordPic));
-            snprintf(reportInfo.u.openInfo.recordPic,sizeof(reportInfo.u.openInfo.recordPic), "%s/%s",EGS_HTTP_SNAPSHOT_PATH,fileName);
+            memset(reportInfo.u.openInfo.extraSnapshotPicture, 0, sizeof(reportInfo.u.openInfo.extraSnapshotPicture));
+            snprintf(reportInfo.u.openInfo.extraSnapshotPicture,sizeof(reportInfo.u.openInfo.extraSnapshotPicture), "%s/%s",EGS_HTTP_SNAPSHOT_PATH,fileName);
         }
         else
         {

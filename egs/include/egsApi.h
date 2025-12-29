@@ -368,6 +368,7 @@ typedef struct
     egsFaceRectInfo_t faceRect;
     egsCardReaderType_e cardType;  /*type为card时生效*/
     char floorAccess[EGS_FLOOR_ACCESS_MAX_LEN];
+    char extraSnapshotPicture[FILE_PATH_LEN_MAX]; /* 为了http上报额外抓拍的图片，使用后要及时删除 */
 }egsRelayOpenInfo_t;
 
 typedef struct 

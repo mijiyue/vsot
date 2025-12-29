@@ -371,7 +371,7 @@ STATIC status_t cameraCaptureDataSaveToLocalProcess(char *buffer, int32_t totalL
         logError(cameraCaptureName, "%s:create dir %s ", __FUNCTION__, picPath);
     }
 
-    if (cameraCaptureSystemPartitionSizeGet("/tmp", &totalSize, &freeSize) < 0)
+    if (cameraCaptureSystemPartitionSizeGet(picPath, &totalSize, &freeSize) < 0)
     {
         logError(cameraCaptureName, "%s: Failed to get local partition size.", __FUNCTION__);
         return ERROR;
