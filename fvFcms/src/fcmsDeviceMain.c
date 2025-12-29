@@ -23,6 +23,7 @@
 #include "lb.h"
 
 #include <openssl/md5.h>
+#include <errno.h>
 #define FLS_JSON_KEY_DATA          "data"
 #define FLS_JSON_KEY_USERNAME      "username"
 #define FLS_JSON_KEY_MQTT_URL      "url"
@@ -450,6 +451,75 @@ STATIC void devConnectFlsAccServerStart()
     return;
 }
 
+
+/**
+ * @brief 查找一个可用的端口。
+ * 
+ * 该函数从指定的起始端口开始检查，如果端口被占用，则自动尝试下一个端口。
+ * 有最大尝试次数,尝试内找到一个空闲端口，则返回该端口号。
+ * 如果所有尝试的端口都被占用，则返回0。
+ * 
+ * @param start_port 要开始检查的起始端口号。
+ * @return 返回找到的可用端口号。如果未找到，则返回0。
+ */
+uint16_t fcmsFindAvailableUdpPort(uint16_t start_port)
+{
+    const int max_attempts = 10;
+    int attempt = 0;
+
+    while (attempt < max_attempts)
+    {
+        uint16_t current_port = start_port + attempt;
+
+        int sock = socket(AF_INET, SOCK_DGRAM, 0);
+        if (sock == -1)
+        {
+            logError(connectFlsLogName,"%s, Socket Creation Failed, Error Info:%s", __FUNCTION__, strerror(errno));
+            return 0;
+        }
+
+
+        // 设置 SO_REUSEADDR 选项，以便能够绑定到处于 TIME_WAIT 状态的端口。
+        int opt = 1;
+        if (setsockopt(sock, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt)) < 0)
+        {
+            logError(connectFlsLogName, "%s, setsockopt(SO_REUSEADDR) failed, Error Info:%s", __FUNCTION__, strerror(errno));
+            close(sock);
+            return 0;
+        }
+
+        struct sockaddr_in sin;
+        memset(&sin, 0, sizeof(sin));
+        sin.sin_family = AF_INET;
+        sin.sin_port = htons(current_port);
+        sin.sin_addr.s_addr = htonl(INADDR_ANY);
+
+        // 尝试绑定端口
+        int ret = bind(sock, (struct sockaddr *)&sin, sizeof(sin));
+
+        close(sock);
+
+        if (ret == 0)
+        {
+            logDebug(connectFlsLogName,"%s, Port %u is available", __FUNCTION__,  current_port);
+            return current_port;
+        }
+        else
+        {
+            // 如果绑定失败，可以打印一个更详细的日志，方便调试
+            // logDebug(connectFlsLogName,"%s, Port %u is occupied, Error: %s", __FUNCTION__, current_port, strerror(errno));
+            attempt++;
+        }
+    }
+
+    logError(connectFlsLogName,"%s, Failed to find an available port after %d attempts starting from %u", __FUNCTION__, 
+             max_attempts, start_port);
+
+    return 0;
+}
+
+
+
 /**
  * 回环模块不需要在上电的时候来检查配置决定是否初始化
  * 上电会设置sipAdapterConfigReset函数
@@ -491,10 +561,28 @@ STATIC status_t fcmsSipServerConfigChangeCb(char *eventName, void *handle, int32
             if(0 != strlen(value) && TRUE == uStrIsDigit(value))
             {
                 port = atoi(value);
+
                 ret = lbInit(port);
-                if(ret != OK)
+                if(ret == LB_INIT_ERROR)
                 {
-                    logError(connectFlsLogName, "%s lbInit error!", __FUNCTION__);
+                    int findPort = 0;
+                    findPort = fcmsFindAvailableUdpPort(port);
+
+                    char findPortStr[32];
+                    snprintf(findPortStr, sizeof(findPortStr), "%d", findPort);
+                    configItemValueSet(SIP_CONF_TABLE_HEAD, SIP_LINE_TABLE_HEAD,itemName,findPortStr);
+                    configApply();
+                }
+                else if(ret != LB_INIT_OK)
+                {
+                    if(ret == LB_INIT_ALREADY_RUNNING)
+                    {
+                        logError(connectFlsLogName, "%s lb already init!", __FUNCTION__);
+                    }
+                    else
+                    {
+                        logError(connectFlsLogName, "%s lbInit unknown error!", __FUNCTION__);
+                    }
                 }
             }
             else

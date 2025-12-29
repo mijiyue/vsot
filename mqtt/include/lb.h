@@ -39,6 +39,12 @@ typedef enum {
     SIP_METHOD_OTHRE,
 } lbSipMethod_e;
 
+typedef enum {
+    LB_INIT_ERROR = -1,
+    LB_INIT_OK,
+    LB_INIT_ALREADY_RUNNING,
+} lbInitResult_e;
+
 typedef struct lbSipHeader_t
 {
     lbSipMethod_e method;
