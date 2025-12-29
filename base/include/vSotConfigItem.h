@@ -526,6 +526,7 @@ extern "C" {
 /*屏幕设置*/
 #define CONFIG_UI_TIMEOUT_TO_SCREENSAVER            "Timeout To Screensaver    :"//屏保超时时间
 #define CONFIG_UI_SCREENSAVER_SCROLL_INTERVAL       "Screensaver Scroll Interval:"//屏保轮换间隔
+#define CONFIG_UI_SPEEDDIAL_VISIBLE                 "Speeddial Visible         :" //速拨按钮是否可见
 
 #define CONFIG_UI_DEFAULT_STANDBY_MODE              "Default Standby Mode:"   //默认界面选项值      
 #define CONFIG_UI_DEFAULT_THEME                     "Default Theme:"   //默认界面选项值     

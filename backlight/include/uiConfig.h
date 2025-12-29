@@ -68,7 +68,8 @@ typedef struct
     int32_t healthCodeDisplayResult; //健康码结果显示时间
     int32_t whiteFillLightMode;                            //补光灯策略
     int32_t kitMode;                        //fcms 套装
-    int32_t dialDisplayInterface;                //dial窗口显示模式，0是	拨号+快捷列表，1是优先显示快捷列表
+    int32_t dialDisplayInterface;           //dial窗口显示模式，0是	拨号+快捷列表，1是优先显示快捷列表
+    int32_t speedDialVisible;               //快速拨号图标显示
 }uiConfig_t;
 
 /*
