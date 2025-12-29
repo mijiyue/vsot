@@ -187,9 +187,11 @@ static int egsWebEgsFacePictureSave(cJSON *array, char *picturePath)
     item = cJSON_GetObjectItem(array, "pictureData");
     if (item && item->valuestring)
     {
+        b64Len = strlen(item->valuestring);
+        if (b64Len == 0) return -1;
+
         if (0 == strncasecmp(item->valuestring, "data:image/", strlen("data:image/")))
         {
-            b64Len = strlen(item->valuestring);
             pic = uMalloc(b64Len);
             if (pic)
             {
@@ -212,7 +214,6 @@ static int egsWebEgsFacePictureSave(cJSON *array, char *picturePath)
         }
         else
         {
-            b64Len = strlen(item->valuestring);
             pic = uMalloc(b64Len);
             if (pic)
             {
@@ -375,6 +376,7 @@ char *egsAddPersonsByJson(cJSON *array)
         imGetItemValueFromObject(EGS_ITEM_PERSON_LOCATION, info.location, sizeof(info.location), personObject);
         imGetItemValueFromObject(EGS_ITEM_PERSON_QR_NUMBER, info.qrNumber, sizeof(info.qrNumber), personObject);
         imGetItemValueFromObject(EGS_ITEM_PERSON_BLUETOOTH_USR_ID, info.bluetoothUsrId, sizeof(info.bluetoothUsrId), personObject);
+        imGetItemValueFromObject("floor", info.floorAccess, sizeof(info.floorAccess), personObject);
 
         result = imGetItemValueFromObject("refid", info.refId, sizeof(info.refId), personObject);
         if (NULL == result)
@@ -829,7 +831,8 @@ STATIC void egsConvertSearchResultToJson(sDbResult_t *searchResult, cJSON *dataI
         cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_QR_NUMBER, searchResult->result[i + EGS_ITEM_PERSON_QR_NUMBER_DB_NUM]);
         cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_LOCATION, searchResult->result[i + EGS_ITEM_PERSON_LOCATION_DB_NUM]);
         cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_BLUETOOTH_USR_ID, searchResult->result[i + EGS_ITEM_PERSON_BLUETOOTH_USR_ID_DB_NUM]);
-        cJSONAddItemToObjectForHttpApi(cardDataItem, "period", searchResult->result[i+EGS_ITEM_PERSON_PROFILE_DB_NUM]); 
+        cJSONAddItemToObjectForHttpApi(cardDataItem, "period", searchResult->result[i+EGS_ITEM_PERSON_PROFILE_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, "floor", searchResult->result[i+EGS_ITEM_PERSON_FLOORS_DB_NUM]);
         cJSON_AddItemToArray(dataItem, cardDataItem);
     }
 }
@@ -1195,6 +1198,7 @@ char *egsModifyPersonsByJson(cJSON *array)
         imGetItemValueFromObject(EGS_ITEM_PERSON_LOCATION, info.location, sizeof(info.location), personObject);
         imGetItemValueFromObject(EGS_ITEM_PERSON_QR_NUMBER, info.qrNumber, sizeof(info.qrNumber), personObject);
         imGetItemValueFromObject(EGS_ITEM_PERSON_BLUETOOTH_USR_ID, info.bluetoothUsrId, sizeof(info.bluetoothUsrId), personObject);
+        imGetItemValueFromObject("floor", info.floorAccess, sizeof(info.floorAccess), personObject);
 
         if (IM_TABLE_SUCCESS == addResult)
         {
