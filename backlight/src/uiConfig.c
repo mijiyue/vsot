@@ -40,7 +40,7 @@ whiteLightModeSetCb gWhiteLightModeSetCb = NULL;
 #define STANDARD_MODE_WHITELIGHT 2400
 STATIC configItem_t gUIConfigTable[] = 
 {
-    /*name                                                     address                                      type                 length                         level                 error check      dscp   group id  */
+    /*name                                                     address                           type                length               level                      error check         dscp   group id  */
     {CONFIG_UI_IDENTIFY_SUCCESSFUL_TITLES, (addr_t)&gUIConfig.identifySuccessfulTitle,  CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_IDENTIFY_SUCCESSFUL_STATUS, (addr_t)&gUIConfig.identifySuccessfulStatus, CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_IDENTIFY_SUCCESSFUL_PROMPT, (addr_t)&gUIConfig.identifySuccessfulPrompt, CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
@@ -59,7 +59,7 @@ STATIC configItem_t gUIConfigTable[] =
     {CONFIG_UI_Wake_Mode,                  (addr_t)&gUIConfig.wakemode,                 CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_BUTTONS_DISPLAY,            (addr_t)&gUIConfig.buttonsDisplay,           CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FILL_LIGHT_COUNT,           (addr_t)&gUIConfig.fillLightCount,           CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
-    {CONFIG_UI_FILL_LIGHT_MODE,            (addr_t)&gUIConfig.whiteFillLightMode,            CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_FILL_LIGHT_MODE,            (addr_t)&gUIConfig.whiteFillLightMode,       CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FILL_LIGHT_TIME,            (addr_t)&gUIConfig.fillLightTime,            CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_FACE_MAX_SIMILARITY,        (addr_t)&gUIConfig.maxSimilarity,            CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,  uiFaceMaxSimilarityValueCheckCb,            NULL,    0},
     {CONFIG_UI_INFRARED_LIGHT_MODE,        (addr_t)&gUIConfig.infraredLightMode,        CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
@@ -68,8 +68,9 @@ STATIC configItem_t gUIConfigTable[] =
     {CONFIG_UI_FACE_TO_SCREEN_TEXT,        (addr_t)&gUIConfig.faceToScreenText,         CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_BAN_OUTGOING_PROMPT,        (addr_t)&gUIConfig.banOutgoingPrompt,        CONFIG_ITEM_DATA_STRING,  URL_LEN_MAX,   CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_HEALTHCODE_DISPLAY_RESULT,  (addr_t)&gUIConfig.healthCodeDisplayResult,  CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
-    {CONFIG_UI_KIT_MODE,                   (addr_t)&gUIConfig.kitMode,                  CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             uiKitModeValueCheckCb,            NULL,    0},
+    {CONFIG_UI_KIT_MODE,                   (addr_t)&gUIConfig.kitMode,                  CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,    uiKitModeValueCheckCb,    NULL,    0},
     {CONFIG_UI_DIAL_DISPLAY_INTERFACE,     (addr_t)&gUIConfig.dialDisplayInterface,     CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_SPEEDDIAL_VISIBLE,          (addr_t)&gUIConfig.speedDialVisible,         CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
 };
 
 #define UI_CONFIG_ITEM_NUM (sizeof(gUIConfigTable)/sizeof(configItem_t))
@@ -261,8 +262,7 @@ STATIC void uiConfigInitByDefault(int32_t groupId)
     gUIConfig.faceToScreenText = uStrGetCopy(UI_FACE_TO_SCREEN_TEXT_SET_DEFAULT);
     gUIConfig.healthCodeDisplayResult = 5;
     gUIConfig.dialDisplayInterface = 0;
-
-
+    gUIConfig.speedDialVisible = 0;
 }
 
 STATIC void uiConfigTableDestroyCb(addr_t dataTable)
