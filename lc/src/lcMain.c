@@ -51,6 +51,12 @@ STATIC size_t liftControlHttpMsgSendCallBack(void *buf, size_t size, size_t item
     return totalLen;  // 必须返回实际处理的字节数
 }
 
+STATIC status_t liftControlUrlReplaceSpace(char *url, int urlSize)
+{
+    uStrReplaceKey(url, urlSize, " ", "%20");
+    return OK;
+}
+
 
 STATIC status_t liftControlCallLiftHandle(liftControlOutdoorTaskMsg_t *floor)
 {
@@ -83,6 +89,7 @@ STATIC status_t liftControlCallLiftHandle(liftControlOutdoorTaskMsg_t *floor)
     if(info.lift1Enable)
     {
         snprintf(url, sizeof(url), "%s%s:%s@%s:%d/cgi-ec?floor=%d&cmd=ce&role=%s",base, info.lift1UserName, info.lift1Passwd, info.server1Ip, info.server1Port, info.data.callLift.callFloor, floor->ownerId);
+        liftControlUrlReplaceSpace(url, sizeof(url));
         param.url = url;
         int ret = curlClientProcess(&param);
         memset(url, 0, sizeof(url));
@@ -91,6 +98,7 @@ STATIC status_t liftControlCallLiftHandle(liftControlOutdoorTaskMsg_t *floor)
     if(info.lift2Enable)
     {
         snprintf(url, sizeof(url), "%s%s:%s@%s:%d/cgi-ec?floor=%d&cmd=ce&role=%s",base, info.lift2UserName, info.lift2Passwd, info.server2Ip, info.server2Port, info.data.callLift.callFloor, floor->ownerId);
+        liftControlUrlReplaceSpace(url, sizeof(url));
         param.url = url;
         int ret = curlClientProcess(&param);
     }
@@ -145,6 +153,7 @@ STATIC status_t liftControlSendFloorAccessHandle(liftControlOutdoorTaskMsg_t *fl
     if(info.lift1Enable)
     {
         snprintf(url, sizeof(url), "%s%s:%s@%s:%d%s&time=%d&role=%s", base, info.lift1UserName, info.lift1Passwd, info.server1Ip, info.server1Port, baseURL, info.data.openAccess.accessTime, floor->ownerId);
+        liftControlUrlReplaceSpace(url, sizeof(url));
         param.url = url;
         int ret = curlClientProcess(&param);
     }
@@ -152,6 +161,7 @@ STATIC status_t liftControlSendFloorAccessHandle(liftControlOutdoorTaskMsg_t *fl
     if(info.lift2Enable)
     {
         snprintf(url, sizeof(url), "%s%s:%s@%s:%d%s&time=%d&role=%s", base, info.lift2UserName, info.lift2Passwd, info.server2Ip, info.server2Port, baseURL, info.data.openAccess.accessTime, floor->ownerId);
+        liftControlUrlReplaceSpace(url, sizeof(url));
         param.url = url;
         int ret = curlClientProcess(&param);
     }
@@ -178,6 +188,7 @@ STATIC status_t liftControlIndoorCallLiftHandle(liftControlIndoorTaskMsg_t *floo
     {
         queryUrl = getIndoorLiftControlLiftHttpUrl(floor->index);
         snprintf(url,sizeof(url), "%s", queryUrl);
+        liftControlUrlReplaceSpace(url, sizeof(url));
         param.url = url;
         int ret = curlClientProcess(&param);
     }
@@ -239,6 +250,7 @@ STATIC status_t liftControlAutoLightFloorHandle(liftControlOutdoorTaskMsg_t *flo
     if(eFloorAccessType == LIFT_CONTROL_FLOOR_ACCESS_SINGLE && info.lift1Enable)
     {
         snprintf(url, sizeof(url), "%s%s:%s@%s:%d/cgi-ec?floor=%s&cmd=ce&role=%s",base, info.lift1UserName, info.lift1Passwd, info.server1Ip, info.server1Port, floor->floorAccess, floor->ownerId);
+        liftControlUrlReplaceSpace(url, sizeof(url));
         param.url = url;
         int ret = curlClientProcess(&param);
         memset(url, 0, sizeof(url));
@@ -247,6 +259,7 @@ STATIC status_t liftControlAutoLightFloorHandle(liftControlOutdoorTaskMsg_t *flo
     if(eFloorAccessType == LIFT_CONTROL_FLOOR_ACCESS_SINGLE && info.lift2Enable)
     {
         snprintf(url, sizeof(url), "%s%s:%s@%s:%d/cgi-ec?floor=%s&cmd=ce&role=%s",base, info.lift2UserName, info.lift2Passwd, info.server2Ip, info.server2Port, floor->floorAccess, floor->ownerId);
+        liftControlUrlReplaceSpace(url, sizeof(url));
         param.url = url;
         int ret = curlClientProcess(&param);
     }

@@ -75,7 +75,7 @@ extern "C" {
 #define EGS_CARD_NUMBER_MAX_LEN    40
 #define EGS_COMMENT_MAX_LEN        64
 #define EGS_DEPARTMENT_MAX_LEN     64
-#define EGS_NUMBER_MAX_LEN         40
+#define EGS_NUMBER_MAX_LEN         64
 #define EGS_NUMBER_MAX_NUM         6
 #define EGS_ALLNUMBER_MAX_LEN	   EGS_NUMBER_MAX_LEN*EGS_NUMBER_MAX_NUM
 #define EGS_TIME_MAX_LEN           64
