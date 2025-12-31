@@ -486,7 +486,7 @@ void webRtspMainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject
     }
         
 #ifdef __RTSP_SUPPORT__
-    rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 1);
+    // rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 1);
 #endif
 }
 
@@ -498,7 +498,7 @@ void webRtspSubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject,
         return;
     }
 #ifdef __RTSP_SUPPORT__
-    rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 2);
+    // rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 2);
 #endif
 }
 
@@ -510,7 +510,7 @@ void webRtspH265MainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pOb
         return;
     }
 #ifdef __RTSP_SUPPORT__
-    rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 3);
+    // rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 3);
 #endif
 }
 
@@ -522,7 +522,7 @@ void webRtspH265SubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObj
         return;
     }
 #ifdef __RTSP_SUPPORT__
-    rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 4);
+    // rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 4);
 #endif
 }
 

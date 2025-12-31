@@ -935,6 +935,117 @@ char *imPostDeviceByJson(cJSON *dooropenItem)
     return strInfo;
 }
 
+/**
+ * @brief 外电切换JSON处理函数
+ * @param ctrlItem 外电切换JSON对象
+ * @return JSON响应字符串
+ */
+char *imPostExternalPowerSwitchByJson(cJSON *ctrlItem)
+{
+    char actionStr[64] = {0};
+    char *strInfo = NULL;
+    cJSON *responseData = NULL;
+    cJSON *dataItem = NULL;
+    cJSON *typeItem = NULL;
+    status_t ret = ERROR;
+
+    responseData = cJSON_CreateObject();
+    typeItem = cJSON_CreateObject();
+    uParaAddObject(&responseData, "type", &typeItem);
+    uParaAddString(&typeItem, "item", "exPowerSwitch");
+
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+
+    if (NULL == ctrlItem)
+    {
+        uParaAddString(&responseData, "code", "406");
+        strInfo = cJSON_Print(responseData);
+        cJSON_Delete(responseData);
+        return strInfo;
+    }
+
+    imGetItemValueFromObject("action", actionStr, sizeof(actionStr), ctrlItem);
+
+    if (0 == strcmp(actionStr, "switch"))
+    {
+        /* 高电平控制，开启外电切换 */
+        ret = externalPowerSwitch();
+        logInfo(imHttpApiLogName, "External power control: ON (high level)\n");
+    }
+    else
+    {
+        uParaAddString(&responseData, "code", "406");
+        strInfo = cJSON_Print(responseData);
+        cJSON_Delete(responseData);
+        return strInfo;
+    }
+
+    if (OK == ret)
+    {
+        uParaAddString(&responseData, "code", "200");
+    }
+    else
+    {
+        uParaAddString(&responseData, "code", "500");
+    }
+
+    strInfo = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+    return strInfo;
+}
+
+char *imPostAlarmLightCtrlByJson(cJSON *alarmLightCtrlItem)
+{
+    char actionStr[64] = {0};
+    char *strInfo = NULL;
+    cJSON *responseData = NULL;
+    cJSON *dataItem = NULL;
+    cJSON *typeItem = NULL;
+    status_t ret = ERROR;
+
+    responseData = cJSON_CreateObject();
+    typeItem = cJSON_CreateObject();
+    uParaAddObject(&responseData, "type", &typeItem);
+    uParaAddString(&typeItem, "item", "alarmLightCtrl");
+
+    dataItem = cJSON_CreateArray();
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+
+    if (NULL == alarmLightCtrlItem)
+    {
+        uParaAddString(&responseData, "code", "406");
+        strInfo = cJSON_Print(responseData);
+        cJSON_Delete(responseData);
+        return strInfo;
+    }
+
+    imGetItemValueFromObject("action", actionStr, sizeof(actionStr), alarmLightCtrlItem);
+
+    if (0 == strcmp(actionStr, "on"))
+    {
+        ret = alarmLightControl(TRUE);
+        logInfo(imHttpApiLogName, "Alarm light control: ON\n");
+    }
+    else
+    {
+        ret = alarmLightControl(FALSE);
+        logInfo(imHttpApiLogName, "Alarm light control: OFF\n");
+    }
+    
+    if (OK == ret)
+    {
+        uParaAddString(&responseData, "code", "200");
+    }
+    else
+    {
+        uParaAddString(&responseData, "code", "500");
+    }
+
+    strInfo = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+    return strInfo;
+}
 char *imBase64DateGetByCamera()
 {
     cJSON *responseData = NULL;
@@ -1063,6 +1174,8 @@ STATIC int32_t imApiPostDeviceProcess(mtHttpPostParam_t *param)
     {
         typeItem = cJSON_GetObjectItem(root, "type");
         dooropenItem = cJSON_GetObjectItem(root, "dooropen");
+        cJSON *externalPowerSwitchItem = cJSON_GetObjectItem(root, "exPowerSwitch");
+        cJSON *alarmLightCtrlItem = cJSON_GetObjectItem(root, "alarmLightCtrl");
         imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem);
         if (0 == strcmp(cmdStr, "reboot"))
         {
@@ -1095,6 +1208,14 @@ STATIC int32_t imApiPostDeviceProcess(mtHttpPostParam_t *param)
         else if(0 == strcmp(cmdStr, "relayCtrl"))
         {
             strData = imPostDeviceByJson(dooropenItem);
+        }
+        else if(0 == strcmp(cmdStr, "exPowerSwitch"))
+        {
+            strData = imPostExternalPowerSwitchByJson(externalPowerSwitchItem);
+        }
+        else if(0 == strcmp(cmdStr, "alarmLightCtrl"))
+        {
+            strData = imPostAlarmLightCtrlByJson(alarmLightCtrlItem);
         }
         else if(0 == strcmp(cmdStr, "get"))
         {
@@ -2423,6 +2544,48 @@ char *imIOLogCreatByJson(imInputRaiseInfo_t *inputInfo, int32_t modeFlag, imOutp
     return strInfo;
 }
 
+/**
+ * @brief 外电状态变化事件处理函数
+ * @param inputInfo 输入口信息
+ * @return OK/ERROR
+ */
+STATIC status_t imHttpApiExternalPowerChangedProcess(imInputRaiseInfo_t *inputInfo)
+{
+    imExternalPowerStatus_e powerStatus = IM_EXTERNAL_POWER_STATE_UNAVAILABLE;
+    char statusStr[32] = {0};
+    
+    if (NULL == inputInfo)
+    {
+        return ERROR;
+    }
+    
+    /* 输入口1用于外电检测（GPIO73）
+     * 高电平(trigger=1) = 外电消失
+     * 低电平(trigger=0) = 外电正常
+     */
+    if (inputInfo->index == 1)
+    {
+        if (inputInfo->trigger == 1)
+        {
+            powerStatus = IM_EXTERNAL_POWER_STATE_LOST;  /* 高电平，外电消失 */
+            snprintf(statusStr, sizeof(statusStr), "lost");
+        }
+        else
+        {
+            powerStatus = IM_EXTERNAL_POWER_STATE_NORMAL; /* 低电平，外电正常 */
+            snprintf(statusStr, sizeof(statusStr), "normal");
+        }
+        
+        logInfo(imHttpApiLogName, "External power status changed: index=%d, trigger=%d, status=%s\n", 
+                inputInfo->index, inputInfo->trigger, statusStr);
+        
+        /* 这里可以添加外电状态变化的上报逻辑，例如通过HTTP API上报到服务器 */
+        /* TODO: 如果需要上报外电状态变化，可以在这里添加上报逻辑 */
+    }
+    
+    return OK;
+}
+
 status_t imHttpApiInputChangedEventProcess(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize)
 {
     int32_t keyIndex = 0;
@@ -2436,6 +2599,9 @@ status_t imHttpApiInputChangedEventProcess(char* eventName, void* handle, int32_
     }
 
     inputInfo = (imInputRaiseInfo_t *)eventParam;
+
+    /* 处理外电检测状态变化（输入口1，GPIO73） */
+    imHttpApiExternalPowerChangedProcess(inputInfo);
 
     keyIndex = inputConfigCheckInputActionWithSwitchkey(inputInfo->index);
     if (keyIndex > 0)
@@ -2491,6 +2657,169 @@ status_t imHttpApiRingEventProcess(char* eventName, void* handle, int32_t* event
     return OK;
 }
 
+imBatteryStatusCb batteryStatusGetCb = NULL;
+imElectrValueCb electrValueGetCb = NULL;
+
+int32_t imBatteryRegister(imBatteryDeviceInfo_t *param)
+{
+    int32_t ret = -1;
+    if (NULL == param)
+    {
+        logDebug(imHttpApiLogName, "param error!\n");
+        return -1;
+    }
+    if (param->batteryStatusCb)
+    {
+        batteryStatusGetCb = param->batteryStatusCb;
+        ret = 0;
+    }
+    if (param->electrValueCb)
+    {
+        electrValueGetCb = param->electrValueCb;
+        ret = 0;
+    }
+    return ret;
+}
+
+imBatteryStatus_e batteryStatusGet()
+{
+     if (batteryStatusGetCb)
+    {
+        return batteryStatusGetCb();
+    }
+
+    return IM_BATTERY_STATE_UNAVAILABLE;
+}
+
+int32_t electrValueGet()
+{
+    if(electrValueGetCb)
+    {
+        return electrValueGetCb();
+    }
+    return -1;
+}
+
+/* 外电检测相关变量和函数 */
+imExternalPowerStatusCb externalPowerStatusGetCb = NULL;
+
+int32_t imExternalPowerSupplyRegister(imExternalPowerStatusCb externalPowerStatusCb)
+{
+    int32_t ret = -1;
+    if (NULL == externalPowerStatusCb)
+    {
+        logDebug(imHttpApiLogName, "externalPowerStatusCb error!\n");
+        return -1;   
+    }
+    else
+    {
+        externalPowerStatusGetCb = externalPowerStatusCb;
+        ret = 0;
+        logInfo(imHttpApiLogName, "External power status callback registered successfully\n");
+    }
+    return ret;
+}
+
+imExternalPowerStatus_e externalPowerStatusGet()
+{
+    logInfo(imHttpApiLogName, "[%s] Enter function, externalPowerStatusGetCb=%p", __FUNCTION__, externalPowerStatusGetCb);
+    if (externalPowerStatusGetCb)
+    {
+        logInfo(imHttpApiLogName, "[%s] Calling externalPowerStatusGetCb callback", __FUNCTION__);
+        imExternalPowerStatus_e status = externalPowerStatusGetCb();
+        logInfo(imHttpApiLogName, "[%s] Callback returned: %d", __FUNCTION__, status);
+        return status;
+    }
+    logInfo(imHttpApiLogName, "[%s] externalPowerStatusGetCb is NULL, returning UNAVAILABLE", __FUNCTION__);
+    return IM_EXTERNAL_POWER_STATE_UNAVAILABLE;
+}
+
+/* 外电切换相关变量和函数 */
+imExternalPowerSwitch exPowerSwitchCb = NULL;
+
+int32_t imExternalPowerSwitchRegister(imExternalPowerSwitch externalPowerSwitchCb)
+{
+    int32_t ret = -1;
+    if (NULL == externalPowerSwitchCb)
+    {
+        logDebug(imHttpApiLogName, "externalPowerSwitch error!\n");
+        return -1;
+    }
+    if (externalPowerSwitchCb)
+    {
+        exPowerSwitchCb = externalPowerSwitchCb;
+        ret = 0;
+        logInfo(imHttpApiLogName, "External power switch callback registered successfully\n");
+    }
+    return ret;
+}
+
+status_t externalPowerSwitch()
+{
+    if (exPowerSwitchCb)
+    {
+        return exPowerSwitchCb();
+    }
+    return ERROR;
+}
+/* 报警灯控制相关变量和函数 */
+imAlarmLightControl alarmLightCtrlCb = NULL;
+
+int32_t imAlarmLightControlRegister(imAlarmLightControl alarmLightControlCb)
+{
+    int32_t ret = -1;
+    if (NULL == alarmLightControlCb)
+    {
+        logDebug(imHttpApiLogName, "alarmLightControlCb error!\n");
+        return -1;
+    }
+    if (alarmLightControlCb)
+    {
+        alarmLightCtrlCb = alarmLightControlCb;
+        ret = 0;
+        logInfo(imHttpApiLogName, "Alarm light control callback registered successfully\n");
+    }
+    return ret;
+}
+
+int alarmLightControl(bool_t enable)
+{
+    int ret = -1;
+    if (alarmLightCtrlCb)
+    {
+        return alarmLightCtrlCb(enable);
+    }
+    return ret;
+}
+
+imAlarmLightStateCb alarmLightStateGetCb = NULL;
+
+int32_t imAlarmLightStateRegister(imAlarmLightStateCb alarmLightStateCb)
+{
+    int32_t ret = -1;
+    if (NULL == alarmLightStateCb)
+    {
+        logDebug(imHttpApiLogName, "alarmLightStateCb error!\n");
+        return -1;
+    }
+    if (alarmLightStateCb)
+    {
+        alarmLightStateGetCb = alarmLightStateCb;
+        ret = 0;
+        logInfo(imHttpApiLogName, "Alarm light state callback registered successfully\n");
+    }
+    return ret;
+}
+
+imAlarmLightState_e alarmLightStateGet()
+{
+    if (alarmLightStateGetCb)
+    {
+        return alarmLightStateGetCb();
+    }
+    return IM_ALARM_LIGHT_STATE_UNAVAILABLE;
+}
+
 char *imPostSystemInfoByJson(cJSON *root)
 {
     cJSON * typeItem = NULL;
@@ -2504,24 +2833,37 @@ char *imPostSystemInfoByJson(cJSON *root)
     char data[64] = {0};
     int32_t i;
 	
+    imBatteryStatus_e result;
+    char itemValue[64] = {0};
+    int32_t batteryValue = -1;
+    int32_t externalPowerStatus = -1;
+    int32_t alarmLightState = -1;
+    
+    logInfo(imHttpApiLogName, "[%s] Enter function", __FUNCTION__);
+    
     if (NULL == root)
     {
+        logError(imHttpApiLogName, "[%s] root is NULL", __FUNCTION__);
         return NULL;
     }
+    
     typeItem = cJSON_GetObjectItem(root, "type");
     deviceItem = cJSON_GetObjectItem(root, "info");
     if (NULL == typeItem || NULL == deviceItem)
     {
+        logError(imHttpApiLogName, "[%s] typeItem or deviceItem is NULL", __FUNCTION__);
         return NULL;
     }
+    
     imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem);
-    logDebug(imHttpApiLogName, "%s cmdStr is:(%s)",__FUNCTION__,cmdStr);
+    logInfo(imHttpApiLogName, "[%s] cmdStr is: %s", __FUNCTION__, cmdStr);
     responseData = cJSON_CreateObject();
 
     returnType = cJSON_CreateObject();
     dataItem = cJSON_CreateArray();
     if (NULL == responseData || NULL == returnType || NULL == dataItem)
     {
+        logError(imHttpApiLogName, "[%s] Failed to create JSON objects", __FUNCTION__);
         return NULL;
     }
     uParaAddObject(&responseData, "type", &returnType);
@@ -2531,31 +2873,238 @@ char *imPostSystemInfoByJson(cJSON *root)
 
     if (0 == strcmp(cmdStr, "get"))
     {
-    	for(i = 0; i < cJSON_GetArraySize(deviceItem); i++)
+        int32_t infoArraySize = cJSON_GetArraySize(deviceItem);
+        logInfo(imHttpApiLogName, "[%s] Processing get command, info array size: %d", __FUNCTION__, infoArraySize);
+    	for(i = 0; i < infoArraySize; i++)
     	{
     	    memset(data, 0, sizeof(data));
     	    cJSON* sipType = cJSON_GetArrayItem(deviceItem, i);
-    	    if (0 == strcmp(sipType->string, "."))
+    	    char *itemName = NULL;
+    	    
+    	    /* 获取数组元素的值：如果是字符串类型，使用valuestring；如果是对象类型，使用string */
+    	    if (sipType->valuestring != NULL)
     	    {
-    	       snprintf (data, sizeof(data), "info.%s", sipType->string);
+    	        itemName = sipType->valuestring;  /* 字符串数组元素 */
+    	        logDebug(imHttpApiLogName, "[%s] Array element[%d]: string value = %s", __FUNCTION__, i, itemName);
+    	    }
+    	    else if (sipType->string != NULL)
+    	    {
+    	        itemName = sipType->string;  /* 对象数组元素的键名 */
+    	        logDebug(imHttpApiLogName, "[%s] Array element[%d]: object key = %s", __FUNCTION__, i, itemName);
     	    }
     	    else
     	    {
-    	       snprintf (data, sizeof(data), "%s", sipType->string);
+    	        logInfo(imHttpApiLogName, "[%s] Array element[%d]: invalid element, skipping", __FUNCTION__, i);
+    	        continue;  /* 跳过无效元素 */
     	    }
-    	    imPostNcValueGet(returnData, data);
-    	}
-    	uParaAddString(&responseData, "code", "200");
+    	    
+            if(0 == strcmp(itemName, "info.battery.status"))//外电2
+            {
+                logInfo(imHttpApiLogName, "[%s] Matched info.battery.status", __FUNCTION__);
+                result = batteryStatusGet();
+                snprintf(itemValue,sizeof(itemValue),"%d",result);
+                uParaAddString(&returnData, itemName, itemValue);
+                logInfo(imHttpApiLogName, "[%s] Get battery.status: %d", __FUNCTION__, result);
+            }
+            else if(0 == strcmp(itemName, "info.battery.value"))
+            {
+                logInfo(imHttpApiLogName, "[%s] Matched info.battery.value", __FUNCTION__);
+                batteryValue = electrValueGet();
+                snprintf(itemValue,sizeof(itemValue),"%d",batteryValue);
+                uParaAddString(&returnData, itemName, itemValue);
+                logInfo(imHttpApiLogName, "[%s] Get battery.value: %d", __FUNCTION__, batteryValue);
+            }
+            else if(0 == strcmp(itemName, "info.external_power.status"))//外电1
+            {
+                logInfo(imHttpApiLogName, "[%s] Matched info.external_power.status, calling externalPowerStatusGet()", __FUNCTION__);
+                externalPowerStatus = externalPowerStatusGet();
+                logInfo(imHttpApiLogName, "[%s] externalPowerStatusGet() returned: %d", __FUNCTION__, externalPowerStatus);
+                snprintf(itemValue,sizeof(itemValue),"%d",externalPowerStatus);
+                uParaAddString(&returnData, itemName, itemValue);
+                logInfo(imHttpApiLogName, "[%s] Get external_power.status: %d", __FUNCTION__, externalPowerStatus);
+            }
+            else if(0 == strcmp(itemName, "info.alarm_light.state"))
+            {
+                logInfo(imHttpApiLogName, "[%s] Matched info.alarm_light.state", __FUNCTION__);
+                alarmLightState = alarmLightStateGet();
+                snprintf(itemValue,sizeof(itemValue),"%d",alarmLightState);
+                uParaAddString(&returnData, itemName, itemValue);
+                logInfo(imHttpApiLogName, "[%s] Get alarm_light.state: %d", __FUNCTION__, alarmLightState);
+            }
+            else 
+            {
+                logInfo(imHttpApiLogName, "[%s] No match found for itemName: [%s], processing as other item", __FUNCTION__, itemName);
+                logDebug(imHttpApiLogName, "[%s] Processing other item: %s", __FUNCTION__, itemName);
+                if (0 == strcmp(itemName, "."))
+                {
+                    snprintf (data, sizeof(data), "info.%s", itemName);
+                }
+                else
+                {
+                    snprintf (data, sizeof(data), "%s", itemName);
+                }
+                imPostNcValueGet(returnData, data);
+           }
+        }
+        uParaAddString(&responseData, "code", "200");
+        logInfo(imHttpApiLogName, "[%s] Get command processed successfully", __FUNCTION__);
     }
     else 
     {
+    	logInfo(imHttpApiLogName, "[%s] Unknown command: %s", __FUNCTION__, cmdStr);
     	/* do nothing */
     }
 
     strInfo = cJSON_Print(responseData);
+    if (NULL == strInfo)
+    {
+        logError(imHttpApiLogName, "[%s] Failed to print JSON response", __FUNCTION__);
+        cJSON_Delete(responseData);
+        return NULL;
+    }
+    
+    logDebug(imHttpApiLogName, "[%s] Response JSON: %s", __FUNCTION__, strInfo);
     cJSON_Delete(responseData);
     
+    logInfo(imHttpApiLogName, "[%s] Exit function, return response", __FUNCTION__);
     return strInfo;
+}
+
+STATIC int32_t imApiPostCallLogProcess(mtHttpPostParam_t *param)
+{
+    cJSON *responseData = NULL;
+    cJSON *typeItem = NULL;
+    char *strInfo = NULL;
+    cJSON * root = NULL;
+    char cmdStr[64] = {0};
+    cJSON *responseDataItem = NULL;
+    char msgLenStr[8] = {0};
+
+    logInfo(imHttpApiLogName, "%s ",__FUNCTION__);
+
+    if (NULL == param || NULL == param->data)
+    {
+       return ERROR;
+    }
+
+    root = cJSON_Parse(param->data);
+    if (root)
+    {
+        typeItem = cJSON_GetObjectItem(root, "type");
+        if(typeItem)
+        {
+            imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem);
+        }
+        else
+        {
+            imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+            return OK;
+        }
+    }
+    else
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+        return OK;
+    }
+
+    responseData = cJSON_CreateObject();
+
+    responseDataItem = cJSON_CreateObject();
+    uParaAddObject(&responseData, "type", &responseDataItem);
+    if(0 == strcmp(cmdStr, "delAll"))
+    {
+        delAllCallLog();
+        uParaAddString(&responseDataItem, "item", "delAll_calllog");
+    }
+    else
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_406, "");
+        return OK;
+    }
+    uParaAddString(&responseData, "code", "200");
+    strInfo = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+    if (strInfo == NULL)
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+        return OK;
+    }
+    memset(msgLenStr, 0, sizeof(msgLenStr));
+    snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strInfo));
+    HTTP11_RESP_SendMsgHdr (param->sock, "200 OK", "application/json", msgLenStr, NULL);
+    HTTP11_RESP_SendMsgBody(param->sock, strInfo, strlen(strInfo));
+    logDebug(imHttpApiLogName, "%s strlen(strInfo) = %d",__FUNCTION__,strlen(strInfo));
+    uFree(strInfo);
+    return OK;
+}
+
+STATIC int32_t imApiPostSmsProcess(mtHttpPostParam_t *param)
+{
+    cJSON *responseData = NULL;
+    cJSON *typeItem = NULL;
+    char *strInfo = NULL;
+    cJSON * root = NULL;
+    char cmdStr[64] = {0};
+    cJSON *responseDataItem = NULL;
+    char msgLenStr[8] = {0};
+
+    logInfo(imHttpApiLogName, "%s ",__FUNCTION__);
+
+    if (NULL == param || NULL == param->data)
+    {
+       return ERROR;
+    }
+
+    root = cJSON_Parse(param->data);
+    if (root)
+    {
+        typeItem = cJSON_GetObjectItem(root, "type");
+        if(typeItem)
+        {
+            imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem);
+        }
+        else
+        {
+            imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+            return OK;
+        }
+    }
+    else
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+        return OK;
+    }
+
+    responseData = cJSON_CreateObject();
+
+    responseDataItem = cJSON_CreateObject();
+    uParaAddObject(&responseData, "type", &responseDataItem);
+    if(0 == strcmp(cmdStr, "delAll"))
+    {
+        delAllSms();
+        uParaAddString(&responseDataItem, "item", "delAll_sms");
+    }
+    else
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_406, "");
+        return OK;
+    }
+
+    uParaAddString(&responseData, "code", "200");
+    strInfo = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+    if (strInfo == NULL)
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+        return OK;
+    }
+    memset(msgLenStr, 0, sizeof(msgLenStr));
+    snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strInfo));
+    HTTP11_RESP_SendMsgHdr (param->sock, "200 OK", "application/json", msgLenStr, NULL);
+    HTTP11_RESP_SendMsgBody(param->sock, strInfo, strlen(strInfo));
+    logDebug(imHttpApiLogName, "%s strlen(strInfo) = %d",__FUNCTION__,strlen(strInfo));
+    uFree(strInfo);
+    return OK;
 }
 
 STATIC int32_t imApiPostSystemInfoProcess(mtHttpPostParam_t *param)
@@ -2935,6 +3484,8 @@ status_t imApiProductHttpInit()
 
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostConfigProcess, IM_HTTP_API_CONFIG_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostSystemInfoProcess, IM_HTTP_API_SYSTEMINFO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
+    mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostCallLogProcess, IM_HTTP_API_CALLLOG_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
+    mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostSmsProcess, IM_HTTP_API_SMS_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostDeviceProcess, IM_HTTP_API_DEVICE_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostConfigFileProcess, IM_HTTP_API_CONFIGFILE_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)imApiPostServerInfoProcess, IM_HTTP_API_SERVERINFO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
