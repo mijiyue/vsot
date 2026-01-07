@@ -1568,12 +1568,19 @@ STATIC int32_t imSecurityVmdCb(char * eventName, void * handle, int32_t * eventP
     int32_t value = NULL;
     imSecurityMsg_t msg;
 
+    
+    if(NULL == eventParam)
+    {
+        vSotInfo(imsecurityLogName,"VMD eventParam is NULL \n");
+        return ERROR;
+    }
+
     if (0 == securityConfigGetEnableVdm())
     {
         vSotInfo(imsecurityLogName, "vmd alarm not enable\n");
         return 0;
     }
-    value = (int32_t)eventParam;
+    value = *eventParam;
     
     memset(&msg, 0, sizeof(imSecurityMsg_t));
     msg.event = IM_SECURITY_EVENT_VMD;

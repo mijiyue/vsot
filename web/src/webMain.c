@@ -610,6 +610,7 @@ status_t webModuleInit()
 
     DB_CreateEntry("VSOT_VMD_SUP_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webMotionDetectionSupportRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_MotionDetecionEnable_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webMotionDetectionEnableRead, webMotionDetectionEnableWrite, NULL, 0);
+    DB_CreateEntry("VSOT_MotionDetecionRange_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webMotionDetectionRangeRead, webMotionDetectionRangeWrite, NULL, 0);
     DB_CreateEntry("VSOT_MotionDetecionDur_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webMotionDetectionDurationRead, webMotionDetectionDurationWrite, NULL, 0);   
     DB_CreateEntry("VSOT_MotionDetecionDssKey_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, NULL, webMotionDetectionDssKeyWrite, NULL, 0);
     DB_CreateEntry("VSOT_MotionDetecionDsskeySelect_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webMotionDetectionDssKeyRead, NULL, NULL, 0);

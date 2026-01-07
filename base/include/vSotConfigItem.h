@@ -250,7 +250,8 @@ extern "C" {
 #define CONFIG_VSOT_LOGS_SERVER_ADDR       "Logs Server Addr   :"
 #define CONFIG_VSOT_LOGS_SERVER_FORMAT     "Logs Format        :"
 
-#define CONFIG_VSOT_SECURITY_ENABLE_VMD    "Enable VMD Alarm   :"
+#define CONFIG_VSOT_SECURITY_VMD_RANGE     "Enable VMD Alarm   :" //移动侦测的范围
+#define CONFIG_VSOT_SECURITY_ENABLE_VMD    "VMD Enable         :" //检测到移动侦测是否要触发事件
 #define CONFIG_VSOT_SECURITY_VMD_ACTION    "VMD Trigger Action :"
 #define CONFIG_VSOT_SECURITY_VMD_RING      "VMD Trigger Ring   :"
 #define CONFIG_VSOT_SECURITY_VMD_DURATION  "VMD Duration       :"
