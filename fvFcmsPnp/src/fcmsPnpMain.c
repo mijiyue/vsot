@@ -1219,6 +1219,14 @@ STATIC void doorAccessDelSpecialHandle(fcmsPnpDbInfo_t *dbInfo, fcmsPnpBindInfo_
     int i = 0;
     char *locationPtr = NULL;
 
+
+    logInfo(gFcmsPnpLogName, "%s dbInfo->source is %d", __FUNCTION__, dbInfo->source);
+    if (FCMS_PNP_SOURCE_LOCAL == dbInfo->source)
+    {
+        snprintf(bindInfo->newInfo,sizeof(bindInfo->newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",dbInfo->doorUsername,dbInfo->doorPassword,dbInfo->ip);
+        return;
+    }
+    
     egsDoorsNum = parseDoorNumbers(bindInfo->location, egsDoorsLocation, PNP_MQTT_DOORS_MUN_MAX);
 
     if (egsDoorsNum > PNP_MQTT_DOORS_MUN_MAX) 
