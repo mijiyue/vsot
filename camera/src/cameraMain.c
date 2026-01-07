@@ -249,6 +249,31 @@ status_t cameraBrightnessInternalSet(int32_t devId, int32_t BrightnessValue)
     return OK;
 }
 
+status_t cameraBrightnessConfigChangedProcess(int32_t devId, int32_t mode, int32_t BrightnessValue)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraBrightnessConfigSet)
+    {
+        return moduleParam->onCameraBrightnessConfigSet(mode, BrightnessValue);
+    }
+
+    return OK;
+}
+
+status_t cameraHdrEnableInternalSet(int32_t devId, int32_t hdrEnable)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraHdrEnableSet)
+    {
+        return moduleParam->onCameraHdrEnableSet(hdrEnable);
+    }
+    return OK;
+}
+
 status_t cameraContrastInternalSet(int32_t devId, int32_t mode, int32_t ContrastValue)
 {
     cameraCbRegistry_t *moduleParam = NULL;
