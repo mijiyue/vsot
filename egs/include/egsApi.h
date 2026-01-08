@@ -94,6 +94,7 @@ extern "C" {
 #define EGS_BUFFER_LEN_1024_BYTES   1024
 
 #define FLOOR_ACCESS_ALL           "-1000"
+#define FLOOR_ACCESS_ALL_STR       "all"
 
 #define EGS_QR_STRING_BUFFER_LEN_BYTES   EGS_BUFFER_LEN_1024_BYTES
 
