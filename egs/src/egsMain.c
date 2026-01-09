@@ -78,6 +78,7 @@
 #define EGS_HEALTH_CODE_STATUS_YELLOW       "10"
 #define EGS_HEALTH_CODE_STATUS_RED          "11"
 #define EGS_HTTP_SNAPSHOT_PATH              "/userdata"
+#define EGS_SIPINFO_PREFIX                  "#01"
 
 STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info);
 STATIC void egsRelayClose(egsRelayOpenInfo_t *closeInfo, relayIndex_e relay, relayIndex_e *relaySign, relayIndex_e *relayReport);
@@ -1582,6 +1583,30 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
         egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
         egsRelayOpenTonePlay(openInfo->type, RELAY_OPEN_FAILED, openInfo->reason);
     }
+    egsReportDtmfResult(openInfo->result, openInfo->relayIndex);
+}
+
+status_t egsReportDtmfResult(relayOpenResult_e result, relayIndex_e relayIndex)
+{
+    char sipInfo[8] = {0};
+
+    if(strlen(gEgsContext.dtmfBuf) != 0)
+    {
+        snprintf(sipInfo, sizeof(sipInfo), "%s%d%d", EGS_SIPINFO_PREFIX, relayIndex, result);
+    
+        logDebug(egsMainLogName, "%s current chan is [%d], Report sipInfo is [%s]\n", __FUNCTION__, gEgsContext.callChan, sipInfo);
+    
+        if(1 == configItemValueGetInteger(CONFIG_EGS_MODULE, "", CONFIG_EGS_REPORT_SIP_INFO_ENABLE))
+        {
+            cfmCallSendInfo(gEgsContext.callChan, "text/plain", sipInfo);
+        }
+        else
+        {
+            
+        }
+    }
+
+    return OK;
 }
 
 STATIC void egsRelayOpenSuccess(egsRelayOpenInfo_t *openInfo, relayIndex_e relay, relayIndex_e *relaySign, relayIndex_e *relayReport)
