@@ -295,6 +295,7 @@ typedef status_t (*vSotCameraExposureSetCb)(int32_t mode, int32_t time, int32_t 
 typedef status_t (*vSotCameraBrightnessSetCb)(int32_t BrightnessValue);
 typedef status_t (*vSotCameraBrightnessConfigSetCb)(int32_t mode, int32_t BrightnessValue);
 typedef status_t (*vSotCameraHdrEnableSetCb)(int32_t hdrEnable);
+typedef status_t (*vSotCameraLdcEnableSetCb)(int32_t ldcEnable);
 typedef status_t (*vSotCameraContrastSetCb)(int32_t mode, int32_t ContrastValue);
 typedef status_t (*vSotCameraSaturationSetCb)(int32_t mode, int32_t SaturationValue);
 typedef status_t (*vSotCameraSharpnessSetCb)(int32_t mode, int32_t SharpnessValue);
@@ -339,6 +340,7 @@ typedef struct
     vSotCameraBrightnessSetCb onCameraBrightnessModeSet;
     vSotCameraBrightnessConfigSetCb onCameraBrightnessConfigSet;
     vSotCameraHdrEnableSetCb onCameraHdrEnableSet;
+    vSotCameraLdcEnableSetCb onCameraLdcEnableSet;
     vSotCameraContrastSetCb onCameraContrastModeSet;
     vSotCameraSaturationSetCb onCameraSaturationModeSet;
     vSotCameraSharpnessSetCb onCameraSharpnessModeSet;
@@ -443,6 +445,14 @@ status_t cameraBrightnessConfigChangedProcess(int32_t devId, int32_t mode, int32
  * @return OK/ERROR
  */
 status_t cameraHdrEnableInternalSet(int32_t devId, int32_t hdrEnable);
+
+/**
+ * @brief 设置摄像头畸形矫正ldc开关
+ * @param devId 摄像头的编号，从0开始
+ * @param ldcEnable 开关
+ * @return OK/ERROR
+ */
+status_t cameraLdcEnableInternalSet(int32_t devId, int32_t ldcEnable);
 
 /**
  * @brief 设置摄像头曝光

@@ -120,6 +120,7 @@ extern "C" {
 #define CONFIG_VSOT_CAMERA_BRIGHTNESS_MODE      "Brightness Mode    :"
 #define CONFIG_VSOT_CAMERA_BRIGHTNESS           "Brightness Value   :"
 #define CONFIG_VSOT_CAMERA_HDR_ENABLE           "HDR Enable         :"
+#define CONFIG_VSOT_CAMERA_LDC_ENABLE           "LDC Enable         :"
 #define CONFIG_VSOT_CAMERA_CONTRAST_MODE        "Contrast Mode      :"
 #define CONFIG_VSOT_CAMERA_CONTRAST             "Contrast Value     :"
 #define CONFIG_VSOT_CAMERA_SATURATION_MODE      "Saturation Mode    :"
