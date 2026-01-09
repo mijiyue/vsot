@@ -340,26 +340,51 @@ STATIC mqttInfoHandleCbRegistry_t gMqttInfoHandle = {.onMqttDeviceManageHandleCb
                                                     .onMqttCallModeSetCb = NULL,
                                                     .onMqttBaseInfoChangeHandleCb = NULL};
 
-STATIC status_t fvProductIdGet(char *productId,int32_t len)
+STATIC status_t fvProductIdGet(char *productId, int32_t len)
 {
+    if (productId == NULL || len <= 0) {
+        return ERROR;
+    }
+
     FILE *tmp_file = NULL;
-    char tmp_pid[VSOT_MQTT_PID_LENGTH + 1] = {0};
+    char tmp_pid[VSOT_MQTT_PID_LENGTH + 1] = {0}; 
     status_t res = OK;
-    
-    memset(tmp_pid, 0, sizeof(tmp_pid));
-    res = configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_PRODUCT_ID, tmp_pid, sizeof(tmp_pid));
-    if (ERROR==res || 0==strlen(tmp_pid))
-    {
-        if ((tmp_file = fopen ("/etc/product", "r")) == NULL)
-        {
+
+    res = configItemValueGetWithLen(
+        CONFIG_VSOT_MODULE_SYSINFO,
+        "",
+        CONFIG_VSOT_SYSINFO_PRODUCT_ID,
+        tmp_pid,
+        sizeof(tmp_pid)
+    );
+
+    // 如果配置获取失败或为空，则回退到读取 /etc/product
+    if (res == ERROR || strlen(tmp_pid) == 0) {
+        tmp_file = fopen("/etc/product", "r");
+        if (tmp_file == NULL) {
             return ERROR;
         }
-
-        fread(&tmp_pid,VSOT_MQTT_PID_LENGTH + 1,1,tmp_file);
+        if (fgets(tmp_pid, sizeof(tmp_pid), tmp_file) == NULL) {
+            fclose(tmp_file);
+            return ERROR;
+        }
         fclose(tmp_file);
+
+        // 移除可能的换行符 \n 或 \r
+        char *p = tmp_pid;
+        while (*p != '\0') {
+            if (*p == '\n' || *p == '\r') {
+                *p = '\0';
+                break;
+            }
+            p++;
+        }
     }
-    logInfo(mqttFvJsonLogName, "get file update pid is %s\n", __FUNCTION__, tmp_pid);
-    uStrSafeCopy(productId,len,tmp_pid);
+    if (strlen(tmp_pid) == 0) {
+        return ERROR;
+    }
+    logInfo(mqttFvJsonLogName, "get file update pid is %s, tmp_pid: %s\n", __FUNCTION__, tmp_pid);
+    uStrSafeCopy(productId, len, tmp_pid);
     return OK;
 }
 
