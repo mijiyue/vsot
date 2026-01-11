@@ -2351,6 +2351,19 @@ STATIC void fcmsPnpProcessDoorAccessInfoChange(fcmsPnpDbInfo_t *dbInfo,
     const char *oldPwd = dbInfo->doorPassword;
 
     fcmsPnpLocationParse(locationPtr, FCMS_PNP_LOCALTION_DOOR, bindInfo->location, sizeof(bindInfo->location));
+
+    if (FCMS_PNP_SOURCE_LOCAL == dbInfo->source)
+    {
+        logInfo(gFcmsPnpLogName, "%s FCMS_PNP_SOURCE_LOCAL door FCMS_PNP_MODIFY!", __FUNCTION__);
+        snprintf(bindInfo->newInfo,sizeof(bindInfo->newInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",newUser,newPwd,newIp);
+        snprintf(bindInfo->oldInfo,sizeof(bindInfo->oldInfo),"http://%s:%s@%s/cgi-bin/ConfigManApp.com?key=F_LOCK&code=*",oldUser,oldPwd,oldIp);
+        if(gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb)
+        {
+            gfcmsPnpBindHandle.onFcmsPnpOpenDoorHandleCb(FCMS_PNP_MODIFY,bindInfo);
+        }
+        return;
+    }
+
     egsDoorsNum = parseDoorNumbers(bindInfo->location, egsDoorsLocation, PNP_MQTT_DOORS_MUN_MAX);
     
     pfmDoorAccessListGetByMac(dbInfo->mac, &doorAccessList);
