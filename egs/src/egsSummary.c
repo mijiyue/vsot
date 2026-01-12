@@ -639,6 +639,7 @@ imTableExecResult_e egsSummaryInfoSetById(egsSummaryInfo_t *info, int32_t id)
         return IM_TABLE_INVALID_INFO;
     }
 
+    uStrToLower(info->cardId); //统一转小写存储，方便大写的卡号做数据迁移
     ret = egsSummaryInfoIsNotExist(info, id);
     if (ret != IM_TABLE_SUCCESS)
     {
@@ -815,6 +816,7 @@ imTableExecResult_e egsSummaryInfoAdd(egsSummaryInfo_t *info)
         return IM_TABLE_FULL;
     }
 
+    uStrToLower(info->cardId); //统一转小写存储，方便大写的卡号做数据迁移
     ret = egsSummaryInfoIsNotExist(info, -1);
     if (ret != IM_TABLE_SUCCESS)
     {

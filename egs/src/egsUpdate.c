@@ -731,7 +731,7 @@ STATIC mtUpdateResult_e personsCsvDataUpdate(mtUpadateTaskContext_t *updateInfo)
                 {
                     memset(&info,0,sizeof(egsSummaryInfo_t));
                     moveCardAndPwdItemArrayToSummaryInfo(itemArray,&itemPos,&info,listType);
-
+                    uStrToLower(info.cardId); //统一转小写存储，方便大写的卡号做数据迁移
                     if (egsPwdMode == EGS_UPDATE_MODE_ADD && IM_TABLE_SUCCESS != egsSummaryInfoIsNotExist(&info, -1))
                     {
                         continue;
@@ -755,7 +755,7 @@ STATIC mtUpdateResult_e personsCsvDataUpdate(mtUpadateTaskContext_t *updateInfo)
             {
                 memset(&info,0,sizeof(egsSummaryInfo_t));
                 moveCardAndPwdItemArrayToSummaryInfo(itemArray,&itemPos,&info,listType);
-
+                uStrToLower(info.cardId); //统一转小写存储，方便大写的卡号做数据迁移
                 if (IM_TABLE_SUCCESS != egsSummaryInfoIsNotExist(&info, -1))
                 {
                     continue;
@@ -1398,7 +1398,7 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
                 {
                     memset(&info,0,sizeof(egsSummaryInfo_t));
                     moveCardAndPwdItemArrayToSummaryInfo(itemArray,&itemPos,&info,listType);
-
+                    uStrToLower(info.cardId); //统一转小写存储，方便大写的卡号做数据迁移
                     if (IM_TABLE_SUCCESS != egsSummaryInfoIsNotExist(&info, -1))
                     {
                         continue;
@@ -1422,7 +1422,7 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
             {
                 memset(&info,0,sizeof(egsSummaryInfo_t));
                 moveCardAndPwdItemArrayToSummaryInfo(itemArray,&itemPos,&info,listType);
-
+                uStrToLower(info.cardId); //统一转小写存储，方便大写的卡号做数据迁移
                 if (IM_TABLE_SUCCESS != egsSummaryInfoIsNotExist(&info, -1))
                 {
                     continue;
@@ -1841,7 +1841,7 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
                 {
                     memset(&info,0,sizeof(egsSummaryInfo_t));
                     moveCardAndPwdItemArrayToSummaryInfo(itemArray,&itemPos,&info,listType);
-
+                    uStrToLower(info.cardId); //统一转小写存储，方便大写的卡号做数据迁移
                     if (IM_TABLE_SUCCESS != egsSummaryInfoIsNotExist(&info, -1))
                     {
                         logInfo(egsUpdateLogName, "%s: this egs list is exiting.\n", __FUNCTION__);
@@ -1866,6 +1866,7 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
             {
                 memset(&info,0,sizeof(egsSummaryInfo_t));
                 moveCardAndPwdItemArrayToSummaryInfo(itemArray,&itemPos,&info,listType);
+                uStrToLower(info.cardId); //统一转小写存储，方便大写的卡号做数据迁移
                 if (IM_TABLE_SUCCESS != egsSummaryInfoIsNotExist(&info, -1))
                 {
                     logInfo(egsUpdateLogName, "%s: this egs list is exiting.\n", __FUNCTION__);
