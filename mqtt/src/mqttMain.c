@@ -1640,7 +1640,7 @@ mqttSipRegisterType_e mqttSipLinkCheck()
     }
     else if(MQTT_SIP_NO_REGISTER == mqttSipRegGet() &&
             (gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb != NULL) && 
-            (MQTT_SIP_REGISTER == gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb()))
+            (MQTT_SIP_NO_REGISTER == gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb()))
     {
         ret = SIP_REGISTER_ERROR_404;
     }
