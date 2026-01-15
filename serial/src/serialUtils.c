@@ -120,6 +120,17 @@ status_t serialReadDataRelease(char **data)
     return ret;
 }
 
+status_t serialWriteDataByLen(char *data, int32_t len)
+{
+    status_t ret = ERROR;
+    
+    if (gSerialSetFuncPtr.writeDataFunc) 
+    {
+        ret = gSerialSetFuncPtr.writeDataFunc(data, len); 
+    }
+    
+    return ret;
+}
 
 status_t serialUtilsInit()
 {

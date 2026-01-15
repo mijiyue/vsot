@@ -14,6 +14,9 @@ typedef struct
     vSotSerialType_e type;
     int32_t baudRate;
     int32_t commandSpace;
+    int32_t serverToSerialEnable;
+    int32_t serverToSerialPort;
+    int32_t serverToSerialProtocol;
 }vSotSerialConfig_t;
 
 /**
@@ -36,6 +39,27 @@ int32_t serialConfigBaudRateGet();
  * @return int32_t 返回当前设置的命令间隔时间(单位:毫秒)
  */
 int32_t serialConfigCommandIntervalGet();
+
+/**
+ * @brief 获取服务器到串口的使能状态
+ * 
+ * @return bool_t 返回当前配置的服务器到串口的使能状态
+ */
+bool_t serialConfigServerToSerialEnableGet();
+
+/**
+ * @brief 获取服务器到串口的端口配置
+ * 
+ * @return int32_t 返回当前配置的端口号
+ */
+int32_t serialConfigServerToSerialPortGet();
+
+/**
+ * @brief 获取服务器到串口的协议类型配置
+ * 
+ * @return int32_t 返回协议类型（IM_SERIAL_SEND_BY_UDP或IM_SERIAL_SEND_BY_TCP）
+ */
+int32_t serialConfigServerToSerialProtocolGet();
 
 /**
  * @brief 串口安全配置模块初始化函数

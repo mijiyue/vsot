@@ -58,16 +58,41 @@ status_t imSerialSystemStart(int32_t enableMode)
     return OK;
 }
 
-status_t imSerialModeChange(int32_t enableMode)
+status_t imSerialModeChange(int32_t enableMode, int32_t serverToSerialEnable)
 {
     imSerialMsg_t msg;
 
     memset(&msg, 0, sizeof(imSerialMsg_t));
     msg.event = IM_SERIAL_EVENT_CONFIG_CHANGE;
     msg.u.configChange.configMode = IM_SERIAL_MODE_CHANGER;
-    msg.u.configChange.enableMode = enableMode;
+
+    if (serverToSerialEnable && enableMode == VSOT_SERIAL_TYPE_TRANSPARENT)
+    {
+        msg.u.configChange.enableMode = VSOT_SERIAL_TYPE_REVERSE_TRAN_AND_TRAN;
+    }
+    else if (serverToSerialEnable && enableMode == VSOT_SERIAL_TYPE_DISABLE)
+    {
+        msg.u.configChange.enableMode = VSOT_SERIAL_TYPE_REVERSE_TRANSPARENT;
+    }
+    else if (!serverToSerialEnable && enableMode == VSOT_SERIAL_TYPE_TRANSPARENT)
+    {
+        msg.u.configChange.enableMode = VSOT_SERIAL_TYPE_TRANSPARENT;
+    }
+    else
+    {
+        msg.u.configChange.enableMode = VSOT_SERIAL_TYPE_DISABLE;
+    }
     imSerialMsgSend(&msg);
 
+    return OK;
+}
+
+status_t imSerialWriteUrlChange()
+{
+    imSerialMsg_t msg;
+    memset(&msg, 0, sizeof(imSerialMsg_t));
+    msg.event = IM_SERIAL_WRITE_URL_CHANGED;
+    imSerialMsgSend(&msg);
     return OK;
 }
 
@@ -183,7 +208,8 @@ status_t imSerialConfigChangeProcess(imSerialConfigInfo_t info)
     imSerialLock();
     if (IM_SERIAL_MODE_CHANGER == info.configMode)
     {
-        if (VSOT_SERIAL_TYPE_DISABLE == info.enableMode && gSerialInfo.timerId > 0)
+        if ((VSOT_SERIAL_TYPE_TRANSPARENT != info.enableMode && VSOT_SERIAL_TYPE_REVERSE_TRAN_AND_TRAN != info.enableMode) 
+               && gSerialInfo.timerId > 0)
         {
             uTimerDel(gSerialInfo.timerId);
             imSerialInfoCleanProcess();
@@ -197,6 +223,11 @@ status_t imSerialConfigChangeProcess(imSerialConfigInfo_t info)
             uTimerDel(gSerialInfo.timerId);
             imSerialTimeOutInform();
         }
+    }
+    else if (IM_SERIAL_WRITE_URL_CHANGED == info.configMode)
+    {
+        imSerialWriteTaskStop();
+        imSerialWriteProcess();
     }
     imSerialUnLock();
 }

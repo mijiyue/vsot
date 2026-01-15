@@ -714,6 +714,9 @@ extern "C" {
 #define CONFIG_SERIAL_TYPE_MODE      "Peripheral Type   :"
 #define CONFIG_SERIAL_BAUD_RATE      "Baud Rate         :"
 #define CONFIG_SERIAL_INTERVAL       "Command Interval  :"
+#define CONFIG_SERVER_TO_SERIAL_ENABLE "Server To Serial Enable :"
+#define CONFIG_SERVER_TO_SERIAL_PORT   "Server To Serial Port:"
+#define CONFIG_SERVER_TO_SERIAL_PROTOCOL "Server To Serial Protocol:"
 
 /*autoMated globle*/
 #define CONFIG_AUTOMATED_MODE        "<AUTOMATED CONFIG MODULE>"
