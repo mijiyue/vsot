@@ -4,8 +4,8 @@ libvsot_serial_a_SOURCES = src/serialConfig.c \
                            src/serialEventLister.c \
                            src/serialUtils.c \
                            src/serialReadAndWrite.c \
+                           src/serialRecv.c \
                            src/serialMain.c
-
 
 DEFS+=-DMMI_CONFIG
 include $(top_srcdir)/common.mk

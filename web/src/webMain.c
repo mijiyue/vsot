@@ -544,9 +544,9 @@ RLSTATUS webUiDefaultStandbyModeWrite(environment *pEnv, void *pObject, void *pI
 void webDoorSourceConfigRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     int32_t platformType = -1;
-    char platformUrl[URL_LEN_MAX] = {0};
+    char platformUrl[512] = {0};
     platformType = configItemValueGetInteger(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_SERVER_TYPE);
-    configItemValueGetWithLen(PLATFORM_ACCESS_CONFIG_MODULE, NULL,  PLATFORM_ACCESS_URL, platformUrl, URL_LEN_MAX);
+    configItemValueGetWithLen(PLATFORM_ACCESS_CONFIG_MODULE, NULL,  PLATFORM_ACCESS_URL, platformUrl, 512);
 
     if(2 == platformType && '\0' != platformUrl[0])
     {
@@ -989,6 +989,9 @@ status_t webModuleInit()
     DB_CreateEntry("VSOT_SerialIP_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webSerialIpRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_SerialPort_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webSerialPortRead, NULL, NULL, 0);
     DB_CreateEntry("VSOT_SerialHttpInfo_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webSerialHttpInfoRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_ServerToSerialEnable_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webServerToSerialEnableRead, webServerToSerialEnableWrite, NULL, 0);
+    DB_CreateEntry("VSOT_ServerToSerialPort_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webServerToSerialPortRead, webServerToSerialPortWrite, NULL, 0);
+    DB_CreateEntry("VSOT_ServerToSerialProtocol_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webServerToSerialProtocolRead, webServerToSerialProtocolWrite, NULL, 0);
 
     /*FCMS*/
     DB_CreateEntry("Door_Source_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webDoorSourceConfigRead, NULL, NULL, 0);

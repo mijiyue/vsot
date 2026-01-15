@@ -287,3 +287,75 @@ void webSerialHttpInfoRead(environment *pEnv, void *pOutputBuf, void *pObject, s
         }
     }
 }
+
+
+RLSTATUS webServerToSerialEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_SERIAL_MODE, "", CONFIG_SERVER_TO_SERIAL_ENABLE, (char *)pInputBuf);
+    return OK;
+}
+
+void webServerToSerialEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    sbyte4 receivedOption;
+    char pTempString[32];
+    int32_t num = 0;
+    
+    num = configItemValueGetInteger(CONFIG_SERIAL_MODE, "", CONFIG_SERVER_TO_SERIAL_ENABLE);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webServerToSerialPortWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_SERIAL_MODE, "", CONFIG_SERVER_TO_SERIAL_PORT, (char *)pInputBuf);
+    return OK;
+}
+
+void webServerToSerialPortRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_SERIAL_MODE, "", CONFIG_SERVER_TO_SERIAL_PORT, (char *)pOutputBuf);
+}
+
+RLSTATUS webServerToSerialProtocolWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_SERIAL_MODE, "", CONFIG_SERVER_TO_SERIAL_PROTOCOL, (char *)pInputBuf);
+    return OK;
+}
+
+void webServerToSerialProtocolRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    char itemName[40];
+    sbyte4 receivedOption;
+    char pTempString[32];
+    int32_t num = 0;
+    
+    num = configItemValueGetInteger(CONFIG_SERIAL_MODE, "", CONFIG_SERVER_TO_SERIAL_PROTOCOL);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}

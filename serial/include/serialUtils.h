@@ -38,6 +38,15 @@ status_t serialReadDataWithWait(char** data, int32_t *len);
 status_t serialReadDataRelease(char** data);
 
 /**
+ * @brief 通过串口发送数据。
+ *
+ * @param data 指向数据缓冲区的指针，用于发送的数据。
+ * @param len 数据长度。
+ * @return status_t 返回操作状态，成功返回SUCCESS，失败返回ERROR。
+ */
+status_t serialWriteDataByLen(char *data, int32_t len);
+
+/**
  * @brief 解析串行通信的URL并提取相关信息
  *
  * 该函数用于解析包含通信模式（HTTP/TCP/UDP）、IP地址和端口的URL字符串，

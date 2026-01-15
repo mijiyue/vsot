@@ -46,6 +46,8 @@ typedef enum
     VSOT_SERIAL_TYPE_INVILD = -1,
     VSOT_SERIAL_TYPE_DISABLE = 0,
     VSOT_SERIAL_TYPE_TRANSPARENT,
+    VSOT_SERIAL_TYPE_REVERSE_TRANSPARENT,
+    VSOT_SERIAL_TYPE_REVERSE_TRAN_AND_TRAN,
     VSOT_SERIAL_TYPE_MAX,
 
 }vSotSerialType_e;
@@ -61,6 +63,7 @@ typedef enum
 {
     IM_SERIAL_MODE_CHANGER = 0,
     IM_SERIAL_URL_CHANGER,
+    IM_SERIAL_WRITE_URL_CHANGED,
 
 }imSerialConfigChange_e;
 
@@ -85,6 +88,7 @@ typedef status_t (*serialBaudRateSetFuncPtr)(int32_t baudRate);
 typedef status_t (*serialEnableFuncPtr)(int32_t enable);
 typedef status_t (*serialGetReadDataWithWaitFuncPtr)(char **data, int32_t *dataLen);
 typedef status_t (*serialReadDataFreeFuncPtr)(char **data);
+typedef status_t (*serialWriteDataFuncPtr)(char *data, int32_t len);
 
 typedef struct
 {   
@@ -92,6 +96,7 @@ typedef struct
     serialEnableFuncPtr enableFunc;
     serialGetReadDataWithWaitFuncPtr getReadDataWithWaitFunc;
     serialReadDataFreeFuncPtr readDataFreeFunc;
+    serialWriteDataFuncPtr writeDataFunc;
 
 }serialRegiseter_t;
 
@@ -145,13 +150,20 @@ status_t imSerialMsgSend(imSerialMsg_t *msg);
 status_t serialModuleUnInit();
 
 /**
- * @brief 串口开关模式配置发生改变
- * 
- * 该函数串口开关模式配置发生改变，通知线程排序进行处理
- * 
- * @return status_t 返回操作状态，OK表示成功
+ * @brief 更改串口模式
+ *
+ * @param enableMode 串口到服务器通信的启用状态
+ * @param serverToSerialEnable 服务器到串口通信的启用状态
+ * @return status_t 返回操作状态，成功返回OK，失败返回错误码
  */
-status_t imSerialModeChange(int32_t enableMode);
+status_t imSerialModeChange(int32_t enableMode, int32_t serverToSerialEnable);
+
+/**
+ * @brief 串口写入URL变更
+ *
+ * @return status_t 返回操作状态，成功返回OK，失败返回错误码
+ */
+status_t imSerialWriteUrlChange();
 
 /**
  * @brief 处理串口读取数据的函数
@@ -171,6 +183,16 @@ status_t imSerialReadProcess();
  * @return status_t 返回操作状态，成功时返回OK。
  */
 status_t imSerialTaskStop();
+
+/**
+ * @brief 停止串口写入任务
+ *
+ * 该函数用于停止当前运行的串口写入任务。如果任务正在运行（gSerialWriteTaskId > 0），
+ * 则会删除任务并将任务ID重置为-1。
+ *
+ * @return status_t 返回操作状态，成功时返回OK。
+ */
+status_t imSerialWriteTaskStop();
 
 /**
  * @brief 处理串口发送信息

@@ -12,7 +12,9 @@
 
 STATIC char *imSerialReadLogName = "vsot.serial.read";
 STATIC bool_t gReadTaskRunning = FALSE;
+STATIC bool_t gWriteTaskRunning = FALSE;
 STATIC taskId_t gSerialReadTaskId = -1;
+STATIC taskId_t gSerialWriteTaskId = -1;
 
 STATIC void imSerialReadTask()
 {
@@ -40,6 +42,23 @@ STATIC void imSerialReadTask()
     }
 }
 
+STATIC void imSerialWriteTask()
+{
+    char data[1024];
+    int32_t len = 0;
+    status_t ret = ERROR;
+    
+    while (1)
+    {
+        memset(data, 0, sizeof(data));
+        ret = imSerialRecv(data, sizeof(data), &len);
+        if (OK == ret && len > 0)
+        {
+            serialWriteDataByLen(data, len);
+        }
+    }
+}
+
 
 status_t imSerialReadProcess()
 {
@@ -55,6 +74,35 @@ status_t imSerialReadProcess()
     logInfo(imSerialReadLogName, "%s :serial read task start , gSerialReadTaskId %d\n", __FUNCTION__, gSerialReadTaskId);
 }
 
+status_t imSerialWriteProcess()
+{
+    if (TRUE == gWriteTaskRunning)
+    {
+        logInfo(imSerialReadLogName, "%s :serial write task is running. gSerialWriteTaskId [ %d ]\n", __FUNCTION__, gSerialWriteTaskId);
+        return OK;
+    }
+
+    gSerialWriteTaskId = taskSpawn("imSerialWriteTask", 101, 0, 1024, imSerialWriteTask, 0, 0, 0, 0, 0, 0, 0, 0,0,0);
+    imSerialRecvInit();
+    gWriteTaskRunning = TRUE;
+    
+    logInfo(imSerialReadLogName, "%s :serial write task start , gSerialWriteTaskId %d\n", __FUNCTION__, gSerialWriteTaskId);
+}
+
+status_t imSerialWriteTaskStop()
+{
+    if (TRUE == gWriteTaskRunning)
+    {
+        taskDelete(gSerialWriteTaskId);
+        gWriteTaskRunning = FALSE;
+        gSerialWriteTaskId = -1;
+    }
+
+    imSerialRecvUnInit();
+
+    return OK;
+}   
+
 status_t imSerialTaskStop()
 {
     if (TRUE == gReadTaskRunning)
@@ -64,5 +112,8 @@ status_t imSerialTaskStop()
         gSerialReadTaskId = -1;
     }
 
+    imSerialWriteTaskStop();
+    
     return OK;
 }
+

@@ -19,12 +19,16 @@
 STATIC configErrNo_e serialRaudRateMaxErrorCheckCB(const char *value);
 STATIC configErrNo_e serialCommandIntervalMaxErrorCheckCB(const char *value);
 STATIC configErrNo_e serialtypeModeMaxErrorCheckCB(const char *value);
+STATIC configErrNo_e serialServerToSerialProtocolErrorCheckCB(const char *value);
 
 STATIC char *serialConfigLogName = "vsot.serial.config";
 
 STATIC bool_t gSerialTypeChanged;
 STATIC bool_t gSerialRaudRateChanged;
 STATIC bool_t gSerialIntervalChanged;
+STATIC bool_t gSerialServerToSerialEnableChanged;
+STATIC bool_t gSerialServerToSerialPortChanged;
+STATIC bool_t gSerialServerToSerialProtocolChanged;
 
 STATIC vSotSerialConfig_t gSerialConfig;
 STATIC int32_t gSerialConfDateTotalNum = 1;
@@ -34,9 +38,10 @@ STATIC configItem_t gSerialConfigTable[] =
 {CONFIG_SERIAL_TYPE_MODE,      (addr_t)&gSerialConfig.type,              CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,           serialtypeModeMaxErrorCheckCB,         NULL,          0},
 {CONFIG_SERIAL_BAUD_RATE,      (addr_t)&gSerialConfig.baudRate,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,           serialRaudRateMaxErrorCheckCB,         NULL,          0},    
 {CONFIG_SERIAL_INTERVAL,       (addr_t)&gSerialConfig.commandSpace,      CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,           serialCommandIntervalMaxErrorCheckCB,  NULL,          0},
-
+{CONFIG_SERVER_TO_SERIAL_ENABLE, (addr_t)&gSerialConfig.serverToSerialEnable,     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,           checkBoxErrorCheckCB,                      NULL,          0},
+{CONFIG_SERVER_TO_SERIAL_PORT,   (addr_t)&gSerialConfig.serverToSerialPort,       CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,           NULL,                         NULL,          0},
+{CONFIG_SERVER_TO_SERIAL_PROTOCOL, (addr_t)&gSerialConfig.serverToSerialProtocol, CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,           serialServerToSerialProtocolErrorCheckCB,  NULL,          0},
 };
-
 STATIC configErrNo_e serialtypeModeMaxErrorCheckCB(const char *value)
 {
     if ((atoi(value)>VSOT_SERIAL_TYPE_INVILD) && (atoi(value)<VSOT_SERIAL_TYPE_MAX))
@@ -67,6 +72,16 @@ STATIC configErrNo_e serialCommandIntervalMaxErrorCheckCB(const char *value)
     return CONF_EVAL_OUT_OF_RANGE;
 }
 
+STATIC configErrNo_e serialServerToSerialProtocolErrorCheckCB(const char *value)
+{
+    if ((atoi(value)>=IM_SERIAL_SEND_BY_UDP) && (atoi(value)<IM_SERIAL_SEND_BY_HTTP))
+    {
+        return CONF_OK;
+    }
+    
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
 STATIC status_t serialConfigGroupPreModifyCb(int32_t dataTableIndex)
 {
     return OK;
@@ -80,9 +95,9 @@ STATIC status_t serialConfigGroupPostModifyCb(int32_t dataTableIndex)
         return ERROR;
     }
 
-    if (TRUE == gSerialTypeChanged)
+    if (TRUE == gSerialTypeChanged || TRUE == gSerialServerToSerialEnableChanged)
     {
-        imSerialModeChange(gSerialConfig.type);
+        imSerialModeChange(gSerialConfig.type, gSerialConfig.serverToSerialEnable);
     }
 
     if (TRUE == gSerialRaudRateChanged)
@@ -90,10 +105,15 @@ STATIC status_t serialConfigGroupPostModifyCb(int32_t dataTableIndex)
         serialBaudRateSet(gSerialConfig.baudRate);
     }
 
-    if (TRUE == gSerialIntervalChanged)
+    if (TRUE == gSerialServerToSerialPortChanged || TRUE == gSerialServerToSerialProtocolChanged)
     {
-
+        imSerialWriteUrlChange();
     }
+
+    // if (TRUE == gSerialIntervalChanged)
+    // {
+
+    // }
 
     return OK;
 }
@@ -117,6 +137,9 @@ STATIC status_t serialConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     gSerialTypeChanged = FALSE;
     gSerialRaudRateChanged = FALSE;
     gSerialIntervalChanged = FALSE;
+    gSerialServerToSerialEnableChanged = FALSE;
+    gSerialServerToSerialPortChanged = FALSE;
+    gSerialServerToSerialProtocolChanged = FALSE;
 
     if (group->type != gSerialConfig.type)
     {
@@ -126,6 +149,21 @@ STATIC status_t serialConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     if (group->baudRate != gSerialConfig.baudRate)
     {
         gSerialRaudRateChanged = TRUE;
+    }
+
+    if (group->serverToSerialEnable != gSerialConfig.serverToSerialEnable)
+    {
+        gSerialServerToSerialEnableChanged = TRUE;
+    }
+
+    if (group->serverToSerialProtocol != gSerialConfig.serverToSerialProtocol)
+    {
+        gSerialServerToSerialProtocolChanged = TRUE;
+    }
+
+    if (group->serverToSerialPort != gSerialConfig.serverToSerialPort)
+    {
+        gSerialServerToSerialPortChanged = TRUE;
     }
 
     /*不关注是否改变，不处理*/
@@ -157,6 +195,7 @@ STATIC void serialConfigInitByDefault(int32_t groupId)
     gSerialConfig.type = VSOT_SERIAL_TYPE_DISABLE;
     gSerialConfig.baudRate = SERIAL_RAUD_RATE_DEFAULT;
     gSerialConfig.commandSpace = SERIAL_INTERVAL_MIN;
+    gSerialConfig.serverToSerialProtocol = IM_SERIAL_SEND_BY_UDP;
 }
 
 STATIC addr_t serialConfigTableCopyCb(int32_t groupId, int32_t index)
@@ -196,6 +235,21 @@ int32_t serialConfigBaudRateGet()
 int32_t serialConfigCommandIntervalGet()
 {
     return gSerialConfig.commandSpace;
+}
+
+bool_t serialConfigServerToSerialEnableGet()
+{
+    return gSerialConfig.serverToSerialEnable;
+}
+
+int32_t serialConfigServerToSerialPortGet()
+{
+    return gSerialConfig.serverToSerialPort;
+}
+
+int32_t serialConfigServerToSerialProtocolGet()
+{
+    return gSerialConfig.serverToSerialProtocol;
 }
 
 status_t serialConfigModuleInit()
