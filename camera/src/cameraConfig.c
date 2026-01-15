@@ -36,6 +36,7 @@ STATIC configErrNo_e cameraExposureTimeErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraExposureGainErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraWideDynamicErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraWdrRangeErrorCheckCb(const char *value);
+STATIC configErrNo_e cameraBrightnessModeErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraBrightnessValueErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraContrastModeErrorCheckCb(const char *value);
 STATIC configErrNo_e cameraContrastValueErrorCheckCb(const char *value);
@@ -81,6 +82,9 @@ STATIC char *cameraConfigLogName = "vsot.camera.config";
 STATIC bool_t gWhiteBalanceChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gAutoExposureChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gBrightnessChanged[CAMERA_NUMS_MAX];
+STATIC bool_t gBrightnessModeChanged[CAMERA_NUMS_MAX];
+STATIC bool_t gHdrEnableChanged[CAMERA_NUMS_MAX];
+STATIC bool_t gLdcEnableChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gContrastChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gSaturationChanged[CAMERA_NUMS_MAX];
 STATIC bool_t gSharpnessChanged[CAMERA_NUMS_MAX];
@@ -131,6 +135,9 @@ STATIC configItem_t gCameraConfigTable[] =
     {CONFIG_VSOT_CAMERA_EXPOSURE_GAIN,      (addr_t)&gCameraConfig[0].exposureGain,        CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
     {CONFIG_VSOT_CAMERA_WIDE_DYNAMIC,       (addr_t)&gCameraConfig[0].wideDynamic,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraWideDynamicErrorCheckCb,       NULL,          0},
     {CONFIG_VSOT_CAMERA_WIDE_RANGE,         (addr_t)&gCameraConfig[0].wdrRange,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraWdrRangeErrorCheckCb,          NULL,          0},
+    {CONFIG_VSOT_CAMERA_HDR_ENABLE,         (addr_t)&gCameraConfig[0].hdrEnable,           CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_CAMERA_LDC_ENABLE,         (addr_t)&gCameraConfig[0].ldcEnable,           CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    NULL,                                NULL,          0},
+    {CONFIG_VSOT_CAMERA_BRIGHTNESS_MODE,    (addr_t)&gCameraConfig[0].brightnessMode,      CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraBrightnessModeErrorCheckCb,    NULL,          0},
     {CONFIG_VSOT_CAMERA_BRIGHTNESS,         (addr_t)&gCameraConfig[0].brightness,          CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraBrightnessValueErrorCheckCb,   NULL,          0},
     {CONFIG_VSOT_CAMERA_CONTRAST_MODE,      (addr_t)&gCameraConfig[0].contrastMode,        CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraContrastModeErrorCheckCb,      NULL,          0},
     {CONFIG_VSOT_CAMERA_CONTRAST,           (addr_t)&gCameraConfig[0].contrast,            CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    cameraContrastValueErrorCheckCb,     NULL,          0},
@@ -361,6 +368,20 @@ STATIC configErrNo_e cameraWdrRangeErrorCheckCb(const char *value)
         return CONF_EVAL_OUT_OF_RANGE;
     }
     if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<CAMERA_CONFIG_WDR_RANGE_MAX))
+    {
+        return CONF_OK;
+    }
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e cameraBrightnessModeErrorCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        vSotInfo(cameraConfigLogName, "param error!");
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
+    if ((atoi(value)>=CAMERA_CONFIG_VIDEO_PARAMETER_MIN) && (atoi(value)<=CAMERA_CONFIG_HIDDEN_OPTIONS_MAX))
     {
         return CONF_OK;
     }
@@ -1111,6 +1132,42 @@ STATIC status_t cameraConfigGroupPostModifyCb(int32_t dataTableIndex)
         }
     }
 
+    if (TRUE == gBrightnessModeChanged[dataTableIndex] || TRUE == gBrightnessChanged[dataTableIndex])
+    {
+        if (OK != cameraBrightnessConfigChangedProcess(dataTableIndex, gCameraConfig[dataTableIndex].brightnessMode, gCameraConfig[dataTableIndex].brightness))
+        {
+            vSotInfo(cameraConfigLogName, "Brightness[%d]Set failed", dataTableIndex+1);
+        }
+        else
+        {
+            vSotInfo(cameraConfigLogName, "Brightness[%d]Set ok", dataTableIndex+1);
+        }
+    }
+
+    if (TRUE == gHdrEnableChanged[dataTableIndex])
+    {
+        if (OK != cameraHdrEnableInternalSet(dataTableIndex, gCameraConfig[dataTableIndex].hdrEnable))
+        {
+            vSotInfo(cameraConfigLogName, "HdrEnable[%d]Set failed", dataTableIndex+1);
+        }
+        else
+        {
+            vSotInfo(cameraConfigLogName, "HdrEnable[%d]Set ok", dataTableIndex+1);
+        }
+    }
+
+    if (TRUE == gLdcEnableChanged[dataTableIndex])
+    {
+        if (OK != cameraLdcEnableInternalSet(dataTableIndex, gCameraConfig[dataTableIndex].ldcEnable))
+        {
+            vSotInfo(cameraConfigLogName, "LdcEnable[%d]Set failed", dataTableIndex+1);
+        }
+        else
+        {
+            vSotInfo(cameraConfigLogName, "LdcEnable[%d]Set ok", dataTableIndex+1);
+        }
+    }
+
     return OK;
     
 }
@@ -1149,10 +1206,26 @@ STATIC status_t cameraConfigGroupModifyCb(int32_t dataTableIndex, addr_t groupCa
     gDaynightModeChanged[dataTableIndex] = FALSE;
     gWideRangeChanged[dataTableIndex] = FALSE;
     gFillLightChanged[dataTableIndex] = FALSE;
-    
+    gHdrEnableChanged[dataTableIndex] = FALSE;
+    gLdcEnableChanged[dataTableIndex] = FALSE;
+    gBrightnessModeChanged[dataTableIndex] = FALSE;
+
+
     if (group->whiteBalance != gCameraConfig[dataTableIndex].whiteBalance)
     {
         gWhiteBalanceChanged[dataTableIndex] = TRUE;
+    }
+    if (group->hdrEnable != gCameraConfig[dataTableIndex].hdrEnable)
+    {
+        gHdrEnableChanged[dataTableIndex] = TRUE;
+    }
+    if (group->ldcEnable != gCameraConfig[dataTableIndex].ldcEnable)
+    {
+        gLdcEnableChanged[dataTableIndex] = TRUE;
+    }
+    if (group->brightnessMode != gCameraConfig[dataTableIndex].brightnessMode)
+    {
+        gBrightnessModeChanged[dataTableIndex] = TRUE;
     }
     if (group->autoExposure != gCameraConfig[dataTableIndex].autoExposure)
     {
@@ -1557,7 +1630,10 @@ STATIC void cameraConfigInitByDefault()
         gCameraConfig[i].wideDynamic = 0;
         gCameraConfig[i].wdrRange = 0;
         gCameraConfig[i].type = 0;
+        gCameraConfig[i].brightnessMode = 1;
         gCameraConfig[i].brightness = CAMERA_CONFIG_BRIGHTNESS_DEFAULT;
+        gCameraConfig[i].hdrEnable = 0;
+        gCameraConfig[i].ldcEnable = 0;
         gCameraConfig[i].contrastMode = 0;
         gCameraConfig[i].contrast = CAMERA_CONFIG_CONTRAST_DEFAULT;
         gCameraConfig[i].saturationMode = 0;
@@ -1617,6 +1693,9 @@ status_t cameraConfigApply()
         cameraDayNightModeConfigChangedProcess(i, gCameraConfig[i].daynightMode);
         cameraFillLightConfigChangedProcess(i, gCameraConfig[i].fillLight);
         cameraIrcutConfigChangedProcess(i, gCameraConfig[i].ircut);
+        cameraBrightnessConfigChangedProcess(i, gCameraConfig[i].brightnessMode, gCameraConfig[i].brightness);
+        cameraHdrEnableInternalSet(i, gCameraConfig[i].hdrEnable);
+        cameraLdcEnableInternalSet(i, gCameraConfig[i].ldcEnable);
     }
 
     return OK;

@@ -225,7 +225,7 @@ status_t cameraWhiteBanInternalSet(int32_t devId, int32_t mode)
 status_t cameraExposureInternalSet(int32_t devId, int32_t mode, int32_t time,int32_t gain)
 {
     cameraCbRegistry_t *moduleParam = NULL;
-    
+
     moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
 
     if (moduleParam && moduleParam->onCameraExposureModeSet)
@@ -239,13 +239,50 @@ status_t cameraExposureInternalSet(int32_t devId, int32_t mode, int32_t time,int
 status_t cameraBrightnessInternalSet(int32_t devId, int32_t BrightnessValue)
 {
     cameraCbRegistry_t *moduleParam = NULL;
-    
+
     moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
     if (moduleParam && moduleParam->onCameraBrightnessModeSet)
     {
         return moduleParam->onCameraBrightnessModeSet(BrightnessValue);
     }
 
+    return OK;
+}
+
+status_t cameraBrightnessConfigChangedProcess(int32_t devId, int32_t mode, int32_t BrightnessValue)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraBrightnessConfigSet)
+    {
+        return moduleParam->onCameraBrightnessConfigSet(mode, BrightnessValue);
+    }
+
+    return OK;
+}
+
+status_t cameraHdrEnableInternalSet(int32_t devId, int32_t hdrEnable)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraHdrEnableSet)
+    {
+        return moduleParam->onCameraHdrEnableSet(hdrEnable);
+    }
+    return OK;
+}
+
+status_t cameraLdcEnableInternalSet(int32_t devId, int32_t ldcEnable)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraLdcEnableSet)
+    {
+        return moduleParam->onCameraLdcEnableSet(ldcEnable);
+    }
     return OK;
 }
 

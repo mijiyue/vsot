@@ -87,7 +87,10 @@ typedef struct
     int32_t exposureGain;     /*曝光增益*/
     int32_t wideDynamic;      /*宽动态模式*/
     int32_t wdrRange;         /*宽动态范围*/
+    int32_t brightnessMode;   /*亮度模式*/
     int32_t brightness;       /*亮度数值*/
+    int32_t hdrEnable;        /*HDR开关*/
+    int32_t ldcEnable;        /*镜头畸变矫正开关*/
     int32_t contrastMode;     /*对比度模式*/
     int32_t contrast;         /*对比度数值*/
     int32_t saturationMode;   /*饱和度模式*/
