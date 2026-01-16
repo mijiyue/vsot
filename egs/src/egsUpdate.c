@@ -437,13 +437,12 @@ STATIC status_t moveCardAndPwdItemArrayToSummaryInfo(char (*itemArray)[EGS_PROFI
     if (itemPos[EGS_ITEM_POS_FLOORS] >= 0) 
     {
         const char *floorStr = itemArray[itemPos[EGS_ITEM_POS_FLOORS]];
-        if (strcmp(floorStr, FLOOR_ACCESS_ALL) == 0) 
+
+        uStrSafeCopy(info->floorAccess, sizeof(info->floorAccess), floorStr);
+        
+        if(uStrStr(info->floorAccess, FLOOR_ACCESS_ALL) != NULL)
         {
-            uStrSafeCopy(info->floorAccess, sizeof(info->floorAccess), "all");
-        } 
-        else 
-        {
-            uStrSafeCopy(info->floorAccess, sizeof(info->floorAccess), floorStr);
+            uStrSafeCopy(info->floorAccess, sizeof(info->floorAccess), FLOOR_ACCESS_ALL_STR);
         }
     }
 
@@ -1064,13 +1063,12 @@ STATIC status_t moveItemArrayToSummaryInfo(char (*itemArray)[EGS_PROFILE_ARRAY_L
         if (itemPos[EGS_ITEM_POS_FLOORS] >= 0) 
         {
             const char *floorStr = itemArray[itemPos[EGS_ITEM_POS_FLOORS]];
-            if (floorStr && strcmp(floorStr, FLOOR_ACCESS_ALL) == 0) 
+
+            uStrSafeCopy(info->floorAccess, sizeof(info->floorAccess), floorStr);
+
+            if(uStrStr(info->floorAccess, FLOOR_ACCESS_ALL) != NULL)
             {
-                uStrSafeCopy(info->floorAccess, sizeof(info->floorAccess), "all");
-            } 
-            else 
-            {
-                uStrSafeCopy(info->floorAccess, sizeof(info->floorAccess), floorStr);
+                uStrSafeCopy(info->floorAccess, sizeof(info->floorAccess), FLOOR_ACCESS_ALL_STR);
             }
         }
     }

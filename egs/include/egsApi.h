@@ -75,7 +75,7 @@ extern "C" {
 #define EGS_CARD_NUMBER_MAX_LEN    40
 #define EGS_COMMENT_MAX_LEN        64
 #define EGS_DEPARTMENT_MAX_LEN     64
-#define EGS_NUMBER_MAX_LEN         40
+#define EGS_NUMBER_MAX_LEN         64
 #define EGS_NUMBER_MAX_NUM         6
 #define EGS_ALLNUMBER_MAX_LEN	   EGS_NUMBER_MAX_LEN*EGS_NUMBER_MAX_NUM
 #define EGS_TIME_MAX_LEN           64
@@ -94,6 +94,7 @@ extern "C" {
 #define EGS_BUFFER_LEN_1024_BYTES   1024
 
 #define FLOOR_ACCESS_ALL           "-1000"
+#define FLOOR_ACCESS_ALL_STR       "all"
 
 #define EGS_QR_STRING_BUFFER_LEN_BYTES   EGS_BUFFER_LEN_1024_BYTES
 

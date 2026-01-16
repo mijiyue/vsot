@@ -2240,13 +2240,11 @@ STATIC status_t mqttEgsHandlerProcess(cJSON *arrayItem,egsSummaryInfo_t *egsInfo
 
         if ((item = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_FLOORS)) && item->valuestring) 
         {
-            if (strcmp(item->valuestring, FLOOR_ACCESS_ALL) == 0) 
+            uStrSafeCopy(egsInfo->floorAccess, sizeof(egsInfo->floorAccess), item->valuestring);
+            
+            if(uStrStr(egsInfo->floorAccess, FLOOR_ACCESS_ALL) != NULL)
             {
-                uStrSafeCopy(egsInfo->floorAccess, sizeof(egsInfo->floorAccess), "all");
-            } 
-            else 
-            {
-                uStrSafeCopy(egsInfo->floorAccess, sizeof(egsInfo->floorAccess), item->valuestring);
+                uStrSafeCopy(egsInfo->floorAccess, sizeof(egsInfo->floorAccess), FLOOR_ACCESS_ALL_STR);
             }
         }
 
