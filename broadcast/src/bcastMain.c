@@ -135,6 +135,7 @@ STATIC status_t bcastPlayMusicToRemote(bcastPlayInfo_t *playInfo, const char *mu
     else
     {
         streamParam.direction = MM_DIR_SENDONLY;
+        streamParam.media.audio.remoteMute = TRUE;
     }
 
     streamParam.egressPt = mmCodecPayloadGet(codec);
@@ -338,6 +339,7 @@ STATIC status_t bcastLineinToRemote(bcastPlayInfo_t *playInfo, mmCodec_e codec, 
     streamParam.rtp.localRtcpPort = streamParam.rtp.localRtpPort+1;
     streamParam.rtp.remoteRtpPort = dstPort;
     streamParam.rtp.remoteRtcpPort = dstPort+1;
+    streamParam.media.audio.remoteMute = TRUE;
     if (IPVER_IPV4 == addr.ver)
     {
         streamParam.rtp.ver = MM_IPV4;
