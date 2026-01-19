@@ -695,15 +695,15 @@ void webMotionDetectionSupportRead(environment *pEnv, void *pOutputBuf, void *pO
     return;
 }
 
-void webMotionDetectionRangeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+void webMotionDetectionEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_VMD_RANGE, pOutputBuf);
+    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ENABLE_VMD, pOutputBuf);
     return ;
 }
 
-RLSTATUS webMotionDetectionRangeWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
+RLSTATUS webMotionDetectionEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
 {
-    if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_VMD_RANGE, (char*)pInputBuf))
+    if (ERROR == configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ENABLE_VMD, (char*)pInputBuf))
     {
         VD_ERROR_ClearError("IP");
         VD_ERROR_RegisterError("IP", -60013, NULL);
@@ -714,19 +714,6 @@ RLSTATUS webMotionDetectionRangeWrite(environment *pEnv, void *pObject, void *pI
         return OK;
     }   
 }
-
-void webMotionDetectionEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
-{
-    configItemValueGet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ENABLE_VMD, pOutputBuf);
-    return ;
-}
-
-RLSTATUS webMotionDetectionEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs)
-{
-    configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ENABLE_VMD, (char*)pInputBuf);
-
-}
-
 
 void webMotionDetectionDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {

@@ -53,9 +53,6 @@ void webMotionDetectionSupportRead(environment *pEnv, void *pOutputBuf, void *pO
 void webMotionDetectionEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webMotionDetectionEnableWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
 
-void webMotionDetectionRangeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
-RLSTATUS webMotionDetectionRangeWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
-
 void webMotionDetectionDurationRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 RLSTATUS webMotionDetectionDurationWrite(environment *pEnv, void *pObject, void *pInputBuf, sbyte *pArgs);
 

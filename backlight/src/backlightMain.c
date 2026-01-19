@@ -338,7 +338,7 @@ void backlightModuleInit()
         gBacklightList = uListInit(0);
     }
 
-    uEventCare("MOTION_DETECTION_EVENT", (EVENTPROCESS)VMDEventProcess, NULL);
+    uEventCare(IM_SECURITY_VMD_TRIGGER, (EVENTPROCESS)VMDEventProcess, NULL);
 }
 
 

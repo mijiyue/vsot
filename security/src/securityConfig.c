@@ -98,8 +98,7 @@ STATIC configItem_t gsecurityConfigTable[] =
 {CONFIG_VSOT_LOGS_SERVER_TYPE,          (addr_t)&gSecurityConfig.logsServerType, CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},    
 {CONFIG_VSOT_LOGS_SERVER_ADDR,          (addr_t)&gSecurityConfig.logsServerAddr,  CONFIG_ITEM_DATA_STRING,    SECURITY_SERVER_ADDR_LEN,    CONFIG_ITEM_ACCESS_NORMAL,   securityServerAddrErrorCheckCB,        NULL,          0},
 {CONFIG_VSOT_LOGS_SERVER_FORMAT,        (addr_t)&gSecurityConfig.logsFormat,      CONFIG_ITEM_DATA_STRING,    IM_EXTRA_DATA_LEN,           CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
-{CONFIG_VSOT_SECURITY_ENABLE_VMD,       (addr_t)&gSecurityConfig.enableVmdAlarm, CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,                  NULL,          0},
-{CONFIG_VSOT_SECURITY_VMD_RANGE,        (addr_t)&gSecurityConfig.vmdSpaceRange,  CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   securityVmdMaxErrorCheckCB,            NULL,          0},
+{CONFIG_VSOT_SECURITY_ENABLE_VMD,       (addr_t)&gSecurityConfig.enableVmdAlarm, CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,   securityVmdMaxErrorCheckCB,            NULL,          0},
 {CONFIG_VSOT_SECURITY_VMD_DURATION,     (addr_t)&gSecurityConfig.vmdDuration,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL, securityVmdDurationMaxErrorCheckCB,      NULL,          0},
 {CONFIG_VSOT_SECURITY_VMD_ACTION,       (addr_t)&gSecurityConfig.vmdAction,       CONFIG_ITEM_DATA_STRING,    VMD_TRIGGER_VALUE_MAX,       CONFIG_ITEM_ACCESS_NORMAL,                   NULL,                  NULL,          0},
 {CONFIG_VSOT_SECURITY_VMD_RING,         (addr_t)&gSecurityConfig.vmdRing,         CONFIG_ITEM_DATA_STRING,    FILE_NAME_LEN_MAX,           CONFIG_ITEM_ACCESS_NORMAL,   securityRingNameErrorCheckCB,          NULL,          0},
@@ -276,8 +275,7 @@ STATIC void securityConfigInitByDefault(int32_t groupId)
     memset(&gSecurityConfig, 0, sizeof(vSotSecurityConfig_t));
     gSecurityConfig.enableLogs = 0;
     gSecurityConfig.enableInputLogs = 0;
-    gSecurityConfig.enableVmdAlarm = FALSE;
-    gSecurityConfig.vmdSpaceRange = VMD_TRIGGER_RANGE_MAX;
+    gSecurityConfig.enableVmdAlarm = VMD_TRIGGER_RANGE_MAX;
     gSecurityConfig.vmdDuration = 3;
     gSecurityConfig.relayLogExportEnable = 0;
     gSecurityConfig.relayLogSeverPort = 514;
@@ -381,9 +379,9 @@ status_t securityConfigModuleInit()
         return ERROR;
     }
 
-    if (gSecurityConfig.vmdSpaceRange == 1)
+    if (gSecurityConfig.enableVmdAlarm == 1)
     {
-        configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_VMD_RANGE, "180");
+        configItemValueSet(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_SECURITY_ENABLE_VMD, "180");
         configApply();
     }
     return OK;
