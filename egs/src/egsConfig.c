@@ -65,6 +65,7 @@ typedef struct
     char *faceTempRange;
     int32_t nucleicAcidTimeout;
     int32_t cardReadOrder; /*1:高位 2:低位*/
+    int32_t reportSipInfoEnable;
 
 
 }egsConfig_t;
@@ -110,12 +111,13 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_HEALTH_ANOMALY_PROMPTING,     (addr_t)&gEgsConfig.healthAnomalyPrompting,         CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_MASK_ANOMALY_PROMPTING,       (addr_t)&gEgsConfig.maskAnomalyPrompting,           CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
     {CONFIG_EGS_NUCLEIC_ACID_PROMPTING,       (addr_t)&gEgsConfig.nucleicAcidAnomalyPrompting,    CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-    {CONFIG_EGS_VERIFICATION_ANOMALY_PROMPTING,(addr_t)&gEgsConfig.verificationAnomalyPrompting,    CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
-    {CONFIG_EGS_KEYPAD_DIAL_MODE,     (addr_t)&gEgsConfig.keypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_FACE_TEMP_RANGE,      (addr_t)&gEgsConfig.faceTempRange,        CONFIG_ITEM_DATA_STRING,       IM_TEMP_VALUE_LEN,           CONFIG_ITEM_ACCESS_NORMAL,        faceTempRangeErrorCheckCB,        NULL,          0},
-    {CONFIG_EGS_NUCLEIC_ACID_TIMEOUT,     (addr_t)&gEgsConfig.nucleicAcidTimeout,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_ASTERISK_TOGGLES_KEYPAD_MODE,     (addr_t)&gEgsConfig.asteriskTogglesKeypadMode,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
-    {CONFIG_EGS_CARD_READ_ORDER,      (addr_t)&gEgsConfig.cardReadOrder,          CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_VERIFICATION_ANOMALY_PROMPTING,(addr_t)&gEgsConfig.verificationAnomalyPrompting,  CONFIG_ITEM_DATA_STRING,             FILE_NAME_LEN_MAX,                    CONFIG_ITEM_ACCESS_NORMAL,        securityRingNameErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_KEYPAD_DIAL_MODE,             (addr_t)&gEgsConfig.keypadMode,                     CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_FACE_TEMP_RANGE,              (addr_t)&gEgsConfig.faceTempRange,                  CONFIG_ITEM_DATA_STRING,       IM_TEMP_VALUE_LEN,         CONFIG_ITEM_ACCESS_NORMAL,        faceTempRangeErrorCheckCB,        NULL,          0},
+    {CONFIG_EGS_NUCLEIC_ACID_TIMEOUT,         (addr_t)&gEgsConfig.nucleicAcidTimeout,             CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_ASTERISK_TOGGLES_KEYPAD_MODE, (addr_t)&gEgsConfig.asteriskTogglesKeypadMode,      CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_CARD_READ_ORDER,              (addr_t)&gEgsConfig.cardReadOrder,                  CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_REPORT_SIP_INFO_ENABLE,       (addr_t)&gEgsConfig.reportSipInfoEnable,            CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
 }; 
 
 STATIC int32_t gEgsRuleConfigTableTotal = EGS_RULE_NUMS_MAX;
@@ -223,6 +225,7 @@ STATIC void egsConfigInitByDefault()
     gEgsConfig.nucleicAcidTimeout = 72;
     gEgsConfig.asteriskTogglesKeypadMode = 0;
     gEgsConfig.cardReadOrder = 2;
+    gEgsConfig.reportSipInfoEnable = 1;
 
     gEgsConfig.relayOpenMode = uStrGetCopy("face;card;pwd;");
     gEgsConfig.openSuccessPrompting = uStrGetCopy("1");

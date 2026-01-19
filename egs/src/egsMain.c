@@ -78,6 +78,7 @@
 #define EGS_HEALTH_CODE_STATUS_YELLOW       "10"
 #define EGS_HEALTH_CODE_STATUS_RED          "11"
 #define EGS_HTTP_SNAPSHOT_PATH              "/userdata"
+#define EGS_SIPINFO_PREFIX                  "#01"
 
 STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *info);
 STATIC void egsRelayClose(egsRelayOpenInfo_t *closeInfo, relayIndex_e relay, relayIndex_e *relaySign, relayIndex_e *relayReport);
@@ -331,6 +332,11 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
             shouldTriggerSnapshot = TRUE;
         }
     }
+    
+    if(RELAY_OPEN_TYPE_REMOTEPWD == reportInfo.u.openInfo.type && 1 == configItemValueGetInteger(CONFIG_EGS_MODULE, "", CONFIG_EGS_REPORT_SIP_INFO_ENABLE))
+    {
+        egsReportDtmfResult(reportInfo.u.openInfo.result, reportInfo.u.openInfo.relayIndex);
+    }
 
     if (shouldTriggerSnapshot && gEgsSnapshotFunc != NULL)
     {
@@ -359,6 +365,17 @@ STATIC status_t egsReport(egsReportType_e type, addr_t param)
 
     
     // uEventRaise(EGS_MQTT_AGENT_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
+}
+
+status_t egsReportDtmfResult(relayOpenResult_e result, relayIndex_e relayIndex)
+{
+    char sipInfo[8] = {0};
+    snprintf(sipInfo, sizeof(sipInfo), "%s%d%d", EGS_SIPINFO_PREFIX, relayIndex, result);
+    cfmCallSendInfo(gEgsContext.callChan, "text/plain", sipInfo);
+
+    logDebug(egsMainLogName, "%s current chan is [%d], Report sipInfo is [%s]\n", __FUNCTION__, gEgsContext.callChan, sipInfo);
+
+    return OK;
 }
 
 uint32_t egsMultiCheckQrStringRecv()
