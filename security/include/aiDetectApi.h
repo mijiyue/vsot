@@ -17,6 +17,7 @@ typedef struct {
     uint32_t score;
     time_t timestamp;
     char picturePath[64];
+    bool_t detectTrigger;
 }aiDetectValueInfo_t;
 
 
