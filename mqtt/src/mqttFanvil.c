@@ -589,7 +589,7 @@ STATIC status_t mqttFanvilNotifyReqProcess(void* client, message_data_t* msg)
 
         time(&nowTime);
         memset(&sms, 0, sizeof(smsInfo_t));
-        snprintf(sms.contactName, MAX_SMS_ITEM_LEN, "%s", "");
+        snprintf(sms.contactName, MAX_SMS_ITEM_LEN, "%s", "FCMS_NOTIFY");
         snprintf(sms.number, MAX_SMS_ITEM_LEN, "%s", msgInfo.u.notifyInfo.title);
         sms.time = nowTime;
         snprintf(sms.msg, MAX_SMS_ITEM_MSG_LEN, "%s", msgInfo.u.notifyInfo.content);
