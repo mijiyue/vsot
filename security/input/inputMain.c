@@ -173,13 +173,23 @@ bool_t inputAlarmResetCodeVerificationProc(int32_t index)
     imAlarmMode_e inputAlarmMode = IM_ALARM_MODE_NONE;
     inputAlarmMode = securityConfigGetInputAlarmMode();
 
-    if (gInputAlarmInfo.alarmTimerId[inputAlarmMode][index-1] > 0)
+    if (IM_ALARM_MODE_DISARMED == inputAlarmMode)
     {
-        uTimerDel(gInputAlarmInfo.alarmTimerId[inputAlarmMode][index-1]);
-        gInputAlarmInfo.alarmTimerId[inputAlarmMode][index-1] = 0;
-
+        // 处于撤防模式，无需重置定时器
         return TRUE;
     }
+    else
+    {
+        if (gInputAlarmInfo.alarmTimerId[inputAlarmMode][index-1] > 0)
+        {
+            uTimerDel(gInputAlarmInfo.alarmTimerId[inputAlarmMode][index-1]);
+            gInputAlarmInfo.alarmTimerId[inputAlarmMode][index-1] = 0;
+
+            return TRUE;
+        }
+    }
+
+
 
     return FALSE;
 }
@@ -278,15 +288,30 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
 
     if(IM_ALARM_ENABLE == inputAlarmJudge)
     {
-        gInputAlarmInfo.alarmTimerId[inputAlarmMode][index] = uTimerAddSec((void *)inputAlarmDelayProcess, (void *)inputTimer, 0);
+        if (IM_ALARM_MODE_DISARMED == inputAlarmMode)
+        {
+            // 处于撤防模式，但是防区是全天候报警，所以直接报警，不使用定时器
+            inputAlarmDelayProcess((void *)inputTimer);
+        }
+        else
+        {
+            gInputAlarmInfo.alarmTimerId[inputAlarmMode][index] = uTimerAddSec((void *)inputAlarmDelayProcess, (void *)inputTimer, 0);
+        }
     }
     else
     {
-        if (gInputAlarmInfo.alarmTimerId[inputAlarmMode][index] > 0)
+        if (IM_ALARM_MODE_DISARMED == inputAlarmMode)
         {
-            uTimerDel(gInputAlarmInfo.alarmTimerId[inputAlarmMode][index]);
+            // 处于撤防模式，但是防区不是24小时报警，所以无进行删除定时器，重设定时器的操作
         }
-        gInputAlarmInfo.alarmTimerId[inputAlarmMode][index] = uTimerAddSec((void *)inputAlarmDelayProcess, (void *)inputTimer, alarmDelay);
+        else
+        {
+            if (gInputAlarmInfo.alarmTimerId[inputAlarmMode][index] > 0)
+            {
+                uTimerDel(gInputAlarmInfo.alarmTimerId[inputAlarmMode][index]);
+            }
+            gInputAlarmInfo.alarmTimerId[inputAlarmMode][index] = uTimerAddSec((void *)inputAlarmDelayProcess, (void *)inputTimer, alarmDelay);
+        }
     }
 
     memset(&info, 0, sizeof(imInputRaiseInfo_t));
