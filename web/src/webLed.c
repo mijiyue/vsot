@@ -1003,6 +1003,28 @@ RLSTATUS webLedSavePowerTimeWrite(environment *pEnv,void *pObject,  void *pInput
     return OK;
 }
 
+void webBacklightSenseDisRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+
+    configItemValueGet(CONFIG_VSOT_MODULE_FEATURE, "", CONFIG_VSOT_LED_BACKLIGHT_SENSE_DIS, (char *)pOutputBuf);
+}
+RLSTATUS webBacklightSenseDisWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    if (ERROR == configItemValueSet(CONFIG_VSOT_MODULE_FEATURE, "", CONFIG_VSOT_LED_BACKLIGHT_SENSE_DIS, (char *)pInputBuf))
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -60013, NULL);
+        return ERROR;
+    }
+    else
+    {
+        return OK;
+    }
+    return OK;
+}
+
+
+
 
 void egsLedNumRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {

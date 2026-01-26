@@ -1565,19 +1565,28 @@ STATIC int32_t imSecurityAteExitEventCb(char * eventName, void * handle, int32_t
 
 STATIC int32_t imSecurityVmdCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
-    int32_t value = NULL;
-    imSecurityMsg_t msg;
-
-    if (0 == securityConfigGetEnableVdm())
+    imSecurityMsg_t msg = {0};
+    int32_t distance = 0;
+    int32_t vmdRange = 0;
+    if (NULL == eventParam)
     {
-        vSotInfo(imsecurityLogName, "vmd alarm not enable\n");
-        return 0;
+        vSotError(imsecurityLogName, "Invalid event param\n");
+        return -1;
     }
-    value = (int32_t)eventParam;
-    
-    memset(&msg, 0, sizeof(imSecurityMsg_t));
+
+    distance = *(int32_t *)eventParam; 
+    vmdRange = securityConfigGetEnableVdm(); // 实际是 range
+
     msg.event = IM_SECURITY_EVENT_VMD;
-    msg.u.vmdReceived.value = value;
+
+    if (distance > 0 && vmdRange > 0 && distance <= vmdRange) //距离范围内报警
+    {
+        msg.u.vmdReceived.value = 1;
+    }
+    else
+    {
+        msg.u.vmdReceived.value = 0; //范围外复位
+    }
 
     imSecurityMsgSend(&msg);
 

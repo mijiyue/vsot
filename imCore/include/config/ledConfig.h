@@ -46,6 +46,7 @@ dmLedColor_e imLedConfigGetCleanModeColor(int32_t index);
 dmLedCtl_e imLedConfigGetPresenceAction(int32_t index);
 dmLedColor_e imLedConfigGetPresenceColor(int32_t index);
 int32_t imLedConfigGetEnableCardLed();
+int32_t imLedConfigGetBacklightSenseDist();
 dmLedCtl_e imLedConfigGetOutputAction(int32_t index);
 dmLedColor_e imLedConfigGetOutputColor(int32_t index);
 dmLedCtl_e imLedConfigGetTryingAction(int32_t index);

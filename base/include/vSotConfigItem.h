@@ -206,6 +206,7 @@ extern "C" {
 /*led*/
 #define CONFIG_VSOT_LED_ENABLE_SAVE_POWER   "Save Power         :"
 #define CONFIG_VSOT_LED_ENABLE_CARD_LED     "Enable Card LED    :"
+#define CONFIG_VSOT_LED_BACKLIGHT_SENSE_DIS "Backlight Sense Dist:"
 #define CONFIG_VSOT_LED_ALIAS          "vSotLed"
 #define CONFIG_VSOT_LED_PREFIX         "Led"
 #define CONFIG_VSOT_LED_MODULE         "-- Led List--      :"

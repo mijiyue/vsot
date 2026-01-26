@@ -17,6 +17,10 @@
 #include <string.h>
 
 #define IM_LED_NUM_MAX  5
+#define LED_BACKLIGHT_SENSE_DIST_MAX     180 /*单位cm*/
+#define LED_BACKLIGHT_SENSE_DIST_MIN     10 /*单位cm*/
+#define LED_BACKLIGHT_SENSE_DISABLE      0
+#define LED_BACKLIGHT_SENSE_DIST_DEFAULT 100 /*单位cm*/
 
 STATIC int gEnableSavePower = -1;
 
@@ -65,10 +69,13 @@ typedef struct
 {
     int32_t ledSavePower;       /*节能模式*/
     int32_t enableCardLed;      /*读卡器指示灯*/
+    int32_t backlightSenseDist;      /*背光灯触发感应距离*/
+
 }imLedConf_t;
 
 STATIC configErrNo_e imLedConfigCtlErrorCheckCB(const char *value);
 STATIC configErrNo_e imLedConfigColorErrorCheckCB(const char *value);
+STATIC configErrNo_e imLedConfigBacklightSenseDistErrorCheckCB(const char *value);
 
 STATIC imLedConfigData_t imLedConfData[IM_LED_NUM_MAX];
 
@@ -123,8 +130,20 @@ STATIC configItem_t imLedConfigGlobalTable[] =
           /*name                                            address                         type                     length                   flag                           errorCb          dscp    groupId*/
     {CONFIG_VSOT_LED_ENABLE_SAVE_POWER,     (addr_t)&imLedConfig.ledSavePower,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        checkBoxErrorCheckCB,    NULL,      0},
     {CONFIG_VSOT_LED_ENABLE_CARD_LED,     (addr_t)&imLedConfig.enableCardLed,        CONFIG_ITEM_DATA_INT32,          8,        CONFIG_ITEM_ACCESS_NORMAL,        checkBoxErrorCheckCB,    NULL,      0},
+    {CONFIG_VSOT_LED_BACKLIGHT_SENSE_DIS,     (addr_t)&imLedConfig.backlightSenseDist, CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,        imLedConfigBacklightSenseDistErrorCheckCB,    NULL,      0},
+
 };
 
+STATIC configErrNo_e imLedConfigBacklightSenseDistErrorCheckCB(const char *value)
+{
+    if (LED_BACKLIGHT_SENSE_DISABLE == atoi(value) ||((atoi(value)>=LED_BACKLIGHT_SENSE_DIST_MIN) && (atoi(value)<=LED_BACKLIGHT_SENSE_DIST_MAX)))
+    {
+        return CONF_OK;
+    }
+    
+    return CONF_EVAL_OUT_OF_RANGE;
+
+}
 STATIC configErrNo_e imLedConfigCtlErrorCheckCB(const char *value)
 {
     if ((atoi(value)>=DM_LED_CTL_INVALID) && (atoi(value)<=DM_LED_CTL_BLINK_FAST))
@@ -264,6 +283,8 @@ STATIC void imLedConfigGlobalByDefault()
 
     imLedConfig.ledSavePower = 0;
     imLedConfig.enableCardLed = 1;
+    imLedConfig.backlightSenseDist = LED_BACKLIGHT_SENSE_DIST_DEFAULT;
+
 }
 
 /**
@@ -326,6 +347,11 @@ int32_t imLedConfigGetSavePower()
 int32_t imLedConfigGetEnableCardLed()
 {
     return imLedConfig.enableCardLed;
+}
+
+int32_t imLedConfigGetBacklightSenseDist()
+{
+    return imLedConfig.backlightSenseDist;
 }
 
 int32_t imLedConfigGetResetAction(int32_t index)

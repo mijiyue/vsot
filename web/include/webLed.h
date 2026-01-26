@@ -70,6 +70,9 @@ void webLedInPresenceColorRead(environment *pEnv, void *pOutputBuf, void *pObjec
 RLSTATUS webLedSavePowerTimeWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
 void webLedSavePowerTimeRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
+RLSTATUS webBacklightSenseDisWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);
+void webBacklightSenseDisRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
+
 void egsLedIndexRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs);
 
 RLSTATUS egsLedIndexWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs);

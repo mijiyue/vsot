@@ -241,7 +241,7 @@ STATIC status_t imLedCtrl(imLedType_e index, dmLedCtl_e action, dmLedColor_e col
     }
 
     dmType = uMapValueById(imLedMapHardLed, index);
-    
+
     return dmLedCtl(dmType, dmCmd, color, on, off);
     
 }

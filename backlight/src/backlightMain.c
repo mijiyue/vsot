@@ -80,7 +80,7 @@ STATIC int32_t backlightConfigInfoGet(backlightInfoType type)
     switch (type)
     {
         case BACKLIGHT_TIME_INTERVAL:
-            if(imAppGetCurrentState() == IMCORE_APP_STATE_IDLE && 0 == imCallCallInfoGetActiveCallNum() && 0 == gVMDTrigger)
+            if(imAppGetCurrentState() == IMCORE_APP_STATE_IDLE && 0 == imCallCallInfoGetActiveCallNum())
             {
                 value = configItemValueGetInteger(CONFIG_PFM_MODULE, CONFIG_PFM_DISPLAYINPUT, CONFIG_PFM_BACKLIGHTOFFTIME);
             }
@@ -314,22 +314,32 @@ void screenSaverTimerRefresh()
 
 }
 
+
 int32_t VMDEventProcess(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
 {
-    int32_t on = 0;
-
+    int32_t distance = 0;
+    int32_t senseDist = configItemValueGetInteger(CONFIG_VSOT_MODULE_FEATURE, "", CONFIG_VSOT_LED_BACKLIGHT_SENSE_DIS);
     if(NULL == eventParam)
     {
         vSotInfo(BLLogName,"VMD eventParam is NULL \n");
         return ERROR;
     }
 
-    on = *eventParam;
-    gVMDTrigger = on;
+    distance = *(int32_t *)eventParam;
 
-    backlightTimerRefresh();
-    return on;
+    if (distance > 0 && senseDist > 0 && distance <= senseDist)     // 判断是否在有效人感范围内
+    {
+        backlightTimerRefresh();
+    }
+    else
+    {
+        //do nothing
+    }
+
+    return OK;
 }
+
+
 
 void backlightModuleInit()
 {
@@ -338,7 +348,7 @@ void backlightModuleInit()
         gBacklightList = uListInit(0);
     }
 
-    uEventCare(IM_SECURITY_VMD_TRIGGER, (EVENTPROCESS)VMDEventProcess, NULL);
+    uEventCare("MOTION_DETECTION_EVENT", (EVENTPROCESS)VMDEventProcess, NULL);
 }
 
 
