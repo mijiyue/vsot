@@ -312,6 +312,7 @@ STATIC status_t imRingTransferProcess(imRingInfo_t *imRingInfo)
     if (uListSize(imRingInfo->restoreInfoList) > IMRING_RESTORE_LIST_SIZE)
     {
         vSotError(imRingLogName, "restoreInfoList is full .\n");
+        restoreListUnLock();
         return ERROR;
     }
 
@@ -319,6 +320,7 @@ STATIC status_t imRingTransferProcess(imRingInfo_t *imRingInfo)
     if (!restoreInfo)
     {
         vSotError(imRingLogName, "playInfo malloc error .\n");
+        restoreListUnLock();
         return ERROR;
     }
     memcpy(restoreInfo, &imRingInfo->curPlayInfo, sizeof(imPlayInfo_t));
