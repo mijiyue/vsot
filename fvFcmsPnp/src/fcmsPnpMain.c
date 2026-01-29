@@ -3198,9 +3198,9 @@ STATIC status_t fcmsPnpCallModeSetHandle(fcmsPnpCallModeInfo_t *callMode)
                 {
                     memset(bindInfo.location,0,sizeof(bindInfo.location));
                     fcmsPnpLocationParse(locationPtr,FCMS_PNP_LOCALTION_DSS_CALL,bindInfo.location,sizeof(bindInfo.location));
-                    if(gfcmsPnpBindHandle.onFcmsPnpContactHandleCb)
+                    if(gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb)
                     {
-                        gfcmsPnpBindHandle.onFcmsPnpContactHandleCb(FCMS_PNP_MODIFY,&bindInfo);   
+                        gfcmsPnpBindHandle.onFcmsPnpDssCallHandleCb(FCMS_PNP_MODIFY,&bindInfo);   
                     }
                 }
                 else
