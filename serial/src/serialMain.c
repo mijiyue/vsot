@@ -91,7 +91,8 @@ status_t imSerialWriteUrlChange()
 {
     imSerialMsg_t msg;
     memset(&msg, 0, sizeof(imSerialMsg_t));
-    msg.event = IM_SERIAL_WRITE_URL_CHANGED;
+    msg.event = IM_SERIAL_EVENT_CONFIG_CHANGE;
+    msg.u.configChange.configMode = IM_SERIAL_WRITE_URL_CHANGED;
     imSerialMsgSend(&msg);
     return OK;
 }
@@ -269,7 +270,7 @@ STATIC void imSerialTaskCenter()
         if (VSOT_SERIAL_TYPE_DISABLE == serialConfigTypeGet())
         {
             /*do nothing*/
-            return;
+            continue;
         }
         
         if (IM_SERIAL_EVENT_CONFIG_CHANGE == msg.event)

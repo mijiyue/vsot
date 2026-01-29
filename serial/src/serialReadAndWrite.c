@@ -82,8 +82,12 @@ status_t imSerialWriteProcess()
         return OK;
     }
 
+    if (OK != imSerialRecvInit())
+    {
+        return ERROR;
+    }
+
     gSerialWriteTaskId = taskSpawn("imSerialWriteTask", 101, 0, 1024, imSerialWriteTask, 0, 0, 0, 0, 0, 0, 0, 0,0,0);
-    imSerialRecvInit();
     gWriteTaskRunning = TRUE;
     
     logInfo(imSerialReadLogName, "%s :serial write task start , gSerialWriteTaskId %d\n", __FUNCTION__, gSerialWriteTaskId);
