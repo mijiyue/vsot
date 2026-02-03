@@ -4863,7 +4863,7 @@ STATIC status_t imVideoSnapshotUrlGet(char *url, int32_t size)
     configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, pwd, sizeof(pwd));
     
     /*http://admin:admin@172.16.5.39/cgi-bin/mjpeg*/
-    snprintf(url, size, "http://%s:%s@%s/cgi-bin/mjpeg", usr, pwd, strIp);
+    snprintf(url, size, "http://%s:%s@%s/cgi-bin/snapShot?", usr, pwd, strIp);
 
     return OK;
     
