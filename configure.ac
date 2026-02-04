@@ -206,6 +206,8 @@ AC_CONFIG_FILES([Makefile
                  lc/include/Makefile
                  automated/Makefile
                  automated/include/Makefile
+                 avRecord/Makefile
+                 avRecord/include/Makefile
                  test/Makefile
                  test/demo/Makefile])
 AC_OUTPUT

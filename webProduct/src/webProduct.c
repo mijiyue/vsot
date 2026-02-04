@@ -246,7 +246,7 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
         return;
     }
 
-    if (type != RELAY_AI_DETECT_TABLE)
+    if (type != RELAY_AI_DETECT_TABLE && type != RELAY_AV_RECORD_TABLE)
     {
         if (RELAY_LOGS_COLUMN_NUM != searchResult->column)
         {
@@ -273,7 +273,29 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
             cJSON_AddItemToArray(dataItem, cardDataItem);
         }
         
-        relayLogsSearchResultFree(searchResult);
+    }
+    else if (RELAY_AV_RECORD_TABLE == type)
+    {
+        if (AV_RECORD_LOGS_COLUMN_NUM != searchResult->column)
+        {
+            relayLogsSearchResultFree(searchResult);
+            return;
+        }
+        uParaAddInt(&responseData, "total", total);
+        for (i = searchResult->column; i < (searchResult->row+1)*(searchResult->column); i+=searchResult->column)
+        {
+            cardDataItem = cJSON_CreateObject();
+            cJSON_AddStringToObject(cardDataItem, "id", searchResult->result[i]);
+            cJSON_AddStringToObject(cardDataItem, "issuingTime", searchResult->result[i+AV_RECORD_LOGS_TIME_DB_NUM]);
+            cJSON_AddStringToObject(cardDataItem, "fileName", searchResult->result[i+AV_RECORD_LOGS_FILE_NAME_DB_NUM]);
+            cJSON_AddStringToObject(cardDataItem, "source", searchResult->result[i+AV_RECORD_LOGS_SOURCE_DB_NUM]);
+            cJSON_AddStringToObject(cardDataItem, "localPath", searchResult->result[i+AV_RECORD_LOGS_LOCAL_PATH_DB_NUM]);
+            cJSON_AddStringToObject(cardDataItem, "serverPath", searchResult->result[i+AV_RECORD_LOGS_SERVER_PATH_DB_NUM]);
+            cJSON_AddStringToObject(cardDataItem, "extra", searchResult->result[i+AV_RECORD_LOGS_EXTRA_DB_NUM]);
+
+            cJSON_AddItemToArray(dataItem, cardDataItem);
+        }
+
     }
     else
     {
@@ -296,14 +318,11 @@ STATIC void webEgsDoorLogsJsonDataCreat(cJSON *responseData, int32_t type, int32
             cJSON_AddStringToObject(cardDataItem, "extra", searchResult->result[i+AI_DETECT_LOGS_EXTRA_DB_NUM]);
 
             cJSON_AddItemToArray(dataItem, cardDataItem);
-            
         }
         
-        relayLogsSearchResultFree(searchResult);
     }
     
-  
-    
+    relayLogsSearchResultFree(searchResult);
 }
 
 static void webEgsFacePictureDataAddToJson(cJSON *array, char *picturePath, char *picture)
@@ -963,7 +982,6 @@ STATIC void webKeywordListJsonDataCreate(cJSON *responseData)
         cJSON_AddItemToArray(dataItem, keywordListDataItem);
     }
 }
-
 STATIC void webKeywordLogsJsonDataCreate(cJSON *responseData, int32_t page, int32_t pagecount)
 {
     sDbResult_t *searchResult = NULL;
@@ -1172,6 +1190,10 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
     else if (0 == strcmp(listType, "keywordLogs"))
     {
         webKeywordLogsJsonDataCreate(responseData, pageInt, countInt);
+    }
+    else if (0 == strcmp(listType, "avRecordLogs"))
+    {
+        webEgsDoorLogsJsonDataCreat(responseData, RELAY_AV_RECORD_TABLE, pageInt, countInt);
     }
     else
     {
@@ -2175,6 +2197,10 @@ STATIC void webDeleteProcessFromJson(int32_t sock, char *data)
         {
             status = webDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)keywordLogsInfoDelById);
         }
+        else if (0 == strcmp(item->valuestring, "avRecordLogs"))
+        {
+            status = webDeleteSelectItem(cJSON_GetArrayItem(root, 1), (FUNCPTR)avRecordLogsInfoDelById);
+        }
         else
         {
 
@@ -2260,6 +2286,10 @@ STATIC void webDeleteAllProcessFromJson(int32_t sock, char *data)
         else if (0 == strcmp(item->valuestring, "keywordLogs"))
         {
             keywordLogsInfoDelAll();
+        }
+        else if (0 == strcmp(item->valuestring, "avRecordLogs"))
+        {
+            relayLogsInfoDelByType(RELAY_AV_RECORD_TABLE);
         }
         else
         {

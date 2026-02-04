@@ -52,6 +52,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_INPUT_LOGS_NUMS   "Inputlogs Nums    :"
 #define CONFIG_VSOT_SYSINFO_TAMPER_LOGS_NUMS   "Tamperlogs Nums    :"
 #define CONFIG_VSOT_SYSINFO_AI_DETECT_LOGS_NUMS   "aiDetectlogs Nums    :"
+#define CONFIG_VSOT_SYSINFO_AV_RECORD_LOGS_NUMS   "avRecordlogs Nums    :"
 #define CONFIG_VSOT_SYSINFO_KEYWORD_LOGS_NUMS  "Keywordlogs Nums    :"
 #define CONFIG_VSOT_SYSINFO_ID_CARD_MODULE    "IdCard Module     :"
 #define CONFIG_VSOT_SYSINFO_LOW_FREQUENCY_SUPPORT    "Support Low Frequency Card :"
@@ -700,6 +701,23 @@ extern "C" {
 #define CONFIG_AUTOMATED_MODE        "<AUTOMATED CONFIG MODULE>"
 #define CONFIG_AUTOMATED_ALIAS       "automatedConf"
 #define CONFIG_AUTOMATED_ENABLE      "Automated Enable  :"
+/*AV Record globle*/
+#define CONFIG_AV_RECORD_MODE      "<AV RECORD CONFIG MODULE>"
+#define CONFIG_AV_RECORD_ALIAS       "avRecord"
+#define CONFIG_AV_RECORD_ENABLE      "Enable AV Record  :"
+#define CONFIG_AV_RECORD_SAVE_TYPE   "AV Record Save Type:"
+#define CONFIG_AV_RECORD_FORMAT      "AV Record Format  :"
+#define CONFIG_AV_RECORD_FILE_TYPE   "AV Record File Type:"
+#define CONFIG_AV_RECORD_SERVER_URL  "AV Record URL    :"
+#define CONFIG_AV_RECORD_SERVER_USER "AV Record User   :"
+#define CONFIG_AV_RECORD_SERVER_PASSWORD  "AV Record Password:"
+#define CONFIG_AV_RECORD_INPUT_NO    "AV Record By Input:"
+#define CONFIG_AV_RECORD_OUTPUT_NO   "AV Record By Output:"
+#define CONFIG_AV_RECORD_CALL_NO     "AV Record By Call:"
+#define CONFIG_AV_RECORD_KEYWORD_NO  "AV Record By Keyword:"
+#define CONFIG_AV_RECORD_PERSON_DETECT "AV Record By Humanoid:"
+#define CONFIG_AV_RECORD_PRE_TRIGGER_TIME    "AV Record Pre Time:"
+#define CONFIG_AV_RECORD_TRIGGER_TIME        "AV Record Time   :"
 
 #ifdef __cplusplus
 }
