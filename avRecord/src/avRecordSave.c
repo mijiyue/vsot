@@ -15,6 +15,7 @@
 #include <dirent.h>
 #include <sys/stat.h>
 #include <sys/vfs.h>
+#include <stdint.h>
 #include <time.h>
 #include <limits.h>
 

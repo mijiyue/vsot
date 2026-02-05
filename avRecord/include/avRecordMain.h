@@ -9,10 +9,26 @@
 
 #include "coreBaseTypes.h"
 #include "cfmApi.h"
-#include "avRecordConfig.h"
 
 #ifdef __cplusplus
 extern "C" {
+#endif
+
+//3.0未带修改，临时处理，后续更新录音录像修改后，删除此部分
+#ifndef __PLATFORM_MASTER_V4__
+typedef enum
+{
+    RECORD_AUDIO_AND_VIDEO = 0, /**< @brief 本地录制音视频*/
+    RECORD_AUDIO,               /**< @brief 本地录制音频*/
+    RECORD_VIDEO,               /**< @brief 本地录制视频*/
+}cfmRecordType_e;
+
+typedef enum
+{
+    RECORD_FILE_INVALID = -1,
+    RECORD_FILE_MKV = 0,           /**< @brief 本地录制MKV类型*/
+    RECORD_FILE_WAV,               /**< @brief 本地录制WAV类型*/
+}cfmRecordFileType_e;
 #endif
 
 typedef enum

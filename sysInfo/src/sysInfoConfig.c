@@ -77,6 +77,7 @@ typedef struct
     char* keywordField;
     int32_t conferenceEnable;
     int32_t supportAvRecordLogsNums;
+    int32_t supportAvReord;
 }productConfig_t;
 
 STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
@@ -146,6 +147,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_KEYWORD_FIELD,    (addr_t)&gSysInfoConfig.keywordField,           CONFIG_ITEM_DATA_STRING,   SYSINFO_FDMS_INFO_LEN_MAX,    CONFIG_ITEM_ACCESS_ONLY_IMPORT,    NULL,          NULL,         0},
 {CONFIG_VSOT_SYSINFO_CONFERENCE_ENABLE,     (addr_t)&gSysInfoConfig.conferenceEnable,		      CONFIG_ITEM_DATA_INT32, 			    8,			    CONFIG_ITEM_ACCESS_NORMAL,		       sysInfoConferenceValueCheckCb,		  NULL,		    0},
 {CONFIG_VSOT_SYSINFO_AV_RECORD_LOGS_NUMS,(addr_t)&gSysInfoConfig.supportAvRecordLogsNums, CONFIG_ITEM_DATA_INT32,              8,           CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,          NULL,         0},
+{CONFIG_VSOT_SYSINFO_AVRECORD,        (addr_t)&gSysInfoConfig.supportAvReord,          CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,          NULL,         0},
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))
@@ -208,6 +210,7 @@ STATIC void sysInfoConfigInitByDefault(int32_t groupId)
     gSysInfoConfig.supportKeywordLogsNums = 10000;
     gSysInfoConfig.conferenceEnable = 0;
     gSysInfoConfig.supportAvRecordLogsNums = 1000;
+    gSysInfoConfig.supportAvReord = 0;
 
     gSysInfoConfig.hardVersion = uStrGetCopy("V1.0");
     gSysInfoConfig.keywordField = uStrGetCopy("报警,救命,着火,别打我,打架,打人,抢劫");

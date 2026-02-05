@@ -1404,7 +1404,7 @@ status_t webAddEgsPasswordByJson(cJSON *array, bool_t modify)
     int32_t addResult = 0;
     char tempmessage[8] = {0};
     int32_t id = 0;
-    char* refId;
+    char* refId = NULL;
 
     if (NULL==array)
     {

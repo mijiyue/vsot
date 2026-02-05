@@ -37,7 +37,7 @@ status_t avRecordServerFdOpen(avRecordSendContext_t *sendContext)
     FILE *clientFd = NULL;
     int add =0;
     int len =0;
-    avRecordSaveType_e saveType;
+    avRecordSaveType_e saveType = AV_RECORD_SAVE_TYPE_INVILD;
     status_t ret = OK;
 
     if (sendContext == NULL)

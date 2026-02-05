@@ -15,6 +15,7 @@
 #include "uEvent.h"
 #include "uAsyncCall.h"
 #include "avRecordSave.h"
+#include "vSotConfigItem.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -111,6 +112,8 @@ status_t avRecordTimerOutInform()
     avRecordMsgSend(&msg);
     return OK;
 }
+
+#ifdef __PLATFORM_MASTER_V4__
 
 status_t avRecordSplitTimeOutInform()
 {
@@ -233,6 +236,8 @@ status_t avRecordStartProcess(avRecordInfo_t * recordinfo)
 
     return OK;
 }
+
+#endif
 
 status_t  avRecordStartByInfoProcess(char* extra, avRecordSource_e source)
 {
@@ -439,7 +444,15 @@ STATIC void avRecordTaskCenter()
 status_t avRecordModuleInit()
 {
     int32_t avRecordNums = 0;
-    
+    int32_t enableAvRecord = 0;
+
+    enableAvRecord = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, NULL, CONFIG_VSOT_SYSINFO_AVRECORD);
+    if (enableAvRecord != 1)
+    {
+        vSotError(avRecordLogName, "device not support avRecord ! \n");
+        return ;
+    }
+
     if (TRUE == gAvRecordInitialized)
     {
         vSotInfo(avRecordLogName, "avRecord already init!\n");
