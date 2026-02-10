@@ -2449,7 +2449,7 @@ STATIC status_t avRecordLogsHttpExportBySqlStr(const char* sql, uint32_t sqlLen,
             msg = sqlite3_column_text(stmt, AV_RECORD_LOGS_EXTRA_DB_NUM);
             snprintf(info.extra, sizeof(info.extra), "%s", msg);
 
-            len += avRecordLogsInfoToStr(data, len, &info);
+            len += avRelayLogsInfoToStr(data, len, &info);
             num++;
             if (AV_RECORD_LOG_HTTP_SEND_NUM - 1 <= num)
             {

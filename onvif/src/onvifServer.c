@@ -4740,7 +4740,7 @@ STATIC soap_status onvifServerGetVideoEncoderConfigurationOptionsProcess(struct 
                     memset(&vsize, 0, sizeof(mmVideoSize_t));
                     onvifConvertResolutionToVsize(options.h264.resolutions[i], &vsize);
                     resolutionPtr->Width = vsize.width;
-                    resolutionPtr->Height = vsize.width;
+                    resolutionPtr->Height = vsize.height;
                 }
                 
                 resolutionPtr++;

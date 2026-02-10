@@ -157,7 +157,7 @@ rtspServerError_e parse_url(rtspSessionInfo_t *sessionInfo, char *file_name, siz
     char uri[URL_LEN_MAX] = {0};
     char ip[64] = {0},site[128] = {0}, port[20] = {0};
     char *aSubStr = NULL;
-
+    char *path_start = NULL;
     if (sessionInfo->uri == NULL || strlen(sessionInfo->uri) == 0)
     {
         return RTSP_SERVER_REQUEST_ERROR;
@@ -165,20 +165,20 @@ rtspServerError_e parse_url(rtspSessionInfo_t *sessionInfo, char *file_name, siz
     uStrSafeCopy(uri, URL_LEN_MAX, sessionInfo->uri);
     if (strncmp(uri, "rtsp://", 7) == 0) 
     {
-        aSubStr = strstr(uri, "rtsp://")+7;
-        if (strstr(aSubStr,"@") != NULL)
+        path_start = strchr(uri + 7, '/');
+        if (path_start == NULL)
         {
-            aSubStr = strstr(aSubStr, "@")+1;
-            
+            // 无路径，非法URL
+            return RTSP_SERVER_REQUEST_ERROR;
         }
-        if (strstr(aSubStr,":") != NULL)
+        // 提取路径（如/h264/stream.live0），去掉开头的/
+        path_start++;
+        if (strlen(path_start) == 0)
         {
-            sscanf(aSubStr, "%15[^:]:%d/%127[^\n]", ip, &port, site);
+            return RTSP_SERVER_REQUEST_ERROR;
         }
-        else
-        {
-            sscanf(aSubStr, "%15[^/]/%127[^\n]", ip, site);
-        }
+        // 复制路径到file_name（兼容域名/IP）
+        uStrSafeCopy(file_name, file_name_len, path_start);
     }
     else
     {
@@ -195,7 +195,6 @@ rtspServerError_e parse_url(rtspSessionInfo_t *sessionInfo, char *file_name, siz
     {   
         ret = RTSP_SERVER_REQUIRE_INVALIDE;
     }
-    memcpy(file_name, site, file_name_len);
 
     return ret;
 }
@@ -284,7 +283,7 @@ rtspServerError_e authenticationOK(rtspSessionInfo_t *sessionInfo)
     if(enableAuth)
     {
         add_time_stamp(timeStr);
-        snprintf(context, sizeof(context),"%sWWW-Authenticate: Digest realm=\"%s\", nonce=\"%s\"",timeStr,getRealm(sessionInfo), sessionInfo->rtspInfo.nonce);
+        snprintf(context, sizeof(context),"%s\r\nWWW-Authenticate: Digest realm=\"%s\", nonce=\"%s\"",timeStr,getRealm(sessionInfo), sessionInfo->rtspInfo.nonce);
         if (strstr(sessionInfo->recvBuffer, HDR_AUTH) == NULL || strstr(sessionInfo->recvBuffer, HDR_REPONSE) == NULL)
         {
             sendReply(401, context, sessionInfo);
