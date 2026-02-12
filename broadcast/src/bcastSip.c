@@ -169,7 +169,7 @@ STATIC status_t bcastSipDtmfClear()
         }
     }
 
-    sipContext.needCheck = BCAST_SIP_CHECK_OFF;
+    sipContext.needCheck = BCAST_SIP_CHECK_NORMAL;
     sipContext.callChan = -1;
     memset(sipContext.dtmfBuf, 0, sizeof(sipContext.dtmfBuf));
     memset(sipContext.number, 0, sizeof(sipContext.number));
@@ -540,12 +540,7 @@ status_t bcastSipDtmfProcess(bcastDtmfEvent_t *dtmfInfo)
         }
     }
     
-    if (BCAST_SIP_CHECK_OFF == sipContext.needCheck)
-    {
-        logDebug(bcastSipLogName, "%s %s cannot input \n", __FUNCTION__, sipContext.number);
-        return OK;
-    }
-    else if (BCAST_SIP_CHECK_RECORD_START == sipContext.needCheck)
+    if (BCAST_SIP_CHECK_RECORD_START == sipContext.needCheck)
     {
         if ('#' == dtmfInfo->dtmf)
         {        
@@ -576,7 +571,7 @@ status_t bcastSipDtmfProcess(bcastDtmfEvent_t *dtmfInfo)
             bcastSipRecord(dtmfInfo->chan, 0);
             bcastSipRingPlay(dtmfInfo->chan, BCAST_SIP_RING_RECORD_STOP);
             bcastMediaAction(BCAST_SOURCE_SIP, BCAST_SOURCE_SIP, 1, sipContext.recordIndex, sipContext.recordPath);
-            sipContext.needCheck = BCAST_SIP_CHECK_OFF;
+            sipContext.needCheck = BCAST_SIP_CHECK_NORMAL;
             //closeCall(dtmfInfo->chan);
         }
         else
@@ -636,8 +631,9 @@ status_t bcastSipDtmfProcess(bcastDtmfEvent_t *dtmfInfo)
         else
         {
             bcastSipRingPlay(dtmfInfo->chan, BCAST_SIP_RING_FAIL);
-            memset(sipContext.dtmfBuf, 0, sizeof(sipContext.dtmfBuf));
         }
+
+        memset(sipContext.dtmfBuf, 0, sizeof(sipContext.dtmfBuf));
     }
     else
     {

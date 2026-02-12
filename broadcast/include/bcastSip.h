@@ -35,8 +35,7 @@ typedef enum
  */
 typedef enum
 {
-    BCAST_SIP_CHECK_OFF = 0,      /**< 关闭检查 */   
-    BCAST_SIP_CHECK_NORMAL,       /**< 正常dtmf检查 */ 
+    BCAST_SIP_CHECK_NORMAL = 0,       /**< 正常dtmf检查 */ 
     BCAST_SIP_CHECK_RECORD_START, /**< 录音开始检查 */ 
     BCAST_SIP_CHECK_RECORD_STOP, /**< 录音开始检查 */
 }bcastSipCheckType_e;
