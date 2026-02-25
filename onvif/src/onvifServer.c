@@ -4713,7 +4713,7 @@ STATIC soap_status onvifServerGetVideoEncoderConfigurationOptionsProcess(struct 
     if (response->Options)
     {
         memset(&options, 0, sizeof(onvifVideoEncoderOptions_t));
-        onvifServerGetVideoStreamConfOptions(i, &options);
+        onvifServerGetVideoStreamConfOptions(i-1, &options);
         
         response->Options->QualityRange = (struct tt__IntRange *)soap_malloc(soap, sizeof(struct tt__IntRange));
         if (response->Options->QualityRange)
@@ -4742,7 +4742,7 @@ STATIC soap_status onvifServerGetVideoEncoderConfigurationOptionsProcess(struct 
                     resolutionPtr->Width = vsize.width;
                     resolutionPtr->Height = vsize.height;
                 }
-                
+
                 resolutionPtr++;
             }
 
