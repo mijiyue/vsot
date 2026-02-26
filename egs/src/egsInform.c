@@ -69,33 +69,7 @@ status_t egsInformFace(egsFaceValue_t *faceInfo)
 
     logDebug(egsInforLogName, "%s faceId=%llu", __FUNCTION__, faceInfo->faceId); 
 
-    if (NULL == faceInfo->facePicData || NULL == faceInfo->scenePicData)
-    {
-        logError(egsInforLogName, "%s picData error !", __FUNCTION__); 
-        return ERROR;
-    }
-
     memset(&msg, 0, sizeof(egsMsgInfo_t));
-    facePictureDisplayMode = configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_FACE_SETTING, CONFIG_VSOT_FACE_PICTURE_DISPLAY_MODE);
-    if (FACE_PICTURE_NOT_DISPLAY != facePictureDisplayMode)
-    {
-        ret = egsPicSave(faceInfo->facePicData, faceInfo->facePicSize, EGS_PICTURE_LOGS_SUCCESS_FACE_PATH, msg.u.faceInfo.picPath);
-        if (ret == ERROR)
-        {
-            logError(egsInforLogName, "%s picData save error !", __FUNCTION__); 
-        }
-
-        ret = egsPicSave(faceInfo->scenePicData, faceInfo->scenePicSize, EGS_SUCCESS_SCENE_LOGS_PATH, msg.u.faceInfo.scenePicPath);
-        if (ret == ERROR)
-        {
-            logError(egsInforLogName, "%s picData save error !", __FUNCTION__); 
-        }
-    }
-    else
-    {
-        /*do nothing*/
-    }
-
     
     msg.event = EGS_EVENT_FACE_RECV;
     msg.u.faceInfo.faceId = faceInfo->faceId;
@@ -103,6 +77,10 @@ status_t egsInformFace(egsFaceValue_t *faceInfo)
     msg.u.faceInfo.masks = faceInfo->masks;
     msg.u.faceInfo.faceSimilarity = faceInfo->faceSimilarity;
     msg.u.faceInfo.faceRect = faceInfo->faceRect;
+    /*image*/
+    msg.u.faceInfo.image = faceInfo->image;
+    /*point*/
+    msg.u.faceInfo.featurePoints = faceInfo->featurePoints;
     
     return egsMsgSend(&msg);
 }

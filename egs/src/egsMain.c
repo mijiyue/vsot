@@ -556,6 +556,25 @@ int32_t egsFaceNumGet()
     }
     return -1;
 }
+
+status_t egsFacePictureSaveByImage(void *image, void *featurePoints, char* picPath, char* screenPath)
+{
+    if (gEgsFaceCtrlFunc.facePictureSave)
+    {
+        return gEgsFaceCtrlFunc.facePictureSave(image, featurePoints, picPath, screenPath);
+    }
+    return ERROR;   
+}
+
+status_t egsFaceImageFree(void **image, void **featurePoints)
+{
+    if (gEgsFaceCtrlFunc.faceImageFree)
+    {
+        return gEgsFaceCtrlFunc.faceImageFree(image, featurePoints);
+    }
+    return ERROR;   
+}
+
 status_t egswiegandModeSet(int32_t mode)
 {
     if (gEgsWiegandCtrlFunc.modeSet)
@@ -582,7 +601,6 @@ status_t egswiegandPwdOutput(char *password)
     }
     return ERROR;
 }
-
 
 
 /**
@@ -1445,17 +1463,17 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
     relayIndex_e relayReport = RELAY_INVALID;
     relayFollowMode_e followMode;
     egsRelayOpenInfo_t *followOpenInfo = NULL;
-    char cmd[256] = {0};
-    char *currentPicStr = NULL;
-    char *recordPicStr = NULL;
-    char newCurrentPicPath[FILE_PATH_LEN_MAX] = {0};
-    char newRecordPicPath[FILE_PATH_LEN_MAX] = {0};
+    int32_t facePictureDisplayMode = 0;
+    char picPath[FILE_PATH_LEN_MAX] = {0};
+    char secenPicPath[FILE_PATH_LEN_MAX] = {0};
 
     if (NULL == openInfo)
     {
         logDebug(egsMainLogName, "%s openInfo error \n", __FUNCTION__);
         return ;
     }
+
+    facePictureDisplayMode=configItemValueGetInteger(CONFIG_VSOT_CAMM_MODULE, CONFIG_VSOT_FACE_SETTING, CONFIG_VSOT_FACE_PICTURE_DISPLAY_MODE);
 
     logDebug(egsMainLogName, "%s always=%d,result=%d,type=%s,index=%d,name=%s,extra=%s\n",
              __FUNCTION__, openInfo->isAlways, openInfo->result, egsOpenTypeStrGet(openInfo->type), openInfo->relayIndex,
@@ -1476,6 +1494,19 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
 
     if (openInfo->result == RELAY_OPEN_SUCCESS)
     {
+        if ((openInfo->type == RELAY_OPEN_TYPE_FACE || \
+            openInfo->type == RELAY_OPEN_TYPE_FACE_AND_CARD || \
+            openInfo->type == RELAY_OPEN_TYPE_FACE_AND_PWD)&& facePictureDisplayMode)  //开门成功，人脸识别成功，保存图片
+        {
+            egsPicNameGet(EGS_PICTURE_LOGS_SUCCESS_FACE_PATH, picPath, FILE_PATH_LEN_MAX);
+            egsPicNameGet(EGS_SUCCESS_SCENE_LOGS_PATH, secenPicPath, FILE_PATH_LEN_MAX);
+            
+            uStrSafeCopy(openInfo->currentPic, FILE_PATH_LEN_MAX, picPath);
+            uStrSafeCopy(openInfo->recordPic, FILE_PATH_LEN_MAX, secenPicPath);
+            
+            egsFacePictureSaveByImage(openInfo->image, openInfo->featurePoints, picPath, secenPicPath);
+        }
+
         logDebug(egsMainLogName, "%s relay%d open success", __FUNCTION__, openInfo->relayIndex+1);
         if (openInfo->relayIndex == RELAY_ALL)
         {
@@ -1546,37 +1577,18 @@ STATIC void egsRelayOpenProcess(egsRelayOpenInfo_t *openInfo)
     else
     {
         logDebug(egsMainLogName, "%s relay%d open failed", __FUNCTION__, openInfo->relayIndex+1);
-        if (openInfo->type == RELAY_OPEN_TYPE_FACE || \
+        if ((openInfo->type == RELAY_OPEN_TYPE_FACE || \
             openInfo->type == RELAY_OPEN_TYPE_FACE_AND_CARD || \
-            openInfo->type == RELAY_OPEN_TYPE_FACE_AND_PWD)  //开门失败需要将默认保存在success目录下的图片移动到fail目录下
+            openInfo->type == RELAY_OPEN_TYPE_FACE_AND_PWD)&& facePictureDisplayMode) //开门失败,人脸识别失败，保存图片
         {
-            currentPicStr = uStrReverseChr(openInfo->currentPic, '/');
-            recordPicStr = uStrReverseChr(openInfo->recordPic, '/');
-            if (currentPicStr)
-            {
-                snprintf(newCurrentPicPath, FILE_PATH_LEN_MAX, "%s/%s", EGS_PICTURE_LOGS_FAIL_FACE_PATH, currentPicStr + 1);
-                if (0 != access(EGS_PICTURE_LOGS_FAIL_FACE_PATH, 0))
-                {
-                    memset(cmd, 0, sizeof(cmd));
-                    snprintf(cmd, sizeof(cmd), "mkdir -p %s", EGS_PICTURE_LOGS_FAIL_FACE_PATH);
-                    vSystem(cmd);
-                }
-                rename(openInfo->currentPic, newCurrentPicPath);
-            }
-            if (recordPicStr)
-            {
-                snprintf(newRecordPicPath, FILE_PATH_LEN_MAX, "%s/%s", EGS_FAIL_SCENE_LOGS_PATH, recordPicStr + 1);
-                if (0 != access(EGS_FAIL_SCENE_LOGS_PATH, 0))
-                {
-                    memset(cmd, 0, sizeof(cmd));
-                    snprintf(cmd, sizeof(cmd), "mkdir -p %s", EGS_FAIL_SCENE_LOGS_PATH);
-                    vSystem(cmd);
-                }
-                rename(openInfo->recordPic, newRecordPicPath);
+            egsPicNameGet(EGS_PICTURE_LOGS_FAIL_FACE_PATH, picPath, FILE_PATH_LEN_MAX);
+            egsPicNameGet(EGS_FAIL_SCENE_LOGS_PATH, secenPicPath, FILE_PATH_LEN_MAX);
 
-                snprintf(openInfo->currentPic, FILE_PATH_LEN_MAX, "%s", newCurrentPicPath);
-                snprintf(openInfo->recordPic, FILE_PATH_LEN_MAX, "%s", newRecordPicPath);
-            }
+            uStrSafeCopy(openInfo->currentPic, FILE_PATH_LEN_MAX, picPath);
+            uStrSafeCopy(openInfo->recordPic, FILE_PATH_LEN_MAX, secenPicPath);
+            
+            egsFacePictureSaveByImage(openInfo->image, openInfo->featurePoints, picPath, secenPicPath);
+
         }
         uEventRaise(IM_EVENT_RELAY_OPEN, openInfo, sizeof(egsRelayOpenInfo_t));
         egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)openInfo);
@@ -3340,28 +3352,26 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     bool_t inTable = FALSE;
     int32_t multiIndex = -1;
 
+    if (NULL == recvInfo)
+    {
+        logError(egsMainLogName, "recvInfo is NULL \n");
+        return OK;
+    }
+
     if (!egsConfigFaceEnableGet() && !egsConfigIDCardEnableGet() && !egsConfigHealthCodeEnableGet())
     {
         logInfo(egsMainLogName, "%s face disable.", __FUNCTION__);
-        remove(recvInfo->picPath);
+        egsFaceImageFree(&recvInfo->image, &recvInfo->featurePoints);
         return OK;
     }
-    logDebug(egsMainLogName, "%s faceId=%llu picPath=%s temperature=%d masks=%d", 
-        __FUNCTION__, recvInfo->faceId, recvInfo->picPath, recvInfo->temperature, recvInfo->masks);
-
-    if (gEgsContext.status != EGS_STATUS_CHECK_FACE && egsStatusIsMultiCheck(gEgsContext.status))
-    {
-        remove(recvInfo->picPath);
-        return OK;
-    }
+    logDebug(egsMainLogName, "%s faceId=%llu temperature=%d masks=%d", 
+        __FUNCTION__, recvInfo->faceId, recvInfo->temperature, recvInfo->masks);
 
     memset(&info, 0, sizeof(egsSummaryInfo_t));
     memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
     
     openInfo.type = RELAY_OPEN_TYPE_FACE;
     openInfo.result = RELAY_OPEN_FAILED;
-    uStrSafeCopy(openInfo.currentPic, FILE_PATH_LEN_MAX, recvInfo->picPath);
-    uStrSafeCopy(openInfo.recordPic, FILE_PATH_LEN_MAX, recvInfo->scenePicPath);
     if (recvInfo->faceId != EGS_INVALID_FACE_ID && egsConfigFaceEnableGet())
     {
         if (gEgsContext.status == EGS_STATUS_CHECK_FACE && NULL != gEgsContext.multiInfo)
@@ -3475,8 +3485,6 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         
         if (gEgsContext.multiInfo)
         {
-            uStrSafeCopy(gEgsContext.multiInfo->facePath, FILE_PATH_LEN_MAX, recvInfo->picPath);
-            uStrSafeCopy(gEgsContext.multiInfo->scenePath, FILE_PATH_LEN_MAX, recvInfo->scenePicPath);
             uStrSafeCopy(gEgsContext.multiInfo->userName, FILE_PATH_LEN_MAX, info.name);
             egsMultiCheckPassItemCopy(EGS_FACE_STR);
             egsRelayExtraItemCopy(info.name, gEgsContext.openExtra, EGS_FACE_HEADER, IM_EXTRA_DATA_LEN);
@@ -3493,6 +3501,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             if (egsMultiCheckProcess(&openInfo))
             {
                 logDebug(egsMainLogName, "%s enter multiple check \n", __FUNCTION__); 
+                egsFaceImageFree(&recvInfo->image, &recvInfo->featurePoints);
                 return OK;
             }
             else
@@ -3541,6 +3550,10 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     openInfo.faceSimilarity = recvInfo->faceSimilarity;
     openInfo.faceRect = recvInfo->faceRect;
     uStrSafeCopy(openInfo.floorAccess, EGS_FLOOR_ACCESS_MAX_LEN, info.floorAccess);
+
+    openInfo.image = recvInfo->image;
+    openInfo.featurePoints = recvInfo->featurePoints;
+
     uStrSafeCopy(openInfo.ownerId, EGS_NUMBER_MAX_LEN, info.ownerId);
     egsRelayOpenProcess(&openInfo);
 
@@ -5381,6 +5394,8 @@ status_t egsFaceDeviceRegister(egsFaceCtrlFunc_t *ctrl)
     gEgsFaceCtrlFunc.faceFeatureExtract = ctrl->faceFeatureExtract;
     gEgsFaceCtrlFunc.faceFeatureLoad = ctrl->faceFeatureLoad;
     gEgsFaceCtrlFunc.faceNumGet = ctrl->faceNumGet;
+    gEgsFaceCtrlFunc.facePictureSave = ctrl->facePictureSave;
+    gEgsFaceCtrlFunc.faceImageFree = ctrl->faceImageFree;
 }
 
 status_t egsWiegandDeviceRegister(egsWiegandCtrlFunc_t *ctrl)

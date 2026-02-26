@@ -367,6 +367,8 @@ typedef struct
     char multiCheckItem[DOMAIN_LEN_MAX];
     double faceSimilarity;
     egsFaceRectInfo_t faceRect;
+    void *featurePoints;
+    void *image;
     egsCardReaderType_e cardType;  /*type为card时生效*/
     char floorAccess[EGS_FLOOR_ACCESS_MAX_LEN];
     char extraSnapshotPicture[FILE_PATH_LEN_MAX]; /* 为了http上报额外抓拍的图片，使用后要及时删除 */
@@ -550,10 +552,8 @@ typedef struct
     uint64_t faceId;
     int32_t temperature;
     int32_t masks;
-    char *facePicData;
-    int32_t facePicSize;
-    char *scenePicData;
-    int32_t scenePicSize;
+    void* featurePoints;
+    void* image;
     double faceSimilarity;
     egsFaceRectInfo_t faceRect;
 }egsFaceValue_t;
@@ -637,6 +637,25 @@ typedef status_t (*egsFaceFeatureLoadCb)(uint64_t faceId,char *filePath);
  */
 typedef int32_t (*egsFaceNumGetCb)();
 
+/**
+ * @brief 保存人脸图片及相关数据的回调函数类型
+ *
+ * @param image 指向人脸图像数据结构的指针
+ * @param featurePoints 指向人脸特征点数据结构的指针
+ * @param picPath 保存人脸图片的路径
+ * @param screenPath 保存屏幕截图的路径
+ * @return status_t 操作状态码
+ */
+typedef status_t (*egsFacePictureSaveCb)(void *image, void *featurePoints, char* picPath, char* screenPath);
+
+/**
+ * @brief 回调函数类型，用于释放人脸图像及其特征点资源。
+ *
+ * @param image 指向人脸图像数据的指针的指针，释放后会被置为NULL。
+ * @param featurePoints 指向人脸特征点数据的指针的指针，释放后会被置为NULL。
+ * @return status_t 返回操作状态码，成功返回0，失败返回非0值。
+ */
+typedef status_t (*egsFaceImageFreeCb)(void **image, void **featurePoints);
 
 typedef struct
 {
@@ -649,6 +668,8 @@ typedef struct
     egsFaceFeatureDestroyCb faceFeatureDestroy;
     egsFaceFeatureLoadCb faceFeatureLoad;
     egsFaceNumGetCb faceNumGet;
+    egsFacePictureSaveCb facePictureSave;
+    egsFaceImageFreeCb faceImageFree;
 }egsFaceCtrlFunc_t;
 
 /**
@@ -855,6 +876,15 @@ status_t egsFaceFeatureLoadBySqlStr();
 typedef status_t (*egsSnapshotCallback)(char *imgPath, char *fileName);
 
 status_t egsSnapshotCallbackRegister(egsSnapshotCallback callback);
+
+/**
+ * @brief 保存图片到指定
+ * @param data  图片内容
+ * @param dataSize  图片大小
+ * @param fullPath  保存路径
+ * @return OK/ERROR 
+ */
+status_t egsPicSave(char *data, int32_t dataSize, char *fullPath);
 
 #ifdef __cplusplus
 }
