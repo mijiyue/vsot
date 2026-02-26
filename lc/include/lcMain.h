@@ -85,7 +85,8 @@ typedef struct
     }data;
 }liftControlMsgInfo_t;
 
-
+typedef int32_t (*liftControlResultNotifyCb)(long rspCode);
+status_t liftControlResultNotifyRegisterCb(liftControlResultNotifyCb cb);
 #ifdef __cplusplus
 }
 #endif

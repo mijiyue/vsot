@@ -42,6 +42,26 @@ status_t liftControlMoudleInit();
 
 STATIC MSG_Q_ID gLiftControlMsgQ = NULL;
 
+STATIC liftControlResultNotifyCb gLiftControlResultNotifyCb = NULL;
+status_t liftControlResultNotifyRegisterCb(liftControlResultNotifyCb cb)
+{
+    if (NULL == cb)
+    {
+        logWarn(gLiftControlLogName, "%s: param error \n", __FUNCTION__);
+        return ERROR;
+    }
+
+    gLiftControlResultNotifyCb = cb;
+    return OK;
+}
+STATIC void liftControlResultNotify(void *handle, long rspCode, curlClient_t *curlClient)
+{
+    if(gLiftControlResultNotifyCb)
+    {
+        gLiftControlResultNotifyCb(rspCode);
+    }
+}
+
 STATIC size_t liftControlHttpMsgSendCallBack(void *buf, size_t size, size_t itemLen, void* userp)
 {
     int32_t totalLen = size * itemLen;
@@ -183,6 +203,7 @@ STATIC status_t liftControlIndoorCallLiftHandle(liftControlIndoorTaskMsg_t *floo
     param.waitRes = FALSE;
     param.operation = CURL_DATA_OPERATION_BY_CALLBACK;
     param.u.callBackInfo.userReadCb = liftControlHttpMsgSendCallBack;
+    param.resultNotify = liftControlResultNotify;
 
     if (getIndoorLiftControlLiftEnable(floor->index)) 
     {
