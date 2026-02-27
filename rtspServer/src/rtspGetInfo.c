@@ -258,7 +258,7 @@ rtspServerError_e authenticationOK(rtspSessionInfo_t *sessionInfo)
 {
     int32_t enableAuth = 0;
     char context[256] = {'\0'};
-    char timeStr[32] = {'\0'};
+    char timeStr[64] = {'\0'};
     char responseBuf[32] = {'\0'};
     //char* revert = NULL, *digest = NULL;
 
@@ -283,7 +283,7 @@ rtspServerError_e authenticationOK(rtspSessionInfo_t *sessionInfo)
     if(enableAuth)
     {
         add_time_stamp(timeStr);
-        snprintf(context, sizeof(context),"%s\r\nWWW-Authenticate: Digest realm=\"%s\", nonce=\"%s\"",timeStr,getRealm(sessionInfo), sessionInfo->rtspInfo.nonce);
+        snprintf(context, sizeof(context),"%sWWW-Authenticate: Digest realm=\"%s\", nonce=\"%s\"",timeStr,getRealm(sessionInfo), sessionInfo->rtspInfo.nonce);
         if (strstr(sessionInfo->recvBuffer, HDR_AUTH) == NULL || strstr(sessionInfo->recvBuffer, HDR_REPONSE) == NULL)
         {
             sendReply(401, context, sessionInfo);
