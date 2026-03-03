@@ -702,11 +702,15 @@ char *fvInformMsgCreate(int32_t eventCode)
         }
 
         cJSON_AddStringToObject(skills,"",FV_JSON_KEY_SKILLS_DTMF);
-        alarmMode = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE,"",CONFIG_VSOT_INPUT_ALARM_MODE);
-        if(MQTT_ALARM_MODE_NONE != alarmMode)
+
+        if (NULL != getModuleAlias(CONFIG_VSOT_SECURITY_MODULE))
         {
-            cJSON_AddStringToObject(skills,"",FV_JSON_KEY_SKILLS_ARMING);
-            cJSON_AddNumberToObject(data,FV_JSON_KEY_ARMING_MODE,alarmMode);
+            alarmMode = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_INPUT_ALARM_MODE);
+            if(MQTT_ALARM_MODE_NONE != alarmMode)
+            {
+                cJSON_AddStringToObject(skills, "", FV_JSON_KEY_SKILLS_ARMING);
+                cJSON_AddNumberToObject(data, FV_JSON_KEY_ARMING_MODE, alarmMode);
+            }
         }
 
         if(doorNum > 0)
