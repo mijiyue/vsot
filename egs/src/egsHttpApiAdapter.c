@@ -315,7 +315,7 @@ char *egsAddPersonsByJson(cJSON *array)
         char cmd[64];
         memset(cmd, 0, sizeof(cmd));
         snprintf(cmd, sizeof(cmd), "mkdir -p %s", EGS_PICTURE_FACE_PATH);
-        vSystem(cmd);
+        osaSystem(cmd);
     }
 
     responseData = cJSON_CreateObject();
@@ -765,8 +765,8 @@ char *egsDelPeopleByJson(cJSON *array, char *condition)
         }
         imGetItemValueFromObject("refid", personInfo.refId, sizeof(personInfo.refId), personObject);
 
-        if (condition && (0==strcmp(condition, "people") || 0==strcmp(condition, "virtualCard")) ||
-            0==strcmp(condition, "face"))
+        if (condition != NULL && (0 == strcmp(condition, "people") || 0 == strcmp(condition, "virtualCard") || 
+            0 == strcmp(condition, "face")))
         {
             result = egsSummaryInfoGetByRefId(personInfo.refId, &personInfo, -1);
           
@@ -4596,6 +4596,7 @@ STATIC status_t cameraCaptureLogReportServer(egsReportInfo_t* reportInfo)
 
     param.url = (char *)serverUrl;
     param.connectTimeout = 10;
+    param.lifeTime = 20;
     param.method = CURL_METHOD_POST;
     param.mutipartPost = TRUE;
     param.postName = "file";

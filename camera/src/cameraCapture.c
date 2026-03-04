@@ -168,7 +168,7 @@ STATIC void cameraPhotoTask(int32_t socket)
 
     memset(cmd, 0, sizeof(cmd));
     sprintf(cmd, "tar -czf %s -C %s .", filePath, capturePath);
-    vSystem(cmd);
+    osaSystem(cmd);
 
     file = fopen(filePath, "r");
     if (file == NULL)
@@ -255,13 +255,13 @@ STATIC status_t cameraCaptureDataSaveSdProcess(char *devicePath, char *mountPath
             for(i=0;i<10;i++)
             {
                 sprintf(cmd, "rm %s", photoInfo[i].name);
-                vSystem(cmd);
+                osaSystem(cmd);
             }
         }
         else
         {
             sprintf(cmd, "rm %s", photoInfo[10].name);
-            vSystem(cmd);
+            osaSystem(cmd);
         }
 
         sysGetSDCardInfo(devicePath, mountPath, &total, &memfree);
@@ -273,7 +273,7 @@ STATIC status_t cameraCaptureDataSaveSdProcess(char *devicePath, char *mountPath
         vSotInfo(cameraCaptureName, "%s: creat capture path.", __FUNCTION__);
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "mkdir %s", capturePath);
-        vSystem(cmd);
+        osaSystem(cmd);
     }
 
     memset(fullPath, 0, sizeof(fullPath));
@@ -367,7 +367,7 @@ STATIC status_t cameraCaptureDataSaveToLocalProcess(char *buffer, int32_t totalL
     {
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "mkdir -p %s", picPath);
-        vSystem(cmd);
+        osaSystem(cmd);
         logError(cameraCaptureName, "%s:create dir %s ", __FUNCTION__, picPath);
     }
 
@@ -710,6 +710,7 @@ STATIC status_t cameraCaptureLogReportServer(unsigned char* picData,int32_t tota
 
     param.url = (char *)serverUrl;
     param.connectTimeout = 10;
+    param.lifeTime = 20;
     param.user = (char *)username;
     param.password = (char *)password;
     param.method = CURL_METHOD_POST;
