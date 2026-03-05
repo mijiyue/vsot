@@ -1407,7 +1407,7 @@ imTableExecResult_e relayLogsTableTypeDel(const char *tableName,int32_t delNum)
             gStrangerFaceRelayLogsCurNums = 0;
         }
     }
-    return IM_TABLE_ERROR;
+    return IM_TABLE_SUCCESS;
 }
 
 
@@ -1449,7 +1449,7 @@ imTableExecResult_e normalRelayLogsInfoBatchDel(int32_t delNum)
     {
         gNormalRelayLogsCurNums = 0;
     }
-    return IM_TABLE_ERROR;
+    return IM_TABLE_SUCCESS;
 }
 
 /**
@@ -2111,7 +2111,9 @@ STATIC int32_t avRelayLogsInfoToStr(char* data, int32_t index, const avRecordLog
 
     imTimetoStr(timeStr, info->time, sizeof(timeStr));
 
-    len = sprintf(data + index, "%s,%s,%d,%s,%s\n",info->fileName, info->localPath, info->serverPath, info->source, info->extra, timeStr);
+    len = sprintf(data + index, "%s,%s,%s,%d,%s,%s\n",info->fileName, info->localPath, info->serverPath, info->source, info->extra, timeStr);
+
+    return len;
 }
 
 STATIC status_t normalRelayLogsHttpExportBySqlStr(int32_t socket, const char* sql, uint32_t sqlLen)
@@ -2474,6 +2476,8 @@ STATIC status_t avRecordLogsHttpExportBySqlStr(const char* sql, uint32_t sqlLen,
         uFree(data);
         data = NULL;
     }
+
+    return OK;
 }
 
 /*1: doorLogs; 1:passlogs; 2:strangerLogs*/
@@ -2809,29 +2813,44 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, r
         }
 
         snprintf(sql, sizeof(sql), "SELECT * FROM %s ORDER BY %s DESC; ", AV_RECORD_LOGS_TABLE_NAME_STR, AV_RECORD_ITEM_LOGS_TIME);
-        if(OK != aiDetectLogsHttpExportBySqlStr(sql, strlen(sql), file))
+        if(OK != avRecordLogsHttpExportBySqlStr(sql, strlen(sql), file))
         {
             logError(relayLogsLogName, "%s: search error.", __FUNCTION__);
         }
         fclose(file);
+        file = NULL;
 
         memset(filePath, 0, sizeof(filePath));
-        sprintf(filePath, "%s/avRecordLogs.tar", EGS_DATA_EXPORT_PATH);
+        snprintf(filePath, sizeof(filePath), "%s/avRecordLogs.tar", EGS_DATA_EXPORT_PATH);
 
+        // Check if SD card path exists before accessing it
+        memset(capturePath, 0, sizeof(capturePath));
         sIoctl(AV_RECORD_SD_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, capturePath);
         if (0 == access(capturePath, 0))
         {
             memset(cmd, 0, sizeof(cmd));
-            sprintf(cmd, "tar -cf %s/sdCardAvRecord.tar -C %s .", EGS_DATA_EXPORT_PATH, capturePath);
+            snprintf(cmd, sizeof(cmd), "tar -cf %s/sdCardAvRecord.tar -C %s .", EGS_DATA_EXPORT_PATH, capturePath);
             vSystem(cmd);
+        }
+        else
+        {
+            logDebug(relayLogsLogName, "%s: SD card path not accessible: %s", __FUNCTION__, capturePath);
+        }
+
+        // Check if local path exists before creating tar
+        if (0 == access(AV_RECORD_LOCAL_PATH, 0))
+        {
+            memset(cmd, 0, sizeof(cmd));
+            snprintf(cmd, sizeof(cmd), "tar -cf %s/localAvRecord.tar -C %s .", EGS_DATA_EXPORT_PATH, AV_RECORD_LOCAL_PATH);
+            vSystem(cmd);
+        }
+        else
+        {
+            logDebug(relayLogsLogName, "%s: Local path not accessible: %s", __FUNCTION__, AV_RECORD_LOCAL_PATH);
         }
 
         memset(cmd, 0, sizeof(cmd));
-        sprintf(cmd, "tar -cf %s/localAvRecord.tar -C %s .", EGS_DATA_EXPORT_PATH, AV_RECORD_LOCAL_PATH);
-        vSystem(cmd);
-
-        memset(cmd, 0, sizeof(cmd));
-        sprintf(cmd, "tar -cf %s -C %s .", filePath, EGS_DATA_EXPORT_PATH);
+        snprintf(cmd, sizeof(cmd), "tar -cf %s -C %s .", filePath, EGS_DATA_EXPORT_PATH);
         vSystem(cmd);
 
         file = fopen(filePath, "r");
@@ -2842,7 +2861,10 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, r
             return 0;
         } 
 
-        sprintf(extraHeaderInfo, "Content-Disposition: attachment; filename=avRecordLogs.tar");
+        logDebug(relayLogsLogName, "%s: Successfully created tar file: %s", __FUNCTION__, filePath);
+
+        memset(extraHeaderInfo, 0, sizeof(extraHeaderInfo));
+        snprintf(extraHeaderInfo, sizeof(extraHeaderInfo), "Content-Disposition: attachment; filename=avRecordLogs.tar");
         HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, extraHeaderInfo);
         Len = fread(extraHeaderInfo, 1, 256, file);
         while (Len > 0)
@@ -2852,14 +2874,15 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, r
         }
 
         fclose(file);
+        file = NULL;
         remove(filePath);
 
         memset(filePath, 0, sizeof(filePath));
-        sprintf(filePath, "%s/avRecordList.csv", EGS_DATA_EXPORT_PATH);
+        snprintf(filePath, sizeof(filePath), "%s/avRecordList.csv", EGS_DATA_EXPORT_PATH);
         remove(filePath);  
 
         memset(cmd, 0, sizeof(cmd));
-        sprintf(cmd, "rm -rf %s", EGS_DATA_EXPORT_PATH);
+        snprintf(cmd, sizeof(cmd), "rm -rf %s", EGS_DATA_EXPORT_PATH);
         vSystem(cmd);
         mtHttpSendMsgBody(socket, "0", strlen("0"));
 
