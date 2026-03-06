@@ -614,7 +614,6 @@ char *egsDelPersonsByJson(cJSON *array)
             for (j = searchResult->column; j < (searchResult->row + 1) * (searchResult->column); j += searchResult->column)
             {
                 result = egsSummaryInfoDelById(strtoull(searchResult->result[j + EGS_ITEM_PERSON_ID_DB_NUM], NULL, 0));
-                egsFaceDel(strtoull(searchResult->result[j + EGS_ITEM_PERSON_FACEID_DB_NUM], NULL, 0));
             }
             egsSearchResultFree(searchResult);
         }
