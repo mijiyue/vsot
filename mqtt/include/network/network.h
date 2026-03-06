@@ -7,7 +7,7 @@
  */
 #ifndef _NETWORK_H_
 #define _NETWORK_H_
-
+#include "platform_mutex.h"
 #include "mqtt_defconfig.h"
 
 #ifdef __cplusplus
@@ -28,6 +28,8 @@ typedef struct network {
     unsigned int                timeout_ms;            // SSL handshake timeout in millisecond
     void                        *nettype_tls_params;
 #endif
+    pthread_rwlock_t            rwNetLock;
+    platform_mutex_t            sslLock;
 } network_t;
 
 int fvNetwork_init(network_t *n, const char *host, const char *port, const char *ca);

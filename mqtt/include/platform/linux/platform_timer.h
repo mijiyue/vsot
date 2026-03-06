@@ -18,12 +18,12 @@ extern "C" {
 #endif
 
 typedef struct platform_timer {
-    struct timeval time;
+    struct timespec time;
 } platform_timer_t;
 
 void platform_timer_init(platform_timer_t* timer);
 void platform_timer_cutdown(platform_timer_t* timer, unsigned int timeout);
-char platform_timer_is_expired(platform_timer_t* timer);
+char platform_timer_is_expired(platform_timer_t *timer);
 int platform_timer_remain(platform_timer_t* timer);
 unsigned long platform_timer_now(void);
 void platform_timer_usleep(unsigned long usec);
