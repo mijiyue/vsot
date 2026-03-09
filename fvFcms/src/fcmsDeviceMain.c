@@ -29,8 +29,6 @@
 #define FLS_JSON_KEY_MQTT_URL      "url"
 #define FLS_JSON_KEY_PASSWORD      "password"
 
-#define PLATFORM_ACCESS_SERVER_TYPE_FLS 2
-
 #define SIP_SERVER_REGISTER_PORT        9999
 #define SIP_SERVER_REGISTER_ADDR        "127.0.0.1"
 #define SIP_SERVER_SERVER_TYPE          "43" //外挂filter(rino)
@@ -43,6 +41,14 @@
 #define MQTT_FANVIL_MAGIC    "-<_>)<(>*<&>^<%>"
 #define MQTT_FANVIL_SERVER_WAIT    2  /*s*/
 #define MQTT_FANVIL_SIP_SESSION_TIMEOUT "90"
+
+typedef enum
+{
+    VSOT_PLATFORM_ACCESS_SERVER_DISABLE  = 0,
+    VSOT_PLATFORM_ACCESS_SERVER_TYPE_IP_TECH_VIEM  = 1,
+    VSOT_PLATFORM_ACCESS_SERVER_TYPE_FLS  = 2,
+    VSOT_PLATFORM_ACCESS_SERVER_TYPE_COMMON  = 3,
+}vsotPlatformAccessServerType_e;
 
 STATIC char *connectFlsLogName = "fv.connect.fls";
 STATIC bool_t gRequestRunning = FALSE;
@@ -301,7 +307,7 @@ void fcmsConnectedCallbackRegister(fcmsConnectedCb_t cb)
     g_fcmsConnectedCb = cb;
 }
 
-STATIC status_t devGetMqttClientInfo(char *platformUrl)
+STATIC status_t devGetMqttClientInfo(vsotPlatformAccessServerType_e platformType, char *platformUrl)
 {
     fvlReqMqttClientInfo_t info;
     int32_t fd, ret;
@@ -321,7 +327,14 @@ STATIC status_t devGetMqttClientInfo(char *platformUrl)
         return ERROR;
     }
 
-    snprintf(mqttHostUrl, sizeof(mqttHostUrl), "%s%s", platformUrl,MQTT_INFO_GET_URL_POSTFIX);
+    if(platformType == VSOT_PLATFORM_ACCESS_SERVER_TYPE_FLS)
+    {
+        snprintf(mqttHostUrl, sizeof(mqttHostUrl), "%s%s", platformUrl,MQTT_INFO_GET_URL_POSTFIX);
+    }
+    else
+    {
+        snprintf(mqttHostUrl, sizeof(mqttHostUrl), "%s", platformUrl);
+    }
 
     fd = curlClientPostOpen(mqttHostUrl, 20, NULL, NULL, NULL, NULL, NULL, postData);
     if (fd < 0)
@@ -420,15 +433,19 @@ STATIC void devConnectFlsAccTaskCenter()
         platformType = configItemValueGetInteger(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_SERVER_TYPE);
         memset(serverUrl, 0, DISPLAY_INFO_LEN_MAX);
         configItemValueGet(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_URL, serverUrl);
-        if(PLATFORM_ACCESS_SERVER_TYPE_FLS != platformType || 0 == strlen(serverUrl))/*FLS*/
+
+        if((VSOT_PLATFORM_ACCESS_SERVER_TYPE_FLS != platformType && VSOT_PLATFORM_ACCESS_SERVER_TYPE_COMMON != platformType) || 0 == strlen(serverUrl))/*FLS*/
         {
             break;
         }
-        ret = devGetMqttClientInfo(serverUrl);   //配置改变时，会调用mqttClientReset
+
+        ret = devGetMqttClientInfo(platformType, serverUrl);   //配置改变时，会调用mqttClientReset
+
         if(OK == ret)
         {
             break;
         }
+
         if(times <= 9)
         {
             times++;
@@ -619,7 +636,7 @@ STATIC status_t devConnectFlsConfigChangeCb(char *eventName, void *handle, int32
     {
         platformType = configItemValueGetInteger(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_SERVER_TYPE);
         configItemValueGetWithLen(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_URL,platformUrl,URL_LEN_MAX);
-        if(PLATFORM_ACCESS_SERVER_TYPE_FLS == platformType && 0 != strlen(platformUrl))/*FLS*/
+        if((VSOT_PLATFORM_ACCESS_SERVER_TYPE_FLS == platformType  || VSOT_PLATFORM_ACCESS_SERVER_TYPE_COMMON == platformType) && 0 != strlen(platformUrl))/*FLS*/
         {
             devConnectFlsAccServerStart();
         }
@@ -640,7 +657,7 @@ status_t fcmsDeviceMoudleInit()
     mqttClientMoudleInit();
     platformType = configItemValueGetInteger(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_SERVER_TYPE);
     configItemValueGetWithLen(PLATFORM_ACCESS_CONFIG_MODULE, NULL, PLATFORM_ACCESS_URL,platformUrl,URL_LEN_MAX);
-    if(PLATFORM_ACCESS_SERVER_TYPE_FLS == platformType && 0 != strlen(platformUrl))/*FLS*/
+    if((VSOT_PLATFORM_ACCESS_SERVER_TYPE_FLS == platformType  || VSOT_PLATFORM_ACCESS_SERVER_TYPE_COMMON == platformType) && 0 != strlen(platformUrl))/*FLS*/
     {
         sipAdapterConfigReset(TRUE);
         devConnectFlsAccServerStart();
