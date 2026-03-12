@@ -88,6 +88,7 @@ typedef enum
     IM_SECURITY_EVENT_DURESS_ALARM, /*收到胁迫报警事件*/
     IM_SECURITY_EVENT_LINEREG_STATE,/*收到line线注册的事件*/
     IM_SECURITY_EVENT_LINEREG_CONFIG, /*收到输出口line线配置发生改变事件*/
+    IM_SECURITY_EVENT_BTKEY,        /*收到bt蓝牙按键*/
 }imSecurityEventType_e;
 
 /**
@@ -222,6 +223,14 @@ typedef struct
     
 }imSecurityDsskeyEvent_t;
 
+/**
+ * @brief btkey事件信息
+ */
+typedef struct
+{
+    char btkeyStr[IM_SECURITY_DSSKEY_STR_LEN];
+}imSecurityBtkeyEvent_t;
+
 typedef struct
 {
     int32_t on;
@@ -259,6 +268,7 @@ typedef struct
         imSecurityOnvifEvent_t onvifReceived;      /*收到onvif事件*/
         imSecurityLineRegState_t  lineRegState;     /*收到sip注册事件*/
         imOutputLineRegConfigEvent_t outputLineConfig;  /*收到line线配置发生改变事件*/
+        imSecurityBtkeyEvent_t btkeyReceived;  /*收到bt蓝牙按键事件*/
     }u;
     
 }imSecurityMsg_t;
@@ -875,6 +885,7 @@ STATIC char *imSecurityEventToString(imSecurityEventType_e event)
         case IM_SECURITY_EVENT_EGS:    return "egs";
         case IM_SECURITY_EVENT_VMD:    return "vmd";
         case IM_SECURITY_EVENT_ONVIF:    return "onvif";
+        case IM_SECURITY_EVENT_BTKEY: return "btkey";
         default:  return "invalid event";
     }
 }
@@ -1002,6 +1013,10 @@ STATIC void imSecurityTaskCenter()
         else if (IM_SECURITY_EVENT_DSSKEY == msg.event)
         {   
             imSecurityOutputTriggerByDsskeyProcess(msg.u.dsskeyReceived.dsskeyStr);
+        }
+        else if (IM_SECURITY_EVENT_BTKEY == msg.event)
+        {
+            imSecurityOutputTriggerByBtkeyProcess(msg.u.btkeyReceived.btkeyStr);
         }
         else if (IM_SECURITY_EVENT_EGS == msg.event)
         {            
@@ -1396,6 +1411,28 @@ STATIC status_t imSecurityDsskeyReceivedCb(char * eventName, void * handle, int3
     uStrSafeCopy(msg.u.dsskeyReceived.dsskeyStr, sizeof(msg.u.dsskeyReceived.dsskeyStr), dsskeyStr);
     vSotInfo(imsecurityLogName, "dsskeyStr=[%s]", dsskeyStr);
     
+    imSecurityMsgSend(&msg);
+
+    return OK;
+}
+
+STATIC status_t imSecurityBtkeyReceivedCb(char * eventName, void * handle, int32_t * eventParam, size_t paramSize)
+{
+    char *dsskeyStr = NULL;
+    imSecurityMsg_t msg;
+
+    dsskeyStr = (char *)eventParam;
+    if (NULL==dsskeyStr || 0==strlen(dsskeyStr))
+    {
+        vSotWarn(imsecurityLogName, "param invalid\n");
+        return ERROR;
+    }
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_BTKEY;
+
+    uStrSafeCopy(msg.u.btkeyReceived.btkeyStr, sizeof(msg.u.btkeyReceived.btkeyStr), dsskeyStr);
+    vSotInfo(imsecurityLogName, "btkeyStr=[%s]", msg.u.btkeyReceived.btkeyStr);
+
     imSecurityMsgSend(&msg);
 
     return OK;
@@ -1984,7 +2021,8 @@ status_t securityModuleInit()
     uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imSecurityAteExitEventCb, NULL);
     uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imSecurityAteExitEventCb, NULL);
     uEventCare(IM_EVENT_DSSKEY_EVENT, (EVENTPROCESS)imSecurityDsskeyReceivedCb, NULL);
-    
+    uEventCare("IM_EVENT_BTKEY_EVENT", (EVENTPROCESS)imSecurityBtkeyReceivedCb, NULL);
+
     uEventCare("IM_EVENT_ONVIF_EVENT", (EVENTPROCESS)imSecurityOnvifReceivedCb, NULL);
     uEventCare(IM_EVENT_DURESS_EVENT, (EVENTPROCESS)imSecurityDuressAlarmReceivedCb, NULL);
     pfmSmsPlainRecvCallBackRegister(IM_SECURITY_SMS_MODULE_NAME, (pfmSmsRecvFunc)imSecuritySmsReceivedCb);

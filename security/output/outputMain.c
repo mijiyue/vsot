@@ -549,7 +549,7 @@ STATIC imOutputTriggerResult_e imSecurityOutputTriggerProcess(int32_t index, out
 
     if ((OUTPUT_TRIGGER_BY_SMS==mode) || (OUTPUT_TRIGGER_BY_URI==mode) || (OUTPUT_TRIGGER_BY_INPUT==mode)
             || (OUTPUT_TRIGGER_BY_DSSKEY==mode) || ((OUTPUT_TRIGGER_BY_DTMF==mode) && (OUTPUT_DTMF_RESET_BY_DURATION==outputConfigGetOutputDtmfResetMode(index)))
-            || (OUTPUT_TRIGGER_BY_ONVIF==mode) || (OUTPUT_TRIGGER_BY_AI_DETECT==mode) || (OUTPUT_TRIGGER_BY_KEYWORD==mode) 
+            || (OUTPUT_TRIGGER_BY_ONVIF==mode) || (OUTPUT_TRIGGER_BY_AI_DETECT==mode) || (OUTPUT_TRIGGER_BY_KEYWORD==mode) || (OUTPUT_TRIGGER_BY_BTKEY==mode)
             || ((OUTPUT_TRIGGER_BY_SIP_LINE==mode)&&(OUTPUT_SIP_RESET_BY_DURATION==outputConfigGetResetMode(index))))
     {
         /*起定时器复位*/
@@ -1436,6 +1436,41 @@ status_t imSecurityOutputResetByAte()
     for (i=0; i<outputNums; i++)
     {
         imDeviceOutputStatusSet(i+1, gOutputInfo.outputStatus[i]);
+    }
+
+    return OK;
+}
+
+status_t imSecurityOutputTriggerByBtkeyProcess(char *btkeyValue)
+{
+    int32_t outputNums = 0;
+    int32_t index = 0;
+
+    if (NULL==btkeyValue || 0==strlen(btkeyValue))
+    {
+        vSotDebug(imOutputLogName, "param error");
+        return ERROR;
+    }
+
+    outputNums = outputConfigGetOutputNums();
+    for (index=0; index<outputNums; index++)
+    {
+        if (outputConfigGetOutputEnable(index))
+        {
+            // 蓝牙按键使用Dsskey触发配置
+            if (TRUE == outputConfigCheckOutputByDsskey(index, btkeyValue))
+            {
+                imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_BTKEY);
+            }
+            else
+            {
+                vSotDebug(imOutputLogName, "btkey=[%s] not process", btkeyValue);
+            }
+        }
+        else
+        {
+            vSotDebug(imOutputLogName, "output[%d] not enable Btkey", index);
+        }
     }
 
     return OK;
