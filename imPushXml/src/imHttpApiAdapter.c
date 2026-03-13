@@ -725,6 +725,61 @@ STATIC int32_t imApiProductGetConfigDataProcess(int32_t socket, const char *clie
     return OK;
 }
 
+/**
+ * @brief sysInfo 状态查询：type=sdCard 查询当前设备是否插入SD卡
+ * @param socket 套接字
+ * @param clientIp 客户端IP（未用）
+ * @param query URL 查询串，如 type=sdCard
+ * @return OK
+ */
+STATIC int32_t imApiProductGetSysInfoCgiProcess(int32_t socket, const char *clientIp, char *query)
+{
+    ulist_t *queryList = NULL;
+    char listType[40] = {0};
+    char strData[128] = {0};
+    int32_t bodyLen = 0;
+    int32_t sdInserted = 0;
+    char msgLenStr[8] = {0};
+
+    if (NULL == query)
+    {
+        imApiSendResult(socket, IM_ERRORCODE_406, "");
+        return OK;
+    }
+
+    queryList = uParaUrlQuery(query);
+    if (NULL == queryList)
+    {
+        imApiSendResult(socket, IM_ERRORCODE_406, "");
+        return OK;
+    }
+
+    memset(listType, 0, sizeof(listType));
+    uParaQueryValueGet(queryList, "type", listType, sizeof(listType));
+
+    if (0 != strcasecmp("sdCard", listType))
+    {
+        logInfo(imHttpApiLogName, "%s: type=[%s] not support.", __FUNCTION__, listType);
+        imApiSendResult(socket, IM_ERRORCODE_406, "");
+        return OK;
+    }
+
+    sdInserted = (0 == access(SYSINFO_SD_DEVICE_PATH, F_OK)) ? 1 : 0;
+    bodyLen = snprintf(strData, sizeof(strData), "{\"sdCard\":%d}", sdInserted);
+    if (bodyLen <= 0 || (size_t)bodyLen >= sizeof(strData))
+    {
+        imApiSendResult(socket, IM_ERRORCODE_500, "");
+        return OK;
+    }
+
+    memset(msgLenStr, 0, sizeof(msgLenStr));
+    snprintf(msgLenStr, sizeof(msgLenStr), "%d", bodyLen);
+    HTTP11_RESP_SendMsgHdr(socket, "200 OK", "application/json", msgLenStr, NULL);
+    HTTP11_RESP_SendMsgBody(socket, strData, (size_t)bodyLen);
+
+    return OK;
+}
+
 /*--------------------------Record--------------------------*/
 /*
 STATIC void imApiPostRecordProcess(int32_t sock, char *data)
@@ -2944,6 +2999,7 @@ status_t imApiProductHttpInit()
 
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_ACCESSLOG_SOURCE_NAME, (FUNCPTR)imApiProductGetAccessLogInfoProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_CONFIGFILE_SOURCE_NAME, (FUNCPTR)imApiProductGetConfigDataProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
+    mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_SYSINFO_CGI_SOURCE_NAME, (FUNCPTR)imApiProductGetSysInfoCgiProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
 
     uEventCare(IM_SECURITY_INPUT_TRIGGER, (EVENTPROCESS)imHttpApiInputChangedEventProcess, NULL);
     uEventCare(IM_SECURITY_OUTPUT_TRIGGER, (EVENTPROCESS)imHttpApiOutputChangedEventProcess, NULL);
