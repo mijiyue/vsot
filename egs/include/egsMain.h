@@ -423,6 +423,7 @@ status_t egsProfileUploadByUrl(char *url, char *user, char *password);
 
 status_t egsGetDtmfBuf(char *value);
 
+status_t egsReportDtmfResult(relayOpenResult_e result, relayIndex_e relayIndex);
 
 
 #ifdef __cplusplus
