@@ -281,7 +281,7 @@ sDbResult_t *egsCardInfoQuery(char *type,char *value,int32_t *total,int32_t limi
     searchInfo.limitNums = limitNums;
     searchInfo.offset = offset;
 
-    memset(searchResult, 0, sizeof(searchResult));
+    memset(searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_CARD_TABLE_NAME_STR, &searchInfo, searchResult);
     if (OK != status)
     {

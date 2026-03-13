@@ -270,6 +270,8 @@ STATIC status_t egsDbTransfer(egsVersion_e srcVer)
     columnValueList = (columnValue_t *)uMalloc(EGS_SUMMARY_COLUMN_NUM * sizeof(columnValue_t));
     if (NULL == columnValueList)
     {
+        sDbClose(backDbPtr);
+        backDbPtr = NULL;
         logError(egsDbLogName, "columnValueList uMalloc error.");
         return ERROR;
     }
@@ -606,6 +608,7 @@ STATIC void egsDbCompatibleProcess()
         }
         else
         {
+            sDbFreeResult(sDbPtr, (sDbResult_t*)searchResult);
             memset(cmdStr, 0, sizeof(cmdStr));
             sprintf(cmdStr, "SELECT %s FROM %s LIMIT 1", EGS_ITEM_QRCODE_CARDNUMBER, EGS_QRCODE_TABLE_NAME_STR);
             status = sDbExec(sDbPtr, cmdStr, searchResult);
@@ -624,6 +627,7 @@ STATIC void egsDbCompatibleProcess()
     }
     else
     {
+        sDbFreeResult(sDbPtr, (sDbResult_t*)searchResult);
         memset(cmdStr, 0, sizeof(cmdStr));
         sprintf(cmdStr, "SELECT %s FROM %s LIMIT 1", EGS_ITEM_PERSON_BLUETOOTH_USR_ID, EGS_TABLE_NAME_STR);
         status = sDbExec(sDbPtr, cmdStr, searchResult);
@@ -636,6 +640,7 @@ STATIC void egsDbCompatibleProcess()
         }
         else
         {
+            sDbFreeResult(sDbPtr, (sDbResult_t*)searchResult);
             // 蓝牙字段存在，再检测楼层权限字段
             memset(cmdStr, 0, sizeof(cmdStr));
             sprintf(cmdStr, "SELECT %s FROM %s LIMIT 1", EGS_ITEM_PERSON_FLOOR_ACCESS, EGS_TABLE_NAME_STR);

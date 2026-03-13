@@ -908,6 +908,9 @@ STATIC int32_t egsTimeSyncopation(const char* profile)
         profile += 1;
     }	
 	
+    uFree(cronExpression);
+    cronExpression = NULL;
+
     for (i = 0; i < strlen(profile); i++)
     {
         if ((profile[i] > '9' || profile[i] < '0') && profile[i] != ' ' 
@@ -1084,12 +1087,12 @@ int32_t egsTimeJudgment(const char *timeDomain)
  */
 int32_t egsDate_WeekJudgment(const char* date_WeekDomain)
 {
-    int len, i;
+    int len=0, i=0;
     char timeSubstrings[len];
     char postDomainValue[len];
-    char *timeSubstrings1;
-    char *timeSubstrings2;
-    int preDomainValue;
+    char *timeSubstrings1 = NULL;
+    char *timeSubstrings2 = NULL;
+    int preDomainValue = 0;
 
     if (NULL == date_WeekDomain)
     {
@@ -1291,6 +1294,9 @@ STATIC int32_t egsCronConversion(const char *conversion, egsProfileInfo_t *Info)
         conversion += 1;
     }	
 	
+    uFree(cronExpression);
+    cronExpression = NULL;
+
     arrayNum = uStrListGet(conversion, conList, CATEGORYNUM_MAX, TIMELENGTH_MAX, ' ');
     if (arrayNum != CATEGORYNUM_MAX)
     {

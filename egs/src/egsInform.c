@@ -108,7 +108,13 @@ status_t egsInformIdentityCard(idCardInfo_t *info)
     }
     memcpy(msg.u.identityInfo.info, info, sizeof(idCardInfo_t));
     
-    return egsMsgSend(&msg);
+    ret = egsMsgSend(&msg);
+    if (ERROR == ret)
+    {
+        uFree(msg.u.identityInfo.info);
+        msg.u.identityInfo.info = NULL;
+    }
+    return ret;
 }
 
 

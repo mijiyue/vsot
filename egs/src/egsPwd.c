@@ -138,7 +138,7 @@ sDbResult_t *egsPwdInfoQuery(char *type,char *value,int32_t *total,int32_t limit
     searchInfo.limitNums = limitNums;
     searchInfo.offset = offset;
 
-    memset(searchResult, 0, sizeof(searchResult));
+    memset(searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_PWD_TABLE_NAME_STR, &searchInfo, searchResult);
     if (OK != status)
     {
@@ -751,6 +751,7 @@ imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo, int32_t
     if (NULL == subSearchInfo)
     {
         vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+        egsSubSearchInfoFree(searchInfo.subSearch);
         return IM_TABLE_ERROR;
     }
     subSearchInfo->subType = SUB_TYPE_OR;
@@ -767,6 +768,7 @@ imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsPwdInfo_t *pwdInfo, int32_t
         if (NULL == subSearchInfo)
         {
             vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+            egsSubSearchInfoFree(searchInfo.subSearch);
             return IM_TABLE_ERROR;
         }
         subSearchInfo->subType = SUB_TYPE_AND;
@@ -922,6 +924,7 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *p
     if (NULL == subSearchInfo)
     {
         vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+        egsSubSearchInfoFree(searchInfo.subSearch);
         return IM_TABLE_ERROR;
     }
     subSearchInfo->subType = SUB_TYPE_OR;
@@ -937,6 +940,7 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *p
     if (NULL == subSearchInfo)
     {
         vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+        egsSubSearchInfoFree(searchInfo.subSearch);
         return IM_TABLE_ERROR;
     }
     subSearchInfo->subType = SUB_TYPE_AND;
@@ -951,6 +955,7 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *p
     if (NULL == subSearchInfo)
     {
         vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+        egsSubSearchInfoFree(searchInfo.subSearch);
         return IM_TABLE_ERROR;
     }
     subSearchInfo->subType = SUB_TYPE_OR;
@@ -967,6 +972,7 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsPwdInfo_t *p
         if (NULL == subSearchInfo)
         {
             vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
+            egsSubSearchInfoFree(searchInfo.subSearch);
             return IM_TABLE_ERROR;
         }
         subSearchInfo->subType = SUB_TYPE_AND;

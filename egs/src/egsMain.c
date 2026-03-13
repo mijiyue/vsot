@@ -1784,6 +1784,9 @@ STATIC int16_t getHealthCodePermissionInfo()
                     egsGetIntValueFromObject("data_source", &(healthCodeInfo.data[i].dataSource), personObject);
                     egsGetIntValueFromObject("verification_type", &(healthCodeInfo.data[i].verificationType), personObject);
                 }
+
+                cJSON_Delete(root);
+                root = NULL;
             }
             else
             {
@@ -4360,6 +4363,10 @@ char *egsQrcodeDecrypt(char *qrString)
     }
     else
     {
+        uFree(strAESDecrypt);
+        strAESDecrypt = NULL;
+        uFree(unCompressed);
+        unCompressed = NULL;
         vSotDebug(egsMainLogName, "malloc error.");
     }
     uFree(compressed);
@@ -5375,6 +5382,7 @@ STATIC status_t egsActiveUriCb(char * eventName, void * handle, int32_t * eventP
 {
     egsMsgInfo_t msg;
     char *queryString;
+    status_t ret = ERROR;
 
     queryString = (char *)eventParam;
     if (NULL == queryString)
@@ -5386,7 +5394,13 @@ STATIC status_t egsActiveUriCb(char * eventName, void * handle, int32_t * eventP
     memset(&msg, 0, sizeof(egsMsgInfo_t));
     msg.event = EGS_EVENT_ACTIVE_URI;
     msg.u.uriInfo.uriString = uStrGetCopy(queryString);
-    egsMsgSend(&msg);
+    ret = egsMsgSend(&msg);
+    if (ERROR == ret)
+    {
+        uFree(msg.u.uriInfo.uriString);
+        msg.u.uriInfo.uriString = NULL;
+    }
+    return ret;
 }
 
 
@@ -5799,13 +5813,15 @@ int egsDataHttpExport(int32_t socket, const char *clientIp, char *query)
     
     memset(listMode, 0, sizeof(listMode));
     memset(listType, 0, sizeof(listType));
+    memset(listSelect, 0, sizeof(listSelect));
     uParaQueryValueGet(queryList, "type", listType, sizeof(listType));
     uParaQueryValueGet(queryList, "mode", listMode, sizeof(listMode));
+    uParaQueryValueGet(queryList, "selectItem", listSelect, sizeof(listSelect));
     
+    uParaUrlQueryListDestroy(queryList);
+
     if (0 == strcasecmp("person", listType))
     {
-        memset(listSelect, 0, sizeof(listSelect));
-        uParaQueryValueGet(queryList, "selectItem", listSelect, sizeof(listSelect));
         if(0 == strlen(listSelect))
         {
             return egsSummaryHttpExport(socket, clientIp, listMode);

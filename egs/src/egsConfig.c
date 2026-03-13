@@ -339,14 +339,16 @@ STATIC addr_t egsRuleConfigTableCopyCb(int32_t groupId, int32_t index)
 {
     egsRuleConfig_t *dataTable;
 
-    dataTable = (egsRuleConfig_t *)uMalloc(sizeof(egsRuleConfig_t));
-    if (index>=0 && index<gEgsRuleConfigTableTotal)
+    if (index < 0 || index >= gEgsRuleConfigTableTotal)
     {
-        if (dataTable)
-        {
-            dataTable->name = uStrGetCopy(gEgsRuleConfig[index].name);
-            dataTable->value = uStrGetCopy(gEgsRuleConfig[index].value);
-        }
+        return NULL;
+    }
+
+    dataTable = (egsRuleConfig_t *)uMalloc(sizeof(egsRuleConfig_t));
+    if (dataTable)
+    {
+        dataTable->name = uStrGetCopy(gEgsRuleConfig[index].name);
+        dataTable->value = uStrGetCopy(gEgsRuleConfig[index].value);
     }
 
     return (addr_t)dataTable;
@@ -624,7 +626,7 @@ void egsConfigRelayOpenModeSet(char *mode)
     if (mode && NULL != gEgsConfig.relayOpenMode)
     {
         memset(gEgsConfig.relayOpenMode, 0, sizeof(gEgsConfig.relayOpenMode));
-        uStrSafeCopy(gEgsConfig.relayOpenMode, sizeof(mode), mode);
+        uStrSafeCopy(gEgsConfig.relayOpenMode, sizeof(gEgsConfig.relayOpenMode), mode);
     }
     return ;
 }

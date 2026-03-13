@@ -369,6 +369,8 @@ RLSTATUS egsPersonChange(environment *pEnv,void *pObject,  void *pInputBuf, sbyt
     if (refld != NULL)
     {
         sprintf (info.refId, "%s", refld);
+        uFree(refld);
+        refld = NULL;
     }
     
     CgiLookup(pEnv, "EgsPersonRelay1", value, 8);

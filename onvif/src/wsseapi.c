@@ -2316,6 +2316,8 @@ const char soap_wsse_id[14] = SOAP_WSSE_ID;
 
 /** Size of the random nonce */
 #define SOAP_WSSE_NONCELEN      (20)
+/** Stack buffer size for decoded nonce in soap_wsse_verify_Password (avoids soap_malloc per verify) */
+#define SOAP_WSSE_NONCEDEC_MAX  (512)
 /** Digest authentication accepts messages that are not older than creation time + SOAP_WSSE_NONCETIME */
 #define SOAP_WSSE_NONCETIME     (SOAP_WSSE_CLKSKEW + 240)
 
@@ -2398,6 +2400,7 @@ const char *exc_c14n_wc_URI = "http://www.w3.org/2001/10/xml-exc-c14n#WithCommen
 @struct soap_wsse_session
 @brief Digest authentication session data.
 */
+/* ONVIF-MEM: 节点由 malloc 分配，仅 soap_wsse_session_cleanup 中 expired<now 时 free；见 ../MEMORY_ANNOTATION.zh-CN.md */
 struct soap_wsse_session {
   struct soap_wsse_session *next;       /**< Next session in list */
   time_t expired;                       /**< Session expiration */
@@ -2927,15 +2930,27 @@ soap_wsse_verify_Password(struct soap *soap, const char *password)
        && strlen(token->Password->__item) == 28)        /* digest pw len = 28 */
       {
         char HA1[SOAP_SMD_SHA1_SIZE], HA2[SOAP_SMD_SHA1_SIZE];
+        char nonce_dec[SOAP_WSSE_NONCEDEC_MAX]; /* ONVIF-MEM: 栈缓冲避免 soap_base642s/soap_hex2s(t=NULL) 触发 soap_malloc */
         /* The specs are not clear: compute digest over binary nonce or base64 nonce? The formet appears to be the case: */
         int noncelen;
         const char *nonce;
+        size_t nwire = strlen(token->Nonce->__item);
         if (!token->Nonce->EncodingType || !strcmp(token->Nonce->EncodingType, wsse_Base64BinaryURI))
-          nonce = soap_base642s(soap, token->Nonce->__item, NULL, 0, &noncelen);
+        {
+          if ((nwire + 3) / 4 * 3 + 1 > sizeof(nonce_dec))
+            return soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
+          nonce = soap_base642s(soap, token->Nonce->__item, nonce_dec, sizeof(nonce_dec), &noncelen);
+        }
         else if (!strcmp(token->Nonce->EncodingType, wsse_HexBinaryURI))
-          nonce = soap_hex2s(soap, token->Nonce->__item, NULL, 0, &noncelen);
+        {
+          if (nwire / 2 + 1 > sizeof(nonce_dec))
+            return soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
+          nonce = soap_hex2s(soap, token->Nonce->__item, nonce_dec, sizeof(nonce_dec), &noncelen);
+        }
         else
           return soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
+        if (!nonce)
+          return soap->error ? soap->error : soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
         /* compute HA1 = SHA1(created, nonce, password) */
         calc_digest(soap, token->wsu__Created, nonce, noncelen, password, HA1);
         /*
@@ -5867,26 +5882,28 @@ soap_wsse_session_verify(struct soap *soap, const char hash[SOAP_SMD_SHA1_SIZE],
     if (!memcmp(session->hash, hash, SOAP_SMD_SHA1_SIZE) && !strcmp(session->nonce, nonce))
       break;
   }
-  /* if not found, allocate new session data */
-  if (!session)
+  /* replay: same hash+nonce already seen */
+  if (session)
+  {
+    MUTEX_UNLOCK(soap_wsse_session_lock);
+    return soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
+  }
+  /* new session entry (ONVIF-MEM: malloc; freed in soap_wsse_session_cleanup when expired < now) */
   {
     size_t l = strlen(nonce);
-    session = (struct soap_wsse_session*)malloc(sizeof(struct soap_wsse_session) + l);
-    if (session)
+    struct soap_wsse_session *new_session = (struct soap_wsse_session*)malloc(sizeof(struct soap_wsse_session) + l);
+    if (!new_session)
     {
-      session->next = soap_wsse_session;
-      session->expired = expired;
-      (void)soap_memcpy((void*)session->hash, sizeof(session->hash), (const void*)hash, SOAP_SMD_SHA1_SIZE);
-      soap_strcpy(session->nonce, l + 1, nonce);
-      soap_wsse_session = session;
+      MUTEX_UNLOCK(soap_wsse_session_lock);
+      return soap->error = SOAP_EOM;
     }
-    session = NULL;
+    new_session->next = soap_wsse_session;
+    new_session->expired = expired;
+    (void)soap_memcpy((void*)new_session->hash, sizeof(new_session->hash), (const void*)hash, SOAP_SMD_SHA1_SIZE);
+    soap_strcpy(new_session->nonce, l + 1, nonce);
+    soap_wsse_session = new_session;
   }
-  /* exit mutex */
   MUTEX_UNLOCK(soap_wsse_session_lock);
-  /* if replay attack, return non-descript failure */
-  if (session)
-    return soap_wsse_fault(soap, wsse__FailedAuthentication, NULL);
   return SOAP_OK;
 }
 

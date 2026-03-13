@@ -252,12 +252,27 @@ char *egsGetPersionsInfoByJson()
 
     responseData = cJSON_CreateObject();
     dataItem = cJSON_CreateObject();
-    if (NULL == responseData || NULL == dataItem)
+    typeItem = cJSON_CreateObject();
+    if (NULL == responseData || NULL == dataItem || NULL == typeItem)
     {
+        if (responseData)
+        {
+            cJSON_Delete(responseData);
+            responseData = NULL;
+        }
+        if (dataItem)
+        {
+            cJSON_Delete(dataItem);
+            dataItem = NULL;
+        }
+        if (typeItem)
+        {
+            cJSON_Delete(typeItem);
+            typeItem = NULL;
+        }
         return NULL;
     }
 
-    typeItem = cJSON_CreateObject();
     uParaAddObject(&responseData, "type", &typeItem);
     uParaAddString(&typeItem, "item", "persons_all");
     uParaAddString(&typeItem, "cmd", "get");
@@ -1013,7 +1028,6 @@ char *egsGetPeopleByJson(cJSON *array, char *condition)
 
     dataItem = cJSON_CreateArray();
     cJSON_AddItemToObject(responseData, "data", dataItem);
-    typeItem = cJSON_CreateArray();
 
     peopleObject = cJSON_GetArrayItem(array, i);
     if(NULL == peopleObject)
@@ -1029,6 +1043,10 @@ char *egsGetPeopleByJson(cJSON *array, char *condition)
         memset(indexList, 0, sizeof(indexList));
 
         uStrListGet(indexStr, indexList, 2, 8, '-');
+
+        uFree(indexStr);
+        indexStr = NULL;
+
         if (strchr(indexList[0], '-') != NULL)
         {
             memset(numsList, 0, sizeof(numsList));
@@ -1422,6 +1440,21 @@ char *egsGetPostAccessLogByIndex(cJSON *root, char *subtypeStr)
     dataItem = cJSON_CreateArray();
     if (NULL == responseData || NULL == returnType || NULL == dataItem)
     {
+        if (responseData)
+        {
+            cJSON_Delete(responseData);
+            responseData = NULL;
+        }
+        if (returnType)
+        {
+            cJSON_Delete(returnType);
+            returnType = NULL;
+        }
+        if (dataItem)
+        {
+            cJSON_Delete(dataItem);
+            dataItem = NULL;
+        }
         return NULL;
     }
     uParaAddObject(&responseData, "type", &returnType );
@@ -1446,6 +1479,8 @@ char *egsGetPostAccessLogByIndex(cJSON *root, char *subtypeStr)
             indexStr = cJSON_Print(accesslogsObject);
             memset(indexList, 0, sizeof(indexList));
             uStrListGet(indexStr, indexList, 2, 8, '-');
+            uFree(indexStr);
+            indexStr = NULL;
             if (strchr(indexList[0], '-') != NULL)
             {
                 memset(numsList, 0, sizeof(numsList));
@@ -1887,12 +1922,27 @@ int32_t egsGetPeopleAllByJson(int32_t socket)
 
     responseData = cJSON_CreateObject();
     dataItem = cJSON_CreateObject();
-    if (NULL == responseData || NULL == dataItem)
+    typeItem = cJSON_CreateObject();
+    if (NULL == responseData || NULL == dataItem || NULL == typeItem)
     {
+        if (responseData)
+        {
+            cJSON_Delete(responseData);
+            responseData = NULL;
+        }
+        if (dataItem)
+        {
+            cJSON_Delete(dataItem);
+            dataItem = NULL;
+        }
+        if (typeItem)
+        {
+            cJSON_Delete(typeItem);
+            typeItem = NULL;
+        }
         return NULL;
     }
 
-    typeItem = cJSON_CreateObject();
     uParaAddObject(&responseData, "type", &typeItem);
     uParaAddString(&typeItem, "item", "people_all");
 
@@ -1915,6 +1965,8 @@ int32_t egsGetPeopleAllByJson(int32_t socket)
     strInfo = cJSON_Print(responseData);
     if (strInfo == NULL)
     {
+        cJSON_Delete(responseData);
+        responseData = NULL;
         imApiSendResult(socket, IM_ERRORCODE_500, "");
         return OK;
     }
@@ -2756,6 +2808,21 @@ STATIC char * egsPostDeviceLogByDatetimeDel(cJSON *logItem)
     dataItem = cJSON_CreateArray();
     if (NULL == responseData || NULL == typeItem || NULL == dataItem)
     {
+        if (responseData)
+        {
+            cJSON_Delete(responseData);
+            responseData = NULL;
+        }
+        if (typeItem)
+        {
+            cJSON_Delete(typeItem);
+            typeItem = NULL;
+        }
+        if (dataItem)
+        {
+            cJSON_Delete(dataItem);
+            dataItem = NULL;
+        }
         return NULL;
     }
     uParaAddObject(&responseData, "type", &typeItem);
@@ -2793,7 +2860,6 @@ STATIC char * egsPostDeviceLogByDatetimeDel(cJSON *logItem)
     if (NULL != searchResult)
     {
         uParaAddInt(&responseData, "total", searchResult->row);
-        egsSearchResultFree(searchResult);
 
         relayLogsDelInfo_t delInfo;
         memset(&delInfo,0,sizeof(relayLogsDelInfo_t));
@@ -2807,6 +2873,9 @@ STATIC char * egsPostDeviceLogByDatetimeDel(cJSON *logItem)
         {
             uParaAddInt(&responseData, "total", 0);
         }
+
+        egsSearchResultFree(searchResult);
+        searchResult = NULL;
     }
     else
     {
@@ -2856,6 +2925,21 @@ char *egsPostDeviceLogsInfoByJson(cJSON *root)
     dataItem = cJSON_CreateArray();
     if (NULL == responseData || NULL == returnType || NULL == dataItem)
     {
+        if (responseData)
+        {
+            cJSON_Delete(responseData);
+            responseData = NULL;
+        }
+        if (returnType)
+        {
+            cJSON_Delete(returnType);
+            returnType = NULL;
+        }
+        if (dataItem)
+        {
+            cJSON_Delete(dataItem);
+            dataItem = NULL;
+        }
         return NULL;
     }
     uParaAddObject(&responseData, "type", &returnType);
@@ -3382,6 +3466,7 @@ STATIC int32_t egsApiPostDeviceLogProcess(mtHttpPostParam_t *param)
     else
     {
         imApiSendResult(param->sock, IM_ERRORCODE_500, "");
+        cJSON_Delete(root);
         logError(egsHttpApiLogName, "%s root json info error\n", __FUNCTION__);
         return OK;
     }
@@ -3428,6 +3513,7 @@ STATIC int32_t egsApiPostDeviceLogProcess(mtHttpPostParam_t *param)
     }
     else
     {
+        cJSON_Delete(root);
         imApiSendResult(param->sock, IM_ERRORCODE_406, "");
         logError(egsHttpApiLogName, "%s [%s] json info error\n", __FUNCTION__,cmdStr);
         return OK;
@@ -3593,6 +3679,21 @@ char *egsPostCardInfoByJson(cJSON *root)
     dataItem = cJSON_CreateArray();
     if (NULL == responseData || NULL == returnType || NULL == dataItem)
     {
+        if (responseData)
+        {
+            cJSON_Delete(responseData);
+            responseData = NULL;
+        }
+        if (returnType)
+        {
+            cJSON_Delete(returnType);
+            returnType = NULL;
+        }
+        if (dataItem)
+        {
+            cJSON_Delete(dataItem);
+            dataItem = NULL;
+        }
         return NULL;
     }
     uParaAddObject(&responseData, "type", &returnType);
@@ -4119,6 +4220,21 @@ char *egsPostPwdInfoByJson(cJSON *root)
     dataItem = cJSON_CreateArray();
     if (NULL == responseData || NULL == returnType || NULL == dataItem)
     {
+        if (responseData)
+        {
+            cJSON_Delete(responseData);
+            responseData = NULL;
+        }
+        if (returnType)
+        {
+            cJSON_Delete(returnType);
+            returnType = NULL;
+        }
+        if (dataItem)
+        {
+            cJSON_Delete(dataItem);
+            dataItem = NULL;
+        }
         return NULL;
     }
     uParaAddObject(&responseData, "type", &returnType);
@@ -4554,6 +4670,7 @@ STATIC status_t cameraCaptureLogReportServer(egsReportInfo_t* reportInfo)
     int32_t curlProgress = 0;
     int32_t len = 0;
     int32_t fd = -1;
+    bool_t isExtraSnapshotPicture = FALSE;
     char mac[MAC_LEN_MAX] = {0};
     unsigned char buf[512] = {0};
     char fileName[64] = {0};
@@ -4563,8 +4680,18 @@ STATIC status_t cameraCaptureLogReportServer(egsReportInfo_t* reportInfo)
     char *picPathToUse = NULL;
     serverUrl = securityConfigRelayLogSeverAddrGet();
 
+    if (NULL == reportInfo)
+    {
+        logError(egsHttpApiLogName, "[%s][%d]reportInfo is NULL.", __FUNCTION__,__LINE__);
+        return ERROR;
+    }
+
     if (NULL == serverUrl || strlen(serverUrl) == 0)
     {
+        if (0 != strlen(reportInfo->u.openInfo.extraSnapshotPicture))
+        {
+            remove(reportInfo->u.openInfo.extraSnapshotPicture);
+        }
         logError(egsHttpApiLogName, "[%s][%d]serverUrl error.", __FUNCTION__,__LINE__);
         return ERROR;
     }
@@ -4645,6 +4772,7 @@ STATIC status_t cameraCaptureLogReportServer(egsReportInfo_t* reportInfo)
             0 == access(reportInfo->u.openInfo.extraSnapshotPicture, F_OK))
         {
             picPathToUse = reportInfo->u.openInfo.extraSnapshotPicture;
+            isExtraSnapshotPicture = TRUE;
         }
         else if (0 != strlen(reportInfo->u.openInfo.recordPic) && 
                  0 == access(reportInfo->u.openInfo.recordPic, F_OK))
@@ -4682,7 +4810,7 @@ STATIC status_t cameraCaptureLogReportServer(egsReportInfo_t* reportInfo)
                 logError(egsHttpApiLogName, "[%s][%d]open error!", __FUNCTION__,__LINE__);
             }
 
-            if (picPathToUse == reportInfo->u.openInfo.extraSnapshotPicture) // 使用额外抓图的图片，使用后需要删除
+            if (isExtraSnapshotPicture) // 使用额外抓图的图片，使用后需要删除
             {
                 if(remove(picPathToUse) != 0)
                 {
@@ -4751,6 +4879,13 @@ status_t egsRelayOpenReportProcess(egsReportInfo_t *reportInfo)
             uFree(strInfo);
             strInfo = NULL;
         }
+        else
+        {
+            if (0 != strlen(reportInfo->u.openInfo.extraSnapshotPicture) && 0 == access(reportInfo->u.openInfo.extraSnapshotPicture, F_OK))
+            {
+                remove(reportInfo->u.openInfo.extraSnapshotPicture);
+            }
+        }
     }
     else if(EGS_LOG_SERVER_TYPE_HTTP_API == relayLogSeverType && relayLogExportEnable)
     {
@@ -4778,11 +4913,24 @@ status_t egsRelayOpenReportProcess(egsReportInfo_t *reportInfo)
             uFree(strInfo);
             strInfo = NULL;
         }
+        else
+        {
+            if (0 != strlen(reportInfo->u.openInfo.extraSnapshotPicture) && 0 == access(reportInfo->u.openInfo.extraSnapshotPicture, F_OK))
+            {
+                remove(reportInfo->u.openInfo.extraSnapshotPicture);
+            }
+        }
     }
     else if(EGS_LOG_SERVER_TYPE_FCMS == relayLogSeverType && relayLogExportEnable)
     {
         logDebug(egsHttpApiLogName, "%s relayLogSeverAddr = %s\n", __FUNCTION__,relayLogSeverAddr);
-        cameraCaptureLogReportServer(reportInfo);
+        if (ERROR == cameraCaptureLogReportServer(reportInfo))
+        {
+            if (0 != strlen(reportInfo->u.openInfo.extraSnapshotPicture) && 0 == access(reportInfo->u.openInfo.extraSnapshotPicture, F_OK))
+            {
+                remove(reportInfo->u.openInfo.extraSnapshotPicture);
+            }
+        }
     }
     else
     {
@@ -4849,10 +4997,7 @@ status_t egsReportEventHandleProcess(char* eventName, void* handle, int32_t* eve
     ret = egsReportMsgSend(&info);
     if (ret != OK)
     {
-        if (EGS_REPORT_RELAY_OPEN == reportInfo->type && 
-            RELAY_OPEN_TYPE_FACE != reportInfo->u.openInfo.type && 
-            0 != strlen(reportInfo->u.openInfo.extraSnapshotPicture) && 
-            0 == access(reportInfo->u.openInfo.extraSnapshotPicture, F_OK))
+        if (0 != strlen(reportInfo->u.openInfo.extraSnapshotPicture) && 0 == access(reportInfo->u.openInfo.extraSnapshotPicture, F_OK))
         {
             if(remove(reportInfo->u.openInfo.extraSnapshotPicture) != 0)
             {

@@ -417,6 +417,7 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsSummaryInfo_
     subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
     if (NULL == subSearchInfo)
     {
+        egsSubSearchInfoFree(searchInfo.subSearch);
         vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
         return IM_TABLE_ERROR;
     }
@@ -432,6 +433,7 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsSummaryInfo_
     subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
     if (NULL == subSearchInfo)
     {
+        egsSubSearchInfoFree(searchInfo.subSearch);
         vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
         return IM_TABLE_ERROR;
     }
@@ -446,6 +448,7 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsSummaryInfo_
     subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
     if (NULL == subSearchInfo)
     {
+        egsSubSearchInfoFree(searchInfo.subSearch);
         vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
         return IM_TABLE_ERROR;
     }
@@ -462,6 +465,7 @@ imTableExecResult_e egsRemotePwdInfoGet(char *pwd, char *number, egsSummaryInfo_
         subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
         if (NULL == subSearchInfo)
         {
+            egsSubSearchInfoFree(searchInfo.subSearch);
             vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
             return IM_TABLE_ERROR;
         }
@@ -553,6 +557,7 @@ imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsSummaryInfo_t *pwdInfo, int
     subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
     if (NULL == subSearchInfo)
     {
+        egsSubSearchInfoFree(searchInfo.subSearch);
         vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
         return IM_TABLE_ERROR;
     }
@@ -569,6 +574,7 @@ imTableExecResult_e egsLocalPwdInfoGet(char *pwd, egsSummaryInfo_t *pwdInfo, int
         subSearchInfo = (subSearchInfo_t *)uMalloc(sizeof(subSearchInfo_t));
         if (NULL == subSearchInfo)
         {
+            egsSubSearchInfoFree(searchInfo.subSearch);
             vSotDebug(egsSubmeterLogName, "subSearchInfo uMalloc error.");
             return IM_TABLE_ERROR;
         }
@@ -1047,6 +1053,10 @@ imTableExecResult_e egsFaceInfoGetByFaceId(uint64_t faceId, egsSummaryInfo_t *in
     }
     memset(&searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (searchInfo.subSearch)
+    {
+        egsSubSearchInfoFree(searchInfo.subSearch);
+    }
     if (OK != status || EGS_SUMMARY_COLUMN_NUM != searchResult.column)
     {
         logError(egsSubmeterLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 

@@ -354,12 +354,14 @@ imTableExecResult_e egsSummaryInfoIsNotExist(egsSummaryInfo_t *info, int32_t id)
 /**
  * @brief 根据ID获取信息
  * @param id
- * @return OK/ERROR
+ * @param refId 保存获取到的信息
+ * @return 获取到的信息 ，需要调用方释放
  */
 char* egsSummaryRefldGetById(int32_t id)
 {
     status_t status = ERROR;
     int32_t column = 0;
+    char *refId = NULL;
     columnValue_t *columnValueList = NULL;
     int32_t i = 0;
         
@@ -378,11 +380,14 @@ char* egsSummaryRefldGetById(int32_t id)
     {
         if (0 == strcasecmp(EGS_ITEM_PERSON_REF_ID, columnValueList[i].columnName))
         {
-            return columnValueList[i].columnValue;
+            refId = uStrGetCopy(columnValueList[i].columnValue);
+            break;
         }
     }
 
-    return NULL;
+    uFree(columnValueList);
+    columnValueList = NULL;
+    return refId;
 }
 
 
@@ -408,6 +413,7 @@ sDbResult_t *egsSummaryInfoSearch(int32_t limitNums, int32_t offset)
     }
     if (!sDbPtr)
     {
+        egsSearchResultFree(searchResult);
         return NULL;
     }
     
@@ -856,6 +862,8 @@ imTableExecResult_e egsSummaryInfoAdd(egsSummaryInfo_t *info)
         {
             ret = IM_TABLE_INVALID_FACE;
             logError(egsSummaryLogName, "%s add to device failed id=[%d].", __FUNCTION__, ret);
+            uFree(columnValueList);
+            columnValueList = NULL;
             return ret;
         }    
     }
@@ -873,6 +881,7 @@ imTableExecResult_e egsSummaryInfoAdd(egsSummaryInfo_t *info)
         ret = IM_TABLE_INVALID_INFO;
         logError(egsSummaryLogName, "%s add to device failed id=[%d].", __FUNCTION__, ret);
         uFree(columnValueList);
+        columnValueList = NULL;
         return ret;
     }
 
@@ -881,6 +890,7 @@ imTableExecResult_e egsSummaryInfoAdd(egsSummaryInfo_t *info)
     if (ret < 0)
     {
         uFree(columnValueList);
+        columnValueList = NULL;
         sDbEndTransaction(sDbPtr);
         logError(egsSummaryLogName, "egsSummaryInfoAdd error.");
         return IM_TABLE_ERROR;
@@ -888,6 +898,7 @@ imTableExecResult_e egsSummaryInfoAdd(egsSummaryInfo_t *info)
     info->id = ret;
     sDbEndTransaction(sDbPtr);
     uFree(columnValueList);
+    columnValueList = NULL;
 
     logInfo(egsSummaryLogName, "[%s] egsSummaryInfo add success id=[%d] "
                                 "name = [%s] status = [%d] times = [%d] "
@@ -1989,7 +2000,7 @@ sDbResult_t *egsPersonInfoQuery(char *type,char *value,int32_t *total,int32_t li
     searchInfo.limitNums = limitNums;
     searchInfo.offset = offset;
 
-    memset(searchResult, 0, sizeof(searchResult));
+    memset(searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_TABLE_NAME_STR, &searchInfo, searchResult);
     if (OK != status)
     {

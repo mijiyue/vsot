@@ -215,7 +215,7 @@ sDbResult_t *egsFaceInfoQuery(char *value,int32_t *total,int32_t limitNums, int3
     searchInfo.limitNums = limitNums;
     searchInfo.offset = offset;
 
-    memset(searchResult, 0, sizeof(searchResult));
+    memset(searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_FACE_TABLE_NAME_STR, &searchInfo, searchResult);
     if (OK != status)
     {
@@ -555,6 +555,10 @@ imTableExecResult_e egsFaceInfoGetByFaceId(uint64_t faceId, egsSummaryInfo_t *in
     }
     memset(&searchResult, 0, sizeof(sDbResult_t));
     status = sDbSearch(sDbPtr, EGS_TABLE_NAME_STR, &searchInfo, &searchResult);
+    if (searchInfo.subSearch)
+    {
+        egsSubSearchInfoFree(searchInfo.subSearch);
+    }
     if (OK != status || EGS_SUMMARY_COLUMN_NUM != searchResult.column)
     {
         logError(egsFaceLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 

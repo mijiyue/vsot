@@ -1,11 +1,13 @@
 #include <sys/socket.h>
+#include <stdio.h>
 #include "onvifApi.h"
 #include "soapStub.h"
 #include "logApi.h"
 #include "vSotBaseDefs.h"
 
+/* ONVIF-MEM: 全文件内存/资源标注见 ../MEMORY_ANNOTATION.zh-CN.md（Header 已 soap_strdup；事件体为 soap_malloc） */
+
 #define ONVIF_ClIENT_UUID_LEN    (128)
-#define ONVIF_ClIENT_MSG_ID_LEN  (100)
 
 STATIC char *onvifClientlogName = "onvif.client";
 typedef struct
@@ -16,6 +18,7 @@ typedef struct
 
 STATIC onvifClientBaseEventInfo_t gOnvifClientEventStatus;
 
+/* ONVIF-MEM: 本函数内均为 soap_malloc，由调用方 soap_destroy+soap_end 回收（见 MEMORY_ANNOTATION.zh-CN.md） */
 STATIC int onvifClientBaseEventInfoSet(struct soap *soap,struct _wsnt__Notify *notify, int on ,int operation)
 {
     int size = 0;
@@ -159,6 +162,7 @@ STATIC int onvifClientBaseEventInfoSet(struct soap *soap,struct _wsnt__Notify *n
 
     return OK;
 
+    /* ONVIF-MEM: 以下为注释死代码；若启用，uStrGetCopy 与 soap_malloc 混用会泄漏/悬空，勿直接打开。 */
     /* 暂时支持一个事件上报
     tempPtr++;
     if (tempPtr)
@@ -377,34 +381,37 @@ STATIC struct soap* onvifClientSoapInit(struct SOAP_ENV__Header *header, const c
     flagRand = rand()%9000 + 1000;
     macaddr[0] = 0x1; macaddr[1] = 0x2; macaddr[2] = 0x3; macaddr[3] = 0x4; macaddr[4] = 0x5; macaddr[5] = 0x6;
 
-    memset(msgId,0,sizeof(msgId));
-    sprintf(msgId,"urn:uuid:%ud68a-1dd2-11b2-a105-%02X%02X%02X%02X%02X%02X",  
-            flagRand, macaddr[0], macaddr[1], macaddr[2], macaddr[3], macaddr[4], macaddr[5]);
-    
-    header->wsa__MessageID =(char *)malloc(ONVIF_ClIENT_MSG_ID_LEN);
-    if (header->wsa__MessageID)
+    memset(msgId, 0, sizeof(msgId));
+    snprintf(msgId, sizeof(msgId), "urn:uuid:%ud68a-1dd2-11b2-a105-%02X%02X%02X%02X%02X%02X",
+             flagRand, macaddr[0], macaddr[1], macaddr[2], macaddr[3], macaddr[4], macaddr[5]);
+
+    header->wsa__MessageID = soap_strdup(soap, msgId);
+    if (!header->wsa__MessageID)
     {
-        memset(header->wsa__MessageID, 0, ONVIF_ClIENT_MSG_ID_LEN);
-        strncpy(header->wsa__MessageID, msgId, strlen(msgId));
+        onvifSoapDestroy(soap);
+        soap_free(soap);
+        return NULL;
     }
-    
+
     if (was_Action != NULL)
     {
-        header->wsa__Action =(char *)malloc(ONVIF_ClIENT_UUID_LEN);
-        if (header->wsa__Action)
+        header->wsa__Action = soap_strdup(soap, was_Action);
+        if (!header->wsa__Action)
         {
-            memset(header->wsa__Action, 0, ONVIF_ClIENT_UUID_LEN);
-            strncpy(header->wsa__Action, was_Action, ONVIF_ClIENT_UUID_LEN);
+            onvifSoapDestroy(soap);
+            soap_free(soap);
+            return NULL;
         }
     }
 
     if (was_To != NULL)
     {
-        header->wsa__To =(char *)malloc(ONVIF_ClIENT_UUID_LEN);
-        if (header->wsa__To)
+        header->wsa__To = soap_strdup(soap, was_To);
+        if (!header->wsa__To)
         {
-            memset(header->wsa__To, 0, ONVIF_ClIENT_UUID_LEN);
-            strncpy(header->wsa__To,  was_To, ONVIF_ClIENT_UUID_LEN);
+            onvifSoapDestroy(soap);
+            soap_free(soap);
+            return NULL;
         }
     }
 
