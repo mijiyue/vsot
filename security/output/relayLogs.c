@@ -4550,82 +4550,63 @@ STATIC void relayLogsDbCompatibleProcess()
     logInfo(relayLogsLogName, "%s status=%d.", __FUNCTION__, status);
     if (OK == status && searchResult)
     {
-        column = (searchResult->row-1);
-        if((SDEV_DB_FILE_RELAY_TABLE_NUM_V5) == column)
-        {
-            for (i = 0; i < column; i++)
-            {
-                if(0 == strstr(searchResult->result[searchResult->column+i], AV_RECORD_LOGS_TABLE_NAME_STR))
-                {
-                    relayLogsSearchResultFree(searchResult);
-                    return ;
-                }
-            }
-        }
-        else
-        {
-            if ((SDEV_DB_FILE_RELAY_TABLE_NUM_V4) == column)
-            {
-                int32_t rc = SQLITE_OK;
-                sqlite3 *db = NULL;
-                char* errmsg = NULL;
-                rc = sqlite3_exec(sRelayDbPtr->db, DB_CREATE_AV_RECORD_LOGS_TABLE, NULL, NULL, &errmsg);
-                if (rc != SQLITE_OK)
-                {
-                    logError(relayLogsLogName, "%s: error '%s'.", 
-                        __FUNCTION__, NULL==errmsg?"":errmsg);
-                    sqlite3_free(errmsg);
-                }
-                relayLogsSearchResultFree(searchResult);
-                return ;
-            }
+        int found_ai = 0, found_av = 0;
+        int32_t rc = SQLITE_OK;
+        char* errmsg = NULL;
 
-            if ((SDEV_DB_FILE_RELAY_TABLE_NUM_V3) == column)
+        /* 不判表数量：遍历表名，看 AI/AV 表在不在，不在就创建；并查找需迁移的 relayLogs 表 */
+        for (i = 0; i < searchResult->row - 1; i++)
+        {
+            char *name = searchResult->result[searchResult->column + i];
+            if (!name || name[0] == '\0')
+                break;
+            if (0 == strcasecmp(name, AI_DETECT_LOGS_TABLE_NAME_STR))
             {
-                int32_t rc = SQLITE_OK;
-                sqlite3 *db = NULL;
-                char* errmsg = NULL;
-                rc = sqlite3_exec(sRelayDbPtr->db, DB_CREATE_AI_DETECT_LOGS_TABLE, NULL, NULL, &errmsg);
-                if (rc != SQLITE_OK)
-                {
-                    logError(relayLogsLogName, "%s: error '%s'.", 
-                        __FUNCTION__, NULL==errmsg?"":errmsg);
-                    sqlite3_free(errmsg);
-                }
-                relayLogsSearchResultFree(searchResult);
-                return ;
+                found_ai = 1;
             }
-            
-            for (i = 0; i < column; i++)
+            else if (0 == strcasecmp(name, AV_RECORD_LOGS_TABLE_NAME_STR))
             {
-                if (0 == strncasecmp(tableNameBasic, searchResult->result[searchResult->column+i], strlen(tableNameBasic)))
+                found_av = 1;
+            }
+            else if (relaylogTableName[0] == '\0' && 0 == strncasecmp(tableNameBasic, name, strlen(tableNameBasic)))
+            {
+                if (0 == strcasecmp("relaylogs", name) ||
+                    0 == strcasecmp("relaylogsV1", name) ||
+                    0 == strcasecmp("relaylogsV2", name))
                 {
-                    if (0 == strcasecmp(RELAY_LOGS_TABLE_NAME_STR, searchResult->result[searchResult->column+i]))
-                    {
-                        uStrSafeCopy(relaylogTableName, FILE_NAME_LEN_MAX, searchResult->result[searchResult->column+i]);
-                        break;
-                    }
-                    else if(0 == strcasecmp("relaylogsV1", searchResult->result[searchResult->column+i]))
-                    {
-                        uStrSafeCopy(relaylogTableName, FILE_NAME_LEN_MAX, searchResult->result[searchResult->column+i]);
-                        break;
-                    }
-                    else
-                    {
-                        //do nothing
-                    }
-                }
-                else
-                {
-                
+                    uStrSafeCopy(relaylogTableName, FILE_NAME_LEN_MAX, name);
                 }
             }
         }
+
+        if (!found_ai)
+        {
+            rc = sqlite3_exec(sRelayDbPtr->db, DB_CREATE_AI_DETECT_LOGS_TABLE, NULL, NULL, &errmsg);
+            if (rc != SQLITE_OK)
+            {
+                logError(relayLogsLogName, "%s: AI table error '%s'.", __FUNCTION__, NULL == errmsg ? "" : errmsg);
+                sqlite3_free(errmsg);
+            }
+        }
+
+        if (!found_av)
+        {
+            rc = sqlite3_exec(sRelayDbPtr->db, DB_CREATE_AV_RECORD_LOGS_TABLE, NULL, NULL, &errmsg);
+            if (rc != SQLITE_OK)
+            {
+                logError(relayLogsLogName, "%s: AV table error '%s'.", __FUNCTION__, NULL == errmsg ? "" : errmsg);
+                sqlite3_free(errmsg);
+            }
+        }
+
         relayLogsSearchResultFree(searchResult);
     }
     relayLogsDbTableNew();
 
-    uAsyncCall(relayLogsDbTransfer, uStrGetCopy(relaylogTableName));
+    if (relaylogTableName[0] != '\0')
+    {
+        uAsyncCall(relayLogsDbTransfer, uStrGetCopy(relaylogTableName));
+    }
     #if 0
     if (relayLogsDbTransfer((const)relaylogTableName) != OK)
     {
