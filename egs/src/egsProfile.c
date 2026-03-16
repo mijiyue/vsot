@@ -1088,8 +1088,6 @@ int32_t egsTimeJudgment(const char *timeDomain)
 int32_t egsDate_WeekJudgment(const char* date_WeekDomain)
 {
     int len=0, i=0;
-    char timeSubstrings[len];
-    char postDomainValue[len];
     char *timeSubstrings1 = NULL;
     char *timeSubstrings2 = NULL;
     int preDomainValue = 0;
@@ -1100,6 +1098,8 @@ int32_t egsDate_WeekJudgment(const char* date_WeekDomain)
     }
 
     len = strlen(date_WeekDomain);
+    char timeSubstrings[len];
+    char postDomainValue[len];
 
     memset(timeSubstrings, 0, len);
     memset(postDomainValue, 0, len);

@@ -950,6 +950,8 @@ imTableExecResult_e egsSummaryInfoDelAll()
     return IM_TABLE_SUCCESS;
 }
 
+
+
 imTableExecResult_e egsSummaryInfoDelAllFilterServer()
 {
     searchInfo_t searchInfo = {0};
@@ -1144,18 +1146,18 @@ imTableExecResult_e egsSummaryUpdateInsertProcess(sqlite3_stmt* stmt, egsSummary
         {
             memset(cmd, 0, sizeof(cmd));
             sprintf(cmd, "mkdir -p %s", EGS_FEATURE_PATH);
-            vSystem(cmd);
+            osaSystem(cmd);
         }
         if (-1 == access(EGS_FEATURE_ORIGN_PATH, F_OK))
         {
             memset(cmd, 0, sizeof(cmd));
             sprintf(cmd, "mkdir -p %s", EGS_FEATURE_ORIGN_PATH);
-            vSystem(cmd);
+            osaSystem(cmd);
         }
 
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "mv %s/%s %s", EGS_PICTURE_FEATURE_EXPORT_PATH, info->featurePath, EGS_FEATURE_PATH);
-        vSystem(cmd);
+        osaSystem(cmd);
 
         memset(featurePath, 0, sizeof(featurePath));
         faceId = (uint64_t)(second.tv_sec) * 1000 + (int64_t)(second.tv_usec / 1000);
@@ -1296,16 +1298,16 @@ int32_t egsSummaryHttpSelectExport(int32_t socket, const char *clientIp, char *q
     {
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "rm -rf %s",tarPath);
-        vSystem(cmd);
+        osaSystem(cmd);
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "mkdir %s",tarPath);
-        vSystem(cmd);
+        osaSystem(cmd);
     }
     else
     {
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "mkdir %s",tarPath);
-        vSystem(cmd);
+        osaSystem(cmd);
     }
     memset(filePath, 0, sizeof(filePath));
     sprintf(filePath, "%s/personList.csv", tarPath);
@@ -1380,19 +1382,19 @@ int32_t egsSummaryHttpSelectExport(int32_t socket, const char *clientIp, char *q
                     {
                         memset(cmd, 0, sizeof(cmd));
                         sprintf(cmd, "mkdir -p %s", temp);
-                        vSystem(cmd);
+                        osaSystem(cmd);
                         featureExportPathExist = true;
                     }
                     memset(cmd, 0, sizeof(cmd));
                     sprintf(cmd, "cp %s %s", info.featurePath, temp);
-                    vSystem(cmd);
+                    osaSystem(cmd);
                 }
             }
             else
             {
                 memset(cmd, 0, sizeof(cmd));
                 sprintf(cmd,"cp %s/%s %s",EGS_PICTURE_FACE_PATH,picture,tarPath);
-                vSystem(cmd);
+                osaSystem(cmd);
             }
 
             i++;
@@ -1412,7 +1414,7 @@ int32_t egsSummaryHttpSelectExport(int32_t socket, const char *clientIp, char *q
 
     memset(cmd, 0, sizeof(cmd));
     sprintf(cmd, "tar -czf %s -C %s .", filePath, tarPath);
-    vSystem(cmd);
+    osaSystem(cmd);
 
     memset(filePath, 0, sizeof(filePath));
     sprintf(filePath, "%s/personList.csv", tarPath);
@@ -1444,7 +1446,7 @@ int32_t egsSummaryHttpSelectExport(int32_t socket, const char *clientIp, char *q
 
     memset(cmd, 0, sizeof(cmd));
     sprintf(cmd, "rm -rf %s",tarPath);
-    vSystem(cmd);
+    osaSystem(cmd);
 
     mtHttpSendMsgBody(socket, "0", strlen("0"));
 
@@ -1567,13 +1569,13 @@ STATIC status_t egsSummaryHttpExportBySqlStr(const char* sql, uint32_t sqlLen, F
                 {
                     memset(cmd, 0, sizeof(cmd));
                     sprintf(cmd, "mkdir -p %s", EGS_PICTURE_FEATURE_EXPORT_PATH);
-                    vSystem(cmd);
+                    osaSystem(cmd);
                     featureExportPathExist = true;
                 }
 
                 memset(cmd, 0, sizeof(cmd));
                 sprintf(cmd, "cp %s %s", info.featurePath, EGS_PICTURE_FEATURE_EXPORT_PATH);
-                vSystem(cmd);
+                osaSystem(cmd);
             }
             msg = sqlite3_column_text(stmt, EGS_ITEM_PERSON_NAME_DB_NUM);
             snprintf(info.name, sizeof(info.name), "%s", msg);
@@ -1689,7 +1691,7 @@ int egsSummaryHttpExportByTar(int32_t socket, const char *clientIp, char *query)
  
     memset(cmd, 0, sizeof(cmd));
     sprintf(cmd, "tar -cf %s -C %s .", filePath, EGS_PICTURE_FACE_PATH);
-    vSystem(cmd);
+    osaSystem(cmd);
 
     memset(filePath, 0, sizeof(filePath));
     sprintf(filePath, "%s/personList.csv", EGS_PICTURE_FACE_PATH);
@@ -1722,7 +1724,7 @@ int egsSummaryHttpExportByTar(int32_t socket, const char *clientIp, char *query)
 
     memset(cmd, 0, sizeof(cmd));
     sprintf(cmd, "rm -rf %s", EGS_PICTURE_FEATURE_EXPORT_PATH);
-    vSystem(cmd);
+    osaSystem(cmd);
     mtHttpSendMsgBody(socket, "0", strlen("0"));
 
     return 0;

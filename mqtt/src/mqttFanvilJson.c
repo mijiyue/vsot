@@ -3013,6 +3013,36 @@ STATIC status_t mqttGroupCallRuleDelete(cJSON *arrayItem)
     return OK;
 }
 
+/**
+ * @brief 删除默认门禁密码
+ * @param void
+ * @return 返回执行结果
+ */
+imTableExecResult_e egsSummaryInfoDelDefaultPwd()
+{
+    imTableExecResult_e execResult;
+    egsSummaryInfo_t info;
+    int i = 0;
+
+    for(i=1; i <= 2; i++)
+    {
+        if(IM_TABLE_SUCCESS == egsSummaryInfoGetById(i, &info))
+        {
+            if((1 == i && strcmp(info.pwd, "6789") == 0) || (2 == i && strcmp(info.pwd, "*")==0))
+            {
+                execResult = egsSummaryInfoDelById(i);
+                if(IM_TABLE_SUCCESS != execResult)
+                {
+                    logWarn(mqttFvJsonLogName, "[%s] egsSummaryInfoDelById fail, execResult = [%d]", __FUNCTION__, execResult);
+                }
+            }
+        }      
+    }
+
+    return IM_TABLE_SUCCESS;
+}
+
+
 STATIC status_t mqttEgsUpdateProcess(char *updateUrl)
 {
     mtRequestInfo_t requestInfo = {0};
@@ -3025,6 +3055,8 @@ STATIC status_t mqttEgsUpdateProcess(char *updateUrl)
 
     logDebug(mqttFvJsonLogName, "[%s]updateUrl = [%s]",__FUNCTION__,updateUrl);
 
+    egsSummaryInfoDelDefaultPwd();
+
     memset(&requestInfo, 0, sizeof(mtRequestInfo_t));
     requestInfo.mode = MT_FILE_UPDATE_NOBLOCKING;
     requestInfo.infc = MT_UPDATE_INTERFACE_WEB;
@@ -3036,7 +3068,7 @@ STATIC status_t mqttEgsUpdateProcess(char *updateUrl)
     requestInfo.requestParam.fromUrl.url = updateUrl;
     requestInfo.requestParam.fromUrl.user = NULL;
     requestInfo.requestParam.fromUrl.password = NULL;
-    uEventRaise("EGS_SUMMARY_INFO_DELALL_DB", NULL, 0);
+    // uEventRaise("EGS_SUMMARY_INFO_DELALL_DB", NULL, 0);
     //uEventRaise("EGS_SUMMARY_INFO_INIT_DB", NULL, 0);
     mtUpdateRequest(&requestInfo);
 

@@ -648,6 +648,7 @@ STATIC mtUpdateResult_e personsCsvDataUpdate(mtUpadateTaskContext_t *updateInfo)
     {
         egsSummaryInfoDelAll();
     }
+
     sDbBeginTransaction(sDbPtr);
     ret = egsSummaryUpdateInsertInit(&stmt);
     if(IM_TABLE_SUCCESS != ret)
@@ -1119,7 +1120,7 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
     {
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "mkdir -p %s", EGS_PICTURE_FACE_PATH);
-        vSystem(cmd);
+        osaSystem(cmd);
         logInfo(egsUpdateLogName, "%s creat %s !\n", __FUNCTION__, EGS_PICTURE_FACE_PATH);
     }
 
@@ -1229,7 +1230,7 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
     {
         sprintf(cmd, "tar -xf %s -C %s", filePath, EGS_PICTURE_FACE_PATH);
     }
-    vSystem(cmd);
+    osaSystem(cmd);
     remove(filePath);
     
     memset(filePath, 0, sizeof(filePath));
@@ -1481,6 +1482,7 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
     char localDigest[DIGEST_HEX_STR] = {0};
     DIR * dir = NULL;
     struct dirent *ptr = NULL;
+    egsUpdateMode_e egsPwdMode = EGS_UPDATE_MODE_ADD;
 
     mtEventRaise(MT_STATE_DOWNLOADING);
 
@@ -1502,7 +1504,7 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
     {
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "mkdir -p %s", EGS_PICTURE_FACE_PATH);
-        vSystem(cmd);
+        osaSystem(cmd);
         logInfo(egsUpdateLogName, "%s creat %s !\n", __FUNCTION__, EGS_PICTURE_FACE_PATH);
     }
     memset(filePath, 0, sizeof(filePath));
@@ -1619,7 +1621,7 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
     {
         sprintf(cmd, "tar -xf %s -C %s", filePath, EGS_PICTURE_FACE_PATH);
     }
-    vSystem(cmd);
+    osaSystem(cmd);
     remove(filePath);
 
     dir = opendir(EGS_PICTURE_FACE_PATH);
@@ -1754,10 +1756,12 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
         i++;
     }
     
-    if (configItemValueGetInteger(CONFIG_MODULE_MT, NULL, CONFIG_MT_CONTACT_UPDATE_MODE) == EGS_UPDATE_MODE_CLEAR)
+    egsPwdMode = configItemValueGetInteger(CONFIG_MODULE_MT, NULL, CONFIG_MT_CONTACT_UPDATE_MODE);
+    if (egsPwdMode == EGS_UPDATE_MODE_CLEAR)
     {
         egsSummaryInfoDelAll();
     }
+
     sDbBeginTransaction(sDbPtr);
     ret = egsSummaryUpdateInsertInit(&stmt);
     if(IM_TABLE_SUCCESS != ret)
