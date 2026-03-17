@@ -196,6 +196,8 @@
 #define FV_JSON_KEY_DOOR_NAME         "doorName"
 #define FV_JSON_KEY_DTMF              "dtmf"
 
+#define FV_JSON_KEY_DOOR_OPEN_TYPE      "openType"
+
 #define FV_JSON_MSG_TYPE_REGISTER      "register"
 
 #define FV_JSON_MSG_TYPE_INFORM        "inform"
@@ -306,6 +308,9 @@
 
 #define FV_JSON_MSG_TYPE_LIFT_CONTROL_CONFIG_ACT          "ec_config_act"
 #define FV_JSON_MSG_TYPE_LIFT_CONTROL_CONFIG_ACK          "ec_config_ack"
+
+#define FV_JSON_MSG_TYPE_DOOR_OPEN_TYPE_ACT          "door_open_type_act"
+#define FV_JSON_MSG_TYPE_DOOR_OPEN_TYPE_ACK          "door_open_type_ack"
 
 #define MQTT_RTSP_PREFIX	                     "rtsp://"
 
@@ -449,6 +454,7 @@ const char *fvMsgTypeStrGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_ALARM_ZONE_SET:     return FV_JSON_MSG_TYPE_DEVICE_ARMING_ACT;
         case MQTT_FV_MSG_TYPE_PUBLIC_EGS_ADD:            return FV_JSON_MSG_TYPE_PUBLIC_EGS_ADD_ACT;
         case MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE:         return FV_JSON_MSG_TYPE_PUBLIC_EGS_DELETE_ACT;
+        case MQTT_FV_MSG_TYPE_DOOR_OPEN_TYPE:         return FV_JSON_MSG_TYPE_DOOR_OPEN_TYPE_ACT;
 
         default:                                 return "";
     }    
@@ -487,6 +493,7 @@ const char *fvMsgTypeAckGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_ALARM_ZONE_SET:     return FV_JSON_MSG_TYPE_DEVICE_ARMING_ACK;
         case MQTT_FV_MSG_TYPE_GROUP_CALL_RULE:         return FV_JSON_MSG_TYPE_GROUP_CALL_RULE_ACK;
         case MQTT_FV_MSG_TYPE_LIFT_CONTROL_CONFIG:         return FV_JSON_MSG_TYPE_LIFT_CONTROL_CONFIG_ACK;
+        case MQTT_FV_MSG_TYPE_DOOR_OPEN_TYPE:         return FV_JSON_MSG_TYPE_DOOR_OPEN_TYPE_ACK;
         case MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY:             return FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY_ACK;
         case MQTT_FV_MSG_TYPE_CALL_SEQUENCE_NOTIFY:         return FV_JSON_MSG_TYPE_CALL_SEQUENCE_NOTIFY_ACK;
         case MQTT_FV_MSG_TYPE_PUBLIC_EGS_ADD:                   return FV_JSON_MSG_TYPE_PUBLIC_EGS_ADD_ACK;
@@ -3115,6 +3122,10 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         {
             dst->type = MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE;
         }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_DOOR_OPEN_TYPE_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_DOOR_OPEN_TYPE;
+        }
         else
         {
             logWarn(mqttFvJsonLogName, "%s msgType fail ",__FUNCTION__);
@@ -3602,6 +3613,53 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         else
         {
             logWarn(mqttFvJsonLogName, "[%s][%d] onMqttLiftControlHandleCb is NULL!",__FUNCTION__,__LINE__);
+        }
+    }
+    else if(MQTT_FV_MSG_TYPE_DOOR_OPEN_TYPE == dst->type)
+    {
+        cJSON *doorNoItem = NULL;
+        cJSON *openTypeItem = NULL;
+        int32_t doorNoMask = 0;
+        const char *openTypeStr = NULL;
+        int32_t doorNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
+
+        if(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA))
+        {
+            total = cJSON_GetArraySize(array);
+            for(i = 0; i < total; i++)
+            {
+                if(arrayItem = cJSON_GetArrayItem(array, i))
+                {
+                    doorNoItem = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_DOOR_NO);
+                    openTypeItem = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_DOOR_OPEN_TYPE);
+                    if (doorNoItem == NULL || openTypeItem == NULL)
+                    {
+                        continue;
+                    }
+                    /* doorNo 按二进制位解析：01=门锁1 10=门锁2 100=门锁3 1000=门锁4 ... */
+                    doorNoMask = cJSON_IsNumber(doorNoItem) ? doorNoItem->valueint : 0;
+                    openTypeStr = cJSON_IsString(openTypeItem) ? openTypeItem->valuestring : "";
+                    if (openTypeStr == NULL)
+                    {
+                        openTypeStr = "";
+                    }
+                    if (doorNoMask & (1 << 0))
+                    {
+                        configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_RELAY1_OPEN_MODE, openTypeStr);
+                    }
+                    if (doorNoMask & (1 << 1) && doorNums >= 2)
+                    {
+                        configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_RELAY2_OPEN_MODE, openTypeStr);
+                    }
+                }
+            }
+            configApplySave();
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "%s get data fail ",__FUNCTION__);
+            ret = ERROR;
+            goto funcExit;
         }
     }
     else

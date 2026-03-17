@@ -54,7 +54,19 @@ status_t egsConfigUnInit();
 
 int32_t egsConfigEnableDoorSensorGet(relayIndex_e relayIndex);
 
+char *egsConfigRelayOpenModeGet(char *mode, int size, relayIndex_e relayIndex);
+void egsConfigRelayOpenModeSet(char *mode, relayIndex_e relayIndex);
 
+int32_t egsConfigCardReaderEnableGet(relayIndex_e relayIndex);
+int32_t egsConfigPwdEnableGet(relayIndex_e relayIndex);
+int32_t egsConfigFaceEnableGet(relayIndex_e relayIndex);
+int32_t egsConfigQRCodeEnableGet(relayIndex_e relayIndex);
+int32_t egsConfigBluetoothEnableGet(relayIndex_e relayIndex);
+int32_t egsConfigIDCardEnableGet(relayIndex_e relayIndex);
+int32_t egsConfigTempEnableGet(relayIndex_e relayIndex);
+int32_t egsConfigHealthCodeEnableGet(relayIndex_e relayIndex);
+int32_t egsConfigMaskEnableGet(relayIndex_e relayIndex);
+relayIndex_e egsConfigEnableRelayGetByString(char *mode);
 
 #ifdef __cplusplus
 }
