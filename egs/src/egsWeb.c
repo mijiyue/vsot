@@ -2,6 +2,7 @@
 #include "vSotConfigItem.h"
 #include "egsDbApi.h"
 #include "egsApi.h"
+#include "egsConfig.h"
 #include "imUtils.h"
 #include "rc_options.h"
 #include "rc_environ.h"
@@ -1009,9 +1010,18 @@ RLSTATUS egsWiegandFormatWrite(environment *pEnv,void *pObject,  void *pInputBuf
 }
 void egsRelayOpenCardRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    if (1 == egsConfigCardReaderEnableGet())
+    sbyte4 receivedOption;
+    char pTempString[40];
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
     {
-        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+        receivedOption = ATOI(pTempString);
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if(egsConfigCardReaderEnableGet(receivedOption))
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+        }
     }
     else
     {
@@ -1021,9 +1031,18 @@ void egsRelayOpenCardRead(environment *pEnv, void *pOutputBuf, void *pObject, sb
 
 void egsRelayOpenPwdRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    if (1 == egsConfigPwdEnableGet())
+    sbyte4 receivedOption;
+    char pTempString[40];
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
     {
-        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+        receivedOption = ATOI(pTempString);
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if(egsConfigPwdEnableGet(receivedOption))
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+        }
     }
     else
     {
@@ -1032,9 +1051,18 @@ void egsRelayOpenPwdRead(environment *pEnv, void *pOutputBuf, void *pObject, sby
 }
 void egsRelayOpenBluetoothRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
-    if (1 == egsConfigBluetoothEnableGet())
+    sbyte4 receivedOption;
+    char pTempString[40];
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))  
     {
-        sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+        receivedOption = ATOI(pTempString);
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if(egsConfigBluetoothEnableGet(receivedOption))
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_CheckBoxChecked);
+        }
     }
     else
     {
@@ -1047,29 +1075,54 @@ RLSTATUS egsRelayOpenModeWrite(environment *pEnv,void *pObject,  void *pInputBuf
     char value[8];
     char mode[FILE_NAME_LEN_MAX];
     int offset = 0;
+    char configKey[64] = {0}; 
+    relayIndex_e i = RELAY_INVALID;
+    int32_t type = 0;
 
-    memset(value, 0, sizeof(value));
-    memset(mode, 0, sizeof(mode));
-    CgiLookup(pEnv, "EgsRelayOpenCard", value, 8);
-    if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
+    type = configItemValueGetInteger(CONFIG_VSOT_SECURITY_MODULE, "", CONFIG_VSOT_RELAY_SERVER_TYPE);
+
+    if (2 == type)
     {
-        offset = uStrSafeCopy(mode, FILE_NAME_LEN_MAX, "card;");
-    }
-    
-    CgiLookup(pEnv, "EgsRelayOpenPwd", value, 8);
-    if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
-    {
-        uStrSafeCat(mode, FILE_NAME_LEN_MAX, "pwd;");
-    }
-    
-    CgiLookup(pEnv, "EgsRelayOpenBluetooth", value, 8);
-    if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
-    {
-        uStrSafeCat(mode, FILE_NAME_LEN_MAX, "bluetooth;");
+        return OK;
     }
 
-    //egsConfigRelayOpenModeSet(mode);
-    configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_RELAY_OPEN_MODE, mode);
+    for (i = RELAY_1; i < RELAY_MAX; i++)
+    {
+        memset(value, 0, sizeof(value));
+        memset(mode, 0, sizeof(mode));
+        memset(configKey, 0, sizeof(configKey));
+        snprintf(configKey, sizeof(configKey), "EgsRelay%dOpenCard", i+1);
+        CgiLookup(pEnv, configKey, value, 8);
+        if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
+        {
+            uStrSafeCat(mode, FILE_NAME_LEN_MAX, "card;");
+        }
+        
+        memset(configKey, 0, sizeof(configKey));
+        snprintf(configKey, sizeof(configKey), "EgsRelay%dOpenPwd", i+1);
+        CgiLookup(pEnv, configKey, value, 8);
+        if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
+        {
+            uStrSafeCat(mode, FILE_NAME_LEN_MAX, "pwd;");
+        }
+        
+        memset(configKey, 0, sizeof(configKey));
+        snprintf(configKey, sizeof(configKey), "EgsRelay%dOpenBluetooth", i+1);
+        CgiLookup(pEnv, configKey, value, 8);
+        if (0 == STRCMP((sbyte *)value, kVD_CheckBoxOn))
+        {
+            uStrSafeCat(mode, FILE_NAME_LEN_MAX, "bluetooth;");
+        }
+
+        if (RELAY_1 == i)
+        {
+            configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_RELAY1_OPEN_MODE, mode);
+        }
+        else
+        {
+            configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_RELAY2_OPEN_MODE, mode);
+        }
+    }
 
     return OK;
 }

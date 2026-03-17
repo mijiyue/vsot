@@ -152,6 +152,16 @@ typedef enum
     RELAY_REASON_PWD_TIMEOUT,                 /*输入密码超时*/
     RELAY_REASON_BLUETOOTH_ID_ERROR,          /*蓝牙用户id错误*/
     RELAY_REASON_INTERLOCK_RULE_ERROR,        /*互锁规则检查错误*/
+
+    RELAY_REASON_PWD_NOT_SUPPORT,            /*密码不支持*/
+    RELAY_REASON_CARD_NOT_SUPPORT,           /*卡不支持*/
+    RELAY_REASON_FACE_NOT_SUPPORT,           /*人脸不支持*/
+    RELAY_REASON_IDENTIFY_NOT_SUPPORT,       /*身份证不支持*/
+    RELAY_REASON_QR_CODE_NOT_SUPPORT,        /*二维码不支持*/
+    RELAY_REASON_BLUETOOTH_NOT_SUPPORT,      /*蓝牙不支持*/
+    RELAY_REASON_TEMP_NOT_SUPPORT,           /*温度不支持*/
+    RELAY_REASON_HEALTH_CODE_NOT_SUPPORT,    /*健康码不支持*/
+    RELAY_REASON_MASK_NOT_SUPPORT,           /*口罩不支持*/
 }relayReason_e;
 
 /**

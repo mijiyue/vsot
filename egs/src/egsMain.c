@@ -2252,8 +2252,15 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
 
     if (gEgsContext.multiInfo->relay != RELAY_INVALID && gEgsContext.multiInfo->relay != openInfo->relayIndex)
     {
-        relay = gEgsContext.multiInfo->relay > openInfo->relayIndex ? gEgsContext.multiInfo->relay : openInfo->relayIndex;
-        if (relay != RELAY_ALL)
+        if (RELAY_ALL == openInfo->relayIndex)
+        {
+            openInfo->relayIndex = gEgsContext.multiInfo->relay;
+        }
+        else if (RELAY_ALL == gEgsContext.multiInfo->relay)
+        {
+            gEgsContext.multiInfo->relay = openInfo->relayIndex;
+        }
+        else
         {
             openInfo->result = RELAY_OPEN_FAILED;
             openInfo->relayIndex = gEgsContext.multiInfo->relay;
@@ -2287,11 +2294,20 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                 {
                     if (EGS_MULTI_CARD == type)
                     {
-                        if (!egsConfigCardReaderEnableGet())
+                        if (!egsConfigCardReaderEnableGet(openInfo->relayIndex))
                         {
                             gEgsContext.multiInfo->multiPass[type] = TRUE;
-                            i++;
-                            continue;
+                            openInfo->result = RELAY_OPEN_FAILED;
+                            openInfo->reason = RELAY_REASON_CARD_NOT_SUPPORT;
+                            if (EGS_STATUS_CHECK_PWD == gEgsContext.status)
+                            {
+                                openInfo->type = RELAY_OPEN_TYPE_CARD_AND_PWD;
+                            }
+                            else if (EGS_STATUS_CHECK_FACE == gEgsContext.status)
+                            {
+                                openInfo->type = RELAY_OPEN_TYPE_FACE_AND_CARD;
+                            }
+                            return 0;
                         }
                         
                         imToneGetRingPathByCurrentLang(EGS_VOICE_SLOT_CARD, fullPath, sizeof(fullPath));
@@ -2310,11 +2326,20 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                     }
                     else if (EGS_MULTI_PWD == type)
                     {
-                       if (!egsConfigPwdEnableGet())
+                       if (!egsConfigPwdEnableGet(openInfo->relayIndex))
                         {
                             gEgsContext.multiInfo->multiPass[type] = TRUE;
-                            i++;
-                            continue;
+                            openInfo->result = RELAY_OPEN_FAILED;
+                            openInfo->reason = RELAY_REASON_PWD_NOT_SUPPORT;
+                            if (EGS_STATUS_CHECK_CARD == gEgsContext.status)
+                            {
+                                openInfo->type = RELAY_OPEN_TYPE_CARD_AND_PWD;
+                            }
+                            else if (EGS_STATUS_CHECK_FACE == gEgsContext.status)
+                            {
+                                openInfo->type = RELAY_OPEN_TYPE_FACE_AND_PWD;
+                            }
+                            return 0;
                         }
 
                         imToneGetRingPathByCurrentLang(EGS_VOICE_ENTER_PWD, fullPath, sizeof(fullPath));
@@ -2334,11 +2359,20 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                     }
                     else if (EGS_MULTI_FACE == type)
                     {
-                        if (!egsConfigFaceEnableGet())
+                        if (!egsConfigFaceEnableGet(openInfo->relayIndex))
                         {
                             gEgsContext.multiInfo->multiPass[type] = TRUE;
-                            i++;
-                            continue;
+                            openInfo->result = RELAY_OPEN_FAILED;
+                            openInfo->reason = RELAY_REASON_FACE_NOT_SUPPORT;
+                            if (EGS_STATUS_CHECK_CARD == gEgsContext.status)
+                            {
+                                openInfo->type = RELAY_OPEN_TYPE_FACE_AND_CARD;
+                            }
+                            else if (EGS_STATUS_CHECK_PWD == gEgsContext.status)
+                            {
+                                openInfo->type = RELAY_OPEN_TYPE_FACE_AND_PWD;
+                            }
+                            return 0;
                         }
                         egsStatusUpdate(EGS_STATUS_CHECK_FACE);
                         if (gEgsContext.multiInfo->multiTimerId > 0)
@@ -2362,11 +2396,12 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                     {
                         char value[] = "read";
                         
-                        if (!egsConfigIDCardEnableGet())
+                        if (!egsConfigIDCardEnableGet(openInfo->relayIndex))
                         {
                             gEgsContext.multiInfo->multiPass[type] = TRUE;
-                            i++;
-                            continue;
+                            openInfo->result = RELAY_OPEN_FAILED;
+                            openInfo->reason = RELAY_REASON_IDENTIFY_NOT_SUPPORT;
+                            return 0;
                         }
                         egsRemoveIdCardInfoFile();
 
@@ -2390,11 +2425,12 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                         char tempExtra[32] = {'\0'}; 
                         float temperature = (float)gEgsContext.multiInfo->temperature / 100;
 
-                        if (!egsConfigTempEnableGet())
+                        if (!egsConfigTempEnableGet(openInfo->relayIndex))
                         {
                             gEgsContext.multiInfo->multiPass[type] = TRUE;
-                            i++;
-                            continue;
+                            openInfo->result = RELAY_OPEN_FAILED;
+                            openInfo->reason = RELAY_REASON_TEMP_NOT_SUPPORT;
+                            return 0;
                         }
 
                         memset(tempRange, 0, sizeof(tempRange));
@@ -2432,11 +2468,12 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                         char value[] = "read";
                         egsHealthCodeInfoGet_t healthCodeGet;
                     
-                        if (!egsConfigHealthCodeEnableGet())
+                        if (!egsConfigHealthCodeEnableGet(openInfo->relayIndex))
                         {
                             gEgsContext.multiInfo->multiPass[type] = TRUE;
-                            i++;
-                            continue;
+                            openInfo->result = RELAY_OPEN_FAILED;
+                            openInfo->reason = RELAY_REASON_HEALTH_CODE_NOT_SUPPORT;
+                            return 0;
                         }
 
                         memset(&healthCodeGet, 0, sizeof(egsHealthCodeInfoGet_t));
@@ -2502,11 +2539,12 @@ STATIC int32_t egsMultiCheckProcess(egsRelayOpenInfo_t *openInfo)
                     }
                     else if (EGS_MULTI_MASK == type)
                     {
-                        if (!egsConfigMaskEnableGet())
+                        if (!egsConfigMaskEnableGet(openInfo->relayIndex))
                         {
                             gEgsContext.multiInfo->multiPass[type] = TRUE;
-                            i++;
-                            continue;
+                            openInfo->result = RELAY_OPEN_FAILED;
+                            openInfo->reason = RELAY_REASON_MASK_NOT_SUPPORT;
+                            return 0;
                         }
                         egsMultiCheckPassItemCopy(EGS_MASK_STR);
                         uStrSafeCopy(openInfo->multiCheckItem, sizeof(openInfo->multiCheckItem), gEgsContext.multiInfo->multiPassItem);
@@ -2549,7 +2587,7 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
     egsRelayOpenInfo_t openInfo;
     bool_t periodCheck = FALSE;
 
-    if (!egsConfigPwdEnableGet())
+    if (!egsConfigPwdEnableGet(RELAY_ALL))
     {
         logInfo(egsMainLogName, "%s pwd disable.", __FUNCTION__);
         return OK;
@@ -2919,9 +2957,10 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
         //return OK;  
     }
 
-    if (!egsConfigCardReaderEnableGet())
+    if (!egsConfigCardReaderEnableGet(RELAY_ALL))
     {
         logInfo(egsMainLogName, "%s card reader disable.", __FUNCTION__);
+        egsStatusUpdate(EGS_STATUS_NORMAL);
         return OK;
     }
     
@@ -3057,44 +3096,50 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
             }
             else
             {
-                if (info.status == EGS_TABLE_PERIOD)
-                {           
-                    if (TRUE == egsTimeProfileCheck(info.profile))
+                if(egsConfigCardReaderEnableGet(info.relay))
+                {
+                    if (info.status == EGS_TABLE_PERIOD)
+                    {           
+                        if (TRUE == egsTimeProfileCheck(info.profile))
+                        {
+                            openResult = RELAY_OPEN_SUCCESS;
+                            if (info.times > 0)
+                            {
+                                info.times--;
+                                if (info.times == 0)
+                                {
+                                info.status = EGS_TABLE_DISABLE;
+                                }
+                            }
+                            egsSummaryInfoSetById(&info, info.id);
+                        }
+                        else
+                        {
+                            openInfo.reason = RELAY_REASON_TIME_FAIL;
+                        }  
+                    }
+                    else if (info.status == EGS_TABLE_ENABLE)
                     {
-                    	openResult = RELAY_OPEN_SUCCESS;
-                    	if (info.times > 0)
-                    	{
-                    	    info.times--;
-                    	    if (info.times == 0)
-                    	    {
-                    		info.status = EGS_TABLE_DISABLE;
-                    	    }
-                    	}
-                    	egsSummaryInfoSetById(&info, info.id);
+                        openResult = RELAY_OPEN_SUCCESS;
+                        if (info.times > 0)
+                        {
+                            info.times--;
+                            if (info.times == 0)
+                            {
+                                info.status = EGS_TABLE_DISABLE;
+                            }
+                            egsSummaryInfoSetById(&info, info.id);
+                        }
                     }
                     else
                     {
-                    	openInfo.reason = RELAY_REASON_TIME_FAIL;
-                    }  
-                }
-                else if (info.status == EGS_TABLE_ENABLE)
-                {
-                    openResult = RELAY_OPEN_SUCCESS;
-                    if (info.times > 0)
-                    {
-                        info.times--;
-                        if (info.times == 0)
-                        {
-                            info.status = EGS_TABLE_DISABLE;
-                        }
-                        egsSummaryInfoSetById(&info, info.id);
+                        openInfo.reason = RELAY_REASON_DISABLE;
                     }
                 }
                 else
                 {
-                    openInfo.reason = RELAY_REASON_DISABLE;
+                    openInfo.reason = RELAY_REASON_CARD_NOT_SUPPORT;
                 }
-
                 openInfo.relayIndex = info.relay;
                 uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
                 uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, info.refId);
@@ -3102,14 +3147,20 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
        }
        else if (IM_TABLE_SAME_PERSON_CHECK == dbRes)
        {
-            if (strcmp(recvInfo->cardId, info.cardId) != 0)
+            openInfo.relayIndex = info.relay;
+            if (!egsConfigCardReaderEnableGet(info.relay))
             {
+                openInfo.result = RELAY_OPEN_FAILED;
+                openInfo.reason = RELAY_REASON_CARD_NOT_SUPPORT;
+            }
+            else if (strcmp(recvInfo->cardId, info.cardId) != 0)
+            {
+                openInfo.result = RELAY_OPEN_FAILED;
                 openInfo.reason = RELAY_REASON_CARD_ERROR;
             }
             else 
             {
                 openResult= RELAY_OPEN_SUCCESS;
-                openInfo.relayIndex = info.relay;
                 uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
             }
        }
@@ -3119,6 +3170,12 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
        }
         openInfo.result = openResult;
         openInfo.type = RELAY_OPEN_TYPE_CARD;
+
+        if(RELAY_ALL == openInfo.relayIndex)
+        {
+            openInfo.relayIndex = egsConfigEnableRelayGetByString(EGS_CARD_STR);
+        }
+
         if (openInfo.result == RELAY_OPEN_SUCCESS)
         {
             multiIndex = egsConfigRuleIndexGetByItem(EGS_CARD_STR);
@@ -3141,6 +3198,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
             }
             if (gEgsContext.multiInfo)
             {
+                egsStatusUpdate(EGS_STATUS_CHECK_CARD);
                 egsMultiCheckPassItemCopy(EGS_CARD_STR);
                 egsRelayExtraItemCopy(recvInfo->cardId, gEgsContext.openExtra, EGS_CARD_HEADER, IM_EXTRA_DATA_LEN);
                 uStrSafeCopy(gEgsContext.multiInfo->cardIdName,NAME_LEN_MAX,openInfo.userName);
@@ -3185,43 +3243,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
             }
         }
 
-        if(egsStatusIsMultiCheck(gEgsContext.status) && RELAY_OPEN_SUCCESS == openInfo.result)
-        {
-            //do nothing
-        }
-        else if(egsStatusIsMultiCheck(gEgsContext.status) && RELAY_OPEN_SUCCESS != openInfo.result)
-        {
-            if (gEgsContext.multiInfo)
-            {
-                if (gEgsContext.multiInfo->relay > openInfo.relayIndex)
-                {
-                    openInfo.relayIndex = gEgsContext.multiInfo->relay;
-                }
-                
-                egsRelayExtraItemCopy(recvInfo->cardId, gEgsContext.openExtra, EGS_CARD_HEADER, IM_EXTRA_DATA_LEN);
-                if(0 != gEgsContext.multiInfo->faceDBId)
-                {
-                    memset(&faceInfo, 0, sizeof(egsSummaryInfo_t));
-                    egsSummaryInfoGetById(gEgsContext.multiInfo->faceDBId, &faceInfo);
-                    openInfo.type = RELAY_OPEN_TYPE_FACE_AND_CARD;
-                    uStrSafeCopy(openInfo.currentPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->facePath);
-                    uStrSafeCopy(openInfo.recordPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->scenePath);
-                    uStrSafeCopy(openInfo.userName,NAME_LEN_MAX,gEgsContext.multiInfo->userName);
-                    openInfo.faceSimilarity = gEgsContext.multiInfo->faceSimilarity;
-                    openInfo.faceRect = gEgsContext.multiInfo->faceRect;
-                    uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, faceInfo.refId);
-
-                    uStrSafeCopy(openInfo.facePic, FILE_PATH_LEN_MAX, faceInfo.picturePath);
-                }
-                else if(0 != strlen(gEgsContext.multiInfo->pwd))
-                {
-                    openInfo.type = RELAY_OPEN_TYPE_CARD_AND_PWD;
-                }
-                
-                uStrSafeCopy(openInfo.extra,IM_EXTRA_DATA_LEN,gEgsContext.openExtra);
-            }
-        }
-        else
+        if(!egsStatusIsMultiCheck(gEgsContext.status))
         {
             egsRelayExtraItemCopy(recvInfo->cardId, openInfo.extra, EGS_CARD_HEADER, IM_EXTRA_DATA_LEN);
         }
@@ -3229,10 +3251,8 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
         uStrSafeCopy(openInfo.ownerId, EGS_NUMBER_MAX_LEN, info.ownerId);
         egsRelayOpenProcess(&openInfo);
    }
-   if (egsStatusIsMultiCheck(gEgsContext.status))
-    {
-        egsStatusUpdate(EGS_STATUS_NORMAL);
-    }
+        
+   egsStatusUpdate(EGS_STATUS_NORMAL);
    return OK;
 }
 
@@ -3262,7 +3282,7 @@ STATIC status_t egsBluetoothInfoReceivedProcess(egsCardRecvInfo_t *recvInfo)
     memset(fileName, 0, sizeof(fileName));
     logDebug(egsMainLogName, "%s type=%d,bluetoothUsrId=%s,egsStatus=%s.", __FUNCTION__, recvInfo->type, recvInfo->bluetoothUsrId, egsStatusToString(egsStatus));
     
-    if (!egsConfigBluetoothEnableGet())
+    if (!egsConfigBluetoothEnableGet(RELAY_ALL))
     {
         logInfo(egsMainLogName, "%s bluetooth disable.", __FUNCTION__);
         if (gEgsBluetoothOpenDoorFunc)
@@ -3290,10 +3310,30 @@ STATIC status_t egsBluetoothInfoReceivedProcess(egsCardRecvInfo_t *recvInfo)
 
     dbRes = egsBluetoothInfoGetById(recvInfo->bluetoothUsrId, &info, -1);
     if (IM_TABLE_SUCCESS == dbRes)
-    {     
-        if (info.status == EGS_TABLE_PERIOD)
-        {           
-            if (TRUE == egsTimeProfileCheck(info.profile))
+    {
+        if (egsConfigBluetoothEnableGet(info.relay))
+        {
+            if (info.status == EGS_TABLE_PERIOD)
+            {
+                if (TRUE == egsTimeProfileCheck(info.profile))
+                {
+                    openResult = RELAY_OPEN_SUCCESS;
+                    if (info.times > 0)
+                    {
+                        info.times--;
+                        if (info.times == 0)
+                        {
+                            info.status = EGS_TABLE_DISABLE;
+                        }
+                        egsSummaryInfoSetById(&info, info.id);
+                    }
+                }
+                else
+                {
+                    openInfo.reason = RELAY_REASON_TIME_FAIL;
+                }
+            }
+            else if (info.status == EGS_TABLE_ENABLE)
             {
                 openResult = RELAY_OPEN_SUCCESS;
                 if (info.times > 0)
@@ -3301,38 +3341,23 @@ STATIC status_t egsBluetoothInfoReceivedProcess(egsCardRecvInfo_t *recvInfo)
                     info.times--;
                     if (info.times == 0)
                     {
-                    info.status = EGS_TABLE_DISABLE;
+                        info.status = EGS_TABLE_DISABLE;
                     }
+                    egsSummaryInfoSetById(&info, info.id);
                 }
-                egsSummaryInfoSetById(&info, info.id);
             }
             else
             {
-                openInfo.reason = RELAY_REASON_TIME_FAIL;
-            }  
-        }
-        else if (info.status == EGS_TABLE_ENABLE)
-        {
-            openResult = RELAY_OPEN_SUCCESS;
-            if (info.times > 0)
-            {
-                info.times--;
-                if (info.times == 0)
-                {
-                    info.status = EGS_TABLE_DISABLE;
-                }
-                egsSummaryInfoSetById(&info, info.id);
+                openInfo.reason = RELAY_REASON_DISABLE;
             }
         }
         else
         {
-            openInfo.reason = RELAY_REASON_DISABLE;
+            openInfo.reason = RELAY_REASON_BLUETOOTH_NOT_SUPPORT;
         }
-
         openInfo.relayIndex = info.relay;
         uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
         uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, info.refId);
-        
     }
     else
     {
@@ -3340,6 +3365,12 @@ STATIC status_t egsBluetoothInfoReceivedProcess(egsCardRecvInfo_t *recvInfo)
     }
     openInfo.result = openResult;
     openInfo.type = RELAY_OPEN_TYPE_BLUETOOTH;
+
+    if (RELAY_ALL == openInfo.relayIndex)
+    {
+        openInfo.relayIndex = egsConfigEnableRelayGetByString(EGS_BLUETOOTH_STR);
+    }
+
     if (openInfo.result == RELAY_OPEN_SUCCESS)
     {
         multiIndex = egsConfigRuleIndexGetByItem(EGS_BLUETOOTH_STR);
@@ -3357,10 +3388,7 @@ STATIC status_t egsBluetoothInfoReceivedProcess(egsCardRecvInfo_t *recvInfo)
     }
     egsRelayOpenProcess(&openInfo);
    
-    if (egsStatusIsMultiCheck(gEgsContext.status))
-    {
-        egsStatusUpdate(EGS_STATUS_NORMAL);
-    }
+    egsStatusUpdate(EGS_STATUS_NORMAL);
     
     return OK;
 }
@@ -3378,10 +3406,11 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         return OK;
     }
 
-    if (!egsConfigFaceEnableGet() && !egsConfigIDCardEnableGet() && !egsConfigHealthCodeEnableGet())
+    if (!egsConfigFaceEnableGet(RELAY_ALL))
     {
         logInfo(egsMainLogName, "%s face disable.", __FUNCTION__);
         egsFaceImageFree(&recvInfo->image, &recvInfo->featurePoints);
+        egsStatusUpdate(EGS_STATUS_NORMAL);
         return OK;
     }
     logDebug(egsMainLogName, "%s faceId=%llu temperature=%d masks=%d", 
@@ -3392,7 +3421,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     
     openInfo.type = RELAY_OPEN_TYPE_FACE;
     openInfo.result = RELAY_OPEN_FAILED;
-    if (recvInfo->faceId != EGS_INVALID_FACE_ID && egsConfigFaceEnableGet())
+    if (recvInfo->faceId != EGS_INVALID_FACE_ID && egsConfigFaceEnableGet(RELAY_ALL))
     {
         if (gEgsContext.status == EGS_STATUS_CHECK_FACE && NULL != gEgsContext.multiInfo)
         {
@@ -3413,11 +3442,31 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         }
         
         if (dbRes == IM_TABLE_SUCCESS)
-        {            
+        {
             inTable = TRUE;
-            if (info.status == EGS_TABLE_PERIOD)
-            {                    
-                if (TRUE == egsTimeProfileCheck(info.profile))
+            if (egsConfigFaceEnableGet(info.relay))
+            {
+                if (info.status == EGS_TABLE_PERIOD)
+                {
+                    if (TRUE == egsTimeProfileCheck(info.profile))
+                    {
+                        openInfo.result = RELAY_OPEN_SUCCESS;
+                        if (info.times > 0)
+                        {
+                            info.times--;
+                            if (info.times == 0)
+                            {
+                                info.status = EGS_TABLE_DISABLE;
+                            }
+                            egsSummaryInfoSetById(&info, info.id);
+                        }
+                    }
+                    else
+                    {
+                        openInfo.reason = RELAY_REASON_TIME_FAIL;
+                    }
+                }
+                else if (info.status == EGS_TABLE_ENABLE)
                 {
                     openInfo.result = RELAY_OPEN_SUCCESS;
                     if (info.times > 0)
@@ -3432,25 +3481,12 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
                 }
                 else
                 {
-                    openInfo.reason = RELAY_REASON_TIME_FAIL;
-                }  
-            }
-            else if (info.status == EGS_TABLE_ENABLE)
-            {
-                openInfo.result = RELAY_OPEN_SUCCESS;
-                if (info.times > 0)
-                {
-                    info.times--;
-                    if (info.times == 0)
-                    {
-                        info.status = EGS_TABLE_DISABLE;
-                    }
-                    egsSummaryInfoSetById(&info, info.id);
+                    openInfo.reason = RELAY_REASON_DISABLE;
                 }
             }
             else
             {
-                openInfo.reason = RELAY_REASON_DISABLE;
+                openInfo.reason = RELAY_REASON_FACE_NOT_SUPPORT;
             }
             openInfo.relayIndex = info.relay;
             uStrSafeCopy(openInfo.refID, FILE_PATH_LEN_MAX, info.refId);
@@ -3461,14 +3497,20 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         }
         else if (IM_TABLE_SAME_PERSON_CHECK == dbRes)
         {
-            if (recvInfo->faceId != info.faceId)
+            openInfo.relayIndex = info.relay;
+            if (!egsConfigFaceEnableGet(info.relay))
             {
+                openInfo.result = RELAY_OPEN_FAILED;
+                openInfo.reason = RELAY_REASON_FACE_NOT_SUPPORT;
+            }
+            else if (recvInfo->faceId != info.faceId)
+            {
+                openInfo.result = RELAY_OPEN_FAILED;
                 openInfo.reason = RELAY_REASON_FACE_ERROR;
             }
             else 
             {
                 openInfo.result = RELAY_OPEN_SUCCESS;
-                openInfo.relayIndex = info.relay;
                 uStrSafeCopy(openInfo.refID, FILE_PATH_LEN_MAX, info.refId);
                 uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
                 uStrSafeCopy(openInfo.facePic, FILE_PATH_LEN_MAX, info.picturePath);
@@ -3491,6 +3533,11 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         multiIndex = egsConfigRuleIndexGetByItem(EGS_FACE_N_STR);
     }
 
+    if(RELAY_ALL == openInfo.relayIndex)
+    {
+        openInfo.relayIndex = egsConfigEnableRelayGetByString(EGS_FACE_STR);
+    }
+
     if (multiIndex != -1)
     {
         if (!gEgsContext.multiInfo)
@@ -3505,6 +3552,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         
         if (gEgsContext.multiInfo)
         {
+            egsStatusUpdate(EGS_STATUS_CHECK_FACE);
             uStrSafeCopy(gEgsContext.multiInfo->userName, FILE_PATH_LEN_MAX, info.name);
             egsMultiCheckPassItemCopy(EGS_FACE_STR);
             egsRelayExtraItemCopy(info.name, gEgsContext.openExtra, EGS_FACE_HEADER, IM_EXTRA_DATA_LEN);
@@ -3542,31 +3590,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
             logError(egsMainLogName, "%s multiInfo null \n", __FUNCTION__); 
         }
     }
-    if(egsStatusIsMultiCheck(gEgsContext.status) && RELAY_OPEN_SUCCESS != openInfo.result)
-    {
-        if (gEgsContext.multiInfo)
-        {
-            if (gEgsContext.multiInfo->relay > openInfo.relayIndex)
-            {
-                openInfo.relayIndex = gEgsContext.multiInfo->relay;
-            }
 
-            openInfo.reason = RELAY_REASON_FACE_ERROR;
-            uStrSafeCopy(openInfo.extra,IM_EXTRA_DATA_LEN,gEgsContext.openExtra);
-            if (0 != strlen(gEgsContext.multiInfo->card))
-            {
-                openInfo.type = RELAY_OPEN_TYPE_FACE_AND_CARD;
-            }
-            else if (0 != strlen(gEgsContext.multiInfo->pwd))
-            {
-                openInfo.type = RELAY_OPEN_TYPE_FACE_AND_PWD;
-            }
-        }
-    }
-    else
-    {
-        //do nothing
-    }
     openInfo.faceSimilarity = recvInfo->faceSimilarity;
     openInfo.faceRect = recvInfo->faceRect;
     uStrSafeCopy(openInfo.floorAccess, EGS_FLOOR_ACCESS_MAX_LEN, info.floorAccess);
@@ -3577,10 +3601,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     uStrSafeCopy(openInfo.ownerId, EGS_NUMBER_MAX_LEN, info.ownerId);
     egsRelayOpenProcess(&openInfo);
 
-    if (egsStatusIsMultiCheck(gEgsContext.status))
-    {
-        egsStatusUpdate(EGS_STATUS_NORMAL);
-    }
+    egsStatusUpdate(EGS_STATUS_NORMAL);
     return OK;
 }
 
@@ -3601,7 +3622,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
         return ERROR;
     }
 
-    if (!egsConfigIDCardEnableGet() && !egsConfigHealthCodeEnableGet())
+    if (!egsConfigIDCardEnableGet(RELAY_ALL) && !egsConfigHealthCodeEnableGet(RELAY_ALL))
     {
         logInfo(egsMainLogName, "%s face disable.", __FUNCTION__);
         remove(recvInfo->info->PicPath);
@@ -3695,34 +3716,41 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
         }
         else
         {
-            if (cardInfo.status == EGS_TABLE_PERIOD)
-            {   
-            	if (TRUE == egsTimeProfileCheck(cardInfo.profile))
-                {
-                    openInfo.result = RELAY_OPEN_SUCCESS;
-                    if (cardInfo.times > 0)
+            if (egsConfigIDCardEnableGet(cardInfo.relay))
+            {
+                if (cardInfo.status == EGS_TABLE_PERIOD)
+                {   
+                    if (TRUE == egsTimeProfileCheck(cardInfo.profile))
                     {
-                        cardInfo.times--;
-                    	if (cardInfo.times == 0)
-                    	{
-                    		cardInfo.status = EGS_TABLE_DISABLE;
-                    	}
+                        openInfo.result = RELAY_OPEN_SUCCESS;
+                        if (cardInfo.times > 0)
+                        {
+                            cardInfo.times--;
+                            if (cardInfo.times == 0)
+                            {
+                                cardInfo.status = EGS_TABLE_DISABLE;
+                            }
+                        }
+                        egsSummaryInfoSetById(&cardInfo, cardInfo.id);
                     }
-                    egsSummaryInfoSetById(&cardInfo, cardInfo.id);
+                    else
+                    {
+                        openInfo.result = RELAY_OPEN_FAILED;
+                        openInfo.reason = RELAY_REASON_TIME_FAIL;
+                        logInfo(egsMainLogName, "%s timeProfile check failed.", __FUNCTION__); 
+                    } 
+                    
                 }
-                else
+                else if (cardInfo.status == EGS_TABLE_DISABLE)
                 {
                     openInfo.result = RELAY_OPEN_FAILED;
-                    openInfo.reason = RELAY_REASON_TIME_FAIL;
-                    logInfo(egsMainLogName, "%s timeProfile check failed.", __FUNCTION__); 
-                } 
-                
+                    openInfo.reason = RELAY_REASON_DISABLE;
+                    logInfo(egsMainLogName, "%s card disable.", __FUNCTION__); 
+                }
             }
-            else if (cardInfo.status == EGS_TABLE_DISABLE)
+            else
             {
-                openInfo.result = RELAY_OPEN_FAILED;
-                openInfo.reason = RELAY_REASON_DISABLE;
-                logInfo(egsMainLogName, "%s card disable.", __FUNCTION__); 
+                openInfo.reason = RELAY_REASON_IDENTIFY_NOT_SUPPORT;
             }
             openInfo.relayIndex = cardInfo.relay;
             uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, cardInfo.refId);
@@ -3730,6 +3758,11 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
         }
     }
     
+    if (RELAY_ALL == openInfo.relayIndex)
+    {
+        openInfo.relayIndex = egsConfigEnableRelayGetByString(EGS_ID_CARD_STR);
+    }
+
     egsMultiCheckPassItemCopy(EGS_ID_CARD_STR);
     if (OK == egsIdentityPictureSave(recvInfo->info))
     {
@@ -3785,9 +3818,10 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
         }
     }
 
-    if (!egsConfigPwdEnableGet())
+    if (!egsConfigPwdEnableGet(RELAY_ALL))
     {
         logInfo(egsMainLogName, "%s pwd disable.", __FUNCTION__);
+        egsStatusUpdate(EGS_STATUS_NORMAL);
         return OK;
     }
 
@@ -3833,65 +3867,75 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
         }
 
 
-        logDebug(egsMainLogName, "%s dbRes=%d \n", __FUNCTION__, dbRes); 
+        logDebug(egsMainLogName, "%s dbRes=%d \n", __FUNCTION__, dbRes);
         if (dbRes == IM_TABLE_SUCCESS)
         {
-            if (info.status == EGS_TABLE_PERIOD)
+            openInfo.relayIndex = info.relay;
+            if (egsConfigPwdEnableGet(info.relay))
             {
-                if (TRUE == egsTimeProfileCheck(info.profile))
+                if (info.status == EGS_TABLE_PERIOD)
                 {
-                	openResult = RELAY_OPEN_SUCCESS;
-                	if (info.times > 0)
-                	{
-                	    info.times--;
-                	    if (info.times == 0)
-                	    {
-                		info.status = EGS_TABLE_DISABLE;
-                	    }
-                	}
-                	egsSummaryInfoSetById(&info, info.id);
+                    if (TRUE == egsTimeProfileCheck(info.profile))
+                    {
+                        openResult = RELAY_OPEN_SUCCESS;
+                        if (info.times > 0)
+                        {
+                            info.times--;
+                            if (info.times == 0)
+                            {
+                                info.status = EGS_TABLE_DISABLE;
+                            }
+                            egsSummaryInfoSetById(&info, info.id);
+                        }
+                    }
+                    else
+                    {
+                        openInfo.reason = RELAY_REASON_TIME_FAIL;
+                    }
+                }
+                else if (info.status == EGS_TABLE_ENABLE)
+                {
+                    openResult = RELAY_OPEN_SUCCESS;
+                    if (info.times > 0)
+                    {
+                        info.times--;
+                        if (info.times == 0)
+                        {
+                            info.status = EGS_TABLE_DISABLE;
+                        }
+                        egsSummaryInfoSetById(&info, info.id);
+                    }
                 }
                 else
                 {
-                	openInfo.reason = RELAY_REASON_TIME_FAIL;
-                }  
-            }
-            else if (info.status == EGS_TABLE_ENABLE)
-            {
-                openResult = RELAY_OPEN_SUCCESS;
-                if (info.times > 0)
-                {
-                    info.times--;
-                    if (info.times == 0)
-                    {
-                        info.status = EGS_TABLE_DISABLE;
-                    }
-                    egsSummaryInfoSetById(&info, info.id);
+                    openInfo.reason = RELAY_REASON_DISABLE;
                 }
             }
             else
             {
-                openInfo.reason = RELAY_REASON_DISABLE;
+                openInfo.reason = RELAY_REASON_PWD_NOT_SUPPORT;
             }
-
             openInfo.result = openResult;
-            openInfo.relayIndex = info.relay;
             uStrSafeCopy(openInfo.floorAccess, EGS_FLOOR_ACCESS_MAX_LEN, info.floorAccess);
             uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
             uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, info.refId);
         }
         else if (IM_TABLE_SAME_PERSON_CHECK == dbRes)
         {
-            if (strcmp(pwdInfo->pwd, info.pwd) != 0)
+            openInfo.relayIndex = info.relay;
+            if (!egsConfigPwdEnableGet(info.relay))
+            {
+                openInfo.reason = RELAY_REASON_PWD_NOT_SUPPORT;
+                openInfo.result = RELAY_OPEN_FAILED;
+            }
+            else if (strcmp(pwdInfo->pwd, info.pwd) != 0)
             {
                 openInfo.result = RELAY_OPEN_FAILED;
                 openInfo.reason = RELAY_REASON_PWD_ERROR;
-                openInfo.relayIndex = RELAY_1;
             }
             else 
             {
-                openInfo.result= RELAY_OPEN_SUCCESS;
-                openInfo.relayIndex = info.relay;
+                openInfo.result = RELAY_OPEN_SUCCESS;
                 uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
             }
         }
@@ -3908,7 +3952,11 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
         openInfo.reason = RELAY_REASON_PWD_ERROR;
         openInfo.relayIndex = RELAY_1;
     }
-    
+
+    if(RELAY_ALL == openInfo.relayIndex)
+    {
+        openInfo.relayIndex = egsConfigEnableRelayGetByString(EGS_PWD_STR);
+    }
 
     if (openInfo.result == RELAY_OPEN_SUCCESS)
     {
@@ -3934,6 +3982,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
         }
         if (gEgsContext.multiInfo)
         {
+            egsStatusUpdate(EGS_STATUS_CHECK_PWD);
             egsMultiCheckPassItemCopy(EGS_PWD_STR);
             uStrSafeCopy(gEgsContext.multiInfo->pwd,NAME_LEN_MAX,info.pwd);
             egsRelayExtraItemCopy(info.pwd, gEgsContext.openExtra, EGS_LOCALPWD_HEADER, IM_EXTRA_DATA_LEN);
@@ -3980,42 +4029,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
         }
     }
     
-    if(egsStatusIsMultiCheck(gEgsContext.status) && RELAY_OPEN_SUCCESS == openInfo.result)
-    {
-        //do nothing
-    }
-    else if(egsStatusIsMultiCheck(gEgsContext.status) && RELAY_OPEN_SUCCESS != openInfo.result)
-    {
-        if (gEgsContext.multiInfo)
-        {
-            if (gEgsContext.multiInfo->relay > openInfo.relayIndex)
-            {
-                openInfo.relayIndex = gEgsContext.multiInfo->relay;
-            }
-        
-            if(0 != gEgsContext.multiInfo->faceDBId)
-            {
-                memset(&faceInfo, 0, sizeof(egsSummaryInfo_t));
-                egsSummaryInfoGetById(gEgsContext.multiInfo->faceDBId, &faceInfo);
-                openInfo.type = RELAY_OPEN_TYPE_FACE_AND_PWD;
-                uStrSafeCopy(openInfo.currentPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->facePath);
-                uStrSafeCopy(openInfo.recordPic,FILE_PATH_LEN_MAX,gEgsContext.multiInfo->scenePath);
-                uStrSafeCopy(openInfo.userName,NAME_LEN_MAX,gEgsContext.multiInfo->userName);
-                openInfo.faceSimilarity = gEgsContext.multiInfo->faceSimilarity;
-                openInfo.faceRect = gEgsContext.multiInfo->faceRect;
-                uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, faceInfo.refId);
-
-                uStrSafeCopy(openInfo.facePic, FILE_PATH_LEN_MAX, faceInfo.picturePath);
-            }
-            else if (0 != strlen(gEgsContext.multiInfo->card))
-            {
-                openInfo.type = RELAY_OPEN_TYPE_CARD_AND_PWD;
-            }
-            
-            uStrSafeCopy(openInfo.extra,IM_EXTRA_DATA_LEN,gEgsContext.openExtra);
-        }
-    }
-    else
+    if(!egsStatusIsMultiCheck(gEgsContext.status))
     {
         egsRelayExtraItemCopy(info.pwd, openInfo.extra, EGS_LOCALPWD_HEADER, IM_EXTRA_DATA_LEN);
     }
@@ -4027,10 +4041,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
     uStrSafeCopy(openInfo.ownerId, EGS_NUMBER_MAX_LEN, info.ownerId);
     egsRelayOpenProcess(&openInfo);
 
-    if (egsStatusIsMultiCheck(gEgsContext.status))
-    {
-        egsStatusUpdate(EGS_STATUS_NORMAL);
-    }
+    egsStatusUpdate(EGS_STATUS_NORMAL);
     return OK;
 }
 
@@ -4508,11 +4519,33 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
             dbRes = egsQrCodeInfoGetByCardNumber(cardNumber, &qrCodeInfo);
             if (IM_TABLE_SUCCESS == dbRes)
             {
-                if (actualTime > currentTime)
+                openInfo.relayIndex = qrCodeInfo.relay;
+                if (egsConfigQRCodeEnableGet(qrCodeInfo.relay))
                 {
-                    if (qrCodeInfo.status == EGS_TABLE_PERIOD)
+                    if (actualTime > currentTime)
                     {
-                        if (TRUE == egsTimeProfileCheck(qrCodeInfo.profile))
+                        if (qrCodeInfo.status == EGS_TABLE_PERIOD)
+                        {
+                            if (TRUE == egsTimeProfileCheck(qrCodeInfo.profile))
+                            {
+                                openInfo.result = RELAY_OPEN_SUCCESS;
+                                if (qrCodeInfo.times > 0)
+                                {
+                                    qrCodeInfo.times--;
+                                    if (qrCodeInfo.times == 0)
+                                    {
+                                        qrCodeInfo.status = EGS_TABLE_DISABLE;
+                                    }
+                                    egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
+                                }
+                            }
+                            else
+                            {
+                                openInfo.result = RELAY_OPEN_FAILED;
+                                openInfo.reason = RELAY_REASON_TIME_FAIL;
+                            }
+                        }
+                        else if (qrCodeInfo.status == EGS_TABLE_ENABLE)
                         {
                             openInfo.result = RELAY_OPEN_SUCCESS;
                             if (qrCodeInfo.times > 0)
@@ -4522,38 +4555,24 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
                                 {
                                     qrCodeInfo.status = EGS_TABLE_DISABLE;
                                 }
+                                egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
                             }
-                            egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
                         }
                         else
                         {
                             openInfo.result = RELAY_OPEN_FAILED;
-                            openInfo.reason = RELAY_REASON_TIME_FAIL;
-                        }  
-                    }
-                    else if (qrCodeInfo.status == EGS_TABLE_ENABLE)
-                    {
-                        openInfo.result = RELAY_OPEN_SUCCESS;
-                        if (qrCodeInfo.times > 0)
-                        {
-                            qrCodeInfo.times--;
-                            if (qrCodeInfo.times == 0)
-                            {
-                                qrCodeInfo.status = EGS_TABLE_DISABLE;
-                            }
-                            egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
+                            openInfo.reason = RELAY_REASON_DISABLE;
                         }
                     }
                     else
                     {
                         openInfo.result = RELAY_OPEN_FAILED;
-                        openInfo.reason = RELAY_REASON_DISABLE;
+                        openInfo.reason = RELAY_REASON_TIME_FAIL;
                     }
                 }
                 else
                 {
-                    openInfo.result = RELAY_OPEN_FAILED;
-                    openInfo.reason = RELAY_REASON_TIME_FAIL;
+                    openInfo.reason = RELAY_REASON_QR_CODE_NOT_SUPPORT;
                 }
                 openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
                 egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
@@ -4577,9 +4596,31 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
 
             if (dbRes == IM_TABLE_SUCCESS)
             {
-                if (qrCodeInfo.status == EGS_TABLE_PERIOD)
+                openInfo.relayIndex = qrCodeInfo.relay;
+                if (egsConfigQRCodeEnableGet(qrCodeInfo.relay))
                 {
-                    if (TRUE == egsTimeProfileCheck(qrCodeInfo.profile))
+                    if (qrCodeInfo.status == EGS_TABLE_PERIOD)
+                    {
+                        if (TRUE == egsTimeProfileCheck(qrCodeInfo.profile))
+                        {
+                            openInfo.result = RELAY_OPEN_SUCCESS;
+                            if (qrCodeInfo.times > 0)
+                            {
+                                qrCodeInfo.times--;
+                                if (qrCodeInfo.times == 0)
+                                {
+                                    qrCodeInfo.status = EGS_TABLE_DISABLE;
+                                }
+                                egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
+                            }
+                        }
+                        else
+                        {
+                            openInfo.result = RELAY_OPEN_FAILED;
+                            openInfo.reason = RELAY_REASON_TIME_FAIL;
+                        }
+                    }
+                    else if (qrCodeInfo.status == EGS_TABLE_ENABLE)
                     {
                         openInfo.result = RELAY_OPEN_SUCCESS;
                         if (qrCodeInfo.times > 0)
@@ -4589,35 +4630,19 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
                             {
                                 qrCodeInfo.status = EGS_TABLE_DISABLE;
                             }
+                            egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
                         }
-                        egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
                     }
                     else
                     {
                         openInfo.result = RELAY_OPEN_FAILED;
-                        openInfo.reason = RELAY_REASON_TIME_FAIL;
-                    }  
-                }
-                else if (qrCodeInfo.status == EGS_TABLE_ENABLE)
-                {
-                    openInfo.result = RELAY_OPEN_SUCCESS;
-                    if (qrCodeInfo.times > 0)
-                    {
-                        qrCodeInfo.times--;
-                        if (qrCodeInfo.times == 0)
-                        {
-                            qrCodeInfo.status = EGS_TABLE_DISABLE;
-                        }
-                        egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
+                        openInfo.reason = RELAY_REASON_DISABLE;
                     }
                 }
                 else
                 {
-                    openInfo.result = RELAY_OPEN_FAILED;
-                    openInfo.reason = RELAY_REASON_DISABLE;
+                    openInfo.reason = RELAY_REASON_QR_CODE_NOT_SUPPORT;
                 }
-
-                openInfo.relayIndex = qrCodeInfo.relay;
                 uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, qrCodeInfo.name);
                 egsRelayExtraItemCopy(qrCodeInfo.qrNumber, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
                 uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, qrCodeInfo.refId);
@@ -4647,6 +4672,11 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
             gEgsContext.qrStringTimerId = 0;
         }
         return ERROR;
+    }
+
+    if (RELAY_ALL == openInfo.relayIndex)
+    {
+        openInfo.relayIndex = egsConfigEnableRelayGetByString(EGS_QR_CODE_STR);
     }
 
     if (gEgsContext.multiInfo)

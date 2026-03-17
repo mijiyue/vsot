@@ -28,7 +28,8 @@ typedef struct
 
 typedef struct
 {
-    char *relayOpenMode;
+    char *relayOpenMode; /*废弃*/
+    char *relayOpenModeArr[RELAY_MAX];  /* 继电器开门方式，索引 RELAY_1/RELAY_2 */
     relaySwitchMode_e relaySwitchMode[RELAY_MAX];  /*单稳态或者双稳态*/
     relayFollowMode_e relay2FollowMode;
     int32_t relay2DelayTime;
@@ -80,7 +81,9 @@ STATIC egsConfig_t gEgsConfig;
 STATIC configItem_t gEgsConfigTable[] =
 {
                 /*name                             address                                type                   length                             flag*/
-    {CONFIG_EGS_RELAY_OPEN_MODE,      (addr_t)&gEgsConfig.relayOpenMode,                CONFIG_ITEM_DATA_STRING,        FILE_NAME_LEN_MAX,       CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_RELAY_OPEN_MODE,      (addr_t)&gEgsConfig.relayOpenMode,                CONFIG_ITEM_DATA_STRING,        FILE_NAME_LEN_MAX,       CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,        NULL,          0},
+    {CONFIG_EGS_RELAY1_OPEN_MODE,     (addr_t)&gEgsConfig.relayOpenModeArr[RELAY_1],    CONFIG_ITEM_DATA_STRING,        FILE_NAME_LEN_MAX,       CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_RELAY2_OPEN_MODE,     (addr_t)&gEgsConfig.relayOpenModeArr[RELAY_2],    CONFIG_ITEM_DATA_STRING,        FILE_NAME_LEN_MAX,       CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RELAY1_SWITCH_MODE,   (addr_t)&gEgsConfig.relaySwitchMode[RELAY_1],    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RELAY2_SWITCH_MODE,   (addr_t)&gEgsConfig.relaySwitchMode[RELAY_2],    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_RELAY2_FOLLOW,        (addr_t)&gEgsConfig.relay2FollowMode,    CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
@@ -227,7 +230,8 @@ STATIC void egsConfigInitByDefault()
     gEgsConfig.cardReadOrder = 2;
     gEgsConfig.reportSipInfoEnable = 1;
 
-    gEgsConfig.relayOpenMode = uStrGetCopy("face;card;pwd;");
+    gEgsConfig.relayOpenModeArr[RELAY_1] = uStrGetCopy("face;card;pwd;");
+    gEgsConfig.relayOpenModeArr[RELAY_2] = uStrGetCopy("face;card;pwd;");
     gEgsConfig.openSuccessPrompting = uStrGetCopy("1");
     gEgsConfig.openFailedPrompting = uStrGetCopy("1");
     gEgsConfig.closeDoorPrompting = uStrGetCopy("1");
@@ -255,6 +259,8 @@ STATIC addr_t egsConfigTableCopyCb(int32_t groupId, int32_t index)
     {
         *dataTable = gEgsConfig;
         dataTable->relayOpenMode = uStrGetCopy(gEgsConfig.relayOpenMode);
+        dataTable->relayOpenModeArr[RELAY_1] = uStrGetCopy(gEgsConfig.relayOpenModeArr[RELAY_1]);
+        dataTable->relayOpenModeArr[RELAY_2] = uStrGetCopy(gEgsConfig.relayOpenModeArr[RELAY_2]);
         dataTable->openSuccessPrompting = uStrGetCopy(gEgsConfig.openSuccessPrompting);
         dataTable->openFailedPrompting = uStrGetCopy(gEgsConfig.openFailedPrompting);
         dataTable->closeDoorPrompting = uStrGetCopy(gEgsConfig.closeDoorPrompting);
@@ -283,6 +289,8 @@ STATIC void egsConfigTableDestroyCb(addr_t dataTable)
     if (NULL != tmp)
     {
         uFree(tmp->relayOpenMode);
+        uFree(tmp->relayOpenModeArr[RELAY_1]);
+        uFree(tmp->relayOpenModeArr[RELAY_2]);
         uFree(tmp->openSuccessPrompting);
         uFree(tmp->openFailedPrompting);
         uFree(tmp->closeDoorPrompting);
@@ -399,6 +407,23 @@ status_t egsConfigInit()
     {
         logWarn(egsConfigLogName, "%s: egs config register to config module error!\n", __FUNCTION__);
         return ERROR;
+    }
+
+    /* 废弃的 relayOpenMode 迁移到各门开门方式：按 CONFIG_VSOT_SYSINFO_DOOR_NUMS 门锁数量兼容 */
+    if (gEgsConfig.relayOpenMode != NULL && strlen(gEgsConfig.relayOpenMode) > 0)
+    {
+        int32_t doorNums = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
+        if (doorNums < 1)
+        {
+            doorNums = 1;
+        }
+        configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_RELAY1_OPEN_MODE, gEgsConfig.relayOpenMode);
+        if (doorNums >= 2)
+        {
+            configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_RELAY2_OPEN_MODE, gEgsConfig.relayOpenMode);
+        }
+        configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_RELAY_OPEN_MODE, "");
+        configApply();
     }
 
     memset(&egsRegistry, 0, sizeof(moduleConfigRegistry_t));
@@ -612,113 +637,140 @@ void egsConfigInterlockUnlockMethodSet(relayIndex_e relayIndex, int value)
 }
 
 
-char *egsConfigRelayOpenModeGet(char *mode, int size)
+/* 按继电器索引检查开门方式串中是否包含指定子串；RELAY_ALL 表示任一路包含即返回 1 */
+STATIC int32_t egsConfigRelayOpenModeContains(relayIndex_e relayIndex, const char *subStr)
 {
-    if (mode)
+    int32_t i;
+    if (subStr == NULL)
     {
-        uStrSafeCopy(mode, size, (NULL!=gEgsConfig.relayOpenMode) ? gEgsConfig.relayOpenMode : "");
+        return 0;
     }
-    return  gEgsConfig.relayOpenMode;
+    if (relayIndex == RELAY_1 || relayIndex == RELAY_2)
+    {
+        char *mode = gEgsConfig.relayOpenModeArr[relayIndex];
+        return (NULL != mode && strlen(mode) > 0 && strcasestr(mode, subStr)) ? 1 : 0;
+    }
+    /* RELAY_ALL 或其它：任一路包含即返回 1 */
+    for (i = RELAY_1; i < RELAY_MAX; i++)
+    {
+        char *mode = gEgsConfig.relayOpenModeArr[i];
+        if (NULL != mode && strlen(mode) > 0 && strcasestr(mode, subStr))
+        {
+            return 1;
+        }
+    }
+    return 0;
 }
 
-void egsConfigRelayOpenModeSet(char *mode)
+char *egsConfigRelayOpenModeGet(char *mode, int size, relayIndex_e relayIndex)
 {
-    if (mode && NULL != gEgsConfig.relayOpenMode)
+    char *src = NULL;
+    if (relayIndex == RELAY_1 || relayIndex == RELAY_2)
+    {
+        src = gEgsConfig.relayOpenModeArr[relayIndex];
+    }
+    if (mode)
     {
         memset(gEgsConfig.relayOpenMode, 0, sizeof(gEgsConfig.relayOpenMode));
         uStrSafeCopy(gEgsConfig.relayOpenMode, sizeof(gEgsConfig.relayOpenMode), mode);
+        uStrSafeCopy(mode, size, (NULL != src && strlen(src) > 0) ? src : "");
     }
-    return ;
+    return src;
 }
 
-int32_t egsConfigCardReaderEnableGet()
+void egsConfigRelayOpenModeSet(char *mode, relayIndex_e relayIndex)
 {
-    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
+    int32_t i;
+    if (mode == NULL)
     {
-        return strcasestr(gEgsConfig.relayOpenMode, EGS_CARD_STR)?1:0;
+        return;
     }
-    
-    return 0;
+    if (relayIndex == RELAY_1 || relayIndex == RELAY_2)
+    {
+        if (gEgsConfig.relayOpenModeArr[relayIndex] != NULL)
+        {
+            uFree(gEgsConfig.relayOpenModeArr[relayIndex]);
+        }
+        gEgsConfig.relayOpenModeArr[relayIndex] = uStrGetCopy(mode);
+        return;
+    }
+    if (relayIndex == RELAY_ALL)
+    {
+        for (i = RELAY_1; i < RELAY_MAX; i++)
+        {
+            if (gEgsConfig.relayOpenModeArr[i] != NULL)
+            {
+                uFree(gEgsConfig.relayOpenModeArr[i]);
+            }
+            gEgsConfig.relayOpenModeArr[i] = uStrGetCopy(mode);
+        }
+    }
 }
 
-int32_t egsConfigPwdEnableGet()
+int32_t egsConfigCardReaderEnableGet(relayIndex_e relayIndex)
 {
-    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
-    {
-        return strcasestr(gEgsConfig.relayOpenMode, EGS_PWD_STR)?1:0;
-    }
-    
-    return 0;
+    return egsConfigRelayOpenModeContains(relayIndex, EGS_CARD_STR);
 }
 
-int32_t egsConfigFaceEnableGet()
+relayIndex_e egsConfigEnableRelayGetByString(char *mode)
 {
-    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
+    int32_t relay1Enable = egsConfigRelayOpenModeContains(RELAY_1, mode);
+    int32_t relay2Enable = egsConfigRelayOpenModeContains(RELAY_2, mode);
+
+    if (relay1Enable && relay2Enable)
     {
-        return strcasestr(gEgsConfig.relayOpenMode, EGS_FACE_STR)?1:0;
+        return RELAY_ALL;
     }
-    
-    return 0;
+    else if (relay1Enable)
+    {
+        return RELAY_1;
+    }
+    else if (relay2Enable)
+    {
+        return RELAY_2;
+    }
+
+    return RELAY_INVALID;
 }
 
-int32_t egsConfigQRCodeEnableGet()
+int32_t egsConfigPwdEnableGet(relayIndex_e relayIndex)
 {
-    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
-    {
-        return strcasestr(gEgsConfig.relayOpenMode, EGS_QR_CODE_STR)?1:0;
-    }
-    
-    return 0;
+    return egsConfigRelayOpenModeContains(relayIndex, EGS_PWD_STR);
 }
 
-int32_t egsConfigBluetoothEnableGet()
+int32_t egsConfigFaceEnableGet(relayIndex_e relayIndex)
 {
-    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
-    {
-        return strcasestr(gEgsConfig.relayOpenMode, EGS_BLUETOOTH_STR)?1:0;
-    }
-    
-    return 0;
+    return egsConfigRelayOpenModeContains(relayIndex, EGS_FACE_STR);
 }
 
-int32_t egsConfigIDCardEnableGet()
+int32_t egsConfigQRCodeEnableGet(relayIndex_e relayIndex)
 {
-    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
-    {
-        return strcasestr(gEgsConfig.relayOpenMode, EGS_ID_CARD_STR)?1:0;
-    }
-    
-    return 0;
+    return egsConfigRelayOpenModeContains(relayIndex, EGS_QR_CODE_STR);
 }
 
-int32_t egsConfigTempEnableGet()
+int32_t egsConfigBluetoothEnableGet(relayIndex_e relayIndex)
 {
-    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
-    {
-        return strcasestr(gEgsConfig.relayOpenMode, EGS_TEMP_STR)?1:0;
-    }
-    
-    return 0;
+    return egsConfigRelayOpenModeContains(relayIndex, EGS_BLUETOOTH_STR);
 }
 
-int32_t egsConfigHealthCodeEnableGet()
+int32_t egsConfigIDCardEnableGet(relayIndex_e relayIndex)
 {
-    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
-    {
-        return strcasestr(gEgsConfig.relayOpenMode, EGS_HEALTH_CODE_STR)?1:0;
-    }
-    
-    return 0;
+    return egsConfigRelayOpenModeContains(relayIndex, EGS_ID_CARD_STR);
 }
 
-int32_t egsConfigMaskEnableGet()
+int32_t egsConfigTempEnableGet(relayIndex_e relayIndex)
 {
-    if (NULL != gEgsConfig.relayOpenMode && strlen(gEgsConfig.relayOpenMode))
-    {
-        return strcasestr(gEgsConfig.relayOpenMode, EGS_MASK_STR)?1:0;
-    }
-    
-    return 0;
+    return egsConfigRelayOpenModeContains(relayIndex, EGS_TEMP_STR);
+}
+
+int32_t egsConfigHealthCodeEnableGet(relayIndex_e relayIndex)
+{
+    return egsConfigRelayOpenModeContains(relayIndex, EGS_HEALTH_CODE_STR);
+}
+
+int32_t egsConfigMaskEnableGet(relayIndex_e relayIndex)
+{
+    return egsConfigRelayOpenModeContains(relayIndex, EGS_MASK_STR);
 }
 
 char* egsConfigOpenSuccessPromptingGet()
