@@ -432,6 +432,36 @@ status_t imSecurityOutputResetProcess(int32_t index, outputTriggerMode_e mode)
     
 }
 
+
+/**
+ * @brief 处理安防输出触发时的电话挂断逻辑
+ * @param index 输出口索引
+ * @details 当安防输出触发时，若开启挂断功能且电话处于非空闲状态，
+ *          根据配置延时或立即执行电话挂断操作，同时管理挂断定时器
+ */
+STATIC void imSecurityOutputHandleHangup(int32_t index)
+{
+    cfmPhoneState_e phone = getPhoneState();
+
+    if (outputConfigGetOutputHangupEnable(index) && PHONE_STATE_IDLE != phone)
+    {
+        int32_t hangupDelay = outputConfigGetOutputHangupDelay(index);
+        
+        if (gOutputInfo.hangupTimerId > 0)
+        {
+            uTimerDel(gOutputInfo.hangupTimerId);
+        }
+        if (hangupDelay > 0)
+        {
+            gOutputInfo.hangupTimerId = uTimerAddSec((void*)imSecurityOutputHangupTimeOutProcess, 0, hangupDelay);
+        }
+        else
+        {
+            imSecurityOutputHangupProcess();
+        }
+    }
+}
+
 STATIC imOutputTriggerResult_e imSecurityOutputTriggerProcess(int32_t index, outputTriggerMode_e mode)
 {
     imOutputStatus_e triggerState = 0;
@@ -467,6 +497,7 @@ STATIC imOutputTriggerResult_e imSecurityOutputTriggerProcess(int32_t index, out
 
         if (mode == gOutputInfo.triggerBy[index])
         {
+            imSecurityOutputHandleHangup(index);
             return OUTPUT_TRIGGER_OK;
         }
     }
@@ -481,23 +512,7 @@ STATIC imOutputTriggerResult_e imSecurityOutputTriggerProcess(int32_t index, out
 
     vSotInfo(imOutputLogName, "output[%d] triggered by [%d], newstate=[%d]\n", index, mode, triggerState);
 
-    if (outputConfigGetOutputHangupEnable(index) &&  PHONE_STATE_IDLE != phone)
-    {
-        int32_t hangupDelay = outputConfigGetOutputHangupDelay(index);
-        
-        if (gOutputInfo.hangupTimerId > 0)
-        {
-            uTimerDel(gOutputInfo.hangupTimerId);
-        }
-        if (hangupDelay > 0)
-        {
-            gOutputInfo.hangupTimerId = uTimerAddSec((void*)imSecurityOutputHangupTimeOutProcess, 0, hangupDelay);
-        }
-        else
-        {
-            imSecurityOutputHangupProcess();
-        }
-    }
+    imSecurityOutputHandleHangup(index);
     
     memset(ringName, 0, sizeof(ringName));
     if (OUTPUT_TRIGGER_BY_SMS == mode)
@@ -1366,7 +1381,7 @@ status_t imSecurityOutputTriggerByCallProcess(int32_t chan, cfmCallState_e state
     int32_t i = 0;
     relayOpenResult_e openResult = RELAY_OPEN_SUCCESS;
     relayReason_e reason = RELAY_REASON_NONE;
-    if (CALL_STATE_IDLE == state)
+    if (CALL_STATE_IDLE == state && imCallCallInfoGetActiveCallNum() == 0)
     {
         if (gOutputInfo.hangupTimerId > 0)
         {
