@@ -555,7 +555,7 @@ STATIC status_t webEgsFacePhotoJsonDataCreat(cJSON *responseData)
     {
         memset(cmdStr, 0, sizeof(cmdStr));
         snprintf(cmdStr, sizeof(cmdStr), "mkdir -p %s", EGS_PICTURE_PHOTO_PATH);
-        vSystem(cmdStr);
+        osaSystem(cmdStr);
     }
     else
     {
@@ -565,8 +565,8 @@ STATIC status_t webEgsFacePhotoJsonDataCreat(cJSON *responseData)
     //清空文件
     memset(cmdStr, 0, sizeof(cmdStr));
     snprintf(cmdStr, sizeof(cmdStr), "rm -f %s/*", EGS_PICTURE_PHOTO_PATH);
-    vSystem(cmdStr);
-    vSystem("sync");
+    osaSystem(cmdStr);
+    osaSystem("sync");
 
     activeTime = time(NULL);
     snprintf(photoPath, sizeof(photoPath), "%s/%d.jpg", EGS_PICTURE_PHOTO_PATH, activeTime);
@@ -941,7 +941,7 @@ STATIC void webSearchPersonInfoJsonDataCreat(cJSON *responseData,char * searchTy
         
         cJSON_AddItemToArray(dataItem, PersonDataItem);
     }
-    char *strData = cJSON_Print(dataItem);
+    // char *strData = cJSON_Print(dataItem);
 
     egsSearchResultFree(searchResult);
 }
@@ -1073,6 +1073,7 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
     responseData = cJSON_CreateObject();
     if (NULL==responseData)
     {
+        uParaUrlQueryListDestroy(queryList);
         return -1;
     }
     
@@ -1198,6 +1199,7 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
     else
     {
         cJSON_Delete(responseData);
+        uParaUrlQueryListDestroy(queryList);
         return 0;
     }
 
@@ -1220,6 +1222,7 @@ STATIC int mtHttpProductGetDataProcess(int32_t socket, const char *clientIp, cha
 
     cJSON_Delete(responseData);
     uFree(strData);
+    uParaUrlQueryListDestroy(queryList);
     return 0;
 }
 
@@ -1533,7 +1536,7 @@ static int webEgsFacePictureSave(cJSON *item, char *picturePath)
             fd = open(picturePath, O_CREAT|O_APPEND|O_RDWR, S_IRWXU|S_IRWXG|S_IRWXO);
             write(fd, pic, length);
             close(fd);
-            vSystem("sync");
+            osaSystem("sync");
             uFree(pic);
             return 0;
         }
@@ -1543,8 +1546,8 @@ static int webEgsFacePictureSave(cJSON *item, char *picturePath)
 
             memset(cmdStr, 0, sizeof(cmdStr));
             snprintf(cmdStr, sizeof(cmdStr), "cp %s %s", item->valuestring, picturePath);
-            vSystem(cmdStr);
-            vSystem("sync");
+            osaSystem(cmdStr);
+            osaSystem("sync");
             return 0;
         }
     }
@@ -1581,7 +1584,7 @@ status_t webAddEgsFaceByJson(cJSON *array, bool_t modify)
         
         memset(cmd, 0, sizeof(cmd));
         snprintf(cmd, sizeof(cmd), "mkdir -p %s", EGS_PICTURE_FACE_PATH);
-        vSystem(cmd);
+        osaSystem(cmd);
     }
 
     memset(&info, 0, sizeof(egsFaceInfo_t));	
@@ -1667,7 +1670,7 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
     char pwdTypeStr[40] = {0};
     struct timeval second;
     char fileName[FILE_PATH_LEN_MAX];
-    char *strInfo = NULL;
+    // char *strInfo = NULL;
     cJSON *item = NULL;
     int32_t facePictureDisplayMode = 0;
 
@@ -1675,7 +1678,9 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
     {
         return -1;
     }
-    strInfo = cJSON_Print(array);
+    
+    //strInfo后面没用到
+    // strInfo = cJSON_Print(array);
 
     if (cJSON_Array == array->type)
     {
@@ -1688,7 +1693,7 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
         
         memset(cmd, 0, sizeof(cmd));
         snprintf(cmd, sizeof(cmd), "mkdir -p %s", EGS_PICTURE_FACE_PATH);
-        vSystem(cmd);
+        osaSystem(cmd);
     }
     memset(&info, 0, sizeof(egsSummaryInfo_t));
 
@@ -1821,8 +1826,8 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
         {
             memset(cmdStr, 0, sizeof(cmdStr));
             snprintf(cmdStr, sizeof(cmdStr), "rm -f %s/*", EGS_PICTURE_PHOTO_PATH);
-            vSystem(cmdStr);
-            vSystem("sync");
+            osaSystem(cmdStr);
+            osaSystem("sync");
         }
     }
 
