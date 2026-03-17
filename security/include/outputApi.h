@@ -66,6 +66,7 @@ typedef enum
     OUTPUT_TRIGGER_BY_AI_DETECT,
     OUTPUT_TRIGGER_BY_KEYWORD,
     OUTPUT_TRIGGER_BY_SIP_LINE,
+    OUTPUT_TRIGGER_BY_BTKEY,
 }outputTriggerMode_e;
 
 typedef enum
