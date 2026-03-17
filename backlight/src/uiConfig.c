@@ -71,6 +71,7 @@ STATIC configItem_t gUIConfigTable[] =
     {CONFIG_UI_KIT_MODE,                   (addr_t)&gUIConfig.kitMode,                  CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,    uiKitModeValueCheckCb,    NULL,    0},
     {CONFIG_UI_DIAL_DISPLAY_INTERFACE,     (addr_t)&gUIConfig.dialDisplayInterface,     CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_SPEEDDIAL_VISIBLE,          (addr_t)&gUIConfig.speedDialVisible,         CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_CALL_VOLUME_ADJUST_DISPLAY_LCD, (addr_t)&gUIConfig.volumeDisplay,        CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
 };
 
 #define UI_CONFIG_ITEM_NUM (sizeof(gUIConfigTable)/sizeof(configItem_t))
