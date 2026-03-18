@@ -2047,6 +2047,7 @@ RLSTATUS webVideoMainEncResolutionModeWrite(environment *pEnv,void *pObject,  vo
     int32_t index = 1;
     sbyte pTempString[VSOT_VALUE_MAX_LEN];
     char itemName[VSOT_ITEM_NAME_MAX_LEN];
+    status_t ret = ERROR;
 
     memset(pTempString, 0, sizeof(pTempString));
     memset(itemName, 0, sizeof(itemName));
@@ -2056,7 +2057,16 @@ RLSTATUS webVideoMainEncResolutionModeWrite(environment *pEnv,void *pObject,  vo
         index = atoi( pTempString );
     }
     snprintf(itemName, sizeof(itemName), "%s%d %s", CONFIG_IM_VIDEO_STREAM_PREFIX, index, CONFIG_IM_VIDEO_STREAM_RESOLUTION);
+
     configItemValueSet(CONFIG_VSOT_CAMM_MODULE, CONFIG_IM_VIDEO_STREAM_LIST, itemName, (char *)pInputBuf);
+    ret = configApply();
+    if (ERROR == ret)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -60106, NULL);
+        return ERROR;
+    }
+
     return OK;
 }
 

@@ -325,6 +325,7 @@ typedef status_t (*vSotCameraStreamOptionGetCb)(int32_t chan, cameraStreamConfig
 typedef status_t (*vSotFaceConfigSetCb)(faceSettingConfig_t *param);
 typedef status_t (*vSotCameraCaptureDataSaveLocalCb)(char *buffer, int32_t totalLen, char *fileName);
 typedef status_t (*vSotCameraVideoChanWithSizeCb)(videoConfInfo_t *conf);
+typedef bool_t (*vSotCameraVideoStreamHasActiveCb)(int32_t chan);
 
 typedef status_t (*vSotCameraLightSensorTimeSetCb)(int32_t time);
 
@@ -372,6 +373,7 @@ typedef struct
 
     vSotCameraCaptureDataSaveLocalCb onCameraCaptureDataSaveLocalCb;
     vSotCameraVideoChanWithSizeCb onCameraVideoChanGetWithSizeCb;
+    vSotCameraVideoStreamHasActiveCb onCameraVideoStreamHasActiveCb;  /*检查是否有活跃流 */
 }cameraCbRegistry_t;
 
 status_t cameraLightSensorTimeSetCbRegister(vSotCameraLightSensorTimeSetCb cb);
@@ -625,6 +627,8 @@ status_t cameraVideoStreamConfigOptionGet(int32_t devId, int32_t chan, cameraStr
  * @return OK/ERROR
  */
 mmVideoResolution_e cameraVideoResolutionValueGetByIndex(int32_t devId, int32_t chan, int32_t resoIndex);
+
+bool_t cameraVideoStreamHasActive(int32_t devId, int32_t chan);  /* 检查是否有活跃流 */
 
 status_t cameraCaptureTriggerWithData(captureTriggerMode_e mode, int32_t chan, char **captureData);
 
