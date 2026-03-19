@@ -1377,6 +1377,16 @@ STATIC status_t imVideoStreamConfigGroupModifyCb(int32_t dataTableIndex, addr_t 
         return ERROR;
     }
     
+    /* 只检查分辨率配置：如果分辨率发生变化且有活跃会话，拒绝修改 */
+    if (group->resolution != gImVideoStreamConfig[dataTableIndex].resolution)
+    {
+        if (cameraVideoStreamHasActive(0, dataTableIndex))
+        {
+            vSotInfo(cameraConfigLogName, "channel[%d] has active stream, reject resolution modify", dataTableIndex);
+            return ERROR;
+        }
+    }
+    
     gVideoCodecChanged[dataTableIndex] = FALSE;
 
     do

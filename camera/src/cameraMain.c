@@ -185,6 +185,7 @@ char *cameraOutputModeEventToString(outputTriggerMode_e outputMode)
     }
 }
 
+
 bool_t cameraIsLocalIpc()
 {
     if (imCameraMode() && CAMERA_LOCAL==imCameraGetCameraType(0))
@@ -586,6 +587,7 @@ status_t cameraVideoStreamConfigOptionGet(int32_t devId, int32_t chan, cameraStr
     return ERROR;
 }
 
+
 status_t cameraCaptureDataSaveLocalProcess(int32_t devId, char *buffer, int32_t totalLen, char *fileName)
 {
     cameraCbRegistry_t *moduleParam = NULL;
@@ -635,6 +637,25 @@ status_t cameraLightSensorTimeSet(int32_t time)
     }
     
     return ERROR;
+}
+
+/**
+ * @brief 检查指定视频通道是否有活跃的流
+ * @param devId 设备 ID
+ * @param chan 通道号 (0=主码流，1=子码流)
+ * @return TRUE - 有活跃流；FALSE - 无活跃流
+ */
+bool_t cameraVideoStreamHasActive(int32_t devId, int32_t chan)
+{
+    cameraCbRegistry_t *moduleParam = NULL;
+    
+    moduleParam = (cameraCbRegistry_t *)uListGet(gCameraCbRegistryList, devId);
+    if (moduleParam && moduleParam->onCameraVideoStreamHasActiveCb)
+    {
+        return moduleParam->onCameraVideoStreamHasActiveCb(chan);
+    }
+    
+    return FALSE;
 }
 
 status_t cameraLightSensorTimeSetCbRegister(vSotCameraLightSensorTimeSetCb cb)
@@ -1270,3 +1291,4 @@ STATIC void cameraTaskCenter()
 
     return OK;
 }
+
