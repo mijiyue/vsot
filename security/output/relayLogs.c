@@ -2487,6 +2487,7 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, r
     int32_t Len=0;
     int32_t size = 0;
     char capturePath[64] = {0};
+    char localcapturePath[64] = {0};
     char extraHeaderInfo[1024];
     char cmd[FILE_PATH_LEN_MAX];
     char filePath[FILE_PATH_LEN_MAX];
@@ -2695,7 +2696,7 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, r
             vSystem(cmd);
             logInfo(relayLogsLogName, "%s creat %s !\n", __FUNCTION__, EGS_DATA_EXPORT_PATH);
         }
-        else
+        else    
         {
             memset(cmd, 0, sizeof(cmd));
             sprintf(cmd, "rm -f -R %s/*", EGS_DATA_EXPORT_PATH);
@@ -2742,9 +2743,13 @@ int32_t relayLogsHttpExport(int32_t socket, const char *clientIp, char *query, r
             vSystem(cmd);
         }
 
-        memset(cmd, 0, sizeof(cmd));
-        sprintf(cmd, "tar -cf %s/localAiDetectPic.tar -C %s .",EGS_DATA_EXPORT_PATH,EGS_PICTURE_DETECT_PATH);
-        vSystem(cmd);
+        sIoctl(EGS_PICTURE_DETECT_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, localcapturePath);
+        if (0 == access(localcapturePath, 0))
+        {
+            memset(cmd, 0, sizeof(cmd));
+            sprintf(cmd, "tar -cf %s/localAiDetectPic.tar -C %s .",EGS_DATA_EXPORT_PATH,EGS_PICTURE_DETECT_PATH);
+            vSystem(cmd);
+        }
         
         memset(cmd, 0, sizeof(cmd));
         sprintf(cmd, "tar -cf %s -C %s .", filePath, EGS_DATA_EXPORT_PATH);
