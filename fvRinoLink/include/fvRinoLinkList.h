@@ -184,6 +184,13 @@ status_t fvRinoLinkListMonitorGetProcess(ulist_t **appList,Agora_RTCToken *token
 status_t fvRinoLinkListCallClean();
 
 /**
+* @brief call id重复检查
+* @param 1.号码 2.call id
+* @return TRUE or FALSE
+*/
+bool_t fvRinoLinkCallIdCheckExist(char *number, char *callId);
+
+/**
 * @brief 通话通道链表初始化
 * @param 
 * @return OK or ERROR

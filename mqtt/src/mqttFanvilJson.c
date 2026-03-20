@@ -2149,7 +2149,7 @@ STATIC status_t mqttEgsFaceGetProcess(char *url,egsSummaryInfo_t *egsInfo)
                 }
                 logInfo(mqttFvJsonLogName, "%s face size [%d] !\n", __FUNCTION__,total);
                 close(fileFd);
-                vSystem("sync");
+                osaSystem("sync");
             }
             uFree(faceBuf);
             faceBuf = NULL;
@@ -4244,12 +4244,13 @@ funcExit:
 
 status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 {
-    cJSON *root, *item;
+    cJSON *root, *item, *callIdItem;
     int32_t ret = OK;
     bool_t checkRes;
     bool_t monitor = FALSE;
     char remoteNumber[16] = {0};
     char channelStr[MQTT_MAX_CHANNEL_NAME_LENGTH] = {0};
+    char callIdStr[MQTT_BUFFER_SIZE_128] = {0};
 
     if((gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb != NULL) && (0 != gFvRinoLinkCallbacks.onFvRinoLinkSipRegGetCb()))
     {
@@ -4309,10 +4310,19 @@ status_t fvSipDownMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
                 {
                     monitor = TRUE;
                 }
-                if(gFvRinoLinkCallbacks.onFvRinoLinkChannelBoundCb != NULL)
+                if (callIdItem = cJSON_GetObjectItem(root, FV_JSON_KEY_CALL_ID))
                 {
-                    gFvRinoLinkCallbacks.onFvRinoLinkChannelBoundCb(remoteNumber,channelStr,monitor);
+                    uStrSafeCopy(callIdStr, sizeof(callIdStr), callIdItem->valuestring);
                 }
+                if ((NULL != gFvRinoLinkCallbacks.onFvRinoLinkCallIdExistCheckCb) && 
+                    (FALSE == gFvRinoLinkCallbacks.onFvRinoLinkCallIdExistCheckCb(remoteNumber, callIdStr)))
+                {
+                    if(gFvRinoLinkCallbacks.onFvRinoLinkChannelBoundCb != NULL)
+                    {
+                        gFvRinoLinkCallbacks.onFvRinoLinkChannelBoundCb(remoteNumber,channelStr,monitor);
+                    }
+                }
+                
             }
         }
         else

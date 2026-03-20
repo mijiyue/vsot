@@ -1036,7 +1036,7 @@ STATIC status_t fvRinoLinkCallInfoChangedCb(int32_t chan, cfmCallInfo_t *callInf
                     logInfo(fvRinoLinkMainLogName, "[%s][%d] have activite call!!!!!\n",__FUNCTION__,__LINE__);
                     return OK;
                 }
-                for(count = 0; count <= 10;count++)
+                for(count = 0; count <= 20;count++)
                 {
                     tokenInfo = fvRinoLinkListCallTokenInfoGet(callInfo->remoteNumber);
                     if(tokenInfo)
@@ -1338,13 +1338,13 @@ status_t fvRinoLinkStart(mqttRinolink_SnParam_t  *pstSNParamInfo,char *rinoMqrrU
     {
         memset(cmdStr, 0, sizeof(cmdStr));
         snprintf(cmdStr, sizeof(cmdStr), "mkdir -p %s", FV_RINO_INFO_PATH_USER);
-        vSystem(cmdStr);
+        osaSystem(cmdStr);
     }
     else
     {
         memset(cmdStr, 0, sizeof(cmdStr));
         snprintf(cmdStr, sizeof(cmdStr), "rm -rf %s", FV_RINO_P2P_INFO_PATH_USER);
-        vSystem(cmdStr);
+        osaSystem(cmdStr);
     }
     logDebug(fvRinoLinkMainLogName, "[%s] rinoMqrrUrl = [%s]!\n",__FUNCTION__,rinoMqrrUrl);
 
@@ -1459,6 +1459,7 @@ status_t fvRinoLinkMoudleInit()
     regFvRinoLinkChannelBoundCb(fvRinoLinkChannelBound);
     regFvRinoLinkChannelUseUnboundCb(fvRinoLinkChannelUseUnbound);
     regFvRinoLinkChannelNameGetCb(fvRinoLinkChannelNameGet);
+    regFvRinoLinkCallIdExistCheckCb(fvRinoLinkCallIdCheckExist);
 
     uEventCare(CONFIG_EVENT_NAME, (EVENTPROCESS)fvRinoLinkSipServerTypeChangeCb, NULL);
     uEventCare(CFM_EVENT_PHONE_CALL_EXIST_CHANGED, (EVENTPROCESS)fvRinoLinkCallChangedProcess, NULL);

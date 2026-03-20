@@ -440,6 +440,7 @@ typedef bool_t   (*fvRinoLinkCallChannelHaveCheckCb)(char *);
 typedef status_t (*fvRinoLinkChannelBoundCb)(char *, char *, bool_t);
 typedef status_t (*fvRinoLinkChannelUseUnboundCb)(char *);
 typedef char *   (*fvRinoLinkChannelNameGetCb)(char *);
+typedef bool_t   (*fvRinoLinkCallIdExistCheckCb)(char *number, char *callId);
 
 typedef struct 
 {
@@ -453,6 +454,7 @@ typedef struct
     fvRinoLinkChannelBoundCb onFvRinoLinkChannelBoundCb;
     fvRinoLinkChannelUseUnboundCb onFvRinoLinkChannelUseUnboundCb;
     fvRinoLinkChannelNameGetCb onFvRinoLinkChannelNameGetCb;
+    fvRinoLinkCallIdExistCheckCb onFvRinoLinkCallIdExistCheckCb
 } fvRinoLinkCbRegistry_t;
 
 extern fvRinoLinkCbRegistry_t gFvRinoLinkCallbacks;
@@ -467,7 +469,7 @@ void regFvRinoLinkCallChannelHaveCheckCb(fvRinoLinkCallChannelHaveCheckCb callba
 void regFvRinoLinkChannelBoundCb(fvRinoLinkChannelBoundCb callback);
 void regFvRinoLinkChannelUseUnboundCb(fvRinoLinkChannelUseUnboundCb callback);
 void regFvRinoLinkChannelNameGetCb(fvRinoLinkChannelNameGetCb callback);
-
+void regFvRinoLinkCallIdExistCheckCb(fvRinoLinkCallIdExistCheckCb callback);
 
 #ifdef __cplusplus
 }
