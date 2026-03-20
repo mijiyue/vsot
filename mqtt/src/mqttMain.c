@@ -65,7 +65,8 @@ fvRinoLinkCbRegistry_t gFvRinoLinkCallbacks =
     .onFvRinoLinkCallChannelHaveCheckCb = NULL,
     .onFvRinoLinkChannelBoundCb = NULL,
     .onFvRinoLinkChannelUseUnboundCb = NULL,
-    .onFvRinoLinkChannelNameGetCb = NULL
+    .onFvRinoLinkChannelNameGetCb = NULL,
+    .onFvRinoLinkCallIdExistCheckCb = NULL
 };
 
 void regFvRinoLinkStartCb(fvRinoLinkStartCb callback) 
@@ -118,6 +119,10 @@ void regFvRinoLinkChannelNameGetCb(fvRinoLinkChannelNameGetCb callback)
     gFvRinoLinkCallbacks.onFvRinoLinkChannelNameGetCb = callback;
 }
 
+void regFvRinoLinkCallIdExistCheckCb(fvRinoLinkCallIdExistCheckCb callback)
+{
+    gFvRinoLinkCallbacks.onFvRinoLinkCallIdExistCheckCb = callback;
+}
 
 
 const char *mqttEventToString(mqttEventType_e event)

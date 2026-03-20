@@ -4,7 +4,9 @@
 #include <string.h>
 
 #define FV_RINO_LINK_NUMBER_LEN 16
+#define FV_RINO_LINK_CALL_ID_LEN 128
 
+#define CALL_ID_LIST_MAX        5
 /**
  * @brief fvRinoLink任务收到的事件类型
  */
@@ -37,11 +39,20 @@ typedef struct
     Agora_RTCToken tokenInfo;
 }fvRinoLinkMonitorChannelInfo_t;
 
+
+typedef struct
+{
+    char remoteNumber[FV_RINO_LINK_NUMBER_LEN];
+    char callId[FV_RINO_LINK_CALL_ID_LEN];
+}fvRinoLinkCallIdRecordInfo_t;
+
 STATIC char *fvRinoLinkListLogName = "fvRinoLink.list";
 
 STATIC ulist_t *gCallChannelList = NULL;
 
 STATIC fvRinoLinkMonitorChannelInfo_t *gMonitorInfo = NULL;
+
+STATIC ulist_t *gCallIdList = NULL;
 
 int32_t fvRinoLinkCallListSizeGet()
 {
@@ -630,6 +641,62 @@ status_t fvRinoLinkListCallClean()
     return OK;
 }
 
+bool_t fvRinoLinkCallIdCheckExist(char *number, char *callId)
+{
+    fvRinoLinkCallIdRecordInfo_t *callIdItem = NULL;
+    int32_t pos = 0;
+    status_t res = ERROR;
+
+    if (NULL == number || NULL == callId)
+    {
+        logError(fvRinoLinkListLogName, "[%s] params error!",__FUNCTION__);
+        return FALSE;
+    }
+
+    if (NULL != gCallIdList)
+    {
+        while(!uListEol(gCallIdList, pos))
+        {
+            callIdItem = (fvRinoLinkCallIdRecordInfo_t *)uListGet(gCallIdList, pos);
+            if(callIdItem)
+            {
+                if((0 == strcmp(callIdItem->remoteNumber, number)) && (0 == strcmp(callIdItem->callId, callId)))
+                {
+                    logWarn(fvRinoLinkListLogName, "[%s] [%s] [%s] call id find!",__FUNCTION__,number,callId);
+                    return TRUE;
+                }
+            }
+            pos ++;
+        }
+
+        if (CALL_ID_LIST_MAX <= uListSize(gCallIdList))
+        {
+            callIdItem = (fvRinoLinkCallIdRecordInfo_t *)uListRemove(gCallIdList, 0);
+            if(callIdItem)
+            {
+                uFree(callIdItem);
+                callIdItem = NULL;
+            }
+        }
+
+        callIdItem = (fvRinoLinkCallIdRecordInfo_t *)uMalloc(sizeof(fvRinoLinkCallIdRecordInfo_t));
+        if(callIdItem)
+        {
+            uStrSafeCopy(callIdItem->remoteNumber,sizeof(callIdItem->remoteNumber),number);
+            uStrSafeCopy(callIdItem->callId,sizeof(callIdItem->callId),callId);
+            res = uListAppend(gCallIdList,(addr_t)callIdItem);
+            if(res <= 0)
+            {
+                logError(fvRinoLinkListLogName, "%s remote = [%s] append error!",__FUNCTION__,number);
+                uFree(callIdItem);
+                callIdItem = NULL;
+            }
+        }
+    }
+
+    return FALSE;
+}
+
 status_t fvRinoLinkCallListInit()
 {
     if(NULL == gCallChannelList)
@@ -637,13 +704,28 @@ status_t fvRinoLinkCallListInit()
         gCallChannelList = uListInit(TRUE);
         if (NULL == gCallChannelList)
         {
-            logError(fvRinoLinkListLogName, "%s init error!",__FUNCTION__);
+            logError(fvRinoLinkListLogName, "%s channel list init error!",__FUNCTION__);
             return ERROR;
         }
     }
     else
     {
-        logWarn(fvRinoLinkListLogName, "%s ready!",__FUNCTION__);
+        logWarn(fvRinoLinkListLogName, "%s channel list ready!",__FUNCTION__);
+        return ERROR;
+    }
+
+    if(NULL == gCallIdList)
+    {
+        gCallIdList = uListInit(TRUE);
+        if (NULL == gCallIdList)
+        {
+            logError(fvRinoLinkListLogName, "%s call id list init error!",__FUNCTION__);
+            return ERROR;
+        }
+    }
+    else
+    {
+        logWarn(fvRinoLinkListLogName, "%s call id list ready!",__FUNCTION__);
         return ERROR;
     }
 
@@ -655,6 +737,7 @@ status_t fvRinoLinkCallListUninit()
 {
     int pos=0;
     fvRinoLinkCallChannelInfo_t *channelItem = NULL;
+    fvRinoLinkCallIdRecordInfo_t *callIdItem = NULL;
     char *monitorItem = NULL;
 
     if (NULL != gCallChannelList)
@@ -695,6 +778,22 @@ status_t fvRinoLinkCallListUninit()
         uFree(gMonitorInfo);
         gMonitorInfo = NULL;
     }
+
+    if (NULL != gCallIdList)
+    {
+        while(!uListEol(gCallIdList, pos))
+        {
+            callIdItem = (fvRinoLinkCallIdRecordInfo_t *)uListRemove(gCallIdList, pos);
+            if(callIdItem)
+            {
+                uFree(callIdItem);
+                callIdItem = NULL;
+            }
+        }
+        uListUninit(gCallIdList);
+        gCallIdList = NULL;
+    }
+    
     logDebug(fvRinoLinkListLogName, "%s uninit OK!",__FUNCTION__);
     return OK;
 }
