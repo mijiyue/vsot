@@ -243,29 +243,44 @@ STATIC status_t cameraCaptureDataSaveSdProcess(char *devicePath, char *mountPath
 
     sysGetSDCardInfo(devicePath, mountPath, &total, &memfree);
 
+    if (total == 0 || memfree == 0)
+    {
+        vSotError(cameraCaptureName, "%s:sdcard info error, total=%llu, memfree=%llu.", __FUNCTION__, (unsigned long long)total, (unsigned long long)memfree);
+        return ERROR;
+    }
+
     sIoctl(CAMERA_CAPTURE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, capturePath);
 
     while((int)total - (int)memfree + totalLen + 2048 >  (int)(total/1.8))
     {
-        memset(photoInfo,0,sizeof(capturePhotoInfo_t));
+        memset(photoInfo, 0, sizeof(photoInfo));
         memset(cmd, 0, sizeof(cmd));
+
         cnt=sysGetDirOldFileProcess(capturePath, photoInfo);
-        if(cnt>10)
+        if(cnt <= 0)
         {
-            for(i=0;i<10;i++)
-            {
-                sprintf(cmd, "rm %s", photoInfo[i].name);
-                osaSystem(cmd);
-            }
+            vSotError(cameraCaptureName, "%s:sdcard has no picture.", __FUNCTION__);
+            return ERROR;
         }
-        else
+
+        int filesToDelete = (cnt > 10) ? 10 : 1;
+
+        for (i = 0; i < filesToDelete; i++)
         {
-            sprintf(cmd, "rm %s", photoInfo[10].name);
+            sprintf(cmd, "rm -f %s", photoInfo[i].name);
             osaSystem(cmd);
+            vSotInfo(cameraCaptureName, "Deleted: %s", photoInfo[i].name);
         }
 
         sysGetSDCardInfo(devicePath, mountPath, &total, &memfree);
         vSotInfo(cameraCaptureName, "rm the oldest photo.");
+
+        //检查SD卡是否存在
+        if (total == 0)
+        {
+             vSotError(cameraCaptureName, "%s: SD Card lost during cleanup.", __FUNCTION__);
+             return ERROR;
+        }
     }
 
     if (0 != access(capturePath, 0))
