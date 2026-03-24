@@ -39,6 +39,8 @@ typedef status_t (*vSotRtspVideoStreamConfigOptionGetCb)(int32_t devId, int32_t 
 
 typedef int (*vSotRtspGetCameraTypeCb)(int32_t devId);
 
+typedef status_t (*vSotRtspVideoRequestKeyframeCb)(int32_t devId, int32_t chan);
+
 typedef struct 
 {
     vSotRtspVideoStreamCodecGetCb              rtspVideoStreamCodecGetCb;
@@ -52,6 +54,7 @@ typedef struct
     vSotRtspH264ProfileLevelGetCb              rtspH264ProfileLevelGetCb;
     vSotRtspVideoStreamConfigOptionGetCb       rtspVideoStreamConfigOptionGetCb;
     vSotRtspGetCameraTypeCb                    rtspGetCameraTypeCb;
+    vSotRtspVideoRequestKeyframeCb             rtspVideoRequestKeyframeCb;
 
 }rtspVideoInfoRegister_t;
 

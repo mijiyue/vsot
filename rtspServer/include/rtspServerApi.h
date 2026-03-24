@@ -290,6 +290,7 @@ typedef struct
     uint32_t rtspCseq;                  /**< @brief 序列号*/
     uint8_t videoStreamSeq;             /*主码流、子码流*/
     bool_t playVideo;
+    bool_t videoWaitIdr;               /**< @PLAY 后丢弃视频 RTP，直到发出首个 IDR 起始包 */
     bool_t playAudio;
     bool_t recvAudio;
     uint16_t audioCseq;

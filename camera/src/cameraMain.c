@@ -1263,6 +1263,7 @@ STATIC void cameraTaskCenter()
     rtspInfo.rtspH264ProfileLevelGetCb = onvifH264ProfileLevelGetByCameraConfig;
     rtspInfo.rtspVideoStreamConfigOptionGetCb = cameraVideoStreamConfigOptionGet;
     rtspInfo.rtspGetCameraTypeCb = imCameraGetCameraType;
+    rtspInfo.rtspVideoRequestKeyframeCb = cameraVideoRequestIFrame;
     rtspVideoInfoRegisterCb(&rtspInfo);
 
     vSotDebug(cameraMainName, "cameraMain init finished! cameraNums=[%d]!\n", cameraNums);

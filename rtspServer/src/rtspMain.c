@@ -573,6 +573,108 @@ int32_t  rtspStartAudioBackRtpThread(char *eventName, void *handle,int32_t *even
     }
     return 0;
 }
+
+/** RTP 固定头最短 12 字节，含 CSRC 时 payload 起始后移。返回 0 表示无法解析。 */
+STATIC size_t rtspRtpPayloadOffset(const uint8_t *rtp, uint16_t rtpLen)
+{
+    size_t off = 12u + (size_t)(rtp[0] & 0x0Fu) * 4u;
+    return (rtpLen > off) ? off : 0u;
+}
+
+/**
+ * 非 IDR 的图像 VCL 不转发；6/7/8 仍转发；见到 IDR 起点则 *sawIdrStart=TRUE。
+ * 判断类型覆盖单 NAL、STAP-A、FU-A
+ */
+STATIC bool_t rtspRtpH264IdrGate(const uint8_t *rtp, uint16_t rtpLen, bool_t *sawIdrStart)
+{
+    size_t off = rtspRtpPayloadOffset(rtp, rtpLen);
+    uint8_t nalType;
+
+    *sawIdrStart = FALSE;
+    if (off == 0u)
+    {
+        return FALSE;
+    }
+    nalType = rtp[off] & 0x1Fu;
+
+    if (nalType >= 1u && nalType <= 23u) //单 NAL
+    {
+        if (nalType == 6u || nalType == 7u || nalType == 8u)
+        {
+            return TRUE;
+        }
+        if (nalType == 5u)
+        {
+            *sawIdrStart = TRUE;
+            return TRUE;
+        }
+        return FALSE;
+    }
+    else if (nalType == 24u) //STAP-A
+    {
+        size_t i = 1u;
+        bool_t hasIdr = FALSE;
+        bool_t hasAux = FALSE;
+
+        while (i + 2u <= (size_t)(rtpLen - off))
+        {
+            uint16_t sz = ((uint16_t)rtp[off + i] << 8) | (uint16_t)rtp[off + i + 1u];
+            i += 2u;
+            if (sz == 0u || off + i + sz > (size_t)rtpLen)
+            {
+                return FALSE;
+            }
+            {
+                uint8_t nt = rtp[off + i] & 0x1Fu;
+                if (nt == 5u)
+                {
+                    hasIdr = TRUE;
+                }
+                else if (nt == 6u || nt == 7u || nt == 8u)
+                {
+                    hasAux = TRUE;
+                }
+            }
+            i += sz;
+        }
+        if (hasIdr)
+        {
+            *sawIdrStart = TRUE;
+            return TRUE;
+        }
+        return hasAux;
+    }
+    else if (nalType == 28u && (size_t)(rtpLen - off) >= 2u) //FU-A分片
+    {
+        uint8_t fu = rtp[off + 1u];
+        if ((fu & 0x80u) != 0u && (fu & 0x1Fu) == 5u)
+        {
+            *sawIdrStart = TRUE;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+STATIC bool_t rtspSessionVideoShouldSendRtp(rtspSessionInfo_t *sessionInfo, const uint8_t *rtp, uint16_t rtpLen)
+{
+    bool_t sawIdrStart = FALSE;
+
+    if (!sessionInfo->videoWaitIdr)
+    {
+        return TRUE;
+    }
+    if (!rtspRtpH264IdrGate(rtp, rtpLen, &sawIdrStart))
+    {
+        return FALSE;
+    }
+    if (sawIdrStart)
+    {
+        sessionInfo->videoWaitIdr = FALSE;
+    }
+    return TRUE;
+}
+
 void *readAudioFromSocket(void)
 {
     int sockfd = 0, sockfdRtcpFd = 0,rtpSendFd = 0, maxFd = 0;
@@ -1085,6 +1187,11 @@ void *readVideoFromSocket(void *arg)
                         if (sessionInfo->rtpTransportInfo.type == RTP_AVP_TYPE && sessionInfo->playVideo == TRUE && sessionInfo->videoStreamSeq == chan)
                         {
                             playVideo = TRUE;
+                            if (!rtspSessionVideoShouldSendRtp(sessionInfo, (const uint8_t *)data, len))
+                            {
+                                pos++;
+                                continue;
+                            }
                             rtpSendFd = sessionInfo->rtpTransportInfo.videoUdpInfo.rtpFd;
                             videoCseq = htons(sessionInfo->videoCseq);
                             
@@ -1126,6 +1233,11 @@ void *readVideoFromSocket(void *arg)
                         else if (sessionInfo->rtpTransportInfo.type == RTP_AVP_TCP_TYPE && sessionInfo->playVideo == TRUE && sessionInfo->videoStreamSeq == chan)
                         {
                             playVideo = TRUE;
+                            if (!rtspSessionVideoShouldSendRtp(sessionInfo, (const uint8_t *)data, len))
+                            {
+                                pos++;
+                                continue;
+                            }
                             buffer[0] = 0x24;
                             buffer[1] = 0;
                             networkOrder = htons(len);
@@ -1388,7 +1500,23 @@ STATIC void rtspVideoMediaStart(rtspSessionInfo_t *sessionInfo)
     chan = sessionInfo->videoStreamSeq-1;
     if (gMmVideoStreamId[chan] >= 0)
     {
-        logError(rtspServerLogTag, "%s chan %d fail . gMmVideoStreamId=%d", __FUNCTION__, chan, gMmVideoStreamId[chan]);
+        /* 第二路及以后客户端：共用 MMA 码流，须请求 IDR 并等首个 IDR */
+        if (gRtspVideoCb.rtspVideoRequestKeyframeCb)
+        {
+            ret = gRtspVideoCb.rtspVideoRequestKeyframeCb(0, chan);
+            if (OK == ret)
+            {
+                logDebug(rtspServerLogTag, "%s reuse stream chan %d request keyframe ok", __FUNCTION__, chan);
+            }
+            else
+            {
+                logWarn(rtspServerLogTag, "%s reuse stream chan %d request keyframe fail ret=%d", __FUNCTION__, chan, ret);
+            }
+        }
+        if (sessionInfo->playVideo)
+        {
+            sessionInfo->videoWaitIdr = TRUE;
+        }
         return;
     }
 
@@ -1470,6 +1598,10 @@ STATIC void rtspVideoMediaStart(rtspSessionInfo_t *sessionInfo)
         
         gRtspVideoMediaStart[chan] = 1;
         logInfo(rtspServerLogTag, "%s Success . mmStreamId=%d", __FUNCTION__, gMmVideoStreamId[chan]);
+    }
+    if (sessionInfo->playVideo)
+    {
+        sessionInfo->videoWaitIdr = TRUE;
     }
 
     return;
