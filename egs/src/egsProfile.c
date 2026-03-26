@@ -1670,6 +1670,8 @@ STATIC bool_t egsTimeProfileDaily(egsProfileInfo_t *info)
 
     if(startTime <= curTime && curTime <= endTime)
     {
+        time_t tempTime;
+
         localTime = localtime(&curTime);
 
         localTime->tm_hour = sTime[3];
@@ -1677,12 +1679,36 @@ STATIC bool_t egsTimeProfileDaily(egsProfileInfo_t *info)
         localTime->tm_sec = 0;
         startTime = mktime(localTime);
 
+        localTime = localtime(&curTime);
         localTime->tm_hour = eTime[3];
         localTime->tm_min = eTime[4];
         localTime->tm_sec = 59;
         endTime = mktime(localTime);
 
-        if(startTime <= curTime && curTime <= endTime)
+        /* 当日时段允许跨天，例如 22:00~次日 02:00（与 egsTimeProfileSection 一致） */
+        if (endTime < startTime)
+        {
+            localTime = localtime(&curTime);
+            localTime->tm_hour = 23;
+            localTime->tm_min = 59;
+            localTime->tm_sec = 59;
+            tempTime = mktime(localTime);
+            if (curTime >= startTime && curTime <= tempTime)
+            {
+                return TRUE;
+            }
+
+            localTime = localtime(&curTime);
+            localTime->tm_hour = 0;
+            localTime->tm_min = 0;
+            localTime->tm_sec = 0;
+            tempTime = mktime(localTime);
+            if (curTime >= tempTime && curTime <= endTime)
+            {
+                return TRUE;
+            }
+        }
+        else if (startTime <= curTime && curTime <= endTime)
         {
             return TRUE;
         }
