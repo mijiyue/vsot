@@ -78,6 +78,7 @@ typedef struct
     int32_t conferenceEnable;
     int32_t supportAvRecordLogsNums;
     int32_t supportAvReord;
+    int32_t supportPcapAllInterfaces;
 }productConfig_t;
 
 STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
@@ -148,6 +149,7 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_CONFERENCE_ENABLE,     (addr_t)&gSysInfoConfig.conferenceEnable,		      CONFIG_ITEM_DATA_INT32, 			    8,			    CONFIG_ITEM_ACCESS_NORMAL,		       sysInfoConferenceValueCheckCb,		  NULL,		    0},
 {CONFIG_VSOT_SYSINFO_AV_RECORD_LOGS_NUMS,(addr_t)&gSysInfoConfig.supportAvRecordLogsNums, CONFIG_ITEM_DATA_INT32,              8,           CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,          NULL,         0},
 {CONFIG_VSOT_SYSINFO_AVRECORD,        (addr_t)&gSysInfoConfig.supportAvReord,          CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,          NULL,         0},
+{CONFIG_VSOT_SYSINFO_PCAP_INTERFACES, (addr_t)&gSysInfoConfig.supportPcapAllInterfaces,CONFIG_ITEM_DATA_INT32,              8,              CONFIG_ITEM_ACCESS_ONLY_IMPORT,        NULL,          NULL,         0},
 };
 
 #define SYSINFO_CONFIG_ITEM_NUM  (sizeof(gPropConfigTable) / sizeof(configItem_t))

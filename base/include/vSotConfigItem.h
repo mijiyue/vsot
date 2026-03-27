@@ -26,6 +26,7 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_LCD           "Support LCD       :"
 #define CONFIG_VSOT_SYSINFO_BLUETOOTH     "Support BlueTooth :"
 #define CONFIG_VSOT_SYSINFO_AVRECORD      "Support AvRecord  :"
+#define CONFIG_VSOT_SYSINFO_PCAP_INTERFACES "Pcap All Interfaces :"
 
 #define CONFIG_VSOT_SYSINFO_CARDREADER    "CardReader Nums   :"
 #define CONFIG_VSOT_SYSINFO_DOOR_NUMS     "Door Nums         :"
