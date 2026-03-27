@@ -22,9 +22,11 @@
 #include "rc_database.h"
 #include "configApi.h"
 #include "sysInfoStatus.h"
+#include "sysInfoApi.h"
 #include "webUnit.h"
 #include "rtspMainApi.h"
 #include "webSerial.h"
+#include "storageApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -125,8 +127,13 @@ void webSDCardInfoRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte
     uint64_t total = 0;
     uint64_t memfree = 0;
     uint64_t MB = 1048576.0;
+    char devicePath[64] = {0};
+    char mountPath[64] = {0};
 
-    if (OK == sysGetSDCardInfo(&total, &memfree))
+    sIoctl(SYSINFO_SD_DEVICE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, devicePath);
+    sIoctl(SYSINFO_SD_MOUNT_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, mountPath);
+
+    if (OK == sysGetSDCardInfo(devicePath, mountPath, &total, &memfree))
     {
         snprintf((char *)pOutputBuf, kMagicMarkupBufferSize, "%llu/%llu(M)", (total/MB - memfree/MB) , (total/MB));
     }
