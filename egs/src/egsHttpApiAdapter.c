@@ -2769,19 +2769,18 @@ STATIC char * egsPostDeviceLogByDatetimeDel(cJSON *logItem)
     memset(dateList, 0, sizeof(dateList));
     uStrListGet(typeStr, dateList, 2, 32, '-');
     uStrListGet(dateList[0], startList, 2, 32, ' ');
-
     memset(startDateList, 0, sizeof(startDateList));
     memset(startTimeList, 0, sizeof(startTimeList));
-    uStrListGet(dateList[0], startDateList, 3, 16, '.');
+    uStrListGet(startList[0], startDateList, 3, 16, '.');
     uStrListGet(startList[1], startTimeList, 3, 16, ':');
+
     startTime = egsApiGetSecTime(atoi(startDateList[0]), atoi(startDateList[1])-1, atoi(startDateList[2]), atoi(startTimeList[0]), atoi(startTimeList[1]), atoi(startTimeList[2]), 0);
     if (strlen(dateList[1]))
     {
-        uStrListGet(dateList[1], endList, 3, 32, ' ');
-
+        uStrListGet(dateList[1], endList, 2, 32, ' ');
         memset(endDateList, 0, sizeof(endDateList));
         memset(endTimeList, 0, sizeof(endTimeList));
-        uStrListGet(dateList[1], endDateList, 3, 16, '.');
+        uStrListGet(endList[0], endDateList, 3, 16, '.');
         uStrListGet(endList[1], endTimeList, 3, 16, ':');
         endTime = egsApiGetSecTime(atoi(endDateList[0]), atoi(endDateList[1])-1, atoi(endDateList[2]), atoi(endTimeList[0]), atoi(endTimeList[1]), atoi(endTimeList[2]), 0);
     }
@@ -2793,7 +2792,6 @@ STATIC char * egsPostDeviceLogByDatetimeDel(cJSON *logItem)
     if (NULL != searchResult)
     {
         uParaAddInt(&responseData, "total", searchResult->row);
-        egsSearchResultFree(searchResult);
 
         relayLogsDelInfo_t delInfo;
         memset(&delInfo,0,sizeof(relayLogsDelInfo_t));
@@ -2802,6 +2800,7 @@ STATIC char * egsPostDeviceLogByDatetimeDel(cJSON *logItem)
         delInfo.endTime = endTime;
         delInfo.limit = searchResult->row;
         uStrSafeCopy(delInfo.tableName,sizeof(delInfo.tableName),NORMAL_RELAY_LOGS_TABLE_NAME_STR);
+        egsSearchResultFree(searchResult);
         ret = relayLogsDel(&delInfo);
         if(IM_TABLE_SUCCESS != ret)
         {
