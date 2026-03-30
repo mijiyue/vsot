@@ -267,7 +267,7 @@ typedef struct
     char featurePath[FILE_PATH_LEN_MAX];
     char qrNumber[EGS_CARD_NUMBER_MAX_LEN];
     char bluetoothUsrId[EGS_NUMBER_MAX_LEN];
-    char floorAccess[EGS_FLOOR_ACCESS_MAX_LEN]
+    char floorAccess[EGS_FLOOR_ACCESS_MAX_LEN];
 }egsSummaryInfo_t;
 
 

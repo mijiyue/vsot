@@ -454,7 +454,7 @@ typedef struct
     fvRinoLinkChannelBoundCb onFvRinoLinkChannelBoundCb;
     fvRinoLinkChannelUseUnboundCb onFvRinoLinkChannelUseUnboundCb;
     fvRinoLinkChannelNameGetCb onFvRinoLinkChannelNameGetCb;
-    fvRinoLinkCallIdExistCheckCb onFvRinoLinkCallIdExistCheckCb
+    fvRinoLinkCallIdExistCheckCb onFvRinoLinkCallIdExistCheckCb;
 } fvRinoLinkCbRegistry_t;
 
 extern fvRinoLinkCbRegistry_t gFvRinoLinkCallbacks;
