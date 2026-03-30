@@ -1854,7 +1854,7 @@ STATIC void bcastTaskCenter()
     }
 }
 
-STATIC status_t bcastRemoteDtmfReceivedCb(int32_t chan, vCoreKey_e dtmf)
+status_t bcastRemoteDtmfReceivedCb(int32_t chan, vCoreKey_e dtmf)
 {
     bcastMsgInfo_t msg;
     char* p;
