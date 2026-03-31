@@ -1907,6 +1907,7 @@ STATIC void rtspServerSessionDestroy(rtspServerContext_t *serverContext, int32_t
     while (!uListEol(serverContext->sessionList, pos))
     {
         sessionInfo = (rtspSessionInfo_t *)uListGet(serverContext->sessionList, pos);
+        rtspMediaStreamDestoryCheck(sessionInfo);
         if (sessionInfo && sessionInfo->sessionId==sessionId)
         {
             uListRemove(serverContext->sessionList, pos);
@@ -1975,6 +1976,7 @@ STATIC void rtspServerSessionDestroyBySocket(rtspServerContext_t *serverContext,
     while (!uListEol(serverContext->sessionList, pos))
     {   
         sessionInfo = (rtspSessionInfo_t *)uListGet(serverContext->sessionList, pos);
+        rtspMediaStreamDestoryCheck(sessionInfo);
         if (sessionInfo && sessionInfo->clientSocket==socket)
         {
             uListRemove(serverContext->sessionList, pos);
