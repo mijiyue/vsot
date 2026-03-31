@@ -656,7 +656,7 @@ status_t bcastSipDtmfProcess(bcastDtmfEvent_t *dtmfInfo)
             else if (result == BCAST_SIP_MCAST)
             {
                 bcastSipRingPlay(dtmfInfo->chan, BCAST_SIP_RING_SIP_MCAST);
-                sleep(3);
+                sleep(6);
                 bcastSipConvertMcast(dtmfInfo->chan, index);
             }
             else if (result == BCAST_SIP_RECORD)
