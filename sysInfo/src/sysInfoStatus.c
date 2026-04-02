@@ -159,25 +159,32 @@ status_t sysGetSDCardInfo(char *devicePath, char *mountPath, uint64_t *total, ui
     int result = 0;
     uint64_t blocksize = 0;
     uint64_t totalsize = 0;
-    uint64_t freeDisk = 0;
     uint64_t availableDisk = 0;
-    int i = 0;
     struct statfs diskInfo;
 
-    if (NULL == total || NULL == memfree)
+    if (NULL == devicePath || NULL == mountPath || NULL == total || NULL == memfree)
     {
         return ERROR;
     }
 
-    memset(&diskInfo, 0, sizeof(statfs));
+    if ('\0' == devicePath[0] || '\0' == mountPath[0])
+    {
+        return ERROR;
+    }
+
+    if (0 != access(devicePath, F_OK) || 0 != access(mountPath, F_OK))
+    {
+        return ERROR;
+    }
+
+    memset(&diskInfo, 0, sizeof(diskInfo));
 
     result = statfs(mountPath, &diskInfo);
-    if (result >= 0 && 0 == access(devicePath, 0))
+    if (result >= 0)
     {
         blocksize = diskInfo.f_bsize;
         totalsize = blocksize * diskInfo.f_blocks;
 
-        freeDisk = diskInfo.f_bfree * blocksize;
         availableDisk = diskInfo.f_bavail * blocksize;
 
         *total = totalsize;
@@ -215,7 +222,6 @@ STATIC unsigned long sysMemFree()
 
     fp = popen(path, "r");
     if (fp == NULL) {
-        printf("无法执行命令\n");
         return EXIT_FAILURE;
     }
 
@@ -732,6 +738,42 @@ void sysInfoSnGetCbRegister(sysInfoSnGetCb cb)
 	gSnGetCb = cb;
 }
 
+STATIC status_t sysInfoSDcardInfoGet(unsigned long *total, unsigned long *useFree)
+{
+    uint64_t totalSize = 0;
+    uint64_t freeSize = 0;
+
+    char devicePath[FILE_PATH_LEN_MAX] = {0};
+    char mountPath[FILE_PATH_LEN_MAX] = {0};
+
+    if (NULL == total && NULL == useFree)
+    {
+        vSotDebug(sysInfoStatusLogName, "params error!");
+        return ERROR;
+    }
+
+    sIoctl(SYSINFO_SD_DEVICE_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, devicePath);
+    sIoctl(SYSINFO_SD_MOUNT_PATH, "*", STORAGE_IOCTL_FILE_PATH_GET, mountPath);
+
+    if (OK != sysGetSDCardInfo(devicePath, mountPath, &totalSize, &freeSize))
+    {
+        vSotDebug(sysInfoStatusLogName, "get sdcard info failed.");
+        return ERROR;
+    }
+
+    if (total)
+    {
+        *total = (unsigned long)((totalSize/MB));
+    }
+
+    if (useFree)
+    {
+        *useFree = (unsigned long)((totalSize/MB - freeSize/MB));
+    }
+
+    return OK;
+}
+
 status_t sysInfoDemsgGetProcess(char* pathName) 
 {
     unsigned long total = 0, memfree = 0;
@@ -757,8 +799,10 @@ status_t sysInfoDemsgGetProcess(char* pathName)
         {
             total_bytes = 0;
         }
+
+        pclose(size_pipe);
+        size_pipe = NULL;
     }
-    pclose(size_pipe);
 
     // 3. 计算需跳过的字节数
     skip_bytes = (total_bytes > max_log_size) ? total_bytes - max_log_size : 0;
@@ -1063,6 +1107,9 @@ status_t sysInfoStatusInit()
     sysCbRegistry.lastUpTimeCb = sysInfoLastUptimeGet;
     sysCbRegistry.vlanSpeedCb = sysInfoVlanSpeedGet;
     sysCbRegistry.snInfoCb = sysInfoSnGet;
+#ifdef __PLATFORM_MASTER_V4__
+    sysCbRegistry.sdCardCb = sysInfoSDcardInfoGet;
+#endif
     ret = propSysInfoGetCbRegister(&sysCbRegistry);
     appRegisterExportFile(webExportFileProcess);
     vSotDebug(sysInfoStatusLogName, "system status info init finished!");

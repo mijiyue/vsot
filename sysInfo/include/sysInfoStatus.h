@@ -28,7 +28,7 @@ status_t sysInfoStatusInit();
  */
 status_t sysInfoStatusUnInit();
 
-status_t sysGetSDCardInfo(uint64_t *total, uint64_t *memfree);
+status_t sysGetSDCardInfo(char *devicePath, char *mountPath, uint64_t *total, uint64_t *memfree);
 
 #ifdef __cplusplus
 }
