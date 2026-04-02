@@ -137,7 +137,7 @@ STATIC void noiseConfigInitByDefault(int32_t groupId)
     noiseConfig.decibel = 70;
     noiseConfig.interval = 600;
 
-    noiseConfig.ringName = uStrGetCopy("default");
+    noiseConfig.ringName = uStrGetCopy("None");
     noiseConfig.dsskeyName = uStrGetCopy("none");
 }
 

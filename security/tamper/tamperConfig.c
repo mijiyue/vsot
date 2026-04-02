@@ -124,7 +124,7 @@ STATIC void tamperConfigInitByDefault(int32_t groupId)
 
     gTamperConfig.tamperCode = uStrGetCopy("Tamper_Alarm");
     gTamperConfig.tamperReset = uStrGetCopy("Tamper_Reset");
-    gTamperConfig.tamperRing = uStrGetCopy("default");
+    gTamperConfig.tamperRing = uStrGetCopy("None");
     gTamperConfig.tamperValue = uStrGetCopy("x:0;y:0;z:0");
 }
 
