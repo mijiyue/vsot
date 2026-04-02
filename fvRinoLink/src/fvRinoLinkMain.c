@@ -896,6 +896,13 @@ STATIC int32_t fvRinoLinkMonitorChangedProcess(char * eventName, void * handle, 
     {
         return OK;
     }
+    if(MQTT_SIP_REGISTER != gRegisterStatus || FV_RINO_LINK_SIP_SERVER_TYPE != gSipServerType ||
+        FV_RINO_LINK_SIP_DEFAULT_LINE != callInfo->dialedNumInfo.line)
+    {
+        logInfo(fvRinoLinkMainLogName, "monitor skip mqtt path: register=[%d] line=[%d] server=[%d]\n",
+            gRegisterStatus, callInfo->dialedNumInfo.line, gSipServerType);
+        return OK;
+    }
     logDebug(fvRinoLinkMainLogName, "[%s]number = [%s] status = [%d]\n",__FUNCTION__,callInfo->remoteNumber,callInfo->callState);
     if(CALL_STATE_TALKING == callInfo->callState)
     {
