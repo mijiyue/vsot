@@ -246,6 +246,53 @@ STATIC bool_t bcastSipCallNeedCheck(int32_t chan)
 }
 
 
+STATIC bool_t bcastSipNoPasswordCheck(int32_t chan)
+{
+    int32_t i = 1;
+    int32_t listNum = bcastConfSipListNumGet();
+    bcastSipConf_t *sipInfo;
+    cfmCallInfo_t *callInfo = NULL;
+    char number[E164_LEN_MAX];
+    char *str;
+
+    getCallInfo(chan, &callInfo);
+    if (!callInfo || callInfo->callDirection != CALL_DIR_INCOMING)
+    {
+        return FALSE;
+    }
+
+    uStrSafeCopy(number, E164_LEN_MAX, callInfo->remoteNumber);
+    str = strchr(number, ':');
+    if (str)
+    {
+        *str = '\0';
+    }
+
+    while (i <= listNum)
+    {
+        sipInfo = bcastConfSipInfoGetByIndex(i, NULL);
+        if (sipInfo && sipInfo->Enable && strlen(sipInfo->DTMF) == 0)
+        {
+            if (strlen(sipInfo->number) == 0)
+            {
+                /* 列表开启了，没有号码和密码 */
+                logDebug(bcastSipLogName, "%s match: no number, no password, i=%d \n", __FUNCTION__, i);
+                return TRUE;
+            }
+
+            if (strcmp(sipInfo->number, number) == 0)
+            {
+                /* 列表开启了，号码匹配上，没有密码 */
+                logDebug(bcastSipLogName, "%s match: number=[%s], no password, i=%d \n", __FUNCTION__, number, i);
+                return TRUE;
+            }
+        }
+        i++;
+    }
+
+    return FALSE;
+}
+
 STATIC bcastSipResult_e bcastSipDtmfCheck(char *dtmfBuf, char *number, int32_t *index)
 {
     int32_t i = 1;
@@ -532,7 +579,13 @@ status_t bcastSipDtmfProcess(bcastDtmfEvent_t *dtmfInfo)
         logDebug(bcastSipLogName, "%s refresh \n", __FUNCTION__);
         bcastSipDtmfClear();
         sipContext.callChan = dtmfInfo->chan;
-        if (bcastSipCallNeedCheck(dtmfInfo->chan))
+        if (bcastSipNoPasswordCheck(dtmfInfo->chan))
+        {
+            logInfo(bcastSipLogName, "%s %s can input \n", __FUNCTION__, dtmfInfo->number);
+            sipContext.needCheck = BCAST_SIP_CHECK_NORMAL;
+            uStrSafeCopy(sipContext.number, E164_LEN_MAX, dtmfInfo->number);
+        }
+        else if (bcastSipCallNeedCheck(dtmfInfo->chan))
         {
             logInfo(bcastSipLogName, "%s %s can input \n", __FUNCTION__, dtmfInfo->number);
             sipContext.needCheck = BCAST_SIP_CHECK_NORMAL;
@@ -667,7 +720,11 @@ status_t bcastSipCallChangeProcess(bcastCallEvent_t *eventInfo)
     else if (eventInfo->state == CALL_STATE_TALKING)
     {
         bcastSipDtmfClear();
-        if (bcastSipCallNeedCheck(eventInfo->chan))
+        if(bcastSipNoPasswordCheck(eventInfo->chan))
+        {
+            bcastRemoteDtmfReceivedCb(eventInfo->chan, KEY_POUND);
+        }
+        else if (bcastSipCallNeedCheck(eventInfo->chan))
         {
             logInfo(bcastSipLogName, "%s prompt input dtmf \n", __FUNCTION__); 
             bcastSipRingPlay(eventInfo->chan, BCAST_SIP_RING_INPUT);

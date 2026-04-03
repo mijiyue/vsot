@@ -3,6 +3,7 @@
 
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
+#include "coreKeyDefs.h"
 #include "cfmApi.h"
 #include "pfmTimePlan.h"
 #include "mtHttp.h"
@@ -208,6 +209,8 @@ typedef struct
 status_t bcastMediaAction(bcastSourceType_e source, bcastSourceType_e ctrlSource, bool_t start, int32_t listIndex, char *recordPath);
 
 bool_t bcastPlayRingStateGet(bcastSourceType_e source,int32_t listIndex);
+
+status_t bcastRemoteDtmfReceivedCb(int32_t chan, vCoreKey_e dtmf);
 
 
 #ifdef __cplusplus
