@@ -3409,6 +3409,17 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
     if (!egsConfigFaceEnableGet(RELAY_ALL))
     {
         logInfo(egsMainLogName, "%s face disable.", __FUNCTION__);
+
+        egsReportInfo_t reportInfo;
+        reportInfo.type = EGS_REPORT_RELAY_OPEN;
+        reportInfo.u.openInfo.faceRect = recvInfo->faceRect;
+        reportInfo.u.openInfo.type = RELAY_OPEN_TYPE_FACE;
+        reportInfo.u.openInfo.result = RELAY_OPEN_FAILED;
+        reportInfo.u.openInfo.reason = RELAY_REASON_FACE_NOT_SUPPORT;
+        uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
+
+        egsRelayOpenTonePlay(openInfo.type, RELAY_OPEN_FAILED, openInfo.reason);
+
         egsFaceImageFree(&recvInfo->image, &recvInfo->featurePoints);
         egsStatusUpdate(EGS_STATUS_NORMAL);
         return OK;
@@ -3820,6 +3831,15 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
 
     if (!egsConfigPwdEnableGet(RELAY_ALL))
     {
+        egsReportInfo_t reportInfo = {0};
+        reportInfo.type = EGS_REPORT_RELAY_OPEN;
+        reportInfo.u.openInfo.result = RELAY_OPEN_FAILED;
+        reportInfo.u.openInfo.type =RELAY_OPEN_TYPE_LOCALPWD;
+        reportInfo.u.openInfo.reason = RELAY_REASON_PWD_NOT_SUPPORT;
+        uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
+
+        egsRelayOpenTonePlay(openInfo.type, RELAY_OPEN_FAILED, openInfo.reason);
+        
         logInfo(egsMainLogName, "%s pwd disable.", __FUNCTION__);
         egsStatusUpdate(EGS_STATUS_NORMAL);
         return OK;
