@@ -16,11 +16,12 @@
 typedef struct
 {
     int32_t socket;
+    int32_t clientSocket;
     int32_t protocol;
 }imSerialRecvInfo_t;
 
 STATIC char *imSerialRecvLogName = "vsot.serial.recv";
-STATIC imSerialRecvInfo_t gSerialRecvInfo = {-1, IM_SERIAL_SEND_BY_INVALID};
+STATIC imSerialRecvInfo_t gSerialRecvInfo = {-1, -1, IM_SERIAL_SEND_BY_INVALID};
 
 int32_t imSerialRecvInit()
 {
@@ -29,6 +30,8 @@ int32_t imSerialRecvInit()
     struct sockaddr_in server_addr;
     int32_t opt = 1;
     int32_t ret;
+
+    gSerialRecvInfo.clientSocket = -1;
 
     if (port <= 0 || port > 65535)
     {
@@ -60,10 +63,12 @@ int32_t imSerialRecvInit()
         server_addr.sin_addr.s_addr = INADDR_ANY;  /* 监听所有网络接口,后续有需求，优化*/
 
         ret = bind(gSerialRecvInfo.socket, (struct sockaddr*)&server_addr, sizeof(server_addr));
+        if(ret < 0)
         {
             vSotError(imSerialRecvLogName, "[TCP] bind failed: %s\n", strerror(errno));
             close(gSerialRecvInfo.socket);
             gSerialRecvInfo.socket = -1;
+            gSerialRecvInfo.clientSocket = -1;
             return -1;
         }
 
@@ -74,6 +79,7 @@ int32_t imSerialRecvInit()
             vSotError(imSerialRecvLogName, "[TCP] listen failed: %s\n", strerror(errno));
             close(gSerialRecvInfo.socket);
             gSerialRecvInfo.socket = -1;
+            gSerialRecvInfo.clientSocket = -1;
             return -1;
         }
 
@@ -105,6 +111,7 @@ int32_t imSerialRecvInit()
             vSotError(imSerialRecvLogName, "[UDP] bind failed: %s\n", strerror(errno));
             close(gSerialRecvInfo.socket);
             gSerialRecvInfo.socket = -1;
+            gSerialRecvInfo.clientSocket = -1;
             return -1;
         }
 
@@ -122,6 +129,7 @@ int32_t imSerialRecvInit()
 
 int32_t imSerialRecv(char *buffer, int32_t bufferSize, int32_t *recvLen)
 {
+    int32_t activeSocket;
     ssize_t bytesReceived = 0;
     fd_set readfds;
     struct timeval timeout;
@@ -141,13 +149,19 @@ int32_t imSerialRecv(char *buffer, int32_t bufferSize, int32_t *recvLen)
         return ERROR;
     }
 
+    activeSocket = gSerialRecvInfo.socket;
+    if (gSerialRecvInfo.protocol == IM_SERIAL_SEND_BY_TCP && gSerialRecvInfo.clientSocket >= 0)
+    {
+        activeSocket = gSerialRecvInfo.clientSocket;
+    }
+
     /* 使用select检查是否有数据可读 */
     FD_ZERO(&readfds);
-    FD_SET(gSerialRecvInfo.socket, &readfds);
+    FD_SET(activeSocket, &readfds);
     timeout.tv_sec = 0;
     timeout.tv_usec = 100000;  /* 100ms超时 */
 
-    selectRet = select(gSerialRecvInfo.socket + 1, &readfds, NULL, NULL, &timeout);
+    selectRet = select(activeSocket + 1, &readfds, NULL, NULL, &timeout);
     if (selectRet < 0)
     {
         vSotError(imSerialRecvLogName, "select failed: %s\n", strerror(errno));
@@ -160,57 +174,57 @@ int32_t imSerialRecv(char *buffer, int32_t bufferSize, int32_t *recvLen)
         return OK;
     }
 
-    if (FD_ISSET(gSerialRecvInfo.socket, &readfds))
+    if (FD_ISSET(activeSocket, &readfds))
     {
         if (gSerialRecvInfo.protocol == IM_SERIAL_SEND_BY_TCP)
         {
-            /* TCP模式：先尝试accept（非阻塞），判断是监听套接字还是已连接套接字 */
-            int32_t clientSocket = accept(gSerialRecvInfo.socket, (struct sockaddr*)&client_addr, &addr_len);
-            if (clientSocket >= 0)
+            if (gSerialRecvInfo.clientSocket < 0)
             {
-                /* 成功accept，说明是监听套接字，接受新连接 */
-                close(gSerialRecvInfo.socket);
-                gSerialRecvInfo.socket = clientSocket;
-                
-                vSotInfo(imSerialRecvLogName, "[TCP] Client connected from %s:%d\n", 
+                gSerialRecvInfo.clientSocket = accept(gSerialRecvInfo.socket, (struct sockaddr*)&client_addr, &addr_len);
+                if (gSerialRecvInfo.clientSocket < 0)
+                {
+                    if (errno != EAGAIN && errno != EWOULDBLOCK)
+                    {
+                        vSotError(imSerialRecvLogName, "[TCP] accept failed: %s\n", strerror(errno));
+                        return ERROR;
+                    }
+
+                    *recvLen = 0;
+                    return OK;
+                }
+
+                vSotInfo(imSerialRecvLogName, "[TCP] Client connected from %s:%d\n",
                          inet_ntoa(client_addr.sin_addr), ntohs(client_addr.sin_port));
-                
+
                 /* 重新使用select检查客户端套接字是否有数据 */
                 FD_ZERO(&readfds);
-                FD_SET(gSerialRecvInfo.socket, &readfds);
+                FD_SET(gSerialRecvInfo.clientSocket, &readfds);
                 timeout.tv_sec = 0;
                 timeout.tv_usec = 100000;
-                
-                selectRet = select(gSerialRecvInfo.socket + 1, &readfds, NULL, NULL, &timeout);
-                if (selectRet <= 0 || !FD_ISSET(gSerialRecvInfo.socket, &readfds))
+
+                selectRet = select(gSerialRecvInfo.clientSocket + 1, &readfds, NULL, NULL, &timeout);
+                if (selectRet <= 0 || !FD_ISSET(gSerialRecvInfo.clientSocket, &readfds))
                 {
                     *recvLen = 0;
                     return OK;
                 }
             }
-            else if (errno != EAGAIN && errno != EWOULDBLOCK)
-            {
-                /* accept失败且不是因为没有连接 */
-                vSotError(imSerialRecvLogName, "[TCP] accept failed: %s\n", strerror(errno));
-                return ERROR;
-            }
-            /* 如果errno是EAGAIN/EWOULDBLOCK，说明是已连接的套接字，继续使用recv */
-            
+
             /* 从已连接的套接字接收数据 */
-            bytesReceived = recv(gSerialRecvInfo.socket, buffer, bufferSize, 0);
+            bytesReceived = recv(gSerialRecvInfo.clientSocket, buffer, bufferSize, 0);
             if (bytesReceived < 0)
             {
                 vSotError(imSerialRecvLogName, "[TCP] recv failed: %s\n", strerror(errno));
-                close(gSerialRecvInfo.socket);
-                gSerialRecvInfo.socket = -1;
+                close(gSerialRecvInfo.clientSocket);
+                gSerialRecvInfo.clientSocket = -1;
                 return ERROR;
             }
             else if (bytesReceived == 0)
             {
                 /* 连接已关闭 */
                 vSotInfo(imSerialRecvLogName, "[TCP] Client disconnected\n");
-                close(gSerialRecvInfo.socket);
-                gSerialRecvInfo.socket = -1;
+                close(gSerialRecvInfo.clientSocket);
+                gSerialRecvInfo.clientSocket = -1;
                 *recvLen = 0;
                 return OK;
             }
@@ -253,6 +267,12 @@ int32_t imSerialRecv(char *buffer, int32_t bufferSize, int32_t *recvLen)
 
 status_t imSerialRecvUnInit()
 {
+    if (gSerialRecvInfo.clientSocket >= 0)
+    {
+        close(gSerialRecvInfo.clientSocket);
+        gSerialRecvInfo.clientSocket = -1;
+    }
+
     if (gSerialRecvInfo.socket >= 0)
     {
         close(gSerialRecvInfo.socket);
