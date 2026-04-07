@@ -337,18 +337,18 @@ status_t imDeviceOutputPowerModeSet(int32_t index, imOutputPowerMode_e mode);
 imTamperStatus_e imDeviceTamperStatusGet();
 
 /**
- * @brief 通知产品进行或者关闭喧哗报警检测
+ * @brief 通知产品进行或者关闭环境音检测
  * @param enable 要设置的开启关闭的状态
  * @return OK/ERROR
  */
-status_t imSecurityNoiseAlarmEnableSet(bool_t enable);
+status_t imDeviceNoiseCaptureEnable(bool_t enable);
 
 /**
  * @brief 获取产品上报的db值
  * @param  void
  * @return 返回获取到的分贝值
  */
-float imSecurityNoiseAlarmDbGet();
+float imDeviceNoiseEnvDbGet(void);
 
 /*
  *@brief 通知产品的喧哗报警的注册函数 

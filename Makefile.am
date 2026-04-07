@@ -1,1 +1,1 @@
-SUBDIRS = base nm backlight imCore sysInfo imDevice web imCti security imNcInstance ipScan onvif camera imPushXml platformAccess webProduct egs mqtt fvFcms fvRinoLink fvFcmsPnp broadcast rtspServer serial lc automated avRecord
+SUBDIRS = base nm backlight imCore sysInfo imDevice web imCti security imNcInstance ipScan onvif camera imPushXml platformAccess webProduct egs mqtt fvFcms fvRinoLink fvFcmsPnp broadcast rtspServer serial lc automated avRecord intelligentVolume

@@ -34,7 +34,7 @@ status_t imDeviceNoiseRegister(imNoiseDeviceInfo_t *param)
     {
         gNoiseDecibelEnableCb = param->enableCb;
     }
-    
+
     if (param->decibelGetCb)
     {
         gNoiseDecibellGet = param->decibelGetCb;
@@ -43,8 +43,8 @@ status_t imDeviceNoiseRegister(imNoiseDeviceInfo_t *param)
     return OK;
 }
 
-/* 通知产品进行或者关闭喧哗报警检测 */
-status_t imSecurityNoiseAlarmEnableSet(bool_t enable)
+/* 通知产品进行或者关闭环境音检测 */
+status_t imDeviceNoiseCaptureEnable(bool_t enable)
 {
     if (gNoiseDecibelEnableCb)
     {
@@ -54,8 +54,9 @@ status_t imSecurityNoiseAlarmEnableSet(bool_t enable)
     return ERROR;
 }
 
+
 /* 获取产品上报的db值 */
-float imSecurityNoiseAlarmDbGet()
+float imDeviceNoiseEnvDbGet(void)
 {
     if (gNoiseDecibellGet)
     {
@@ -64,4 +65,5 @@ float imSecurityNoiseAlarmDbGet()
 
     return ERROR;
 }
+
 

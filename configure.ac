@@ -170,6 +170,8 @@ AC_CONFIG_FILES([Makefile
                  imCti/include/Makefile
                  security/Makefile
                  security/include/Makefile
+                 intelligentVolume/Makefile
+                 intelligentVolume/include/Makefile
                  imNcInstance/Makefile
                  imNcInstance/include/Makefile
                  imPushXml/Makefile

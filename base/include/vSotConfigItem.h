@@ -438,6 +438,14 @@ extern "C" {
 #define CONFIG_VSOT_DURESS_ALARM_MESSAGE     "Duress Alarm Message:"
 #define CONFIG_VSOT_DURESS_ALARM_DSSKEY      "Duress Alarm Dsskey :"
 
+/* intelligent volume */
+#define CONFIG_VSOT_INTELLIGENT_VOLUME_MODULE    "<INTELLIGENT VOL CONFIG MODULE>"
+#define CONFIG_VSOT_INTELLIGENT_VOLUME_ALIAS     "vintvol"
+#define CONFIG_VSOT_INTELLIGENT_VOLUME_ENABLE    "Intelligent Volume Enable:"
+#define CONFIG_VSOT_INTELLIGENT_VOLUME_THRESHOLD "Noise Threshold         :"
+#define CONFIG_VSOT_INTELLIGENT_VOLUME_TARGET    "Target Volume Level     :"
+#define CONFIG_VSOT_INTELLIGENT_VOLUME_DETECT_SEC "Detection Duration      :"
+
 /*imCti globle*/
 #define CONFIG_VSOT_IMCTI_LIST            "--CTI IM CONFIG--  :"
 #define CONFIG_VSOT_IMCTI_ALIAS           "vimCti"

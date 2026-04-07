@@ -302,7 +302,7 @@ STATIC status_t imSecurityNoiseAlarmCheckDbProcess(ulist_t * dbList)
 
     if(dbTemp)
     {
-        *dbTemp = imSecurityNoiseAlarmDbGet() + 106;
+        *dbTemp = imDeviceNoiseEnvDbGet() + 106;
         uListAppend(dbList, (addr_t)dbTemp);
     }
 
@@ -363,7 +363,7 @@ void noiseAlarmTaskEntry()
     int32_t ret = 0;
     ulist_t *dbList = NULL;
 
-    imSecurityNoiseAlarmEnableSet(TRUE);
+    imDeviceNoiseCaptureEnable(TRUE);
     
     logWarn(gNoiseLogName, "%s: noice alarm start recv db.", __func__);
     dbList = uListInit(0);
@@ -374,7 +374,7 @@ void noiseAlarmTaskEntry()
         if (FALSE == noiseConfigAlarmEnableGet() || FALSE == imSecurityNoiseAlarmCheckWorkStatus())
         {
             logWarn(gNoiseLogName, "%s: noice alarm not enable,or call ring.", __func__);
-            imSecurityNoiseAlarmEnableSet(FALSE);
+            imDeviceNoiseCaptureEnable(FALSE);
             imSecurityNoiseAlarmFree(dbList);
             uListUninit(dbList);
             break;
@@ -391,7 +391,7 @@ void noiseAlarmTaskEntry()
         }
         else
         {
-            imSecurityNoiseAlarmEnableSet(FALSE);
+            imDeviceNoiseCaptureEnable(FALSE);
             imSecurityNoiseAlarmFree(dbList);
             uListUninit(dbList);
             logWarn(gNoiseLogName, "%s exit: noice alarm status is [%d]", __func__, gNoiseInfo.gNoiseAlarmStatus);
@@ -405,7 +405,7 @@ status_t imSecurityNoiseAlarmStartProcess()
     if (FALSE == noiseConfigAlarmEnableGet() || FALSE == imSecurityNoiseAlarmCheckWorkStatus())
     {
         logWarn(gNoiseLogName, "%s: noice alarm not enable", __func__);
-        imSecurityNoiseAlarmEnableSet(FALSE);
+        imDeviceNoiseCaptureEnable(FALSE);
         return ERROR;
     }
 
