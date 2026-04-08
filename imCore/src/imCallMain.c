@@ -447,7 +447,7 @@ void imLineoutControlProcess(int32_t chan, cfmCallState_e state)
             }
         }
 
-        if ((TRUE == imRingStateGet()) && (strstr(pLineoutTriggerState, "Media")))
+        if ((TRUE == imRingStateGet()) && (strstr(pLineoutTriggerState, "Media")) && (CALL_STATE_IDLE == state))
         {
             curMediaLineoutState = 1;
         }
