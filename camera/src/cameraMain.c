@@ -943,11 +943,12 @@ STATIC int32_t cameraDetectionLightChangedCb(char * eventName, void * handle, in
         return -1;
     }
 
-    if (gDetectionLightStatus == *eventParam)
-    {
-        vSotDebug(cameraMainName, "already state=[%d], not process\n", *eventParam);
-        return 0;
-    }
+    // T121332 vsot 读取到重复状态后跳过
+    // if (gDetectionLightStatus == *eventParam)
+    // {
+    //     vSotDebug(cameraMainName, "already state=[%d], not process\n", *eventParam);
+    //     return 0;
+    // }
 
     memset(&msg, 0, sizeof(cameraMsg_t));
     msg.event = CAMERA_EVENT_DETECTION_LIGHT;
