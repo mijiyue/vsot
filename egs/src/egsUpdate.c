@@ -1457,6 +1457,19 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
     return MT_UPDATE_RESULT_OK;
 }
 
+/**
+ * @brief 仅按 ref_id 查找已存在记录的数据库 id，供 person 导入 upsert。
+ */
+STATIC int32_t egsPersonUpdateFindExistingId(egsSummaryInfo_t *info)
+{
+    if (NULL == info || info->refId[0] == '\0')
+    {
+        return 0;
+    }
+
+    return egsSummaryGetIDByRefId(info->refId);
+}
+
 STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
 {
     sqlite3_stmt* stmt = NULL;
@@ -1783,7 +1796,7 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
             break;
         }
 
-        if (itemPos[EGS_ITEM_POS_CMD])
+        if (itemPos[EGS_ITEM_POS_CMD] >= 0)
         {
             if (strcasecmp(itemArray[itemPos[EGS_ITEM_POS_CMD]], "u") == 0)
             {
@@ -1839,11 +1852,20 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
             }
             else
             {
-                if(egsMaxNums > egsCurrentNums)
+                memset(&info,0,sizeof(egsSummaryInfo_t));
+                moveCardAndPwdItemArrayToSummaryInfo(itemArray,&itemPos,&info,listType);
+                uStrToLower(info.cardId); //统一转小写存储，方便大写的卡号做数据迁移
+                id = egsPersonUpdateFindExistingId(&info);
+                if (id > 0)
                 {
-                    memset(&info,0,sizeof(egsSummaryInfo_t));
-                    moveCardAndPwdItemArrayToSummaryInfo(itemArray,&itemPos,&info,listType);
-                    uStrToLower(info.cardId); //统一转小写存储，方便大写的卡号做数据迁移
+                    ret = egsSummaryInfoSetById(&info, id);
+                    if (IM_TABLE_SUCCESS != ret)
+                    {
+                        logError(egsUpdateLogName, "%s upsert setById fail id=%d.", __FUNCTION__, id);
+                    }
+                }
+                else if (egsMaxNums > egsCurrentNums)
+                {
                     if (IM_TABLE_SUCCESS != egsSummaryInfoIsNotExist(&info, -1))
                     {
                         logInfo(egsUpdateLogName, "%s: this egs list is exiting.\n", __FUNCTION__);
@@ -1864,11 +1886,20 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
         }
         else
         {
-            if(egsMaxNums > egsCurrentNums)
+            memset(&info,0,sizeof(egsSummaryInfo_t));
+            moveCardAndPwdItemArrayToSummaryInfo(itemArray,&itemPos,&info,listType);
+            uStrToLower(info.cardId); //统一转小写存储，方便大写的卡号做数据迁移
+            id = egsPersonUpdateFindExistingId(&info);
+            if (id > 0)
             {
-                memset(&info,0,sizeof(egsSummaryInfo_t));
-                moveCardAndPwdItemArrayToSummaryInfo(itemArray,&itemPos,&info,listType);
-                uStrToLower(info.cardId); //统一转小写存储，方便大写的卡号做数据迁移
+                ret = egsSummaryInfoSetById(&info, id);
+                if (IM_TABLE_SUCCESS != ret)
+                {
+                    logError(egsUpdateLogName, "%s upsert setById fail id=%d.", __FUNCTION__, id);
+                }
+            }
+            else if (egsMaxNums > egsCurrentNums)
+            {
                 if (IM_TABLE_SUCCESS != egsSummaryInfoIsNotExist(&info, -1))
                 {
                     logInfo(egsUpdateLogName, "%s: this egs list is exiting.\n", __FUNCTION__);
