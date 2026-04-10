@@ -2587,12 +2587,6 @@ STATIC status_t egsDtmfReceivedProcess(egsDtmfEvent_t *dtmfInfo)
     egsRelayOpenInfo_t openInfo;
     bool_t periodCheck = FALSE;
 
-    if (!egsConfigPwdEnableGet(RELAY_ALL))
-    {
-        logInfo(egsMainLogName, "%s pwd disable.", __FUNCTION__);
-        return OK;
-    }
-
     if (NULL == dtmfInfo)
     {
         logDebug(egsMainLogName, "%s empty info \n", __FUNCTION__);
