@@ -1058,12 +1058,16 @@ status_t cameraDayNightModeConfigChangedProcess(int32_t devId, cameraDayNightMod
     int32_t fillLightState = 0;
 
     if (IM_DAY_NIGHT_MODE_DAY == mode) /*白天*/
-    {
+    { 
         cameraDaynightInternalSet(devId, IM_DAY_NIGHT_STATUS_DAY, 0);
+        cameraFillLightStateSet(devId, IM_DAY_NIGHT_STATUS_DAY);
+        cameraIrcutInternalSet(devId, 1);
     }
     else if (IM_DAY_NIGHT_MODE_NIGHT == mode)
     {
         cameraDaynightInternalSet(devId, IM_DAY_NIGHT_STATUS_NIGHT, 0);
+        cameraFillLightStateSet(devId, IM_DAY_NIGHT_STATUS_NIGHT);
+        cameraIrcutInternalSet(devId, 0);
     }
     else
     {
@@ -1073,10 +1077,14 @@ status_t cameraDayNightModeConfigChangedProcess(int32_t devId, cameraDayNightMod
             if (0 == gDetectionLightStatus)/*白天*/
             {
                 cameraDaynightInternalSet(devId, IM_DAY_NIGHT_STATUS_DAY, 0);
+                cameraFillLightStateSet(devId, IM_DAY_NIGHT_STATUS_DAY);
+                cameraIrcutInternalSet(devId, 1);
             }
             else
             {
                 cameraDaynightInternalSet(devId, IM_DAY_NIGHT_STATUS_NIGHT, 0);
+                cameraFillLightStateSet(devId, IM_DAY_NIGHT_STATUS_NIGHT);
+                cameraIrcutInternalSet(devId, 0);
             }
         }
         else
