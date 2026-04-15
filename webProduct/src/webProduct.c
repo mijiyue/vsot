@@ -1840,22 +1840,31 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
 
 }
 
-status_t webAddKeywordListByJson(cJSON *array)
+status_t webAddKeywordListByJson(cJSON *array, bool_t modify)
 {
     char itemName[40];
     int32_t keywordIndex = 0;
     char triggerType[16] = {0};
     char triggerAction[64] = {0};
+    char tempmessage[8] = {0};
 
     if (cJSON_Array == array->type)
     {
-        return webAddKeywordListByJson(cJSON_GetArrayItem(array, 0));
+        return webAddKeywordListByJson(cJSON_GetArrayItem(array, 0), modify);
     }
 
-    keywordIndex = configGroupAdd(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_KEYWORD_TRIGGER_LIST);
-    if (keywordIndex == ERROR)
+    if (modify)
     {
-        return ERROR;
+        getItemValueFromObject("selectItem", tempmessage, sizeof(tempmessage), array);
+        keywordIndex = atoi(tempmessage);
+    }
+    else
+    {
+        keywordIndex = configGroupAdd(CONFIG_VSOT_SECURITY_MODULE, CONFIG_VSOT_KEYWORD_TRIGGER_LIST);
+        if (keywordIndex == ERROR)
+        {
+            return ERROR;
+        }
     }
 
     getItemValueFromObject("triggerType", triggerType, sizeof(triggerType), array);
@@ -1919,7 +1928,7 @@ STATIC void webAddProcessFromJson(int32_t sock, char *data)
         }
         else if (0 == strcmp(item->valuestring, "keywordList"))
         {
-            status = webAddKeywordListByJson(cJSON_GetArrayItem(root, 1));
+            status = webAddKeywordListByJson(cJSON_GetArrayItem(root, 1), FALSE);
         }
         else
         {
@@ -1987,6 +1996,10 @@ STATIC void webModifyProcessFromJson(int32_t sock, char *data)
         else if (0 == strcmp(item->valuestring, "egsPerson"))
         {
             status = webAddEgsPersonByJson(cJSON_GetArrayItem(root, 1), TRUE);
+        }
+        else if (0 == strcmp(item->valuestring, "keywordList"))
+        {
+            status = webAddKeywordListByJson(cJSON_GetArrayItem(root, 1), TRUE);
         }
         else
         {
