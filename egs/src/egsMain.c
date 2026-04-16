@@ -2961,6 +2961,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
         openInfo.type = RELAY_OPEN_TYPE_CARD;
         openInfo.result = RELAY_OPEN_FAILED;
         openInfo.reason = RELAY_REASON_CARD_NOT_SUPPORT;
+        egsRelayOpenTonePlay(openInfo.type, RELAY_OPEN_FAILED, openInfo.reason);
         uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
         egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)&openInfo);
         egsStatusUpdate(EGS_STATUS_NORMAL);
@@ -3300,13 +3301,14 @@ STATIC status_t egsBluetoothInfoReceivedProcess(egsCardRecvInfo_t *recvInfo)
         reportInfo.u.openInfo.type =RELAY_OPEN_TYPE_BLUETOOTH;
         reportInfo.u.openInfo.reason = RELAY_REASON_BLUETOOTH_NOT_SUPPORT;
         uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
-
+        
         egsBluetoothInfoGetById(recvInfo->bluetoothUsrId, &info, -1);
         openInfo.relayIndex = info.relay;
         openInfo.type = RELAY_OPEN_TYPE_BLUETOOTH;
         openInfo.result = RELAY_OPEN_FAILED;
         openInfo.reason = RELAY_REASON_BLUETOOTH_NOT_SUPPORT;
         uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
+        egsRelayOpenTonePlay(openInfo.type, RELAY_OPEN_FAILED, openInfo.reason);
         egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)&openInfo);
         egsStatusUpdate(EGS_STATUS_NORMAL);
         return OK;
@@ -3439,6 +3441,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         reportInfo.u.openInfo.result = RELAY_OPEN_FAILED;
         reportInfo.u.openInfo.reason = RELAY_REASON_FACE_NOT_SUPPORT;
         uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
+        egsRelayOpenTonePlay(openInfo.type, RELAY_OPEN_FAILED, openInfo.reason);
 
         egsFaceImageFree(&recvInfo->image, &recvInfo->featurePoints);
 
@@ -3878,6 +3881,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
         reportInfo.u.openInfo.type =RELAY_OPEN_TYPE_LOCALPWD;
         reportInfo.u.openInfo.reason = RELAY_REASON_PWD_NOT_SUPPORT;
         uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
+        egsRelayOpenTonePlay(openInfo.type, RELAY_OPEN_FAILED, openInfo.reason);
 
         logInfo(egsMainLogName, "%s pwd disable.", __FUNCTION__);
         
@@ -4587,84 +4591,8 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
             if (IM_TABLE_SUCCESS == dbRes)
             {
                 openInfo.relayIndex = qrCodeInfo.relay;
-                if (egsConfigQRCodeEnableGet(qrCodeInfo.relay))
-                {
-                    if (actualTime > currentTime)
-                    {
-                        if (qrCodeInfo.status == EGS_TABLE_PERIOD)
-                        {
-                            if (TRUE == egsTimeProfileCheck(qrCodeInfo.profile))
-                            {
-                                openInfo.result = RELAY_OPEN_SUCCESS;
-                                if (qrCodeInfo.times > 0)
-                                {
-                                    qrCodeInfo.times--;
-                                    if (qrCodeInfo.times == 0)
-                                    {
-                                        qrCodeInfo.status = EGS_TABLE_DISABLE;
-                                    }
-                                    egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
-                                }
-                            }
-                            else
-                            {
-                                openInfo.result = RELAY_OPEN_FAILED;
-                                openInfo.reason = RELAY_REASON_TIME_FAIL;
-                            }
-                        }
-                        else if (qrCodeInfo.status == EGS_TABLE_ENABLE)
-                        {
-                            openInfo.result = RELAY_OPEN_SUCCESS;
-                            if (qrCodeInfo.times > 0)
-                            {
-                                qrCodeInfo.times--;
-                                if (qrCodeInfo.times == 0)
-                                {
-                                    qrCodeInfo.status = EGS_TABLE_DISABLE;
-                                }
-                                egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
-                            }
-                        }
-                        else
-                        {
-                            openInfo.result = RELAY_OPEN_FAILED;
-                            openInfo.reason = RELAY_REASON_DISABLE;
-                        }
-                    }
-                    else
-                    {
-                        openInfo.result = RELAY_OPEN_FAILED;
-                        openInfo.reason = RELAY_REASON_TIME_FAIL;
-                    }
-                }
-                else
-                {
-                    openInfo.reason = RELAY_REASON_QR_CODE_NOT_SUPPORT;
-                }
-                openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
-                egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
-                uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, qrCodeInfo.refId);
-                uStrSafeCopy(openInfo.floorAccess, EGS_FLOOR_ACCESS_MAX_LEN, qrCodeInfo.floorAccess);
-                egsRelayOpenProcess(&openInfo);
-            }
-            else
-            {
-                openInfo.result = RELAY_OPEN_FAILED;
-                openInfo.reason = RELAY_REASON_CARD_ERROR;
-                openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
-                egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
-                egsRelayOpenProcess(&openInfo);
-            }
-        }
-        else
-        {
-            dbRes = egsQrCodeInfoGetByCardNumber(strAESDecrypt, &qrCodeInfo);
-            logDebug(egsMainLogName, "%s dbRes=%d \n", __FUNCTION__, dbRes); 
 
-            if (dbRes == IM_TABLE_SUCCESS)
-            {
-                openInfo.relayIndex = qrCodeInfo.relay;
-                if (egsConfigQRCodeEnableGet(qrCodeInfo.relay))
+                if (actualTime > currentTime)
                 {
                     if (qrCodeInfo.status == EGS_TABLE_PERIOD)
                     {
@@ -4708,8 +4636,74 @@ STATIC status_t egsQrcodeReceivedProcess(egsQrcodeRecvInfo_t *info)
                 }
                 else
                 {
-                    openInfo.reason = RELAY_REASON_QR_CODE_NOT_SUPPORT;
+                    openInfo.result = RELAY_OPEN_FAILED;
+                    openInfo.reason = RELAY_REASON_TIME_FAIL;
                 }
+
+                openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
+                egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
+                uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, qrCodeInfo.refId);
+                uStrSafeCopy(openInfo.floorAccess, EGS_FLOOR_ACCESS_MAX_LEN, qrCodeInfo.floorAccess);
+                egsRelayOpenProcess(&openInfo);
+            }
+            else
+            {
+                openInfo.result = RELAY_OPEN_FAILED;
+                openInfo.reason = RELAY_REASON_CARD_ERROR;
+                openInfo.type = RELAY_OPEN_TYPE_QR_CODE;
+                egsRelayExtraItemCopy(strAESDecrypt, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
+                egsRelayOpenProcess(&openInfo);
+            }
+        }
+        else
+        {
+            dbRes = egsQrCodeInfoGetByCardNumber(strAESDecrypt, &qrCodeInfo);
+            logDebug(egsMainLogName, "%s dbRes=%d \n", __FUNCTION__, dbRes); 
+
+            if (dbRes == IM_TABLE_SUCCESS)
+            {
+                openInfo.relayIndex = qrCodeInfo.relay;
+
+                if (qrCodeInfo.status == EGS_TABLE_PERIOD)
+                {
+                    if (TRUE == egsTimeProfileCheck(qrCodeInfo.profile))
+                    {
+                        openInfo.result = RELAY_OPEN_SUCCESS;
+                        if (qrCodeInfo.times > 0)
+                        {
+                            qrCodeInfo.times--;
+                            if (qrCodeInfo.times == 0)
+                            {
+                                qrCodeInfo.status = EGS_TABLE_DISABLE;
+                            }
+                            egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
+                        }
+                    }
+                    else
+                    {
+                        openInfo.result = RELAY_OPEN_FAILED;
+                        openInfo.reason = RELAY_REASON_TIME_FAIL;
+                    }
+                }
+                else if (qrCodeInfo.status == EGS_TABLE_ENABLE)
+                {
+                    openInfo.result = RELAY_OPEN_SUCCESS;
+                    if (qrCodeInfo.times > 0)
+                    {
+                        qrCodeInfo.times--;
+                        if (qrCodeInfo.times == 0)
+                        {
+                            qrCodeInfo.status = EGS_TABLE_DISABLE;
+                        }
+                        egsSummaryInfoSetById(&qrCodeInfo, qrCodeInfo.id);
+                    }
+                }
+                else
+                {
+                    openInfo.result = RELAY_OPEN_FAILED;
+                    openInfo.reason = RELAY_REASON_DISABLE;
+                }
+
                 uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, qrCodeInfo.name);
                 egsRelayExtraItemCopy(qrCodeInfo.qrNumber, openInfo.extra, EGS_QR_CODE_HEADER, IM_EXTRA_DATA_LEN);
                 uStrSafeCopy(openInfo.refID, IM_EXTRA_DATA_LEN, qrCodeInfo.refId);
