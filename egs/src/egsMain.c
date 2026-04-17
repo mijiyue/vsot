@@ -2953,7 +2953,16 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
 
     if (!egsConfigCardReaderEnableGet(RELAY_ALL))
     {
+        memset(&info, 0, sizeof(egsSummaryInfo_t));
+        memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
         logInfo(egsMainLogName, "%s card reader disable.", __FUNCTION__);
+        egsCardInfoGetByCardId(recvInfo->cardId, &info, -1);
+        openInfo.relayIndex = info.relay;
+        openInfo.type = RELAY_OPEN_TYPE_CARD;
+        openInfo.result = RELAY_OPEN_FAILED;
+        openInfo.reason = RELAY_REASON_CARD_NOT_SUPPORT;
+        uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
+        egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)&openInfo);
         egsStatusUpdate(EGS_STATUS_NORMAL);
         return OK;
     }
@@ -3278,11 +3287,28 @@ STATIC status_t egsBluetoothInfoReceivedProcess(egsCardRecvInfo_t *recvInfo)
     
     if (!egsConfigBluetoothEnableGet(RELAY_ALL))
     {
+        memset(&info, 0, sizeof(egsSummaryInfo_t));
+        memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
         logInfo(egsMainLogName, "%s bluetooth disable.", __FUNCTION__);
         if (gEgsBluetoothOpenDoorFunc)
         {
             gEgsBluetoothOpenDoorFunc(FALSE);
         }
+        egsReportInfo_t reportInfo = {0};
+        reportInfo.type = EGS_REPORT_RELAY_OPEN;
+        reportInfo.u.openInfo.result = RELAY_OPEN_FAILED;
+        reportInfo.u.openInfo.type =RELAY_OPEN_TYPE_BLUETOOTH;
+        reportInfo.u.openInfo.reason = RELAY_REASON_BLUETOOTH_NOT_SUPPORT;
+        uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
+
+        egsBluetoothInfoGetById(recvInfo->bluetoothUsrId, &info, -1);
+        openInfo.relayIndex = info.relay;
+        openInfo.type = RELAY_OPEN_TYPE_BLUETOOTH;
+        openInfo.result = RELAY_OPEN_FAILED;
+        openInfo.reason = RELAY_REASON_BLUETOOTH_NOT_SUPPORT;
+        uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
+        egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)&openInfo);
+        egsStatusUpdate(EGS_STATUS_NORMAL);
         return OK;
     }
     if (egsStatusIsMultiCheck(gEgsContext.status))
@@ -3402,6 +3428,8 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
 
     if (!egsConfigFaceEnableGet(RELAY_ALL))
     {
+        memset(&info, 0, sizeof(egsSummaryInfo_t));
+        memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
         logInfo(egsMainLogName, "%s face disable.", __FUNCTION__);
 
         egsReportInfo_t reportInfo;
@@ -3412,9 +3440,15 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         reportInfo.u.openInfo.reason = RELAY_REASON_FACE_NOT_SUPPORT;
         uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
 
-        egsRelayOpenTonePlay(openInfo.type, RELAY_OPEN_FAILED, openInfo.reason);
-
         egsFaceImageFree(&recvInfo->image, &recvInfo->featurePoints);
+
+        egsFaceInfoGetByFaceId(recvInfo->faceId, &info, -1);
+        openInfo.relayIndex = info.relay;
+        openInfo.type = RELAY_OPEN_TYPE_FACE;
+        openInfo.result = RELAY_OPEN_FAILED;
+        openInfo.reason = RELAY_REASON_FACE_NOT_SUPPORT;
+        uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
+        egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)&openInfo);
         egsStatusUpdate(EGS_STATUS_NORMAL);
         return OK;
     }
@@ -3629,9 +3663,20 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
 
     if (!egsConfigIDCardEnableGet(RELAY_ALL) && !egsConfigHealthCodeEnableGet(RELAY_ALL))
     {
+        memset(&cardInfo, 0, sizeof(egsSummaryInfo_t));
+        memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
         logInfo(egsMainLogName, "%s face disable.", __FUNCTION__);
         remove(recvInfo->info->PicPath);
         egsRemoveIdCardInfoFile();
+
+        egsCardInfoGetByCardId(recvInfo->info->IDCardNumber, &cardInfo, -1);
+        openInfo.relayIndex = cardInfo.relay;
+        openInfo.type = RELAY_OPEN_TYPE_FACE;
+        openInfo.result = RELAY_OPEN_FAILED;
+        openInfo.reason = RELAY_REASON_IDENTIFY_NOT_SUPPORT;
+        uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, cardInfo.name);
+        egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)&openInfo);
+        egsStatusUpdate(EGS_STATUS_NORMAL);
         return OK;
     }
     
@@ -3825,6 +3870,8 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
 
     if (!egsConfigPwdEnableGet(RELAY_ALL))
     {
+        memset(&info, 0, sizeof(egsSummaryInfo_t));
+        memset(&openInfo, 0, sizeof(egsRelayOpenInfo_t));
         egsReportInfo_t reportInfo = {0};
         reportInfo.type = EGS_REPORT_RELAY_OPEN;
         reportInfo.u.openInfo.result = RELAY_OPEN_FAILED;
@@ -3832,9 +3879,15 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
         reportInfo.u.openInfo.reason = RELAY_REASON_PWD_NOT_SUPPORT;
         uEventRaise(EGS_EVENT_REPORT, (int32_t *)&reportInfo, sizeof(egsReportInfo_t));
 
-        egsRelayOpenTonePlay(openInfo.type, RELAY_OPEN_FAILED, openInfo.reason);
-        
         logInfo(egsMainLogName, "%s pwd disable.", __FUNCTION__);
+        
+        egsLocalPwdInfoGet(pwdInfo->pwd, &info, -1);
+        openInfo.relayIndex = info.relay;
+        openInfo.type = RELAY_OPEN_TYPE_LOCALPWD;
+        openInfo.result = RELAY_OPEN_FAILED;
+        openInfo.reason = RELAY_REASON_PWD_NOT_SUPPORT;
+        uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
+        egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)&openInfo);
         egsStatusUpdate(EGS_STATUS_NORMAL);
         return OK;
     }
