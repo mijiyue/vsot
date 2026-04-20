@@ -2963,6 +2963,7 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
         openInfo.reason = RELAY_REASON_CARD_NOT_SUPPORT;
         uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
         egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)&openInfo);
+        egsRelayOpenProcess(&openInfo);
         egsStatusUpdate(EGS_STATUS_NORMAL);
         return OK;
     }
@@ -3308,6 +3309,7 @@ STATIC status_t egsBluetoothInfoReceivedProcess(egsCardRecvInfo_t *recvInfo)
         openInfo.reason = RELAY_REASON_BLUETOOTH_NOT_SUPPORT;
         uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
         egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)&openInfo);
+        egsRelayOpenProcess(&openInfo);
         egsStatusUpdate(EGS_STATUS_NORMAL);
         return OK;
     }
@@ -3449,6 +3451,7 @@ STATIC status_t egsFaceReceivedProcess(egsFaceRecvInfo_t *recvInfo)
         openInfo.reason = RELAY_REASON_FACE_NOT_SUPPORT;
         uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
         egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)&openInfo);
+        egsRelayOpenProcess(&openInfo);
         egsStatusUpdate(EGS_STATUS_NORMAL);
         return OK;
     }
@@ -3676,6 +3679,7 @@ STATIC status_t egsIdentifyReceivedProcess(egsIdentityRecvInfo_t *recvInfo)
         openInfo.reason = RELAY_REASON_IDENTIFY_NOT_SUPPORT;
         uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, cardInfo.name);
         egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)&openInfo);
+        egsRelayOpenProcess(&openInfo);
         egsStatusUpdate(EGS_STATUS_NORMAL);
         return OK;
     }
@@ -3888,6 +3892,7 @@ STATIC status_t egsPwdReceivedProcess(egspwdRecvInfo_t *pwdInfo)
         openInfo.reason = RELAY_REASON_PWD_NOT_SUPPORT;
         uStrSafeCopy(openInfo.userName, NAME_LEN_MAX, info.name);
         egsReport(EGS_REPORT_RELAY_OPEN, (addr_t)&openInfo);
+        egsRelayOpenProcess(&openInfo);
         egsStatusUpdate(EGS_STATUS_NORMAL);
         return OK;
     }
