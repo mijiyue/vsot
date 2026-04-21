@@ -6062,6 +6062,37 @@ STATIC status_t egsSummaryInfoDelAllProcessCb(char* eventName, void* handle, int
     return OK;
 }
 
+STATIC status_t egsSummaryInfoDelSourceFcmsProcessCb(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize)
+{
+    deleteCondition_t delCond;
+    subDelCondition_t subCond;
+    imTableExecResult_e ret = IM_TABLE_ERROR;
+
+    memset(&delCond, 0, sizeof(delCond));
+    memset(&subCond, 0, sizeof(subCond));
+
+    delCond.type = TYPE_EQUAL;
+    uStrSafeCopy(delCond.column, sizeof(delCond.column), EGS_ITEM_PERSON_SOURCE);
+    snprintf(delCond.columnValue, sizeof(delCond.columnValue), "%d", (int)EGS_SOURCE_MANUAL_FCMS);
+
+    subCond.subType = SUB_TYPE_AND;
+    subCond.type = TYPE_NOT_EQUAL;
+    uStrSafeCopy(subCond.column, sizeof(subCond.column), EGS_ITEM_PERSON_REF_ID);
+    subCond.columnValue[0] = '\0';
+
+    delCond.subCondition = &subCond;
+
+    ret = egsSummaryInfoDelWithConditions(delCond);
+    if (IM_TABLE_SUCCESS != ret)
+    {
+        logError(egsMainLogName, "%s: egsSummaryInfoDelWithConditions ret=%d.", __FUNCTION__, (int)ret);
+        return ERROR;
+    }
+
+    logInfo(egsMainLogName, "[%s] OK.", __FUNCTION__);
+    return OK;
+}
+
 // STATIC status_t egsSummaryInfoInitProcessCb(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize)
 // {
 //     egsSummaryInfoInit();
@@ -6303,6 +6334,7 @@ status_t egsMoudleInit()
     uEventCare(EGS_EVENT_RELAY_OPEN_REPORT, (EVENTPROCESS)egsRelayOpenProcessCb, NULL);
     uEventCare(EGS_EVENT_RELAY_CLOSE_REPORT, (EVENTPROCESS)egsRelayCloseProcessCb, NULL);
     uEventCare(EGS_SUMMARY_INFO_DELALL_DB, (EVENTPROCESS)egsSummaryInfoDelAllProcessCb, NULL);
+    uEventCare(EGS_SUMMARY_INFO_DEL_FCMS_SOURCE_DB, (EVENTPROCESS)egsSummaryInfoDelSourceFcmsProcessCb, NULL);
     uEventCare(IM_SECURITY_INPUT_TRIGGER, (EVENTPROCESS)egsGetInputTriggerProcessCb, NULL);
 
     //uEventCare(EGS_SUMMARY_INFO_INIT_DB, (EVENTPROCESS)egsSummaryInfoInitProcessCb, NULL);
