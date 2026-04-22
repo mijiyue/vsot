@@ -22,6 +22,27 @@
 
 STATIC char *egsSummaryLogName = "egs.summary";
 
+/**
+ * @brief 导出楼层字段时将英文逗号转换为分号，避免与CSV列分隔冲突
+ * @param src 原始楼层字符串（数据库中一般为逗号分隔）
+ * @param dst 输出缓冲区（用于CSV内容）
+ * @param dstLen 输出缓冲区长度
+ */
+STATIC void egsSummaryCsvQuote(const char *src, char *dst, size_t dstLen)
+{
+    if (!dst || dstLen == 0)
+    {
+        return;
+    }
+    if (!src)
+    {
+        src = "";
+    }
+
+    uStrSafeCopy(dst, dstLen, src);
+    uStrReplaceKey(dst, (int32_t)dstLen, ",", ";");
+}
+
 STATIC bool_t egsRelayMaxErrorCheck(relayIndex_e relay)
 {
     int32_t doorNum = sysInfoGetDoorNums();
@@ -1319,7 +1340,7 @@ int32_t egsSummaryHttpSelectExport(int32_t socket, const char *clientIp, char *q
         return OK;
     }
 
-    Len = sprintf(extraHeaderInfo, "%c%c%cName,Status,Times,Relay,Period,Owner,Card Type,Card Number,Password Type,Number,Call ForWard,Password,Location,Picture,Feature,Source,Issuing Time\n",0xEF,0xBB,0xBF);
+    Len = sprintf(extraHeaderInfo, "%c%c%cName,Status,Times,Relay,Period,Owner,Card Type,Card Number,Password Type,Number,Call ForWard,Password,Location,Floors,Picture,Feature,Source,Issuing Time\n",0xEF,0xBB,0xBF);
     size = fwrite(extraHeaderInfo, 1, Len, file);
     if (size != Len)
     {
@@ -1362,9 +1383,12 @@ int32_t egsSummaryHttpSelectExport(int32_t socket, const char *clientIp, char *q
             {
                 uStrSafeCopy(pwdType, sizeof(pwdType), egsPwdTypeStrGet(info.pwdType));
             }
-            
-            Len = sprintf(extraHeaderInfo, "%s,%s,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%d,%s\n",info.name, egsTableStatusStrGet(info.status),info.times,(info.relay)+1, info.profile,
-                        info.ownerId, cardType, info.cardId, pwdType, info.number, info.secNumber, info.pwd, info.location,picture, feature, info.source, timeStr);
+            {
+                char floorCsv[256] = {0};
+                egsSummaryCsvQuote(info.floorAccess, floorCsv, sizeof(floorCsv));
+                Len = sprintf(extraHeaderInfo, "%s,%s,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%d,%s\n",info.name, egsTableStatusStrGet(info.status),info.times,(info.relay)+1, info.profile,
+                            info.ownerId, cardType, info.cardId, pwdType, info.number, info.secNumber, info.pwd, info.location, floorCsv, picture, feature, info.source, timeStr);
+            }
             size = fwrite(extraHeaderInfo, 1, Len, file);
             if (size != Len)
             {
@@ -1458,6 +1482,7 @@ STATIC int32_t egsSummaryInfoToStr(char* data, int32_t index, egsSummaryInfo_t* 
     char timeStr[64] = {0};
     char picture1[FILE_NAME_LEN_MAX];
     char featurePath[FILE_NAME_LEN_MAX];
+    char floorCsv[256] = {0};
     char cardType[32] = {'\0'};
     char pwdType[32] = {'\0'};
     char *str = NULL;
@@ -1491,9 +1516,10 @@ STATIC int32_t egsSummaryInfoToStr(char* data, int32_t index, egsSummaryInfo_t* 
     {
         uStrSafeCopy(cardType, sizeof(cardType), egsCardTypeStrGet(info->cardType));
     }
-    len += sprintf(data + index, "%s,%s,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%d,%s\n",info->name,egsTableStatusStrGet(info->status),info->times,
+    egsSummaryCsvQuote(info->floorAccess, floorCsv, sizeof(floorCsv));
+    len += sprintf(data + index, "%s,%s,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%d,%s\n",info->name,egsTableStatusStrGet(info->status),info->times,
                     info->relay,info->profile,info->ownerId,cardType,info->cardId,pwdType,info->number,info->secNumber,info->pwd,
-                    info->location,picture1,featurePath,info->source,timeStr);
+                    info->location,floorCsv,picture1,featurePath,info->source,timeStr);
 
     return len;
 }
@@ -1597,6 +1623,9 @@ STATIC status_t egsSummaryHttpExportBySqlStr(const char* sql, uint32_t sqlLen, F
             msg = sqlite3_column_text(stmt, EGS_ITEM_PERSON_LOCATION_DB_NUM);
             snprintf(info.location, sizeof(info.location), "%s", msg);
 
+            msg = sqlite3_column_text(stmt, EGS_ITEM_PERSON_FLOORS_DB_NUM);
+            snprintf(info.floorAccess, sizeof(info.floorAccess), "%s", msg ? msg : "");
+
             msg = sqlite3_column_text(stmt, EGS_ITEM_PERSON_NUMBER_DB_NUM);
             snprintf(info.number, sizeof(info.number), "%s", msg);
 
@@ -1667,7 +1696,7 @@ int egsSummaryHttpExportByTar(int32_t socket, const char *clientIp, char *query)
         return 0;
     }
 
-    len = sprintf(extraHeaderInfo, "%c%c%cName,Status,Times,Relay,Period,Owner,Card Type,Card Number,Password Type,Number,Call ForWard,Password,Location,Picture,Feature,Source,Issuing Time\n",0xEF,0xBB,0xBF);
+    len = sprintf(extraHeaderInfo, "%c%c%cName,Status,Times,Relay,Period,Owner,Card Type,Card Number,Password Type,Number,Call ForWard,Password,Location,Floors,Picture,Feature,Source,Issuing Time\n",0xEF,0xBB,0xBF);
     size = fwrite(extraHeaderInfo, 1, len, file);
     if (size != len)
     {
@@ -1766,7 +1795,7 @@ int egsSummaryHttpExportByCsv(int32_t socket, const char *clientIp, char *query)
     sprintf(data, "Content-Disposition: attachment; filename=personList.csv");
     HTTP11_RESP_SendMsgHdr(socket, NULL, "application/octet-stream", NULL, data);
 
-    offset = sprintf(data, "%c%c%cName,Status,Times,Relay,Period,Owner,Card Type,Card Number,Password Type,Number,Call ForWard,Password,Location,Picture,Feature,Source,Issuing Time\n",0xEF,0xBB,0xBF);
+    offset = sprintf(data, "%c%c%cName,Status,Times,Relay,Period,Owner,Card Type,Card Number,Password Type,Number,Call ForWard,Password,Location,Floors,Picture,Feature,Source,Issuing Time\n",0xEF,0xBB,0xBF);
     mtHttpSendMsgBody(socket, data, offset);
     total = egsSummaryListTotalGet();
     while(i < total)
@@ -1815,9 +1844,13 @@ int egsSummaryHttpExportByCsv(int32_t socket, const char *clientIp, char *query)
                 }
                 uStrSafeCopy(mode, sizeof(mode), egsTableStatusStrGet(atoi(searchResult->result[j+2])));
                 imTimetoStr(timeStr, atoi(searchResult->result[j+6]), sizeof(timeStr));
-                offset += sprintf(data+offset, "%s,%s,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n",searchResult->result[j+1], mode, atoi(searchResult->result[j+3]), atoi(searchResult->result[j+4])+1, 
+                {
+                    char floorCsv[256] = {0};
+                    egsSummaryCsvQuote(searchResult->result[j+22], floorCsv, sizeof(floorCsv));
+                    offset += sprintf(data+offset, "%s,%s,%d,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n",searchResult->result[j+1], mode, atoi(searchResult->result[j+3]), atoi(searchResult->result[j+4])+1, 
                     searchResult->result[j+5], searchResult->result[j+9],cardType ,searchResult->result[j+11], pwdType,searchResult->result[j+13], searchResult->result[j+14],searchResult->result[j+15],
-                    searchResult->result[j+16], picture,feature, searchResult->result[j+7], timeStr);
+                    searchResult->result[j+16], floorCsv, picture,feature, searchResult->result[j+7], timeStr);
+                }
             }
             i+=searchResult->row;
             egsSearchResultFree(searchResult);

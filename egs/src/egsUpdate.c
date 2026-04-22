@@ -99,6 +99,19 @@ STATIC int32_t egsGetLine(char *src, int32_t *srcOffset, char *dst, int32_t dstL
     return copyLen;
 }
 
+/**
+ * @brief 导入楼层字段时将分号恢复为英文逗号，保持数据库内存储格式一致
+ * @param floorAccess 导入解析后的楼层字符串（原地修改）
+ */
+STATIC void egsFloorSeparatorRestore(char *floorAccess)
+{
+    if (!floorAccess)
+    {
+        return;
+    }
+    uStrReplaceKey(floorAccess, strlen(floorAccess) + 1, ";", ",");
+}
+
 
 /*
 STATIC status_t moveItemArrayToCardInfo(char (*itemArray)[EGS_PROFILE_ARRAY_LEN],int32_t *itemPos,egsCardInfo_t *info)
@@ -439,6 +452,7 @@ STATIC status_t moveCardAndPwdItemArrayToSummaryInfo(char (*itemArray)[EGS_PROFI
         const char *floorStr = itemArray[itemPos[EGS_ITEM_POS_FLOORS]];
 
         uStrSafeCopy(info->floorAccess, sizeof(info->floorAccess), floorStr);
+        egsFloorSeparatorRestore(info->floorAccess);
         
         if(uStrStr(info->floorAccess, FLOOR_ACCESS_ALL) != NULL)
         {
@@ -621,6 +635,10 @@ STATIC mtUpdateResult_e personsCsvDataUpdate(mtUpadateTaskContext_t *updateInfo)
         else if (strcasecmp(itemArray[i], "Source") == 0)
         {
             itemPos[EGS_ITEM_POS_SOURCE] = i;
+        }
+        else if (strcmp(itemArray[i], "Floors") == 0)
+        {
+            itemPos[EGS_ITEM_POS_FLOORS] = i;
         }
 
         i++;
@@ -1066,6 +1084,7 @@ STATIC status_t moveItemArrayToSummaryInfo(char (*itemArray)[EGS_PROFILE_ARRAY_L
             const char *floorStr = itemArray[itemPos[EGS_ITEM_POS_FLOORS]];
 
             uStrSafeCopy(info->floorAccess, sizeof(info->floorAccess), floorStr);
+            egsFloorSeparatorRestore(info->floorAccess);
 
             if(uStrStr(info->floorAccess, FLOOR_ACCESS_ALL) != NULL)
             {
