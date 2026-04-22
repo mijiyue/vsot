@@ -4994,11 +4994,6 @@ status_t egsReportEventHandleProcess(char* eventName, void* handle, int32_t* eve
 
     reportInfo = (egsReportInfo_t*) eventParam;
 
-    if(reportInfo->u.openInfo.reason >= RELAY_REASON_PWD_NOT_SUPPORT && reportInfo->u.openInfo.reason <= RELAY_REASON_MASK_NOT_SUPPORT)
-    {
-        return OK;
-    }
-
     memcpy(&info,reportInfo,sizeof(egsReportInfo_t));
     ret = egsReportMsgSend(&info);
     if (ret != OK)
