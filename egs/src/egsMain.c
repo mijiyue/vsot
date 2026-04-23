@@ -6472,6 +6472,7 @@ status_t egsMoudleInitKeyProcessAsr()
     uEventCare(EGS_EVENT_RELAY_OPEN_REPORT, (EVENTPROCESS)egsRelayOpenProcessCb, NULL);
     uEventCare(EGS_EVENT_RELAY_CLOSE_REPORT, (EVENTPROCESS)egsRelayCloseProcessCb, NULL);
     uEventCare(EGS_SUMMARY_INFO_DELALL_DB, (EVENTPROCESS)egsSummaryInfoDelAllProcessCb, NULL);
+    uEventCare(EGS_SUMMARY_INFO_DEL_FCMS_SOURCE_DB, (EVENTPROCESS)egsSummaryInfoDelSourceFcmsProcessCb, NULL);
     //uEventCare(EGS_SUMMARY_INFO_INIT_DB, (EVENTPROCESS)egsSummaryInfoInitProcessCb, NULL);
     uEventCare(IM_SECURITY_INPUT_TRIGGER, (EVENTPROCESS)egsGetInputTriggerProcessCb, NULL);
 
