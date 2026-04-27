@@ -14,6 +14,7 @@
 #include "webUnit.h"
 #include "configItemDefine.h"
 #include "uMap.h"
+#include "rtspMainApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -2696,6 +2697,259 @@ void ReadCameraMode(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *p
     configItemValueGetWithLen(CONFIG_VSOT_CAMM_MODULE, "", CONFIG_VSOT_CAMERA_MODE, pOutputBuf, sizeof(itemValue));
 }
 
+void webCameraEnableRtspAuthRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    sbyte4 receivedOption = 0;
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCameraConfigName, "param error!");
+        return;
+    }
+    
+    configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_AUTH, itemValue, sizeof(itemValue));
+    num = atoi(itemValue);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webCameraEnableRtspAuthWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_AUTH, (char *)pInputBuf);
+    return OK;
+}
+
+void webCameraRtspEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    sbyte4 receivedOption = 0;
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCameraConfigName, "param error!");
+        return;
+    }
+    
+    configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_ENABLE_RTSP, itemValue, sizeof(itemValue));
+    num = atoi(itemValue);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webCameraRtspEnableWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configErrNo_e ret = CONF_OK;
+
+    if (ERROR == configItemValueSet(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_ENABLE_RTSP, (char *)pInputBuf))
+    {
+        ret = configErrNoGet();
+
+        if (CONF_EPRE_PROC_FAILED == ret)
+        {
+            VD_ERROR_ClearError("IP");
+            VD_ERROR_RegisterError("IP", -60019, NULL);
+            return ERROR;
+        }
+    }
+
+    return OK;
+}
+
+void webRtspAudioEnableRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    int32_t num = 0;
+    sbyte4 receivedOption = 0;
+    char itemValue[VSOT_VALUE_MAX_LEN];
+    char pTempString[VSOT_VALUE_MAX_LEN];
+
+    memset(itemValue, 0 ,sizeof(itemValue));
+    memset(pTempString, 0, sizeof(pTempString));
+
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCameraConfigName, "param error!");
+        return;
+    }
+    
+    configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_ENABLE_RTSP_AUDIO, itemValue, sizeof(itemValue));
+    num = atoi(itemValue);
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, VSOT_VALUE_MAX_LEN))
+    {
+        receivedOption = atoi( pTempString );
+        *((sbyte *)pOutputBuf) = '\0';
+        if (receivedOption == num)
+        {
+            sprintf((char *)pOutputBuf, "%s", kVD_SelectedString);
+        }
+    }
+    else
+    {
+        CONVERT_ToStr(pObject, pOutputBuf, kDTinteger);
+    }
+}
+
+RLSTATUS webRtspAudioEnableWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_ENABLE_RTSP_AUDIO, (char *)pInputBuf);
+    return OK;
+}
+
+void webRtspUsrnameRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+	configItemValueGet(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_SERVER_USER, pOutputBuf);  
+}
+
+RLSTATUS webRtspUsrnameWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configErrNo_e ret = CONF_OK;
+
+    if(NULL == pInputBuf || strlen(pInputBuf) == 0)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -60018, NULL);
+        return ERROR;
+    }
+
+    if (ERROR == configItemValueSet(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_SERVER_USER, (char *)pInputBuf))
+    {
+        ret = configErrNoGet();
+
+        if (CONF_EPRE_PROC_FAILED == ret)
+        {
+            VD_ERROR_ClearError("IP");
+            VD_ERROR_RegisterError("IP", -60019, NULL);
+            return ERROR;
+        }
+        else if (ret == CONF_EVAL_OUT_OF_RANGE)
+        {
+            VD_ERROR_ClearError("IP");
+            VD_ERROR_RegisterError("IP", -60015, NULL);
+            return ERROR;
+        }
+    }
+    
+    return OK;
+}
+
+void webRtspPasswdRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    configItemValueGet(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_SERVER_PASSWD, pOutputBuf);  
+}
+
+RLSTATUS webRtspPasswdWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configErrNo_e ret = CONF_OK;
+
+    if(NULL == pInputBuf || strlen(pInputBuf) == 0)
+    {
+        VD_ERROR_ClearError("IP");
+        VD_ERROR_RegisterError("IP", -60018, NULL);
+        return ERROR;
+    }
+
+    if (ERROR == configItemValueSet(CONFIG_VSOT_RTSP_SERVER_MODULE, "", CONFIG_VSOT_RTSP_SERVER_PASSWD, (char *)pInputBuf))
+    {
+        ret = configErrNoGet();
+
+        if (CONF_EPRE_PROC_FAILED == ret)
+        {
+            VD_ERROR_ClearError("IP");
+            VD_ERROR_RegisterError("IP", -60019, NULL);
+            return ERROR;
+        }
+        else if (ret == CONF_EVAL_OUT_OF_RANGE)
+        {
+            VD_ERROR_ClearError("IP");
+            VD_ERROR_RegisterError("IP", -60015, NULL);
+            return ERROR;
+        }
+    }
+
+    return OK;
+}
+
+void webRtspMainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCameraConfigName, "param error!");
+        return;
+    }
+        
+#ifdef __RTSP_SUPPORT__
+    rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 1);
+#endif
+}
+
+void webRtspSubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCameraConfigName, "param error!");
+        return;
+    }
+#ifdef __RTSP_SUPPORT__
+    rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 2);
+#endif
+}
+
+void webRtspH265MainStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCameraConfigName, "param error!");
+        return;
+    }
+#ifdef __RTSP_SUPPORT__
+    rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 3);
+#endif
+}
+
+void webRtspH265SubStreamUrlRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    if (NULL == pOutputBuf)
+    {
+        vSotInfo(imWebCameraConfigName, "param error!");
+        return;
+    }
+#ifdef __RTSP_SUPPORT__
+    rtspServerUrlGet(pOutputBuf, kMagicMarkupBufferSize, 4);
+#endif
+}
+
 status_t cameraWebInit()
 {
     DB_CreateEntry("Camera_InputIndexInit_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webCameraInputIndexInit, NULL, NULL, 0);
@@ -2802,6 +3056,20 @@ status_t cameraWebInit()
     DB_CreateEntry("CAMERA_TextInfo_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraTextInfoRead, webCameraTextInfoWrite, NULL, 0);
     DB_CreateEntry("CAMERA_EncInitIFrameInterval_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webVideoEncInitIFrameIntervalRead, webCameraEncInitIFrameIntervalWrite, NULL, 0);  
     DB_CreateEntry("CAMERA_OsdAlphaValue_RW", NULL, kDTinteger, kReadWriteAccess, 0, 0, NULL, webCameraOsdAlphaValueRead, webCameraOsdAlphaValueWrite, NULL, 0);
+
+    /* rtsp*/
+    DB_CreateEntry("CAMERA_EnableRtspAuth_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraEnableRtspAuthRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_RtspEnableAuth_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraEnableRtspAuthWrite, NULL, 0);
+    DB_CreateEntry("VSOT_RTSP_H264_MAIN_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspMainStreamUrlRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_RTSP_H264_SUB_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspSubStreamUrlRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_RTSP_H265_MAIN_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspH265MainStreamUrlRead, NULL, NULL, 0);
+    DB_CreateEntry("VSOT_RTSP_H265_SUB_URL_R", NULL, kDTstring, kReadAccess, 0, 0, NULL, webRtspH265SubStreamUrlRead, NULL, NULL, 0);  
+    DB_CreateEntry("CAMERA_RtspEnable_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webCameraRtspEnableWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_EnableRtsp_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webCameraRtspEnableRead, NULL, NULL, 0);
+    DB_CreateEntry("CAMERA_RtspUsrname_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webRtspUsrnameRead, webRtspUsrnameWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_RtspPasswd_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, webRtspPasswdRead, webRtspPasswdWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_RtspAudioEnable_RW", NULL, kDTchar, kReadWriteAccess, 0, 0, NULL, NULL, webRtspAudioEnableWrite, NULL, 0);
+    DB_CreateEntry("CAMERA_RtspAudioEnable_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webRtspAudioEnableRead, NULL, NULL, 0);
 
     DB_CreateEntry("CameraResolutionInit", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webVideoResolutionInit, NULL, NULL, 0);
     DB_CreateEntry("CameraResolutionNum_R", NULL, kDTinteger, kReadAccess, 0, 0, NULL, webVideoResolutionNumRead, NULL, NULL, 0);
