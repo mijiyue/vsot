@@ -6093,6 +6093,37 @@ STATIC status_t egsSummaryInfoDelSourceFcmsProcessCb(char* eventName, void* hand
     return OK;
 }
 
+
+/**
+ * @brief 删除默认门禁密码
+ * @param void
+ * @return 返回执行结果
+ */
+imTableExecResult_e egsSummaryInfoDelDefaultPwd()
+{
+    imTableExecResult_e execResult;
+    egsSummaryInfo_t info;
+    int i = 0;
+
+    for(i=1; i <= 2; i++)
+    {
+        if(IM_TABLE_SUCCESS == egsSummaryInfoGetById(i, &info))
+        {
+            if((1 == i && strcmp(info.pwd, "6789") == 0) || (2 == i && strcmp(info.pwd, "*")==0))
+            {
+                execResult = egsSummaryInfoDelById(i);
+                if(IM_TABLE_SUCCESS != execResult)
+                {
+                    logWarn(egsMainLogName, "[%s] egsSummaryInfoDelById fail, execResult = [%d]", __FUNCTION__, execResult);
+                }
+            }
+        }      
+    }
+
+    return IM_TABLE_SUCCESS;
+}
+
+
 // STATIC status_t egsSummaryInfoInitProcessCb(char* eventName, void* handle, int32_t* eventParam, size_t  paramSize)
 // {
 //     egsSummaryInfoInit();
@@ -6335,6 +6366,7 @@ status_t egsMoudleInit()
     uEventCare(EGS_EVENT_RELAY_CLOSE_REPORT, (EVENTPROCESS)egsRelayCloseProcessCb, NULL);
     uEventCare(EGS_SUMMARY_INFO_DELALL_DB, (EVENTPROCESS)egsSummaryInfoDelAllProcessCb, NULL);
     uEventCare(EGS_SUMMARY_INFO_DEL_FCMS_SOURCE_DB, (EVENTPROCESS)egsSummaryInfoDelSourceFcmsProcessCb, NULL);
+    uEventCare(EGS_SUMMARY_INFO_DEL_DEFAULT_PWD_DB, (EVENTPROCESS)egsSummaryInfoDelDefaultPwd, NULL);
     uEventCare(IM_SECURITY_INPUT_TRIGGER, (EVENTPROCESS)egsGetInputTriggerProcessCb, NULL);
 
     //uEventCare(EGS_SUMMARY_INFO_INIT_DB, (EVENTPROCESS)egsSummaryInfoInitProcessCb, NULL);
@@ -6473,6 +6505,7 @@ status_t egsMoudleInitKeyProcessAsr()
     uEventCare(EGS_EVENT_RELAY_CLOSE_REPORT, (EVENTPROCESS)egsRelayCloseProcessCb, NULL);
     uEventCare(EGS_SUMMARY_INFO_DELALL_DB, (EVENTPROCESS)egsSummaryInfoDelAllProcessCb, NULL);
     uEventCare(EGS_SUMMARY_INFO_DEL_FCMS_SOURCE_DB, (EVENTPROCESS)egsSummaryInfoDelSourceFcmsProcessCb, NULL);
+    uEventCare(EGS_SUMMARY_INFO_DEL_DEFAULT_PWD_DB, (EVENTPROCESS)egsSummaryInfoDelDefaultPwd, NULL);
     //uEventCare(EGS_SUMMARY_INFO_INIT_DB, (EVENTPROCESS)egsSummaryInfoInitProcessCb, NULL);
     uEventCare(IM_SECURITY_INPUT_TRIGGER, (EVENTPROCESS)egsGetInputTriggerProcessCb, NULL);
 
