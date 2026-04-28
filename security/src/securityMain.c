@@ -1036,7 +1036,7 @@ STATIC void imSecurityTaskCenter()
         }
         else if(IM_SECURITY_EVENT_DURESS_ALARM == msg.event)
         {
-            imSecurityDuressAlarmTriggerProcess(msg.u.onvifReceived);
+            imSecurityDuressAlarmTriggerProcess();
         }
         else if (IM_SECURITY_EVENT_LINEREG_STATE == msg.event)
         {
