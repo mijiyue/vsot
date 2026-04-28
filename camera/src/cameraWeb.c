@@ -15,6 +15,7 @@
 #include "configItemDefine.h"
 #include "uMap.h"
 #include "rtspMainApi.h"
+#include "configApi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
