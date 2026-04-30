@@ -18,6 +18,7 @@
 #include "lcConfig.h"
 #include "configApi.h"
 #include "pfmDoorAccess.h"
+#include "mqttApi.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -628,6 +629,7 @@ status_t fcmsPnpBaseInfoUpdateMsgSend(pnpMqttBaseInfoChangeInfo_t *baseInfo)
     uStrSafeCopy(msg.data.updateInfo->name,sizeof(msg.data.updateInfo->name),baseInfo->name);
     uStrSafeCopy(msg.data.updateInfo->doorUsername,sizeof(msg.data.updateInfo->doorUsername),baseInfo->doorUsername);
     uStrSafeCopy(msg.data.updateInfo->doorPassword,sizeof(msg.data.updateInfo->doorPassword),baseInfo->doorPassword);
+    uStrSafeCopy(msg.data.updateInfo->bluetoothMac,sizeof(msg.data.updateInfo->doorPassword),baseInfo->bluetoothMac);
     msg.data.updateInfo->port = baseInfo->port;
 
     ret = fcmsPnpMsgSend(&msg);
@@ -1052,6 +1054,7 @@ STATIC void processDoorPhonePnpDeviceAdd(pnpMqttDeviceManagerInfo_t *device, fcm
         {
             uStrSafeCopy(baseInfo->ip, sizeof(baseInfo->ip), member->ip);
             uStrSafeCopy(baseInfo->mac, sizeof(baseInfo->mac), member->mac);
+            uStrSafeCopy(baseInfo->bluetoothMac, sizeof(baseInfo->bluetoothMac), device->bluetoothMac);
             fcmsPnpBaseInfoUpdateMsgSend(baseInfo);
 
             memset(baseInfo, 0, sizeof(*baseInfo));
@@ -1151,6 +1154,7 @@ STATIC void processIndoorPnpDeviceAdd(pnpMqttDeviceManagerInfo_t *device, fcmsPn
         uStrSafeCopy(baseInfo.doorUsername, sizeof(baseInfo.doorUsername), device->doorUsername);
         uStrSafeCopy(baseInfo.doorPassword, sizeof(baseInfo.doorPassword), device->doorPassword);
         uStrSafeCopy(baseInfo.name, sizeof(baseInfo.name), device->name);
+        uStrSafeCopy(baseInfo.bluetoothMac, sizeof(baseInfo.bluetoothMac), device->bluetoothMac);
       
         fcmsPnpBaseInfoUpdateMsgSend(&baseInfo);
     } 
@@ -4198,6 +4202,7 @@ STATIC status_t fcmsPnpAuthConfigChangeCb(char *eventName, void *handle, int32_t
     char itemName[NAME_LEN_MAX] = {0};
     char username[FCMS_PNP_USERNAME_LEN] = {0};
     char password[FCMS_PNP_PASSWORD_LEN] = {0};
+    char bluetoothMac[MAC_LEN_MAX] = {0};
 
     configChangeEvent_t *newEventParam = (configChangeEvent_t*)eventParam;
 
@@ -4214,6 +4219,7 @@ STATIC status_t fcmsPnpAuthConfigChangeCb(char *eventName, void *handle, int32_t
             uStrSafeCopy(baseInfo.doorUsername,sizeof(baseInfo.doorUsername),username);
             uStrSafeCopy(baseInfo.doorPassword,sizeof(baseInfo.doorPassword),password);
             nmGetMacAddress(baseInfo.mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+            mqttGetEgsDeviceBluetoothMac(baseInfo.bluetoothMac, sizeof(baseInfo.bluetoothMac));
             uEventRaise("MQTT_CLINET_BASE_INFO_EVENT", &baseInfo, sizeof(pnpMqttBaseInfoChangeInfo_t));
 
             uStrSafeCopy(gDoorUsername,sizeof(gDoorUsername),username);
@@ -4232,6 +4238,7 @@ STATIC status_t fcmsPnpAuthConfigChangeCb(char *eventName, void *handle, int32_t
             uStrSafeCopy(baseInfo.username,sizeof(baseInfo.username),username);
             uStrSafeCopy(baseInfo.password,sizeof(baseInfo.password),password);
             nmGetMacAddress(baseInfo.mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+            mqttGetEgsDeviceBluetoothMac(baseInfo.bluetoothMac, sizeof(baseInfo.bluetoothMac));
             uEventRaise("MQTT_CLINET_BASE_INFO_EVENT", &baseInfo, sizeof(pnpMqttBaseInfoChangeInfo_t));
 
             uStrSafeCopy(gRtspUsername,sizeof(gRtspUsername),username);
@@ -4264,6 +4271,7 @@ STATIC int32_t fcmsPnpIpChangeEventProcessCb(char *eventName, void *handle,int32
         {
             uStrSafeCopy(baseInfo.ip,sizeof(baseInfo.ip),pfmEvent->u.netChanged.ip);
             nmGetMacAddress(baseInfo.mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+            mqttGetEgsDeviceBluetoothMac(baseInfo.bluetoothMac, sizeof(baseInfo.bluetoothMac));
             uEventRaise("MQTT_CLINET_BASE_INFO_EVENT", &baseInfo, sizeof(pnpMqttBaseInfoChangeInfo_t));
 
             fcmsPnpBaseChangeSend(&baseInfo);
@@ -4328,6 +4336,7 @@ STATIC status_t fcmsPnpSysStartProcess(const char *eventName, void *handle, int3
     uStrSafeCopy(baseInfo.doorUsername,sizeof(baseInfo.doorUsername),gDoorUsername);
     uStrSafeCopy(baseInfo.doorPassword,sizeof(baseInfo.doorPassword),gDoorPassword);
     nmGetMacAddress(baseInfo.mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    mqttGetEgsDeviceBluetoothMac(baseInfo.bluetoothMac, sizeof(baseInfo.bluetoothMac));
     fcmsPnpBaseChangeSend(&baseInfo);
     uEventCare(PFM_EVENT_REPORT_NAME, (EVENTPROCESS)fcmsPnpIpChangeEventProcessCb, NULL);
     return OK;

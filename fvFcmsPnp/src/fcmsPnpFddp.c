@@ -44,6 +44,7 @@
 #define FCMS_PNP_FDDP_KEY_PASSWORD  "password"
 #define FCMS_PNP_FDDP_KEY_DOOR_USERNAME  "doorUsername"
 #define FCMS_PNP_FDDP_KEY_DOOR_PASSWORD  "doorPassword"
+#define FCMS_PNP_FDDP_KEY_BLUETOOTH_MAC "bluetoothMac"
 #define FCMS_PNP_FDDP_KEY_MAC "nicMac"
 #define FCMS_PNP_FDDP_KEY_VALUE "value"
 #define FCMS_PNP_FDDP_KEY_MSG_ID        "msgId"
@@ -889,6 +890,7 @@ status_t fcmsPnpBaseChangeSend(pnpMqttBaseInfoChangeInfo_t *info)
     cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_PASSWORD,info->password);
     cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_DOOR_USERNAME,info->doorUsername);
     cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_DOOR_PASSWORD,info->doorPassword);
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_BLUETOOTH_MAC,info->bluetoothMac);
     cJSON_AddStringToObject(root, FCMS_PNP_FDDP_KEY_MSG_ID, timeStr);
 
     fddpGetServiceMcastAddr(dstIp, sizeof(dstIp));
@@ -1624,7 +1626,7 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
     int PnpEnable = configItemValueGetInteger(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER);
     int ConferenceEnable = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_CONFERENCE_ENABLE);
 
-    if(NM_NET_TYPE_NONE != fcmsPnpUsedNicMacGet(deviceMac) && NULL != discoveryInfo)
+    if(NM_NET_TYPE_NONE != fcmsPnpUsedNicMacGet(deviceMac) && NULL != discoveryInfo && NULL != discoveryInfo->mac)
     {
         if (0 == strcmp(deviceMac, discoveryInfo->mac))
         {
@@ -1695,12 +1697,13 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
                     listItem->mac = uStrGetCopy(discoveryInfo->mac);
                     listItem->model = uStrGetCopy(discoveryInfo->model);
                     listItem->softwareVersion = uStrGetCopy(discoveryInfo->softwareVersion);
-                }
-                fcmsPnpInfo->response = listItem;
-                fcmsPnpInfo->authInfo = authInfo;
-                uListAppend(deviceList,(addr_t)fcmsPnpInfo);
 
-                logDebug(gFddpLogName, "[%s] Pnp add new devcie, ip: %s, mac: %s!\n", __FUNCTION__, listItem->ip, listItem->mac);
+                    fcmsPnpInfo->response = listItem;
+                    fcmsPnpInfo->authInfo = authInfo;
+                    uListAppend(deviceList,(addr_t)fcmsPnpInfo);
+
+                    logDebug(gFddpLogName, "[%s] Pnp add new devcie, ip: %s, mac: %s!\n", __FUNCTION__, listItem->ip, listItem->mac);
+                }
 
                 authInfo = NULL;
                 fcmsPnpInfo = NULL;
@@ -1751,12 +1754,13 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
                     listItem->mac = uStrGetCopy(discoveryInfo->mac);
                     listItem->model = uStrGetCopy(discoveryInfo->model);
                     listItem->softwareVersion = uStrGetCopy(discoveryInfo->softwareVersion);
-                }
-                fcmsPnpInfo->response = listItem;
-                fcmsPnpInfo->authInfo = authInfo;
-                uListAppend(deviceConferenceList,(addr_t)fcmsPnpInfo);
 
-                logDebug(gFddpLogName, "[%s] Conference add new devcie, ip: %s, mac: %s!\n", __FUNCTION__, listItem->ip, listItem->mac);
+                    fcmsPnpInfo->response = listItem;
+                    fcmsPnpInfo->authInfo = authInfo;
+                    uListAppend(deviceConferenceList,(addr_t)fcmsPnpInfo);
+
+                    logDebug(gFddpLogName, "[%s] Conference add new devcie, ip: %s, mac: %s!\n", __FUNCTION__, listItem->ip, listItem->mac);
+                }
 
                 authInfo = NULL;
                 fcmsPnpInfo = NULL;
@@ -1934,6 +1938,12 @@ fddpServerResponseParam_t *fcmsPnpNotifyHandle(fddpServerRequestParam_t *reqData
             {
                 uStrSafeCopy(baseInfo.password,sizeof(baseInfo.password),item->valuestring);
             }
+
+            if(item = cJSON_GetObjectItem(root,FCMS_PNP_FDDP_KEY_BLUETOOTH_MAC))
+            {
+                uStrSafeCopy(baseInfo.bluetoothMac,sizeof(baseInfo.bluetoothMac),item->valuestring);
+            }
+            
             uStrSafeCopy(baseInfo.mac,sizeof(baseInfo.mac),reqData->peerMac);
             fcmsPnpBaseInfoUpdateMsgSend(&baseInfo);
         }

@@ -21,7 +21,8 @@ AM_CPPFLAGS = -I$(top_srcdir)/fvFcmsPnp/include \
               -I$(top_srcdir)/camera/local/include \
               -I$(top_srcdir)/base/include \
               -I$(top_srcdir)/external/linux/$(CHIP)/include \
-              -I$(top_srcdir)/platform/$(CHIP)/include 
+              -I$(top_srcdir)/platform/$(CHIP)/include  \
+              -I$(top_srcdir)/mqtt/include 
 
 
 SUBDIRS=include

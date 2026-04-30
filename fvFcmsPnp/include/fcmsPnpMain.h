@@ -94,6 +94,7 @@ typedef struct
     char doorPassword[PNP_MQTT_BUFFER_SIZE_64];
     mqttEgsDoorInfo_t egsDoors[PNP_MQTT_DOORS_MUN_MAX];
     pnpMqttClientAppType_e appType;
+    char bluetoothMac[MAC_LEN_MAX];
     bool_t isPublicEgs;  //标识是否是公共区域门禁
 }pnpMqttDeviceManagerInfo_t;
 
@@ -171,6 +172,7 @@ typedef struct
     char password[FCMS_PNP_PASSWORD_LEN];
     char doorUsername[FCMS_PNP_USERNAME_LEN];
     char doorPassword[FCMS_PNP_PASSWORD_LEN];
+    char bluetoothMac[MAC_LEN_MAX];
 }fcmsPnpBaseInfoUpdateInfo_t;
 
 typedef struct

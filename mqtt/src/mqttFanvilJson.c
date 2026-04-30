@@ -205,6 +205,8 @@
 
 #define FV_JSON_KEY_DOOR_OPEN_TYPE      "openType"
 
+#define FV_JSON_KEY_BLUETOOTH_MAC      "bluetoothMac"
+
 #define FV_JSON_MSG_TYPE_REGISTER      "register"
 
 #define FV_JSON_MSG_TYPE_INFORM        "inform"
@@ -590,6 +592,7 @@ char *fvInformMsgCreate(int32_t eventCode)
     cJSON *data = NULL;
     cJSON *skills = NULL;
     char mac[16];
+    char bleMac[MAC_LEN_MAX];
     char *msg = NULL;
     char timeStr[64];
     char dnsStr[32];
@@ -745,6 +748,10 @@ char *fvInformMsgCreate(int32_t eventCode)
     memset(itemValue, 0, sizeof(itemValue));
     configItemValueGetWithLen(CONFIG_UI_MODULE,NULL,CONFIG_UI_KIT_MODE, itemValue, sizeof(itemValue));
     cJSON_AddNumberToObject(data, FV_JSON_KEY_SUPPORT_KIT, atoi(itemValue));
+
+    memset(bleMac, 0, sizeof(bleMac));
+    mqttGetEgsDeviceBluetoothMac(bleMac, sizeof(bleMac));
+    cJSON_AddStringToObject(data, FV_JSON_KEY_BLUETOOTH_MAC, bleMac);
 
     cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
     msg = cJSON_PrintUnformatted(root);
@@ -1214,6 +1221,7 @@ char *fvBaseInfoChangeMsgCreate(mqttBaseInfoChangeInfo_t *info)
         cJSON_AddStringToObject(data,FV_JSON_KEY_NAME,info->name);
         cJSON_AddStringToObject(data,FV_JSON_KEY_DOOR_USERNAME,info->doorUsername);
         cJSON_AddStringToObject(data,FV_JSON_KEY_DOOR_PASSWORD,info->doorPassword);
+        cJSON_AddStringToObject(data,FV_JSON_KEY_BLUETOOTH_MAC,info->bluetoothMac);
         cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
     }
     
@@ -4467,6 +4475,11 @@ status_t fvNotifyMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
             if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_DOOR_PASSWORD))
             {
                 uStrSafeCopy(info.doorPassword, sizeof(info.doorPassword), item->valuestring);
+            }
+            
+            if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_BLUETOOTH_MAC))
+            {
+                uStrSafeCopy(info.bluetoothMac, sizeof(info.bluetoothMac), item->valuestring);
             }
 
             if ((item = cJSON_GetObjectItem(data, FCMS_PNP_FDDP_KEY_HTTP_PORT)))

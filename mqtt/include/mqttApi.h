@@ -198,6 +198,7 @@ typedef struct
     char password[MQTT_BUFFER_SIZE_64];
     char doorUsername[MQTT_BUFFER_SIZE_32];
     char doorPassword[MQTT_BUFFER_SIZE_64];
+    char bluetoothMac[MAC_LEN_MAX];
 }mqttBaseInfoChangeInfo_t;
 
 /**
@@ -246,6 +247,7 @@ typedef status_t (*mqttEgsSummaryDelWithConditionsCb)(deleteCondition_t info);
 typedef status_t (*mqttEgsBluetoothGetByIdCb)(char *bluetoothUsrId, egsSummaryInfo_t *cardInfo, int32_t exceptId);
 typedef status_t (*mqttEgsFacePicRemoveCb)(int32_t id);
 typedef status_t (*mqttEgsFacePicSaveCb)(char *faceData,int32_t faceDataLen,char *picturePath);
+typedef status_t (*mqttBluetoothMacGetCb)(char *mac, int32_t bufLen);
 
 typedef struct
 {
@@ -311,6 +313,18 @@ status_t mqttFanvilIpcameraListEnableSet(bool_t flag);
  * @return OK/ERROR 成功/失败
  */
 int32_t mqttSetEgsCbRegister(mqttCbRegistry_t *mqttCbRegistry);
+
+/**
+ * @brief 产品层注册：获取本机蓝牙 MAC。
+ * @param cb 实现函数；
+ * @return OK/ERROR
+ */
+int32_t mqttBluetoothMacGetCbRegister(mqttBluetoothMacGetCb cb);
+
+/**
+ * @brief 取本机蓝牙 MAC
+ */
+status_t mqttGetEgsDeviceBluetoothMac(char *mac, int32_t bufLen);
 
 /**
 * @brief 获取当前mqtt 是否启用报警铃声
