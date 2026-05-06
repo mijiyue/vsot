@@ -26,6 +26,9 @@ STATIC configErrNo_e uiScrollIntervalValueCheckCb(const char *value);
 STATIC configErrNo_e uiTemperatureValueCheckCb(const char *value);
 STATIC configErrNo_e uiFaceMaxSimilarityValueCheckCb(const char *value);
 STATIC configErrNo_e uiKitModeValueCheckCb(const char *value);
+STATIC configErrNo_e uiContactDisplayModeValueCheckCb(const char *value);
+STATIC configErrNo_e uiContactSortModeValueCheckCb(const char *value);
+STATIC configErrNo_e uiBoolValueCheckCb(const char *value);
 
 STATIC char *uiConfigLogName = "vsot.backlight.uiConfig";
 STATIC uiConfig_t gUIConfig;
@@ -71,6 +74,10 @@ STATIC configItem_t gUIConfigTable[] =
     {CONFIG_UI_KIT_MODE,                   (addr_t)&gUIConfig.kitMode,                  CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,    uiKitModeValueCheckCb,    NULL,    0},
     {CONFIG_UI_DIAL_DISPLAY_INTERFACE,     (addr_t)&gUIConfig.dialDisplayInterface,     CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
     {CONFIG_UI_SPEEDDIAL_VISIBLE,          (addr_t)&gUIConfig.speedDialVisible,         CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
+    {CONFIG_UI_CONTACT_DISPLAY_MODE,       (addr_t)&gUIConfig.contactDisplayMode,       CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL, uiContactDisplayModeValueCheckCb, NULL,    0},
+    {CONFIG_UI_CONTACT_SORT_MODE,          (addr_t)&gUIConfig.contactSortMode,          CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,    uiContactSortModeValueCheckCb, NULL,    0},
+    {CONFIG_UI_CONTACT_ROW_CALL_ENABLE,    (addr_t)&gUIConfig.contactRowCallEnable,     CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,              uiBoolValueCheckCb, NULL,    1},
+    {CONFIG_UI_CONTACT_SEARCHBOX_VISIBLE,  (addr_t)&gUIConfig.contactSearchBoxVisible,  CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,              uiBoolValueCheckCb, NULL,    0},
     {CONFIG_UI_CALL_VOLUME_ADJUST_DISPLAY_LCD, (addr_t)&gUIConfig.volumeDisplay,        CONFIG_ITEM_DATA_INT32,        8,        CONFIG_ITEM_ACCESS_NORMAL,             NULL,            NULL,    0},
 };
 
@@ -144,6 +151,59 @@ STATIC configErrNo_e uiKitModeValueCheckCb(const char *value)
     {
         return CONF_OK;
     }
+    return CONF_EVAL_ILLEGAL;
+}
+
+STATIC configErrNo_e uiContactDisplayModeValueCheckCb(const char *value)
+{
+    int32_t mode = 0;
+
+    if (NULL == value)
+    {
+        return CONF_EVAL_ILLEGAL;
+    }
+
+    mode = atoi(value);
+    if (UI_CONTACT_DISPLAY_MODE_ALL_CONTACTS <= mode
+        && UI_CONTACT_DISPLAY_MODE_EXPANDABLE_GROUP >= mode)
+    {
+        return CONF_OK;
+    }
+
+    return CONF_EVAL_ILLEGAL;
+}
+
+STATIC configErrNo_e uiContactSortModeValueCheckCb(const char *value)
+{
+    int32_t mode = 0;
+
+    if (NULL == value)
+    {
+        return CONF_EVAL_ILLEGAL;
+    }
+
+    mode = atoi(value);
+    if (UI_CONTACT_SORT_MODE_ASCII <= mode
+        && UI_CONTACT_SORT_MODE_IMPORT_ORDER >= mode)
+    {
+        return CONF_OK;
+    }
+
+    return CONF_EVAL_ILLEGAL;
+}
+
+STATIC configErrNo_e uiBoolValueCheckCb(const char *value)
+{
+    if (NULL == value)
+    {
+        return CONF_EVAL_ILLEGAL;
+    }
+
+    if (0 == atoi(value) || 1 == atoi(value))
+    {
+        return CONF_OK;
+    }
+
     return CONF_EVAL_ILLEGAL;
 }
 
@@ -264,6 +324,10 @@ STATIC void uiConfigInitByDefault(int32_t groupId)
     gUIConfig.healthCodeDisplayResult = 5;
     gUIConfig.dialDisplayInterface = 0;
     gUIConfig.speedDialVisible = 0;
+    gUIConfig.contactDisplayMode = UI_CONTACT_DISPLAY_MODE_ALL_CONTACTS;
+    gUIConfig.contactSortMode = UI_CONTACT_SORT_MODE_ASCII;
+    gUIConfig.contactRowCallEnable = 1;
+    gUIConfig.contactSearchBoxVisible = 0;
 }
 
 STATIC void uiConfigTableDestroyCb(addr_t dataTable)

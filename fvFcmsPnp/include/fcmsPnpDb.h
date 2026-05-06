@@ -9,6 +9,7 @@
 
 #include "coreBaseTypes.h"
 #include "coreBaseDefs.h"
+#include "fcmsGroupCall.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -40,10 +41,13 @@ extern "C" {
 #define FCMS_PNP_TABLE_NAME_STR_V1      "fcmsPnpV1"
 #define FCMS_PNP_TABLE_NAME_STR_V2      "fcmsPnpV2"
 #define FCMS_PNP_TABLE_NAME_CONFERENCE      "PnpConference"
+/** 群呼表物理名 */
+#define FCMS_PNP_TABLE_NAME_GROUP_CALL      "fcmsGroupCall"
 
 #define FCMS_PNP_TABLE_NAME_LATEST       FCMS_PNP_TABLE_NAME_STR_V2
 
 #define FCMS_PNP_COLUMN_NUM             14
+#define FCMS_GROUP_CALL_COLUMN_NUM       12
 
 #define FCMS_PNP_ITEM_ID                "ID"
 #define FCMS_PNP_ITEM_MAC               "mac"
@@ -60,6 +64,19 @@ extern "C" {
 #define FCMS_PNP_ITEM_CALL_MODE         "callMode"
 #define FCMS_PNP_ITEM_DEV_PORT          "devPort"
 
+#define FCMS_GROUP_CALL_ITEM_ID          "ID"
+#define FCMS_GROUP_CALL_ITEM_NAME        "name"
+#define FCMS_GROUP_CALL_ITEM_RULE        "rule"
+#define FCMS_GROUP_CALL_ITEM_PARENT_RULE "parentRule"
+#define FCMS_GROUP_CALL_ITEM_TYPE        "type"
+#define FCMS_GROUP_CALL_ITEM_SOURCE      "source"
+#define FCMS_GROUP_CALL_ITEM_SIP_LINE    "sipline"
+#define FCMS_GROUP_CALL_ITEM_IP          "ip"
+#define FCMS_GROUP_CALL_ITEM_SIP_NUMBER  "sipNumber"
+#define FCMS_GROUP_CALL_ITEM_ALIAS       "alias"
+#define FCMS_GROUP_CALL_ITEM_CONTECT_ID  "contect_id"
+#define FCMS_GROUP_CALL_ITEM_CUSTOM      "custom"
+
 #define FCMS_PNP_ITEM_ID_DB_NUM                0
 #define FCMS_PNP_ITEM_MAC_DB_NUM               1
 #define FCMS_PNP_ITEM_SOURCE_DB_NUM            2
@@ -74,6 +91,19 @@ extern "C" {
 #define FCMS_PNP_ITEM_DOOR_USERNAME_DB_NUM     11
 #define FCMS_PNP_ITEM_DOOR_PASSWORD_DB_NUM     12
 #define FCMS_PNP_ITEM_DEV_PORT_DB_NUM          13
+
+#define FCMS_GROUP_CALL_ITEM_ID_DB_NUM          0
+#define FCMS_GROUP_CALL_ITEM_NAME_DB_NUM        1
+#define FCMS_GROUP_CALL_ITEM_RULE_DB_NUM        2
+#define FCMS_GROUP_CALL_ITEM_PARENT_RULE_DB_NUM 3
+#define FCMS_GROUP_CALL_ITEM_TYPE_DB_NUM        4
+#define FCMS_GROUP_CALL_ITEM_SOURCE_DB_NUM      5
+#define FCMS_GROUP_CALL_ITEM_SIP_LINE_DB_NUM    6
+#define FCMS_GROUP_CALL_ITEM_IP_DB_NUM          7
+#define FCMS_GROUP_CALL_ITEM_SIP_NUMBER_DB_NUM  8
+#define FCMS_GROUP_CALL_ITEM_ALIAS_DB_NUM       9
+#define FCMS_GROUP_CALL_ITEM_CONTECT_ID_DB_NUM  10
+#define FCMS_GROUP_CALL_ITEM_CUSTOM_DB_NUM      11
 
 #define DB_CREATE_FCMS_PNP_TABLE \
 "CREATE TABLE IF NOT EXISTS "FCMS_PNP_TABLE_NAME_LATEST" (\
@@ -109,6 +139,22 @@ extern "C" {
     "FCMS_PNP_ITEM_DOOR_USERNAME"    text,\
     "FCMS_PNP_ITEM_DOOR_PASSWORD"    text,\
     "FCMS_PNP_ITEM_DEV_PORT"         INTEGER\
+);"
+
+#define DB_CREATE_FCMS_GROUP_CALL_TABLE \
+"CREATE TABLE IF NOT EXISTS "FCMS_PNP_TABLE_NAME_GROUP_CALL" (\
+    "FCMS_GROUP_CALL_ITEM_ID"          INTEGER PRIMARY KEY AUTOINCREMENT,\
+    "FCMS_GROUP_CALL_ITEM_NAME"        text,\
+    "FCMS_GROUP_CALL_ITEM_RULE"        text,\
+    "FCMS_GROUP_CALL_ITEM_PARENT_RULE" text,\
+    "FCMS_GROUP_CALL_ITEM_TYPE"        INTEGER,\
+    "FCMS_GROUP_CALL_ITEM_SOURCE"      INTEGER,\
+    "FCMS_GROUP_CALL_ITEM_SIP_LINE"    INTEGER,\
+    "FCMS_GROUP_CALL_ITEM_IP"          text,\
+    "FCMS_GROUP_CALL_ITEM_SIP_NUMBER"  text,\
+    "FCMS_GROUP_CALL_ITEM_ALIAS"       text,\
+    "FCMS_GROUP_CALL_ITEM_CONTECT_ID"  INTEGER,\
+    "FCMS_GROUP_CALL_ITEM_CUSTOM"      text\
 );"
 
 /**
@@ -257,6 +303,79 @@ status_t fcmsPnpDeleteDatabase();
  * @return OK/ERROR
  */
 status_t fcmsPnpOpenDatabase();
+
+/*---------------群组呼叫（群呼规则）表接口------------------*/
+
+/**
+ * @brief 获取群呼规则表里面的总数目
+ * @return 成功返回获取到的数目，失败返回错误码
+ */
+int32_t fcmsGroupCallDbListTotalGet();
+
+/**
+ * @brief 删除群呼规则表数据
+ * @return OK/ERROR
+ */
+status_t fcmsGroupCallDbTableClear();
+
+/**
+ * @brief 添加群呼规则信息
+ * @param info 要添加的信息
+ * @return OK/ERROR
+ */
+status_t fcmsGroupCallDbInfoAdd(fcmsGroupCallEntry_t *info);
+
+/**
+ * @brief 根据id删除群呼规则信息
+ * @param id 数据库id
+ * @return OK/ERROR
+ */
+status_t fcmsGroupCallDbInfoDelById(int32_t id);
+
+/**
+ * @brief 根据rule和source获取群呼规则信息
+ * @param rule 规则
+ * @param source 数据来源
+ * @param info 保存获取到的信息
+ * @return OK/ERROR
+ */
+status_t fcmsGroupCallDbInfoGetByRule(char *rule, int32_t source, fcmsGroupCallEntry_t *info);
+
+/**
+ * @brief 根据id更新群呼规则信息
+ * @param id 数据库id
+ * @param info 要更新的信息
+ * @return OK/ERROR
+ */
+status_t fcmsGroupCallDbInfoSetById(int32_t id, fcmsGroupCallEntry_t *info);
+
+/**
+ * @brief 获取群呼规则表第rowIndex行的数据
+ * @param rowIndex 指定第几行
+ * @param info 存储获取的信息
+ * @return OK/ERROR
+ */
+status_t fcmsGroupCallDbInfoGetByIndex(int32_t rowIndex, fcmsGroupCallEntry_t *info);
+
+/**
+ * @brief 获取群呼规则表全部数据
+ * @param infoList 输出的数组，内部申请内存，使用后由调用者释放
+ * @param count 输出的数组项数
+ * @return OK/ERROR
+ */
+status_t fcmsGroupCallDbAllInfoGet(fcmsGroupCallEntry_t **infoList, int32_t *count);
+
+/**
+ * @brief 群呼规则表批量事务开始
+ * @return OK/ERROR
+ */
+status_t fcmsGroupCallDbBatchBegin(void);
+
+/**
+ * @brief 群呼规则表批量事务结束
+ * @return OK/ERROR
+ */
+status_t fcmsGroupCallDbBatchEnd(void);
 
 /*---------------会议接口，使用表2------------------*/
 

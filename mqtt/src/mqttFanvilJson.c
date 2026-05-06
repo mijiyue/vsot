@@ -33,6 +33,7 @@
 #include <openssl/evp.h>
 #include <openssl/bio.h>
 #include <fcntl.h>
+#include <stdlib.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
 
@@ -161,11 +162,17 @@
 #define FV_JSON_KEY_EXPIRE_SECOND               "expireSecond"
 #define FV_JSON_KEY_GROUP_MEMBERS               "groupMembers"
 #define FV_JSON_KEY_CALL_NUMBER                 "callNumber"
+#define FV_JSON_KEY_GROUP_CALL_NUMBER           "groupCallNumber"
 #define FV_JSON_KEY_GROUP_MACS                  "groupMacs"
 #define FV_JSON_KEY_GROUP_IPS                   "groupIps"
 #define FV_JSON_KEY_GROUP_TYPES                 "groupTypes"
 #define FV_JSON_KEY_GROUP_MODIFY_MACS           "modifyMacs"
 #define FV_JSON_KEY_GROUP_CALL_MODIFY           "modify"
+#define FV_JSON_KEY_GROUP_NAMES                 "groupNames"
+#define FV_JSON_KEY_GROUP_DEV_TYPES             "groupDevTypes"
+#define FV_JSON_KEY_GROUP_CONTACTS              "groupContacts"
+#define FV_JSON_KEY_UNIT_NAME                   "unitName"
+#define FV_JSON_KEY_UNIT_NUMBER                 "unitNumber"
 #define FV_JSON_KEY_IP                          "ip"
 #define FV_JSON_KEY_EGS_DOORS                   "egsDoors"
 
@@ -250,6 +257,8 @@
 
 #define FV_JSON_MSG_TYPE_GROUP_CALL_RULE_ACT        "group_call_rule_act"
 #define FV_JSON_MSG_TYPE_GROUP_CALL_RULE_ACK        "group_call_rule_ack"
+#define FV_JSON_MSG_TYPE_GROUP_CONTACTS_ACT         "group_contacts_act"
+#define FV_JSON_MSG_TYPE_GROUP_CONTACTS_ACK         "group_contacts_ack"
 
 #define FV_JSON_MSG_TYPE_CFG_ACT     "cfg_act"
 #define FV_JSON_MSG_TYPE_CFG_ACK     "cfg_ack"
@@ -342,6 +351,7 @@ typedef enum
 STATIC char *mqttFvJsonLogName = "mqtt.json";
 STATIC mqttInfoHandleCbRegistry_t gMqttInfoHandle = {.onMqttDeviceManageHandleCb = NULL,
                                                     .onMqttGroupCalleHandleCb = NULL,
+                                                    .onMqttFcmsGroupCallRuleHandleCb = NULL,
                                                     .onMqttCallModeSetCb = NULL,
                                                     .onMqttBaseInfoChangeHandleCb = NULL};
 
@@ -446,6 +456,7 @@ const char *fvMsgTypeStrGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_INFORM_ACK:        return FV_JSON_MSG_TYPE_INFORM_ACK;
         case MQTT_FV_MSG_TYPE_TOKEN_ACK:         return FV_JSON_MSG_TYPE_TOKEN_ACK;
         case MQTT_FV_MSG_TYPE_GROUP_CALL_RULE:         return FV_JSON_MSG_TYPE_GROUP_CALL_RULE_ACT;
+        case MQTT_FV_MSG_TYPE_GROUP_CONTACTS:          return FV_JSON_MSG_TYPE_GROUP_CONTACTS_ACT;
         case MQTT_FV_MSG_TYPE_RINO_INFO_ACK:         return FV_JSON_MSG_TYPE_RINO_INFO_ACK;
         case MQTT_FV_MSG_TYPE_APP_ONLINE:         return FV_JSON_MSG_TYPE_APP_ONLINE;
         case MQTT_FV_MSG_TYPE_INFO_CHANGE_NOTIFY:   return FV_JSON_MSG_TYPE_DEVICE_INFO_CHANGE_NOTIFY;
@@ -492,6 +503,7 @@ const char *fvMsgTypeAckGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_ALARM_HANDLE:      return FV_JSON_MSG_TYPE_ALARM_HANDLE_ACK;
         case MQTT_FV_MSG_TYPE_ALARM_ZONE_SET:     return FV_JSON_MSG_TYPE_DEVICE_ARMING_ACK;
         case MQTT_FV_MSG_TYPE_GROUP_CALL_RULE:         return FV_JSON_MSG_TYPE_GROUP_CALL_RULE_ACK;
+        case MQTT_FV_MSG_TYPE_GROUP_CONTACTS:          return FV_JSON_MSG_TYPE_GROUP_CONTACTS_ACK;
         case MQTT_FV_MSG_TYPE_LIFT_CONTROL_CONFIG:         return FV_JSON_MSG_TYPE_LIFT_CONTROL_CONFIG_ACK;
         case MQTT_FV_MSG_TYPE_DOOR_OPEN_TYPE:         return FV_JSON_MSG_TYPE_DOOR_OPEN_TYPE_ACK;
         case MQTT_FV_MSG_TYPE_CALL_MODE_NOTIFY:             return FV_JSON_MSG_TYPE_CALL_MODE_NOTIFY_ACK;
@@ -2908,6 +2920,338 @@ error:
     return ERROR;
 }
 
+/* 创建一条 FCMS 群呼规则联系人/房间行；number 保存房间 rule 或成员 mac，ip/sipNumber 另存。 */
+STATIC mqttGroupCallRuleContact_t *mqttGroupCallRuleContactNew(const char *name, const char *number,
+    const char *belongGroup, int32_t deviceType, int32_t sipLine, const char *ip, const char *sipNumber)
+{
+    mqttGroupCallRuleContact_t *row = (mqttGroupCallRuleContact_t *)uMalloc(sizeof(mqttGroupCallRuleContact_t));
+
+    if(!row)
+    {
+        return NULL;
+    }
+    memset(row, 0, sizeof(*row));
+    if(name)
+    {
+        uStrSafeCopy(row->name, sizeof(row->name), name);
+    }
+    if(number)
+    {
+        uStrSafeCopy(row->number, sizeof(row->number), number);
+    }
+    if(belongGroup)
+    {
+        uStrSafeCopy(row->belongGroup, sizeof(row->belongGroup), belongGroup);
+    }
+    row->deviceType = deviceType;
+    row->sipLine = sipLine;
+    if(ip)
+    {
+        uStrSafeCopy(row->ip, sizeof(row->ip), ip);
+    }
+    if(sipNumber)
+    {
+        uStrSafeCopy(row->sipNumber, sizeof(row->sipNumber), sipNumber);
+    }
+    return row;
+}
+
+STATIC void mqttGroupCallRuleBlockDestroy(mqttGroupCallRuleBlock_t *block)
+{
+    mqttGroupCallRuleContact_t *row = NULL;
+
+    if(!block)
+    {
+        return;
+    }
+    if(block->contactList)
+    {
+        while(NULL != (row = (mqttGroupCallRuleContact_t *)uListRemove(block->contactList, 0)))
+        {
+            logInfo(mqttFvJsonLogName,
+                "%s mqttGroupCallRuleContact: name=[%s] number=[%s] belongGroup=[%s] deviceType=%d sipLine=%d ip=[%s] sipNumber=[%s]",
+                __FUNCTION__, row->name, row->number, row->belongGroup, (int)row->deviceType, (int)row->sipLine,
+                row->ip, row->sipNumber);
+            uFree(row);
+            row = NULL;
+        }
+        uListUninit(block->contactList);
+        block->contactList = NULL;
+    }
+    uFree(block);
+}
+
+void mqttGroupCallRuleListFree(ulist_t *blockList)
+{
+    mqttGroupCallRuleBlock_t *block = NULL;
+
+    if(!blockList)
+    {
+        return;
+    }
+    while(NULL != (block = (mqttGroupCallRuleBlock_t *)uListRemove(blockList, 0)))
+    {
+        mqttGroupCallRuleBlockDestroy(block);
+        block = NULL;
+    }
+    uListUninit(blockList);
+}
+
+STATIC status_t mqttGroupCallRuleUnitNameToBuf(cJSON *node, char *buf, size_t bufSz)
+{
+    cJSON *first = NULL;
+
+    if(!buf || 0 == bufSz)
+    {
+        return ERROR;
+    }
+    buf[0] = '\0';
+    if(!node)
+    {
+        return OK;
+    }
+    if(cJSON_IsString(node) && node->valuestring)
+    {
+        uStrSafeCopy(buf, bufSz, node->valuestring);
+        return OK;
+    }
+    if(cJSON_IsArray(node) && cJSON_GetArraySize(node) > 0)
+    {
+        first = cJSON_GetArrayItem(node, 0);
+        if(first && cJSON_IsString(first) && first->valuestring)
+        {
+            uStrSafeCopy(buf, bufSz, first->valuestring);
+        }
+        return OK;
+    }
+    return OK;
+}
+
+STATIC int32_t mqttGroupCallRuleClientValueToEntryType(int32_t clientVal)
+{
+    switch(clientVal)
+    {
+    case DEVICE_CLIENT_INDOORS:
+        return (int32_t)MQTT_GROUP_CALL_ENTRY_TYPE_INDOOR;
+    case DEVICE_CLIENT_DOOR_PHONE:
+        return (int32_t)MQTT_GROUP_CALL_ENTRY_TYPE_ACCESS;
+    case DEVICE_CLIENT_APP:
+        return (int32_t)MQTT_GROUP_CALL_ENTRY_TYPE_PHONE_APP;
+    default:
+        return (int32_t)MQTT_GROUP_CALL_ENTRY_TYPE_CONTACT;
+    }
+}
+
+/* 解析房间规则号：优先 groupCallNumber，无则回退 callNumber；displayNumber 用于展示名。 */
+STATIC const char *mqttGroupCallRuleRoomNumberGet(cJSON *arrayItem, const char **displayNumber)
+{
+    cJSON *groupCallNumber = NULL;
+    cJSON *callNumber = NULL;
+    const char *roomRule = NULL;
+    const char *roomDisplay = NULL;
+
+    if(displayNumber)
+    {
+        *displayNumber = NULL;
+    }
+    if(!arrayItem)
+    {
+        return NULL;
+    }
+
+    groupCallNumber = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_GROUP_CALL_NUMBER);
+    if(groupCallNumber && cJSON_IsString(groupCallNumber) && groupCallNumber->valuestring
+        && groupCallNumber->valuestring[0])
+    {
+        roomRule = groupCallNumber->valuestring;
+    }
+
+    callNumber = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_CALL_NUMBER);
+    if(callNumber && cJSON_IsString(callNumber) && callNumber->valuestring && callNumber->valuestring[0])
+    {
+        roomDisplay = callNumber->valuestring;
+        if(!roomRule)
+        {
+            roomRule = callNumber->valuestring;
+        }
+    }
+
+    if(displayNumber)
+    {
+        *displayNumber = roomDisplay ? roomDisplay : roomRule;
+    }
+    return roomRule;
+}
+
+/* 解析 FCMS group_contacts_act 的一条 data，成员 rule 存 mac，ip/sipNumber 独立存储。 */
+STATIC status_t mqttGroupCallRuleParse(cJSON *arrayItem, ulist_t *blockList)
+{
+    cJSON *contactsArray = NULL;
+    cJSON *contactNode = NULL;
+    cJSON *nameNode = NULL;
+    cJSON *numberNode = NULL;
+    cJSON *macNode = NULL;
+    cJSON *ipNode = NULL;
+    cJSON *devTypeNode = NULL;
+    mqttGroupCallRuleBlock_t *block = NULL;
+    mqttGroupCallRuleContact_t *row = NULL;
+    char unitNameBuf[MQTT_BUFFER_SIZE_64] = {0};
+    const char *roomRule = NULL;
+    const char *roomDisplay = NULL;
+    const char *memberNumber = NULL;
+    const char *memberName = NULL;
+    const char *memberMac = NULL;
+    const char *memberIp = NULL;
+    const char *memberSipNumber = NULL;
+    int32_t total = 0;
+    int32_t i = 0;
+    int32_t entryTypeForMember = 0;
+    int32_t clientVal = 0;
+    status_t appendRet = 0;
+
+    roomRule = mqttGroupCallRuleRoomNumberGet(arrayItem, &roomDisplay);
+    if(!roomRule || !roomRule[0])
+    {
+        logWarn(mqttFvJsonLogName, "[%s][%d] groupCallNumber/callNumber missing or empty", __FUNCTION__, __LINE__);
+        return ERROR;
+    }
+
+    block = (mqttGroupCallRuleBlock_t *)uMalloc(sizeof(mqttGroupCallRuleBlock_t));
+    if(!block)
+    {
+        logError(mqttFvJsonLogName, "[%s][%d] block malloc fail", __FUNCTION__, __LINE__);
+        return ERROR;
+    }
+    memset(block, 0, sizeof(*block));
+    block->contactList = uListInit(FALSE);
+    if(!block->contactList)
+    {
+        logError(mqttFvJsonLogName, "[%s][%d] contactList init fail", __FUNCTION__, __LINE__);
+        uFree(block);
+        return ERROR;
+    }
+
+    (void)mqttGroupCallRuleUnitNameToBuf(cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_UNIT_NAME), unitNameBuf,
+        sizeof(unitNameBuf));
+
+    row = mqttGroupCallRuleContactNew(roomDisplay ? roomDisplay : roomRule, roomRule, unitNameBuf,
+        (int32_t)MQTT_GROUP_CALL_ENTRY_TYPE_ROOM, MQTT_GROUP_CALL_RULE_SIP_LINE_AUTO, NULL, NULL);
+    if(!row)
+    {
+        logError(mqttFvJsonLogName, "[%s][%d] group header row malloc fail", __FUNCTION__, __LINE__);
+        goto error;
+    }
+    appendRet = uListAppend(block->contactList, (addr_t)row);
+    if(appendRet == ERROR)
+    {
+        logError(mqttFvJsonLogName, "[%s][%d] group header contactList append fail", __FUNCTION__, __LINE__);
+        goto error;
+    }
+    row = NULL;
+
+    contactsArray = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_GROUP_CONTACTS);
+    if(!contactsArray)
+    {
+        uListAppend(blockList, (addr_t)block);
+        return OK;
+    }
+    if(!cJSON_IsArray(contactsArray))
+    {
+        logError(mqttFvJsonLogName, "[%s][%d] groupContacts not array", __FUNCTION__, __LINE__);
+        goto error;
+    }
+    total = cJSON_GetArraySize(contactsArray);
+
+    for(i = 0; i < total; i++)
+    {
+        contactNode = cJSON_GetArrayItem(contactsArray, i);
+        if(!contactNode || !cJSON_IsObject(contactNode))
+        {
+            logError(mqttFvJsonLogName, "[%s][%d] groupContacts[%d] invalid", __FUNCTION__, __LINE__, (int)i);
+            goto error;
+        }
+
+        numberNode = cJSON_GetObjectItem(contactNode, FV_JSON_KEY_SIP_NUMBER);
+        ipNode = cJSON_GetObjectItem(contactNode, FV_JSON_KEY_IP);
+        memberMac = NULL;
+        memberIp = NULL;
+        memberSipNumber = NULL;
+        macNode = cJSON_GetObjectItem(contactNode, FV_JSON_KEY_MAC);
+        if(macNode && cJSON_IsString(macNode) && macNode->valuestring && macNode->valuestring[0])
+        {
+            memberMac = macNode->valuestring;
+        }
+        if(numberNode && cJSON_IsString(numberNode) && numberNode->valuestring && numberNode->valuestring[0])
+        {
+            memberSipNumber = numberNode->valuestring;
+        }
+        if(ipNode && cJSON_IsString(ipNode) && ipNode->valuestring && ipNode->valuestring[0])
+        {
+            memberIp = ipNode->valuestring;
+        }
+        memberNumber = memberMac;
+        if(!memberNumber)
+        {
+            logError(mqttFvJsonLogName, "[%s][%d] groupContacts[%d] mac invalid", __FUNCTION__, __LINE__, (int)i);
+            goto error;
+        }
+        if((!memberSipNumber || !memberSipNumber[0]) && (!memberIp || !memberIp[0]))
+        {
+            logError(mqttFvJsonLogName, "[%s][%d] groupContacts[%d] sipNumber/ip invalid", __FUNCTION__, __LINE__, (int)i);
+            goto error;
+        }
+
+        nameNode = cJSON_GetObjectItem(contactNode, FV_JSON_KEY_NAME);
+        memberName = memberSipNumber ? memberSipNumber : (memberIp ? memberIp : memberNumber);
+        if(nameNode && cJSON_IsString(nameNode) && nameNode->valuestring && nameNode->valuestring[0])
+        {
+            memberName = nameNode->valuestring;
+        }
+
+        entryTypeForMember = (int32_t)MQTT_GROUP_CALL_ENTRY_TYPE_CONTACT;
+        devTypeNode = cJSON_GetObjectItem(contactNode, FV_JSON_KEY_DEVICE_TYPE);
+        if(devTypeNode)
+        {
+            if(cJSON_IsString(devTypeNode) && devTypeNode->valuestring && devTypeNode->valuestring[0])
+            {
+                clientVal = (int32_t)atoi(devTypeNode->valuestring);
+                entryTypeForMember = mqttGroupCallRuleClientValueToEntryType(clientVal);
+            }
+            else if(cJSON_IsNumber(devTypeNode))
+            {
+                clientVal = devTypeNode->valueint;
+                entryTypeForMember = mqttGroupCallRuleClientValueToEntryType(clientVal);
+            }
+        }
+
+        row = mqttGroupCallRuleContactNew(memberName, memberNumber, roomRule,
+            entryTypeForMember, MQTT_GROUP_CALL_RULE_SIP_LINE_AUTO, memberIp, memberSipNumber);
+        if(!row)
+        {
+            logError(mqttFvJsonLogName, "[%s][%d] member row malloc fail", __FUNCTION__, __LINE__);
+            goto error;
+        }
+        appendRet = uListAppend(block->contactList, (addr_t)row);
+        if(appendRet == ERROR)
+        {
+            logError(mqttFvJsonLogName, "[%s][%d] groupContacts[%d] contactList append fail", __FUNCTION__, __LINE__, (int)i);
+            goto error;
+        }
+        row = NULL;
+    }
+
+    uListAppend(blockList, (addr_t)block);
+    return OK;
+error:
+    if(row)
+    {
+        uFree(row);
+        row = NULL;
+    }
+    mqttGroupCallRuleBlockDestroy(block);
+    return ERROR;
+}
+
 STATIC status_t egsMqttEventProfileAdd(mqttTimesInfo_t *timesInfo)
 {
     egsProfileInfo_t info;
@@ -3110,6 +3454,10 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_GROUP_CALL_RULE_ACT))
         {
             dst->type = MQTT_FV_MSG_TYPE_GROUP_CALL_RULE;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_GROUP_CONTACTS_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_GROUP_CONTACTS;
         }
         else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_DEVICE_ARMING_ACT))
         {
@@ -3560,7 +3908,68 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         {
             logWarn(mqttFvJsonLogName, "[%s][%d] group call cb is NULL!",__FUNCTION__,__LINE__);
         }
-        
+    }
+    else if(MQTT_FV_MSG_TYPE_GROUP_CONTACTS == dst->type)
+    {
+        if(gMqttInfoHandle.onMqttFcmsGroupCallRuleHandleCb)
+        {
+            cJSON *fcmsDataArray = NULL;
+            cJSON *fcmsRuleLastItem = NULL;
+            ulist_t *fcmsRuleList = NULL;
+            mqttListAction_e fcmsAction = MQTT_LIST_INVALID;
+            int32_t fcmsTotal = 0;
+            int32_t j = 0;
+
+            if(!(fcmsDataArray = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)))
+            {
+                logWarn(mqttFvJsonLogName, "%s group contacts get data fail ", __FUNCTION__);
+                ret = ERROR;
+                goto funcExit;
+            }
+
+            fcmsTotal = cJSON_GetArraySize(fcmsDataArray);
+            if(0 < fcmsTotal)
+            {
+                fcmsRuleLastItem = cJSON_GetArrayItem(fcmsDataArray, fcmsTotal - 1);
+            }
+
+            fcmsRuleList = uListInit(FALSE);
+            if(fcmsRuleList)
+            {
+                for(j = 0; j < fcmsTotal; j++)
+                {
+                    if(arrayItem = cJSON_GetArrayItem(fcmsDataArray, j))
+                    {
+                        if(ERROR == mqttGroupCallRuleParse(arrayItem, fcmsRuleList))
+                        {
+                            mqttGroupCallRuleListFree(fcmsRuleList);
+                            ret = ERROR;
+                            goto funcExit;
+                        }
+                    }
+                }
+                if(fcmsRuleLastItem && (item = cJSON_GetObjectItem(fcmsRuleLastItem, FV_JSON_KEY_ACTION))
+                    && MQTT_LIST_SET == item->valueint)
+                {
+                    fcmsAction = MQTT_LIST_SET;
+                }
+                else
+                {
+                    fcmsAction = MQTT_LIST_DEL;
+                }
+                gMqttInfoHandle.onMqttFcmsGroupCallRuleHandleCb(fcmsRuleList, fcmsAction);
+            }
+            else
+            {
+                logError(mqttFvJsonLogName, "[%s][%d] fcmsRuleList init fail", __FUNCTION__, __LINE__);
+                ret = ERROR;
+                goto funcExit;
+            }
+        }
+        else
+        {
+            logWarn(mqttFvJsonLogName, "[%s][%d] group contacts cb is NULL!", __FUNCTION__, __LINE__);
+        }
     }
     else if(MQTT_FV_MSG_TYPE_ALARM_ZONE_SET == dst->type)
     {

@@ -57,6 +57,7 @@ typedef enum
     MQTT_FV_MSG_TYPE_INFORM_ACK,
     MQTT_FV_MSG_TYPE_TOKEN_ACK,
     MQTT_FV_MSG_TYPE_GROUP_CALL_RULE,
+    MQTT_FV_MSG_TYPE_GROUP_CONTACTS,
     MQTT_FV_MSG_TYPE_RINO_INFO_ACK,
     MQTT_FV_MSG_TYPE_APP_ONLINE,
     MQTT_FV_MSG_TYPE_INFO_CHANGE_NOTIFY,
@@ -200,6 +201,47 @@ typedef struct
     ulist_t *groupMemberList;
     ulist_t *groupModifyList;
 }mqttGroupCallInfo_t;
+
+/**
+ * @brief FCMS 群呼条目类型（写入 mqttGroupCallRuleContact_t.deviceType；数值须与 fvFcmsPnp fcmsPnpApi.h 中 fcmsGroupCallEntryType_e 保持一致）
+ */
+typedef enum
+{
+    MQTT_GROUP_CALL_ENTRY_TYPE_BUILDING = 0,
+    MQTT_GROUP_CALL_ENTRY_TYPE_ROOM,
+    MQTT_GROUP_CALL_ENTRY_TYPE_INDOOR,
+    MQTT_GROUP_CALL_ENTRY_TYPE_ACCESS,
+    MQTT_GROUP_CALL_ENTRY_TYPE_CONTACT,
+    MQTT_GROUP_CALL_ENTRY_TYPE_PHONE_APP,
+} mqttGroupCallRuleEntryType_e;
+
+/** SIP 线路由业务自动选择；数值须与 fcmsPnpApi.h 中 FCMS_GROUP_CALL_SIP_LINE_AUTO 一致 */
+#define MQTT_GROUP_CALL_RULE_SIP_LINE_AUTO   (-1)
+/** custom 字段长度；须与 fcmsPnpApi.h 中 FCMS_GROUP_CALL_CUSTOM_LEN 一致 */
+#define MQTT_GROUP_CALL_RULE_CUSTOM_LEN      128
+
+/**
+ * @brief FCMS 群呼规则：单条联系人/群组行（房间行 number 为房间 rule；成员行 number 为成员键值/当前存 mac，拨号值走 ip/sipNumber；与 fcmsPnpMain.h 中 pnpMqttGroupCallRuleContact_t 布局一致）
+ */
+typedef struct
+{
+    char name[NAME_LEN_MAX];
+    char number[MQTT_NUMBER_LEN];
+    char belongGroup[MQTT_BUFFER_SIZE_64];
+    int32_t deviceType;
+    int32_t sipLine;
+    char ip[MQTT_BUFFER_SIZE_16];
+    char sipNumber[MQTT_NUMBER_LEN];
+    char custom[MQTT_GROUP_CALL_RULE_CUSTOM_LEN];
+} mqttGroupCallRuleContact_t;
+
+/**
+ * @brief FCMS 群呼规则：data 数组中一项对应一条联系人子链表
+ */
+typedef struct
+{
+    ulist_t *contactList;
+} mqttGroupCallRuleBlock_t;
 
 typedef struct
 {

@@ -13,6 +13,29 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+#define FCMS_GROUP_CALL_NAME_LEN         64
+#define FCMS_GROUP_CALL_RULE_LEN         32
+#define FCMS_GROUP_CALL_PARENT_RULE_LEN  32
+#define FCMS_GROUP_CALL_IP_LEN           16
+#define FCMS_GROUP_CALL_SIP_NUMBER_LEN   32
+/** 群呼表 alias 文本列长度（与通讯录 contactInfo_t.alias 一致） */
+#define FCMS_GROUP_CALL_ALIAS_LEN        64
+/** 群呼库 / MQTT 规则：SIP 线路由业务自动选择（非具体线路号） */
+#define FCMS_GROUP_CALL_SIP_LINE_AUTO     (-1)
+/** 群呼表 custom 文本列及 MQTT 联系人扩展字段长度（须与 mqttFanvil.h 中 mqttGroupCallRuleContact_t.custom 一致） */
+#define FCMS_GROUP_CALL_CUSTOM_LEN       128
+
+typedef enum
+{
+    FCMS_GROUP_CALL_TYPE_BUILDING = 0,
+    FCMS_GROUP_CALL_TYPE_ROOM,
+    FCMS_GROUP_CALL_TYPE_INDOOR,
+    FCMS_GROUP_CALL_TYPE_ACCESS,
+    FCMS_GROUP_CALL_TYPE_CONTACT,
+    FCMS_GROUP_CALL_TYPE_PHONE_APP,
+} fcmsGroupCallEntryType_e;
+
 //存储位置格式："groupCall:xxx;contacts:xxx;dssCall:xxx;rtsp:xxxx;door:xxx,xxx;"xxx为index
 #define FCMS_PNP_LOCALTION_GROUP_CALL       "groupCall:"
 #define FCMS_PNP_LOCALTION_CONTACTS         "contacts:"
@@ -69,6 +92,43 @@ typedef struct
     pnpMqttClientDeviceType_e deviceType;
     pnpMqttClientAppType_e appType;
 }fcmsPnpBindInfo_t;
+
+#define FCMS_PNP_GROUP_CALL_SHARE_MEM_PATH "/tmp/ipc_share_mem"
+
+/**
+ * @brief 群组呼叫配置同步完成事件的变更原因（uEventRaise 第二参数指向该枚举，第三参数为 sizeof）
+ */
+typedef enum
+{
+    FCMS_PNP_GROUP_CALL_CONFIG_SYNC_REASON_RULE_DATA = 0, /**< 群呼条目/规则等内容变更 */
+    FCMS_PNP_GROUP_CALL_CONFIG_SYNC_REASON_SORT_ORDER,  /**< 排序方式等排序相关配置变更 */
+    FCMS_PNP_GROUP_CALL_CONFIG_SYNC_REASON_OTHER,        /**< 其他或未细分原因 */
+} fcmsPnpGroupCallConfigSyncReason_e;
+
+/** 群组呼叫配置已写入数据库并完成同步后发出 */
+#define FCMS_PNP_GROUP_CALL_CONFIG_SYNCED_EVENT "FCMS_PNP_GROUP_CALL_CONFIG_SYNCED_EVENT"
+
+/**
+ * @brief 群组呼叫共享内存头
+*/
+typedef struct
+{
+    int32_t total;
+}fcmsPnpGroupCallShareMemHeader_t;
+
+/**
+ * @brief 群组呼叫共享内存节点数据
+*/
+typedef struct
+{
+    int32_t childCount;
+    fcmsGroupCallEntryType_e type;
+    int32_t source;
+    int32_t sipLine;
+    char name[FCMS_GROUP_CALL_NAME_LEN];
+    char rule[FCMS_GROUP_CALL_RULE_LEN];
+    char parentRule[FCMS_GROUP_CALL_PARENT_RULE_LEN];
+}fcmsPnpGroupCallShareMemInfo_t;
 
 typedef status_t (*fcmsPnpContactHandleCb)(fcmsPnpAction_e action,fcmsPnpBindInfo_t *info);
 typedef status_t (*fcmsPnpRtspHandleCb)(fcmsPnpAction_e action,fcmsPnpBindInfo_t *info);
@@ -143,6 +203,21 @@ extern status_t fcmsPnpSetDeviceNameByIp(char *ip, char *deviceName);
  */
 extern status_t fcmsPnpGetUserPassByIp(const char *ip, char *username, int userLen, char *password, int passLen);
 
+#ifdef __FCMS_GROUP_CALL__
+/**
+ * @brief 将群呼数据库导出到共享内存
+ * @param nameFilter 按 name 子串模糊匹配筛选；为 NULL 或空串时导出全表（与历史行为一致）。非空时仅保留匹配项及其按 parentRule 回溯的父节点，排序与写入规则不变。
+ * @return OK/ERROR；若与群呼写库/同步等路径争用，本接口非阻塞并可能立即返回 ERROR，调用方可稍后重试。
+ */
+extern status_t fcmsPnpGroupCallWriteToShareMem(const char *nameFilter);
+
+/**
+ * @brief 按房间规则名或规则号匹配群呼房间条目，并按当前呼叫模式发起组呼/单呼
+ * @param roomRule 房间规则名或规则号；优先按 room.rule 匹配，兼容按 room.name 匹配
+ * @return OK 全部子项外呼已发起；ERROR 参数/数据/CFM 失败或中途失败（已尝试挂断已建立外呼）
+ */
+extern status_t fcmsPnpGroupCallDialByRoomRule(const char *roomRule);
+#endif
 
 /**
  * @brief fcmsPnp模块初始化

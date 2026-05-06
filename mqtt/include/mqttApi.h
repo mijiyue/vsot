@@ -278,6 +278,7 @@ typedef struct
 {
     mqttDeviceManageHandleCb onMqttDeviceManageHandleCb;
     mqttGroupCalleHandleCb onMqttGroupCalleHandleCb;
+    mqttGroupCalleHandleCb onMqttFcmsGroupCallRuleHandleCb;
     mqttCallModeSetCb onMqttCallModeSetCb;
     mqttBaseInfoChangeHandleCb onMqttBaseInfoChangeHandleCb;
     mqttLiftControlHandleCb onMqttLiftControlHandleCb;
@@ -400,6 +401,12 @@ mqttSipRegisterType_e mqttSipRegGet();
 * @return OK/ERROR
 */
 status_t mqttInfoHandleCbRegistry(mqttInfoHandleCbRegistry_t *infoHandle);
+
+/**
+ * @brief 释放 FCMS 群呼规则 MQTT 解析生成的 blockList（含各 block 内联系人子链表）
+ * @param blockList uListInit 创建的外层链表，可为 NULL
+ */
+void mqttGroupCallRuleListFree(ulist_t *blockList);
 
 /**
 * @brief 设备基本信息改变上报服务器

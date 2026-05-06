@@ -40,6 +40,28 @@ typedef struct
 
 }pnpMqttGroupMemberInfo_t;
 
+/**
+ * @brief FCMS 群呼规则：单条联系人/群组行（房间行 number 为房间 rule；成员行 number 为成员键值/当前存 mac，拨号值走 ip/sipNumber；内存布局须与 mqttFanvil.h 中 mqttGroupCallRuleContact_t 一致）
+ */
+typedef struct
+{
+    char name[NAME_LEN_MAX];
+    char number[PNP_MQTT_NUMBER_LEN];
+    char belongGroup[PNP_MQTT_BUFFER_SIZE_64];
+    int32_t deviceType;
+    int32_t sipLine;
+    char ip[PNP_MQTT_BUFFER_SIZE_16];
+    char sipNumber[PNP_MQTT_NUMBER_LEN];
+    char custom[FCMS_GROUP_CALL_CUSTOM_LEN];
+} pnpMqttGroupCallRuleContact_t;
+
+/**
+ * @brief FCMS 群呼规则：data 数组中一项对应一条联系人子链表（内存布局须与 mqttFanvil.h 中 mqttGroupCallRuleBlock_t 一致）
+ */
+typedef struct
+{
+    ulist_t *contactList;
+} pnpMqttGroupCallRuleBlock_t;
 
 // 定义门禁URL创建所需的参数结构体
 typedef struct {
@@ -98,6 +120,7 @@ typedef enum
     FCMS_PNP_UNKNOWN_EVENT = -1,
     FCMS_PNP_CLOUD_DEVICE_MANAGE_EVENT,
     FCMS_PNP_CALL_GROUP_EVENT,
+    FCMS_PNP_GROUP_CALL_RULE_EVENT,
     FCMS_PNP_FDDP_DEVICE_MANAGE_EVENT,
     FCMS_PNP_BASE_INFO_UPDATE_EVENT,
     FCMS_PNP_CALL_MODE_SET_EVENT,
@@ -125,6 +148,15 @@ typedef struct
     pnpMqttListAction_e action;
     ulist_t *groupCallList;
 }fcmsPnpGroupCallInfo_t;
+
+/**
+ * @brief 云端群呼规则（FCMS）异步处理载荷
+ */
+typedef struct
+{
+    pnpMqttListAction_e action;
+    ulist_t *ruleList;
+}fcmsPnpGroupCallRuleInfo_t;
 
 /**
  * @brief 设备信息改变
@@ -241,6 +273,7 @@ typedef struct
     {
         fcmsPnpDeviceManageInfo_t *deviceManage;
         fcmsPnpGroupCallInfo_t *groupCall;
+        fcmsPnpGroupCallRuleInfo_t *groupCallRule;
         fcmsPnpBaseInfoUpdateInfo_t *updateInfo;
         fcmsPnpCallModeInfo_t *callMode;
         fcmsPnpClearInfo_t *clearInfo;
@@ -331,7 +364,9 @@ bool_t fcmsPnpDeviceSupportCheck(pnpConferenceMatchResult_e service, pnpMqttClie
 
 status_t fcmsPnpCloudMsgSend(ulist_t *infoList,pnpMqttListAction_e action);
 status_t fcmsPnpCallGroupMsgSend(ulist_t *infoList,pnpMqttListAction_e action);
+status_t fcmsPnpGroupCallRuleMqttHandle(ulist_t *infoList, pnpMqttListAction_e action);
 status_t fcmsPnpCallModeSet(pnpMqttCallMode_e mode);
+pnpMqttCallMode_e fcmsPnpCallModeGet(void);
 status_t fcmsPnpLiftControlMsgSend(liftControlConfigInfo_t *liftInfo);
 
 /**

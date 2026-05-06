@@ -675,6 +675,11 @@ status_t fcmsDeviceMoudleInit()
     memset(&infoHandle,0,sizeof(mqttInfoHandleCbRegistry_t));
     infoHandle.onMqttDeviceManageHandleCb = fcmsPnpCloudMsgSend;
     infoHandle.onMqttGroupCalleHandleCb = fcmsPnpCallGroupMsgSend;
+#ifdef __FCMS_GROUP_CALL__
+    infoHandle.onMqttFcmsGroupCallRuleHandleCb = fcmsPnpGroupCallRuleMqttHandle;
+#else
+    infoHandle.onMqttFcmsGroupCallRuleHandleCb = NULL;
+#endif
     infoHandle.onMqttCallModeSetCb = fcmsPnpCallModeSet;
     infoHandle.onMqttBaseInfoChangeHandleCb = fcmsPnpBaseInfoUpdateMsgSend;
     infoHandle.onMqttLiftControlHandleCb = fcmsPnpLiftControlMsgSend;

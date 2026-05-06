@@ -1,5 +1,6 @@
 #include "fcmsPnpMain.h"
 #include "fcmsPnpApi.h"
+#include "fcmsGroupCall.h"
 #include "pfmEvent.h"
 #include "osaTask.h"
 #include "osaSem.h"
@@ -18,6 +19,7 @@
 #include "configApi.h"
 #include "pfmDoorAccess.h"
 
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <arpa/inet.h>
@@ -58,6 +60,7 @@ STATIC const char *fcmsPnpEventToString(fcmsPnpMsgEvent_e event)
     {
         case FCMS_PNP_CLOUD_DEVICE_MANAGE_EVENT:     	return "cloud device mange";
 		case FCMS_PNP_CALL_GROUP_EVENT:  	            return "cloud group call";
+        case FCMS_PNP_GROUP_CALL_RULE_EVENT:            return "cloud group call rule";
         case FCMS_PNP_FDDP_DEVICE_MANAGE_EVENT:  	    return "fddp device mange";
         case FCMS_PNP_BASE_INFO_UPDATE_EVENT:  	        return "base info update";
         case FCMS_PNP_CALL_MODE_SET_EVENT:  	        return "call mode set";
@@ -77,6 +80,11 @@ status_t fcmsPnpBindHandleCbRegistry(fcmsPnpBindHandleCbRegistry_t *infoHandle)
     }
     memcpy(&gfcmsPnpBindHandle,infoHandle,sizeof(fcmsPnpBindHandleCbRegistry_t));
     return OK;
+}
+
+pnpMqttCallMode_e fcmsPnpCallModeGet(void)
+{
+    return gCallMode;
 }
 
 bool_t fcmsPnpDeviceSupportCheck(pnpConferenceMatchResult_e service, pnpMqttClientDeviceType_e deviceType)
@@ -436,6 +444,86 @@ status_t fcmsPnpCallGroupMsgSend(ulist_t *infoList,pnpMqttListAction_e action)
         fcmsPnpGroupCallListFree(infoList);
         uFree(msg.data.groupCall);
         msg.data.groupCall = NULL;
+        logError(gFcmsPnpLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
+
+/** 与 mqttGroupCallRuleListFree 等价的释放逻辑；链表节点须与 mqttFanvil.h 中布局一致（见 pnpMqttGroupCallRule*）。 */
+STATIC void fcmsPnpGroupCallRuleListFree(ulist_t *ruleList)
+{
+    pnpMqttGroupCallRuleBlock_t *block = NULL;
+    pnpMqttGroupCallRuleContact_t *row = NULL;
+
+    if (NULL == ruleList)
+    {
+        return;
+    }
+
+    while (NULL != (block = (pnpMqttGroupCallRuleBlock_t *)uListRemove(ruleList, 0)))
+    {
+        if (block->contactList)
+        {
+            while (NULL != (row = (pnpMqttGroupCallRuleContact_t *)uListRemove(block->contactList, 0)))
+            {
+                uFree(row);
+                row = NULL;
+            }
+            uListUninit(block->contactList);
+            block->contactList = NULL;
+        }
+        uFree(block);
+        block = NULL;
+    }
+    uListUninit(ruleList);
+}
+
+status_t fcmsPnpGroupCallRuleMqttHandle(ulist_t *infoList, pnpMqttListAction_e action)
+{
+    fcmsPnpMsgInfo_t msg;
+    status_t ret = ERROR;
+    pnpMqttListAction_e normalized = action;
+
+    if (NULL == infoList)
+    {
+        logError(gFcmsPnpLogName, "%s params is NULL !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (PNP_MQTT_LIST_SET == action || PNP_MQTT_LIST_MODIFY == action)
+    {
+        normalized = PNP_MQTT_LIST_SET;
+    }
+    else if (PNP_MQTT_LIST_DEL == action)
+    {
+        normalized = PNP_MQTT_LIST_DEL;
+    }
+    else
+    {
+        logError(gFcmsPnpLogName, "%s invalid action=%d\n", __FUNCTION__, (int)action);
+        fcmsPnpGroupCallRuleListFree(infoList);
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(fcmsPnpMsgInfo_t));
+    msg.event = FCMS_PNP_GROUP_CALL_RULE_EVENT;
+    msg.data.groupCallRule = (fcmsPnpGroupCallRuleInfo_t *)uMalloc(sizeof(fcmsPnpGroupCallRuleInfo_t));
+    if (!msg.data.groupCallRule)
+    {
+        fcmsPnpGroupCallRuleListFree(infoList);
+        logError(gFcmsPnpLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    msg.data.groupCallRule->action = normalized;
+    msg.data.groupCallRule->ruleList = infoList;
+    ret = fcmsPnpMsgSend(&msg);
+    if (ret != OK)
+    {
+        fcmsPnpGroupCallRuleListFree(infoList);
+        uFree(msg.data.groupCallRule);
+        msg.data.groupCallRule = NULL;
         logError(gFcmsPnpLogName, "%s send error !\n", __FUNCTION__);
         return ERROR;
     }
@@ -2435,6 +2523,11 @@ STATIC status_t fcmsPnpIpAndAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBas
     int32_t index = 0;
     int32_t deviceLocation = 0;
     char itemName[NAME_LEN_MAX] = {0};
+
+#ifdef __FCMS_GROUP_CALL__
+    (void)fcmsGroupCallLanDeviceIpSync(dbInfo->mac, updateInfo->ip);
+#endif
+
     pnpMqttClientDeviceType_e deviceType = PNP_DEVICE_CLIENT_INDOORS;
     int i = 0;
 
@@ -2599,6 +2692,10 @@ STATIC status_t fcmsPnpIpChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUp
     char itemName[NAME_LEN_MAX] = {0};
     pnpMqttClientDeviceType_e deviceType = PNP_DEVICE_CLIENT_INDOORS;
     int i = 0; 
+
+#ifdef __FCMS_GROUP_CALL__
+    (void)fcmsGroupCallLanDeviceIpSync(dbInfo->mac, updateInfo->ip);
+#endif
 
     if(PNP_MQTT_CALL_MODE_LOCAL == gCallMode)
     {
@@ -3232,6 +3329,13 @@ STATIC status_t fcmsPnpCallModeSetHandle(fcmsPnpCallModeInfo_t *callMode)
         logWarn(gFcmsPnpLogName, "%s configSave error! error code = [%d]", __FUNCTION__,configErrNoGet());
     }
     gCallMode = callMode->mode;
+#ifdef __FCMS_GROUP_CALL__
+    if (OK != fcmsGroupCallMemberContactSyncByCallMode(gCallMode))
+    {
+        logWarn(gFcmsPnpLogName, "%s sync cloud group-call contacts failed after mode switch[%d]",
+                __FUNCTION__, gCallMode);
+    }
+#endif
     return OK;
 }
 
@@ -3981,6 +4085,21 @@ STATIC void fcmsPnpTaskCenter()
                 msg.data.groupCall = NULL;
             }
 		}
+        else if(FCMS_PNP_GROUP_CALL_RULE_EVENT == msg.event)
+        {
+            if (msg.data.groupCallRule)
+            {
+                (void)fcmsGroupCallRuleMqttApply((int32_t)msg.data.groupCallRule->action,
+                    msg.data.groupCallRule->ruleList);
+                if (msg.data.groupCallRule->ruleList)
+                {
+                    fcmsPnpGroupCallRuleListFree(msg.data.groupCallRule->ruleList);
+                    msg.data.groupCallRule->ruleList = NULL;
+                }
+                uFree(msg.data.groupCallRule);
+                msg.data.groupCallRule = NULL;
+            }
+        }
         else if(FCMS_PNP_FDDP_DEVICE_MANAGE_EVENT == msg.event)
         {
             if(msg.data.fddpList)
@@ -4130,6 +4249,7 @@ STATIC int32_t fcmsPnpIpChangeEventProcessCb(char *eventName, void *handle,int32
 {
     pfmEventChanged_t *pfmEvent = NULL;
     pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
+    fcmsPnpGroupCallConfigSyncReason_e syncReason = FCMS_PNP_GROUP_CALL_CONFIG_SYNC_REASON_OTHER;
     
     pfmEvent = (pfmEventChanged_t*)eventParam;
     if (NULL == pfmEvent)
@@ -4149,6 +4269,14 @@ STATIC int32_t fcmsPnpIpChangeEventProcessCb(char *eventName, void *handle,int32
             fcmsPnpBaseChangeSend(&baseInfo);
             break;
         }
+#ifdef __FCMS_GROUP_CALL__
+        case PFM_CONTACT_CHANGED:
+        {
+            fcmsGroupCallDbSync();
+            uEventRaise(FCMS_PNP_GROUP_CALL_CONFIG_SYNCED_EVENT, &syncReason, sizeof(syncReason));
+            break;
+        }
+#endif
         default:
         {
             break;
@@ -4362,6 +4490,9 @@ status_t fcmsPnpMoudleInit()
     }
     fcmsPnpOpenDatabase();
     fcmsPnpFddpAdapterInit();
+#ifdef __FCMS_GROUP_CALL__
+    fcmsGroupCallInit();
+#endif
 
     gFcmsPnpMsgQ = msgQCreate(FCMS_PNP_MSG_NUM_MAX, sizeof(fcmsPnpMsgInfo_t), MSG_Q_FIFO);
 
@@ -4371,6 +4502,7 @@ status_t fcmsPnpMoudleInit()
     uEventCare(STORAGE_RESET_EVENT_NAME, (EVENTPROCESS)fcmsPnpResetPhoneProcess, NULL);
     uEventCare("VCORE_START_EVENT", (EVENTPROCESS)fcmsPnpSysStartProcess, NULL);
     uEventCare("FCMS_DIAL_CALL_TYPE_SET", (EVENTPROCESS)fcmsPnpDialCallTypeSetProcess, NULL);
+    gFcmsPnpInitStatus = TRUE;
     logInfo(gFcmsPnpLogName, "fcmsPnp init finished!\n");
     return OK;
 }
@@ -4382,6 +4514,9 @@ status_t fcmsPnpMoudleUninit()
         logInfo(gFcmsPnpLogName, "fcmsPnp already uninit!\n");
         return OK;
     }
+#ifdef __FCMS_GROUP_CALL__
+    fcmsGroupCallUninit();
+#endif
     fcmsPnpFddpMoudleUninit();
     gFcmsPnpInitStatus = FALSE;
     logInfo(gFcmsPnpLogName, "fcmsPnp uninit finished!\n");

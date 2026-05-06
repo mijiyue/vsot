@@ -33,6 +33,20 @@ extern "C" {
 #define UI_BAN_OUTGOING_PROMPT                      ""
 #define UI_BUTTONS_DISPLAY_SET_DEFAULT              "pwd;dial;contacts"
 
+typedef enum
+{
+    UI_CONTACT_DISPLAY_MODE_ALL_CONTACTS = 1,
+    UI_CONTACT_DISPLAY_MODE_GROUP_ONLY,
+    UI_CONTACT_DISPLAY_MODE_EXPANDABLE_GROUP,
+} uiContactDisplayMode_e;
+
+typedef enum
+{
+    UI_CONTACT_SORT_MODE_ASCII = 1,
+    UI_CONTACT_SORT_MODE_ROOM_NUMBER,
+    UI_CONTACT_SORT_MODE_IMPORT_ORDER,
+} uiContactSortMode_e;
+
 /*
  * @brief 自定义提示语配置模块数据结构
  */
@@ -70,6 +84,10 @@ typedef struct
     int32_t kitMode;                        //fcms 套装
     int32_t dialDisplayInterface;           //dial窗口显示模式，0是	拨号+快捷列表，1是优先显示快捷列表
     int32_t speedDialVisible;               //快速拨号图标显示
+    int32_t contactDisplayMode;             //联系人显示模式
+    int32_t contactSortMode;                //联系人排序模式
+    int32_t contactRowCallEnable;           //联系人整行可呼叫
+    int32_t contactSearchBoxVisible;        //联系人列表搜索框显示
     int32_t volumeDisplay;                  //i67、i68振铃和通话音量条显示
 }uiConfig_t;
 
