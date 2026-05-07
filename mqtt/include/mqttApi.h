@@ -126,6 +126,7 @@ typedef enum
     MQTT_TIMES_DAILY,
     MQTT_TIMES_WEEKLY,
     MQTT_TIMES_MONTHLY,
+    MQTT_TIMES_LEASE,
 }mqttTimesType_e;
 
 typedef struct

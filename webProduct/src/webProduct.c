@@ -212,7 +212,8 @@ STATIC void webEgsProfileJsonDataCreat(cJSON *responseData, int32_t page, int32_
         cJSON_AddStringToObject(cardDataItem, "data", searchResult->result[i+4]);
         cJSON_AddStringToObject(cardDataItem, "sTime", searchResult->result[i+5]);
         cJSON_AddStringToObject(cardDataItem, "eTime", searchResult->result[i+6]);
-		
+        cJSON_AddStringToObject(cardDataItem, "source", searchResult->result[i+7]);
+
         cJSON_AddItemToArray(dataItem, cardDataItem);
     }
 
