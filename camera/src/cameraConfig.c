@@ -1690,6 +1690,8 @@ status_t cameraConfigApply()
     
     for (i=0; i<gCameraConfDateTotalNum; i++)
     {
+        cameraDayNightModeConfigChangedProcess(i, gCameraConfig[i].daynightMode);
+        cameraHdrEnableInternalSet(i, gCameraConfig[i].hdrEnable);
         cameraWhiteBanInternalSet(i, gCameraConfig[i].whiteBalance);
         cameraExposureInternalSet(i, gCameraConfig[i].autoExposure, gCameraConfig[i].exposureTime, gCameraConfig[i].exposureGain);
         cameraBrightnessInternalSet(i, gCameraConfig[i].brightness);
@@ -1700,12 +1702,11 @@ status_t cameraConfigApply()
         cameraWideDynamicInternalSet(i, gCameraConfig[i].daynightMode, gCameraConfig[i].wideDynamic);
         cameraWideRangeInternalSet(i, gCameraConfig[i].wideDynamic, gCameraConfig[i].wdrRange);
         cameraConfigOsdGroupPostModifyCb(i);
-        cameraDayNightModeConfigChangedProcess(i, gCameraConfig[i].daynightMode);
         cameraFillLightConfigChangedProcess(i, gCameraConfig[i].fillLight);
         cameraIrcutConfigChangedProcess(i, gCameraConfig[i].ircut);
         cameraBrightnessConfigChangedProcess(i, gCameraConfig[i].brightnessMode, gCameraConfig[i].brightness);
-        cameraHdrEnableInternalSet(i, gCameraConfig[i].hdrEnable);
         cameraLdcEnableInternalSet(i, gCameraConfig[i].ldcEnable);
+        
     }
 
     return OK;
