@@ -667,6 +667,10 @@ int32_t egsQrCodeGetIDByCardNumber(char *cardNumberStr);
  * @return OK/ERROR
  */
 status_t egsFacePicRemove(int32_t id);
+/**
+ * @brief 仅删除 summary 中 source 为 EGS_SOURCE >= 100 的人脸图与特征
+ */
+status_t egsFacePicRemoveSourceServer(void);
 status_t egsFaceAdd(uint64_t faceId, char *picPath);
 
 status_t egsFaceFeatureLoadBySqlStr();

@@ -6082,6 +6082,11 @@ STATIC status_t egsSummaryInfoDelSourceFcmsProcessCb(char* eventName, void* hand
 
     delCond.subCondition = &subCond;
 
+    if (1 == sysInfoGetFaceSupport())
+    {
+        egsFacePicRemoveSourceServer();
+    }
+
     ret = egsSummaryInfoDelWithConditions(delCond);
     if (IM_TABLE_SUCCESS != ret)
     {

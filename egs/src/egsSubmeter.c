@@ -1178,6 +1178,74 @@ status_t egsFacePicRemove(int32_t id)
 }
 
 /**
+ * @brief 仅删除 summary 中 EGS_SOURCE >= 100 的人脸图与特征
+ */
+status_t egsFacePicRemoveSourceServer(void)
+{
+    int32_t i = 0;
+    int32_t j = 0;
+    int32_t total = 0;
+    sDbResult_t *searchResult = NULL;
+    int32_t ret = -1;
+    uint64_t faceId = 0;
+    int32_t rowSource = 0;
+    const char *refIdStr = NULL;
+
+    logInfo(egsSubmeterLogName, "%s.", __FUNCTION__);
+
+    total = egsSummaryListTotalGet();
+    if (total == 0)
+    {
+        return IM_TABLE_NUMBER_EMPTY;
+    }
+
+    while (i < total)
+    {
+        searchResult = egsSummaryInfoSearch(100, i);
+        if (searchResult)
+        {
+            if (searchResult->row <= 0)
+            {
+                logError(egsSubmeterLogName, "%s: search row failed.", __FUNCTION__);
+                egsSearchResultFree(searchResult);
+                ret = IM_TABLE_ERROR;
+                break;
+            }
+
+            for (j = searchResult->column; j < (searchResult->row + 1) * (searchResult->column); j += searchResult->column)
+            {
+                if (NULL == searchResult->result[j + EGS_ITEM_PERSON_SOURCE_DB_NUM])
+                {
+                    continue;
+                }
+                rowSource = atoi(searchResult->result[j + EGS_ITEM_PERSON_SOURCE_DB_NUM]);
+                if (rowSource < (int)EGS_SOURCE_MANUAL_HTTPAPI)
+                {
+                    continue;
+                }
+
+                faceId = strtoull(searchResult->result[j + EGS_ITEM_PERSON_FACEID_DB_NUM], NULL, 0);
+                if (faceId > 0)
+                {
+                    egsFaceDel(faceId);
+                    remove(searchResult->result[j + EGS_ITEM_PERSON_PICTURE_DB_NUM]);
+                    remove(searchResult->result[j + EGS_ITEM_PERSON_FEATURE_DB_NUM]);
+                }
+            }
+            i += searchResult->row;
+            egsSearchResultFree(searchResult);
+        }
+        else
+        {
+            ret = IM_TABLE_ERROR;
+            break;
+        }
+    }
+
+    return (IM_TABLE_ERROR == ret) ? ERROR : OK;
+}
+
+/**
  * @brief 获取整合列表里面的人脸总数目
  * @param void
  * @return 成功返回获取到的数目，失败返回错误码
