@@ -36,6 +36,7 @@ extern "C" {
 
 #define MQTT_NUMBER_LEN     32
 #define MQTT_REFID_LEN      64
+#define MQTT_IPC_CAMERA_URL_MAX     128
 #define MQTT_TIME_LEN       128
 #define MQTT_EXTRA_LEN      128
 
@@ -273,6 +274,7 @@ typedef status_t (*mqttGroupCalleHandleCb)(ulist_t *infoList,mqttListAction_e ac
 typedef status_t (*mqttCallModeSetCb)(mqttCallMode_e mode);
 typedef status_t (*mqttBaseInfoChangeHandleCb)(mqttBaseInfoChangeInfo_t *info);
 typedef status_t (*mqttLiftControlHandleCb)(ulist_t *info);
+typedef status_t (*mqttIpcCameraHandleCb)(ulist_t *infoList, mqttListAction_e action);
 
 /**
  * @brief 服务器下发的数据处理回调结构体
@@ -285,6 +287,7 @@ typedef struct
     mqttCallModeSetCb onMqttCallModeSetCb;
     mqttBaseInfoChangeHandleCb onMqttBaseInfoChangeHandleCb;
     mqttLiftControlHandleCb onMqttLiftControlHandleCb;
+    mqttIpcCameraHandleCb onMqttIpcCameraHandleCb;
 }mqttInfoHandleCbRegistry_t;
 
 status_t mqttSaveEgsFacePic(char *faceData,int32_t faceDataLen,char *picturePath);

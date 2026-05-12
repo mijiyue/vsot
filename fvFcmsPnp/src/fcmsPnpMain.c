@@ -68,6 +68,7 @@ STATIC const char *fcmsPnpEventToString(fcmsPnpMsgEvent_e event)
         case FCMS_PNP_CLEAR_EVENT:  	                return "info clear";
         case FCMS_PNP_RECV_PNP_DISABLE_EVENT:  	        return "recv pnp disable";
         case FCMS_PNP_RECV_CONFERENCE_DISABLE_EVENT:  	return "conference disable";
+        case FCMS_PNP_IPC_CAMERA_EVENT:                 return "ipc camera cloud";
         default:									    return "invalid event";
     }
 }
@@ -1295,9 +1296,80 @@ STATIC void rtspDelSpecialHandle(fcmsPnpDbInfo_t *dbInfo, fcmsPnpBindInfo_t *bin
     return;
 }
 
+STATIC void ipcCloudRtspDelSpecialHandle(fcmsPnpDbInfo_t *dbInfo, fcmsPnpBindInfo_t *bindInfo)
+{
+    uStrSafeCopy(bindInfo->newInfo, sizeof(bindInfo->newInfo), dbInfo->ip);
+}
+
+/**
+ * @brief 释放云端下发的 IPC 摄像头 list
+ */
+STATIC status_t fcmsPnpIpcCameraListFree(ulist_t *infoList)
+{
+    pnpMqttIpcCameraInfo_t *cam = NULL;
+
+    while (NULL != (cam = (pnpMqttIpcCameraInfo_t *)uListRemove(infoList, 0)))
+    {
+        uFree(cam);
+        cam = NULL;
+    }
+    uListUninit(infoList);
+    infoList = NULL;
+    return OK;
+}
+
+/**
+ * @brief 深拷贝云端下发的 IPC 摄像头 list，避免跨模块共享所有权
+ */
+STATIC ulist_t *fcmsPnpIpcCameraListDup(ulist_t *infoList)
+{
+    pnpMqttIpcCameraInfo_t *srcCam = NULL;
+    pnpMqttIpcCameraInfo_t *dstCam = NULL;
+    ulist_t *dupList = NULL;
+    int32_t listSize = 0;
+    int32_t i = 0;
+
+    if (NULL == infoList)
+    {
+        return NULL;
+    }
+
+    dupList = uListInit(FALSE);
+    if (NULL == dupList)
+    {
+        return NULL;
+    }
+
+    listSize = uListSize(infoList);
+    for (i = 0; i < listSize; i++)
+    {
+        srcCam = (pnpMqttIpcCameraInfo_t *)uListGet(infoList, i);
+        if (NULL == srcCam)
+        {
+            continue;
+        }
+
+        dstCam = (pnpMqttIpcCameraInfo_t *)uMalloc(sizeof(pnpMqttIpcCameraInfo_t));
+        if (NULL == dstCam)
+        {
+            fcmsPnpIpcCameraListFree(dupList);
+            return NULL;
+        }
+
+        memset(dstCam, 0, sizeof(*dstCam));
+        uStrSafeCopy(dstCam->url, sizeof(dstCam->url), srcCam->url);
+        uStrSafeCopy(dstCam->refid, sizeof(dstCam->refid), srcCam->refid);
+        uStrSafeCopy(dstCam->name, sizeof(dstCam->name), srcCam->name);
+        uListAppend(dupList, (addr_t)dstCam);
+    }
+
+    return dupList;
+}
+
 
 /**
  * 门相关特殊处理函数：解析门编号、生成访问URL、循环触发门删除回调
+ *
  * @param dbInfo 设备数据库信息
  * @param bindInfo 绑定信息
  */
@@ -1431,6 +1503,247 @@ STATIC void processPnpDeviceDel(fcmsPnpDbInfo_t *dbInfo, fcmsPnpBindInfo_t *bind
     }
 
     return;
+}
+
+
+/**
+ * @brief 云端下发 IPC 摄像头列表：按 refid 新增或更新并同步 RTSP 绑定与数据库
+ */
+STATIC status_t fcmsPnpIpcCameraUpsertListProcess(fcmsPnpIpcCameraManageInfo_t *ipcManage)
+{
+    fcmsPnpDbInfo_t dbInfo = {0};
+    fcmsPnpBindInfo_t bindInfo = {0};
+    pnpMqttIpcCameraInfo_t *item = NULL;
+    int32_t id = 0;
+    status_t ret = OK;
+    status_t saveRet = ERROR;
+    char *locationPtr = NULL;
+    ulist_t *list = NULL;
+
+    if (NULL == ipcManage || NULL == ipcManage->ipcCameraList)
+    {
+        logError(gFcmsPnpLogName, "%s invalid param", __FUNCTION__);
+        return ERROR;
+    }
+
+    list = ipcManage->ipcCameraList;
+    while (NULL != uListGet(list, 0))
+    {
+        item = (pnpMqttIpcCameraInfo_t *)uListRemove(list, 0);
+        if (NULL == item)
+        {
+            break;
+        }
+        memset(&dbInfo, 0, sizeof(dbInfo));
+        memset(&bindInfo, 0, sizeof(bindInfo));
+        id = fcmsPnpGetIdByMac(item->refid);
+        if (0 < id)
+        {
+            if (OK != fcmsPnpInfoGetByMac(item->refid, &dbInfo))
+            {
+                uFree(item);
+                ret = ERROR;
+                continue;
+            }
+            if (FCMS_PNP_DEVICE_IP_CAMERA != (fcmsPnpDeviceType_e)dbInfo.deviceType)
+            {
+                logWarn(gFcmsPnpLogName, "%s refid=%s exists as other type", __FUNCTION__, item->refid);
+                uFree(item);
+                continue;
+            }
+            locationPtr = strstr(dbInfo.location, FCMS_PNP_LOCALTION_RTSP);
+            if (locationPtr)
+            {
+                fcmsPnpLocationParse(locationPtr, FCMS_PNP_LOCALTION_RTSP, bindInfo.location, sizeof(bindInfo.location));
+            }
+            uStrSafeCopy(bindInfo.oldInfo, sizeof(bindInfo.oldInfo), dbInfo.ip);
+            uStrSafeCopy(bindInfo.newInfo, sizeof(bindInfo.newInfo), item->url);
+            uStrSafeCopy(bindInfo.oldName, sizeof(bindInfo.oldName), dbInfo.deviceName);
+            uStrSafeCopy(bindInfo.newName, sizeof(bindInfo.newName), item->name);
+            bindInfo.deviceType = PNP_DEVICE_CLIENT_IP_CAMERA;
+            if (gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb)
+            {
+                gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb(FCMS_PNP_MODIFY, &bindInfo);
+            }
+            uStrSafeCopy(dbInfo.ip, sizeof(dbInfo.ip), item->url);
+            uStrSafeCopy(dbInfo.deviceName, sizeof(dbInfo.deviceName), item->name);
+            if ('\0' != bindInfo.location[0])
+            {
+                snprintf(dbInfo.location, sizeof(dbInfo.location), "%s%s;",
+                         FCMS_PNP_LOCALTION_RTSP, bindInfo.location);
+            }
+            fcmsPnpInfoSetById(id, &dbInfo);
+        }
+        else
+        {
+            uStrSafeCopy(dbInfo.mac, sizeof(dbInfo.mac), item->refid);
+            dbInfo.source = FCMS_PNP_SOURCE_CLOUD;
+            dbInfo.deviceType = FCMS_PNP_DEVICE_IP_CAMERA;
+            uStrSafeCopy(dbInfo.deviceName, sizeof(dbInfo.deviceName), item->name);
+            uStrSafeCopy(dbInfo.ip, sizeof(dbInfo.ip), item->url);
+            dbInfo.callMode = gCallMode;
+            fcmsPnpInfoAdd(&dbInfo);
+            uStrSafeCopy(bindInfo.newInfo, sizeof(bindInfo.newInfo), item->url);
+            uStrSafeCopy(bindInfo.newName, sizeof(bindInfo.newName), item->name);
+            bindInfo.deviceType = PNP_DEVICE_CLIENT_IP_CAMERA;
+            if (gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb)
+            {
+                gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb(FCMS_PNP_SET, &bindInfo);
+                uStrSafeCat(dbInfo.location, sizeof(dbInfo.location), bindInfo.location);
+                uStrSafeCat(dbInfo.location, sizeof(dbInfo.location), ";");
+            }
+            fcmsPnpInfoSetById(dbInfo.id, &dbInfo);
+        }
+        uFree(item);
+        item = NULL;
+    }
+    uListUninit(list);
+    ipcManage->ipcCameraList = NULL;
+
+    saveRet = configSave();
+    if (saveRet)
+    {
+        logWarn(gFcmsPnpLogName, "%s configSave error code=%d", __FUNCTION__, configErrNoGet());
+    }
+    return ret;
+}
+
+/**
+ * @brief 云端下发 IPC 摄像头－删除处理
+ */
+STATIC status_t fcmsPnpIpcCameraDelProcess(fcmsPnpIpcCameraManageInfo_t *ipcManage)
+{
+    fcmsPnpDbInfo_t dbInfo = {0};
+    fcmsPnpBindInfo_t bindInfo = {0};
+    pnpMqttIpcCameraInfo_t *item = NULL;
+    status_t saveRet = ERROR;
+    ulist_t *list = NULL;
+
+    if (NULL == ipcManage || NULL == ipcManage->ipcCameraList)
+    {
+        logError(gFcmsPnpLogName, "%s invalid param", __FUNCTION__);
+        return ERROR;
+    }
+
+    list = ipcManage->ipcCameraList;
+    while (NULL != uListGet(list, 0))
+    {
+        item = (pnpMqttIpcCameraInfo_t *)uListRemove(list, 0);
+        if (NULL == item)
+        {
+            break;
+        }
+        memset(&dbInfo, 0, sizeof(dbInfo));
+        memset(&bindInfo, 0, sizeof(bindInfo));
+        if (OK != fcmsPnpInfoGetByMac(item->refid, &dbInfo))
+        {
+            uFree(item);
+            continue;
+        }
+        if (FCMS_PNP_DEVICE_IP_CAMERA != (fcmsPnpDeviceType_e)dbInfo.deviceType)
+        {
+            logWarn(gFcmsPnpLogName, "%s refid=%s not ipc camera type", __FUNCTION__, item->refid);
+            uFree(item);
+            continue;
+        }
+        if (FCMS_PNP_SOURCE_CLOUD != dbInfo.source)
+        {
+            logWarn(gFcmsPnpLogName, "%s refid=%s source mismatch", __FUNCTION__, item->refid);
+            uFree(item);
+            continue;
+        }
+        processPnpDeviceDel(&dbInfo, &bindInfo, FCMS_PNP_LOCALTION_RTSP,
+                            gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb, ipcCloudRtspDelSpecialHandle);
+        fcmsPnpInfoDelById(dbInfo.id);
+        uFree(item);
+        item = NULL;
+    }
+    uListUninit(list);
+    ipcManage->ipcCameraList = NULL;
+    saveRet = configSave();
+    if (saveRet)
+    {
+        logWarn(gFcmsPnpLogName, "%s configSave error code=%d", __FUNCTION__, configErrNoGet());
+    }
+    return OK;
+}
+
+/**
+ * @brief 主任务事件处理－云端下发 IPC 摄像头数据处理
+ */
+STATIC status_t fcmsPnpCloudIpcCameraHandle(fcmsPnpIpcCameraManageInfo_t *ipcManage)
+{
+    if (NULL == ipcManage || NULL == ipcManage->ipcCameraList)
+    {
+        logError(gFcmsPnpLogName, "%s invalid param", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (PNP_DEVICE_CLIENT_INDOORS != fcmsPnpDeviceTypeGet())
+    {
+        logWarn(gFcmsPnpLogName, "%s skip: not indoor device", __FUNCTION__);
+        fcmsPnpIpcCameraListFree(ipcManage->ipcCameraList);
+        ipcManage->ipcCameraList = NULL;
+        return OK;
+    }
+
+    if (PNP_MQTT_LIST_SET == ipcManage->action)
+    {
+        fcmsPnpIpcCameraUpsertListProcess(ipcManage);
+    }
+    else if (PNP_MQTT_LIST_DEL == ipcManage->action)
+    {
+        fcmsPnpIpcCameraDelProcess(ipcManage);
+    }
+    else
+    {
+        logError(gFcmsPnpLogName, "%s unknown action = [%d]", __FUNCTION__,ipcManage->action);
+        fcmsPnpIpcCameraListFree(ipcManage->ipcCameraList);
+        ipcManage->ipcCameraList = NULL;
+    }
+    return OK;
+}
+
+status_t fcmsPnpIpcCameraMsgSend(ulist_t *infoList, pnpMqttListAction_e action)
+{
+    fcmsPnpMsgInfo_t msg;
+    ulist_t *dupList = NULL;
+    status_t ret = ERROR;
+
+    if (NULL == infoList)
+    {
+        logError(gFcmsPnpLogName, "%s params is NULL !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(fcmsPnpMsgInfo_t));
+    msg.event = FCMS_PNP_IPC_CAMERA_EVENT;
+    dupList = fcmsPnpIpcCameraListDup(infoList);
+    if (NULL == dupList)
+    {
+        logError(gFcmsPnpLogName, "%s dup list error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    msg.data.ipcCameraManage = (fcmsPnpIpcCameraManageInfo_t *)uMalloc(sizeof(fcmsPnpIpcCameraManageInfo_t));
+    if (!msg.data.ipcCameraManage)
+    {
+        fcmsPnpIpcCameraListFree(dupList);
+        logError(gFcmsPnpLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    msg.data.ipcCameraManage->action = action;
+    msg.data.ipcCameraManage->ipcCameraList = dupList;
+
+    ret = fcmsPnpMsgSend(&msg);
+    if (ret != OK)
+    {
+        fcmsPnpIpcCameraListFree(dupList);
+        uFree(msg.data.ipcCameraManage);
+        msg.data.ipcCameraManage = NULL;
+        logError(gFcmsPnpLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
 }
 
 
@@ -4183,6 +4496,15 @@ STATIC void fcmsPnpTaskCenter()
             if(msg.data.fddpList)
             {
                 fcmsPnpFddpConferenceDeviceManageHandle(msg.data.fddpList);
+            }
+        }
+        else if(FCMS_PNP_IPC_CAMERA_EVENT == msg.event)
+        {
+            if(msg.data.ipcCameraManage)
+            {
+                fcmsPnpCloudIpcCameraHandle(msg.data.ipcCameraManage);
+                uFree(msg.data.ipcCameraManage);
+                msg.data.ipcCameraManage = NULL;
             }
         }
         else

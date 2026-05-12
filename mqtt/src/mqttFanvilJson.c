@@ -323,6 +323,9 @@
 #define FV_JSON_MSG_TYPE_DOOR_OPEN_TYPE_ACT          "door_open_type_act"
 #define FV_JSON_MSG_TYPE_DOOR_OPEN_TYPE_ACK          "door_open_type_ack"
 
+#define FV_JSON_MSG_TYPE_IPC_CAMERA_SET_ACT          "ipc_camera_set_act"
+#define FV_JSON_MSG_TYPE_IPC_CAMERA_SET_ACK          "ipc_camera_set_ack"
+
 #define MQTT_RTSP_PREFIX	                     "rtsp://"
 
 #define MQTT_EGS_RELAY_MAX  4
@@ -357,7 +360,8 @@ STATIC mqttInfoHandleCbRegistry_t gMqttInfoHandle = {.onMqttDeviceManageHandleCb
                                                     .onMqttGroupCalleHandleCb = NULL,
                                                     .onMqttFcmsGroupCallRuleHandleCb = NULL,
                                                     .onMqttCallModeSetCb = NULL,
-                                                    .onMqttBaseInfoChangeHandleCb = NULL};
+                                                    .onMqttBaseInfoChangeHandleCb = NULL,
+                                                    .onMqttIpcCameraHandleCb = NULL};
 
 STATIC status_t fvProductIdGet(char *productId, int32_t len)
 {
@@ -470,6 +474,7 @@ const char *fvMsgTypeStrGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_PUBLIC_EGS_ADD:            return FV_JSON_MSG_TYPE_PUBLIC_EGS_ADD_ACT;
         case MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE:         return FV_JSON_MSG_TYPE_PUBLIC_EGS_DELETE_ACT;
         case MQTT_FV_MSG_TYPE_DOOR_OPEN_TYPE:         return FV_JSON_MSG_TYPE_DOOR_OPEN_TYPE_ACT;
+        case MQTT_FV_MSG_TYPE_IPC_CAMERA_SET:         return FV_JSON_MSG_TYPE_IPC_CAMERA_SET_ACT;
 
         default:                                 return "";
     }    
@@ -514,6 +519,7 @@ const char *fvMsgTypeAckGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_CALL_SEQUENCE_NOTIFY:         return FV_JSON_MSG_TYPE_CALL_SEQUENCE_NOTIFY_ACK;
         case MQTT_FV_MSG_TYPE_PUBLIC_EGS_ADD:                   return FV_JSON_MSG_TYPE_PUBLIC_EGS_ADD_ACK;
         case MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE:                   return FV_JSON_MSG_TYPE_PUBLIC_EGS_DELETE_ACK;
+        case MQTT_FV_MSG_TYPE_IPC_CAMERA_SET:         return FV_JSON_MSG_TYPE_IPC_CAMERA_SET_ACK;
 
         default:                                 return "";
     }    
@@ -2837,6 +2843,144 @@ STATIC status_t mqttLiftControlIndoorConfigInfoFree(mqttLiftControlConfigInfo_t 
 }
 
 
+STATIC status_t mqttIpcCameraListFree(ulist_t *list)
+{
+    mqttIpcCameraInfo_t *node = NULL;
+
+    if (NULL == list)
+    {
+        return ERROR;
+    }
+    while (NULL != (node = (mqttIpcCameraInfo_t *)uListRemove(list, 0)))
+    {
+        uFree(node);
+        node = NULL;
+    }
+    uListUninit(list);
+    return OK;
+}
+
+/**
+ * @brief 解析 ipc_camera_set 的 data 数组并交给 onMqttIpcCameraHandleCb 处理
+ */
+STATIC status_t mqttFvCfgIpcCameraSetProcess(cJSON *root)
+{
+    cJSON *array = NULL;
+    cJSON *arrayItem = NULL;
+    cJSON *urlItem = NULL;
+    cJSON *refidItem = NULL;
+    cJSON *actionItem = NULL;
+    cJSON *nameItem = NULL;
+    cJSON *firstRow = NULL;
+    mqttIpcCameraInfo_t *camItem = NULL;
+    ulist_t *cameraList = NULL;
+    mqttListAction_e listAction = MQTT_LIST_SET;
+    status_t ret = ERROR;
+    int32_t total = 0;
+    int32_t i = 0;
+
+    if (NULL == root)
+    {
+        return ERROR;
+    }
+    if (!gMqttInfoHandle.onMqttIpcCameraHandleCb)
+    {
+        logWarn(mqttFvJsonLogName, "[%s][%d] onMqttIpcCameraHandleCb is NULL!", __FUNCTION__, __LINE__);
+        return ERROR;
+    }
+
+    if (!(array = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA)))
+    {
+        logWarn(mqttFvJsonLogName, "%s get data fail ", __FUNCTION__);
+        return ERROR;
+    }
+    if (!cJSON_IsArray(array))
+    {
+        logWarn(mqttFvJsonLogName, "%s ipc_camera data is not array ", __FUNCTION__);
+        return ERROR;
+    }
+
+    firstRow = cJSON_GetArrayItem(array, 0);
+    if (firstRow && (actionItem = cJSON_GetObjectItem(firstRow, FV_JSON_KEY_ACTION)) && cJSON_IsNumber(actionItem))
+    {
+        if (MQTT_LIST_DEL == actionItem->valueint)
+        {
+            listAction = MQTT_LIST_DEL;
+        }
+        else
+        {
+            listAction = MQTT_LIST_SET;
+        }
+    }
+
+    cameraList = uListInit(FALSE);
+    if (!cameraList)
+    {
+        logWarn(mqttFvJsonLogName, "%s uListInit fail", __FUNCTION__);
+        return ERROR;
+    }
+
+    total = cJSON_GetArraySize(array);
+    for (i = 0; i < total; i++)
+    {
+        if (!(arrayItem = cJSON_GetArrayItem(array, i)))
+        {
+            continue;
+        }
+        urlItem = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_URL);
+        refidItem = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_REFID);
+        nameItem = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_NAME);
+        if (!urlItem || !refidItem || !nameItem)
+        {
+            continue;
+        }
+        if (!cJSON_IsString(urlItem) || !urlItem->valuestring || 0 == strlen(urlItem->valuestring))
+        {
+            logWarn(mqttFvJsonLogName, "%s row %d url invalid", __FUNCTION__, i);
+            continue;
+        }
+        if (!cJSON_IsString(refidItem) || !refidItem->valuestring || 0 == strlen(refidItem->valuestring))
+        {
+            logWarn(mqttFvJsonLogName, "%s row %d refid invalid (string required)", __FUNCTION__, i);
+            continue;
+        }
+        if (!cJSON_IsString(nameItem) || !nameItem->valuestring || 0 == strlen(nameItem->valuestring))
+        {
+            logWarn(mqttFvJsonLogName, "%s row %d name invalid (string required)", __FUNCTION__, i);
+            continue;
+        }
+
+        camItem = (mqttIpcCameraInfo_t *)uMalloc(sizeof(mqttIpcCameraInfo_t));
+        if (!camItem)
+        {
+            mqttIpcCameraListFree(cameraList);
+            return ERROR;
+        }
+        memset(camItem, 0, sizeof(*camItem));
+        uStrSafeCopy(camItem->url, sizeof(camItem->url), urlItem->valuestring);
+        uStrSafeCopy(camItem->refid, sizeof(camItem->refid), refidItem->valuestring);
+        uStrSafeCopy(camItem->name, sizeof(camItem->name), nameItem->valuestring);
+        uListAppend(cameraList, (addr_t)camItem);
+        camItem = NULL;
+    }
+
+    if (NULL == uListGet(cameraList, 0))
+    {
+        logWarn(mqttFvJsonLogName, "%s no valid ipc camera entries", __FUNCTION__);
+        mqttIpcCameraListFree(cameraList);
+        return ERROR;
+    }
+
+    ret = gMqttInfoHandle.onMqttIpcCameraHandleCb(cameraList, listAction);
+    mqttIpcCameraListFree(cameraList);
+    if (OK != ret)
+    {
+        return ERROR;
+    }
+
+    return OK;
+}
+
 STATIC status_t mqttGroupCallParse(cJSON *arrayItem ,ulist_t *list,bool_t *modifyFlag)
 {
     cJSON *jsonItem = NULL;
@@ -3501,6 +3645,10 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         {
             dst->type = MQTT_FV_MSG_TYPE_DOOR_OPEN_TYPE;
         }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_IPC_CAMERA_SET_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_IPC_CAMERA_SET;
+        }
         else
         {
             logWarn(mqttFvJsonLogName, "%s msgType fail ",__FUNCTION__);
@@ -4095,6 +4243,14 @@ status_t fvCfgMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         {
             logWarn(mqttFvJsonLogName, "%s get data fail ",__FUNCTION__);
             ret = ERROR;
+            goto funcExit;
+        }
+    }
+    else if(MQTT_FV_MSG_TYPE_IPC_CAMERA_SET == dst->type)
+    {
+        ret = mqttFvCfgIpcCameraSetProcess(root);
+        if (OK != ret)
+        {
             goto funcExit;
         }
     }
@@ -4998,5 +5154,3 @@ funcExit:
     }
     return ret;
 }
-
-

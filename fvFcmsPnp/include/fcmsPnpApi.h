@@ -71,6 +71,7 @@ typedef enum
     PNP_PNP_DEVICE_CLIENT_APP = 4,
     PNP_PNP_DEVICE_CLIENT_MANAGEMENT_MACHINE = 5,
     PNP_PNP_DEVICE_CLIENT_H501X = 100,
+    PNP_DEVICE_CLIENT_IP_CAMERA = 101, /* 其他品牌网络摄像头 */
 }pnpMqttClientDeviceType_e;
 
 typedef enum

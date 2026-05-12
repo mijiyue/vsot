@@ -18,7 +18,8 @@ extern "C" {
 #define FCMS_PNP_LOCATION_LEN           265
 #define FCMS_PNP_USERNAME_LEN           32
 #define FCMS_PNP_PASSWORD_LEN           64
-#define FCMS_PNP_IP_LEN                 16
+/** devIp 列存 RTSP 等 URL 所需长度（原 16 仅适合 IPv4） */
+#define FCMS_PNP_IP_LEN                 128
 #define FCMS_PNP_SIP_LEN                16
 #define FCMS_PNP_NAME_LEN               64
 
@@ -177,6 +178,7 @@ typedef enum
     FCMS_PNP_DEVICE_PHONE,
     //暂定话机 = 3
     FCMS_PNP_DEVICE_APP = 4,
+    FCMS_PNP_DEVICE_IP_CAMERA = 101, /* 其他品牌网络摄像头 */
 }fcmsPnpDeviceType_e;
 
 /**

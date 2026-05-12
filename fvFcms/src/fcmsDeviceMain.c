@@ -683,6 +683,7 @@ status_t fcmsDeviceMoudleInit()
     infoHandle.onMqttCallModeSetCb = fcmsPnpCallModeSet;
     infoHandle.onMqttBaseInfoChangeHandleCb = fcmsPnpBaseInfoUpdateMsgSend;
     infoHandle.onMqttLiftControlHandleCb = fcmsPnpLiftControlMsgSend;
+    infoHandle.onMqttIpcCameraHandleCb = fcmsPnpIpcCameraMsgSend;
     mqttInfoHandleCbRegistry(&infoHandle);
 
     return OK;

@@ -63,6 +63,14 @@ typedef struct
     ulist_t *contactList;
 } pnpMqttGroupCallRuleBlock_t;
 
+/** 云端 ipc 摄像头 MQTT 链表节点（与 mqttIpcCameraInfo_t 布局一致） */
+typedef struct
+{
+    char url[FCMS_PNP_BIND_INFO_LEN];
+    char refid[PNP_MQTT_BUFFER_SIZE_64];
+    char name[NAME_LEN_MAX];
+} pnpMqttIpcCameraInfo_t;
+
 // 定义门禁URL创建所需的参数结构体
 typedef struct {
     const char *doorUsername;  // 门禁用户名
@@ -130,6 +138,7 @@ typedef enum
     FCMS_PNP_LIFT_CONTROL_CONFIG_EVENT,
     FCMS_PNP_RECV_CONFERENCE_DISABLE_EVENT,
     FCMS_PNP_FDDP_CONFERENCE_DEVICE_MANAGE_EVENT,
+    FCMS_PNP_IPC_CAMERA_EVENT,
 }fcmsPnpMsgEvent_e;
 
 /**
@@ -149,6 +158,11 @@ typedef struct
     pnpMqttListAction_e action;
     ulist_t *groupCallList;
 }fcmsPnpGroupCallInfo_t;
+typedef struct
+{
+    pnpMqttListAction_e action;
+    ulist_t *ipcCameraList;
+} fcmsPnpIpcCameraManageInfo_t;
 
 /**
  * @brief 云端群呼规则（FCMS）异步处理载荷
@@ -283,6 +297,7 @@ typedef struct
         fcmsPnpRecvPnpDisableInfo_t *disableInfo;
         fcmsPnpDoorphoneLiftConfigInfo_t *doorphoneLiftConfigInfo;
         fcmsPnpIndoorLiftConfigInfo_t *indoorLiftConfigInfo;
+        fcmsPnpIpcCameraManageInfo_t *ipcCameraManage;
     }data;
 }fcmsPnpMsgInfo_t;
 
@@ -367,6 +382,7 @@ bool_t fcmsPnpDeviceSupportCheck(pnpConferenceMatchResult_e service, pnpMqttClie
 status_t fcmsPnpCloudMsgSend(ulist_t *infoList,pnpMqttListAction_e action);
 status_t fcmsPnpCallGroupMsgSend(ulist_t *infoList,pnpMqttListAction_e action);
 status_t fcmsPnpGroupCallRuleMqttHandle(ulist_t *infoList, pnpMqttListAction_e action);
+status_t fcmsPnpIpcCameraMsgSend(ulist_t *infoList, pnpMqttListAction_e action);
 status_t fcmsPnpCallModeSet(pnpMqttCallMode_e mode);
 pnpMqttCallMode_e fcmsPnpCallModeGet(void);
 status_t fcmsPnpLiftControlMsgSend(liftControlConfigInfo_t *liftInfo);

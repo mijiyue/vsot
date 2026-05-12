@@ -71,6 +71,7 @@ typedef enum
     MQTT_FV_MSG_TYPE_PUBLIC_EGS_ADD,
     MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE,
     MQTT_FV_MSG_TYPE_DOOR_OPEN_TYPE,
+    MQTT_FV_MSG_TYPE_IPC_CAMERA_SET,
     MQTT_FV_MSG_TYPE_MAX,
 }mqttFvMsgType_e;
 
@@ -242,6 +243,13 @@ typedef struct
 {
     ulist_t *contactList;
 } mqttGroupCallRuleBlock_t;
+/** 云端 ipc_camera_set_act 单条（url/refid/name 与 pnp 侧链表节点布局一致） */
+typedef struct
+{
+    char url[MQTT_IPC_CAMERA_URL_MAX];
+    char refid[MQTT_REFID_LEN];
+    char name[NAME_LEN_MAX];
+} mqttIpcCameraInfo_t;
 
 typedef struct
 {
