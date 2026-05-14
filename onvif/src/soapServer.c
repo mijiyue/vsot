@@ -2025,7 +2025,10 @@ SOAP_FMAC5 int SOAP_FMAC6 soap_serve___tev__CreatePullPointSubscription(struct s
 		return soap->error;
 	soap->encodingStyle = NULL; /* use SOAP literal style */
 	soap_serializeheader(soap);
-	strcpy(soap->header->wsa__Action,"http://www.onvif.org/ver10/events/wsdl/EventPortType/CreatePullPointSubscriptionResponse");
+	if (soap && soap->header && soap->header->wsa__Action)
+	{
+		strcpy(soap->header->wsa__Action,"http://www.onvif.org/ver10/events/wsdl/EventPortType/CreatePullPointSubscriptionResponse");
+	}
 	soap_serialize__tev__CreatePullPointSubscriptionResponse(soap, &tev__CreatePullPointSubscriptionResponse);
 	if (soap_begin_count(soap))
 		return soap->error;
