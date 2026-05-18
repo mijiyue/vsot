@@ -834,6 +834,12 @@ STATIC void egsConvertSearchResultToJson(sDbResult_t *searchResult, cJSON *dataI
         }
 
         cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_NAME, searchResult->result[i + EGS_ITEM_PERSON_NAME_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_STATUS, searchResult->result[i + EGS_ITEM_PERSON_STATUS_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_TIMES, searchResult->result[i + EGS_ITEM_PERSON_TIMES_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_RELAY, searchResult->result[i + EGS_ITEM_PERSON_RELAY_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_OWNER, searchResult->result[i + EGS_ITEM_PERSON_OWNER_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_NUMBER, searchResult->result[i + EGS_ITEM_PERSON_NUMBER_DB_NUM]);
+        cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_SEC_NUMBER, searchResult->result[i + EGS_ITEM_PERSON_SEC_NUMBER_DB_NUM]);
         cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_REF_ID, searchResult->result[i + EGS_ITEM_PERSON_REF_ID_DB_NUM]);
         cJSONAddItemToObjectForHttpApi(cardDataItem, EGS_ITEM_PERSON_FACEID, searchResult->result[i + EGS_ITEM_PERSON_FACEID_DB_NUM]);
         cJSONAddItemToObjectForHttpApi(cardDataItem, "pictureData", searchResult->result[i + EGS_ITEM_PERSON_PICTURE_DB_NUM]);
@@ -1183,9 +1189,11 @@ char *egsModifyPersonsByJson(cJSON *array)
         
         imGetItemValueFromObject("name", info.name, sizeof(info.name), personObject);
         imGetItemValueFromObject("status", status, sizeof(status), personObject);
-        imGetItemValueFromObject("times", times, sizeof(times), personObject);
+        if (NULL != imGetItemValueFromObject("times", times, sizeof(times), personObject))
+        {
+            info.times = atoi(times);
+        }
         imGetItemValueFromObject("relay", relay, sizeof(relay), personObject);
-        info.times = atoi(times);
         
         periodItem = cJSON_GetObjectItem(personObject, "period");
         if (periodItem != NULL)
@@ -1204,19 +1212,22 @@ char *egsModifyPersonsByJson(cJSON *array)
         }
 
         imGetItemValueFromObject(EGS_ITEM_PERSON_OWNER, info.ownerId, sizeof(info.ownerId), personObject);
-        imGetItemValueFromObject(EGS_ITEM_PERSON_CARD_TYPE, cardType, sizeof(cardType), personObject);
-        info.cardType = atoi(cardType);
+        if (NULL != imGetItemValueFromObject(EGS_ITEM_PERSON_CARD_TYPE, cardType, sizeof(cardType), personObject))
+        {
+            info.cardType = atoi(cardType);
+        }
         imGetItemValueFromObject(EGS_ITEM_PERSON_CARDID, info.cardId, sizeof(info.cardId), personObject);
         imGetItemValueFromObject(EGS_ITEM_PERSON_NUMBER, info.number, sizeof(info.number), personObject);
         imGetItemValueFromObject(EGS_ITEM_PERSON_SEC_NUMBER, info.secNumber, sizeof(info.secNumber), personObject);
         imGetItemValueFromObject(EGS_ITEM_PERSON_PWD, info.pwd, sizeof(info.pwd), personObject);
-        imGetItemValueFromObject(EGS_ITEM_PERSON_PWD_TYPE, pwdType, sizeof(pwdType), personObject);
-        info.pwdType = atoi(pwdType);
+        if (NULL != imGetItemValueFromObject(EGS_ITEM_PERSON_PWD_TYPE, pwdType, sizeof(pwdType), personObject))
+        {
+            info.pwdType = atoi(pwdType);
+        }
         imGetItemValueFromObject(EGS_ITEM_PERSON_LOCATION, info.location, sizeof(info.location), personObject);
         imGetItemValueFromObject(EGS_ITEM_PERSON_QR_NUMBER, info.qrNumber, sizeof(info.qrNumber), personObject);
         imGetItemValueFromObject(EGS_ITEM_PERSON_BLUETOOTH_USR_ID, info.bluetoothUsrId, sizeof(info.bluetoothUsrId), personObject);
         imGetItemValueFromObject("floor", info.floorAccess, sizeof(info.floorAccess), personObject);
-
         if (IM_TABLE_SUCCESS == addResult)
         {
             if (0 == strcmp(status, "disable"))
@@ -1295,7 +1306,6 @@ char *egsModifyPersonsByJson(cJSON *array)
         uParaAddString(&responseData, "code", "200");
         cJSON_AddItemToArray(dataItem, responseItem);
     }
-
     strInfo = cJSON_Print(responseData);
     cJSON_Delete(responseData);
     return strInfo;
