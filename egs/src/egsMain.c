@@ -3255,8 +3255,11 @@ STATIC status_t egsCardReceivedProcess(egsCardRecvInfo_t *recvInfo)
         uStrSafeCopy(openInfo.ownerId, EGS_NUMBER_MAX_LEN, info.ownerId);
         egsRelayOpenProcess(&openInfo);
    }
-        
-   egsStatusUpdate(EGS_STATUS_NORMAL);
+    
+   if (EGS_STATUS_CARD_DEL != egsStatus && EGS_STATUS_CARD_ADD != egsStatus)
+   {
+        egsStatusUpdate(EGS_STATUS_NORMAL);
+   }
    return OK;
 }
 
