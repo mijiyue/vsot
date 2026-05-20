@@ -229,6 +229,7 @@ STATIC status_t fcmsGroupCallContactSnapshotBuild(fcmsGroupCallSnapshot_t *snaps
                 row.sipLine = FCMS_GROUP_CALL_SIP_LINE_AUTO;
                 snprintf(row.name, sizeof(row.name), "%s", ginfo.name);
                 snprintf(row.rule, sizeof(row.rule), "%s", ginfo.name);
+                fcmsGroupCallAliasBuildByName(ginfo.name, row.alias, (int32_t)sizeof(row.alias));
                 row.parentRule[0] = '\0';
                 roomIndex = fcmsGroupCallSnapshotFindIndex(snapshot, &row);
                 if (roomIndex < 0)

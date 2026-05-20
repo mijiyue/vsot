@@ -72,6 +72,11 @@ extern bool_t gFcmsGroupCallMutexReady;
 long long fcmsGroupCallTimeMsGet(void);
 
 /**
+ * @brief 名称含中文时生成拼音首字母 alias，与联系人表规则一致
+ */
+void fcmsGroupCallAliasBuildByName(const char *name, char *alias, int32_t aliasLen);
+
+/**
  * @brief 判断群呼条目是否为房间下的成员子类型
  * @param info 群呼表条目
  * @return 室内机/门禁/联系人/手机 App 返回 TRUE，否则 FALSE

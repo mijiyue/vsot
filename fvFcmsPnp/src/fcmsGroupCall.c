@@ -2,6 +2,7 @@
 #include "fcmsPnpDb.h"
 #include "fcmsPnpMain.h"
 #include "logApi.h"
+#include "pfmContact.h"
 #include "configApi.h"
 #include "configItemDefine.h"
 #include "vSotConfigItem.h"
@@ -23,6 +24,9 @@
 #include <pthread.h>
 
 char *gFcmsGroupCallLog = "fcmsPnp.groupCall";
+
+/** UTF-8 高位字节掩码：用于判断名称是否包含中文。 */
+#define FCMS_GROUP_CALL_UTF8_MASK_ASCII 0x80
 
 /** 串行化 fcmsGroupCallDbSync、fcmsPnpGroupCallWriteToShareMem 及 MQTT 批写库；递归以允许外层持锁时再次进入写共享内存；WriteToShareMem 入锁为 trylock（非阻塞） */
 pthread_mutex_t gFcmsGroupCallDataMutex;
@@ -99,7 +103,8 @@ STATIC int32_t fcmsGroupCallNormalizedAlphaCmp(char *value1, char *value2);
 STATIC bool_t fcmsGroupCallSegmentNext(char *src, int32_t *offset, char *segment, int32_t segmentLen,
                                       fcmsGroupCallSegmentType_e *segmentType);
 STATIC int32_t fcmsGroupCallMixedSegmentCmp(char *name1, char *name2);
-STATIC int32_t fcmsGroupCallChineseNameCmp(char *name1, char *name2);
+STATIC const char *fcmsGroupCallChineseSortKeyGet(fcmsGroupCallEntry_t *info);
+STATIC int32_t fcmsGroupCallChineseNameCmp(fcmsGroupCallEntry_t *info1, fcmsGroupCallEntry_t *info2);
 STATIC int32_t fcmsGroupCallInfoNameCmp(const void *arg1, const void *arg2);
 STATIC void fcmsGroupCallShareMemInfoFill(fcmsPnpGroupCallShareMemInfo_t *dst,
                                          fcmsGroupCallEntry_t *src,
@@ -119,6 +124,34 @@ STATIC void fcmsGroupCallShareMemInfoListFilterByName(fcmsGroupCallEntry_t *info
 
 STATIC status_t fcmsGroupCallDataMutexInit(void);
 STATIC void fcmsGroupCallDataMutexDestroy(void);
+
+/* 名称含中文时生成 alias，与联系人表规则一致，调用 convertContactAlias。 */
+void fcmsGroupCallAliasBuildByName(const char *name, char *alias, int32_t aliasLen)
+{
+    int32_t i = 0;
+    bool_t hasChinese = FALSE;
+
+    if (NULL == name || NULL == alias || aliasLen <= 0)
+    {
+        return;
+    }
+
+    memset(alias, 0, (size_t)aliasLen);
+    for (i = 0; '\0' != name[i]; i++)
+    {
+        if (0 != ((unsigned char)name[i] & FCMS_GROUP_CALL_UTF8_MASK_ASCII))
+        {
+            hasChinese = TRUE;
+            break;
+        }
+    }
+    if (FALSE == hasChinese)
+    {
+        return;
+    }
+
+    convertContactAlias((const unsigned char *)name, alias, (size_t)aliasLen);
+}
 
 /* 初始化可递归的群组呼叫数据互斥锁，供 DB 同步与共享内存导出串行化 */
 STATIC status_t fcmsGroupCallDataMutexInit(void)
@@ -245,7 +278,7 @@ STATIC int32_t fcmsGroupCallInfoRoomNumberCmp(const void *arg1, const void *arg2
             ret = fcmsGroupCallMixedSegmentCmp(info1->name, info2->name);
             break;
         case FCMS_GROUP_CALL_NAME_CATEGORY_CHINESE:
-            ret = fcmsGroupCallChineseNameCmp(info1->name, info2->name);
+            ret = fcmsGroupCallChineseNameCmp(info1, info2);
             break;
         case FCMS_GROUP_CALL_NAME_CATEGORY_OTHER:
         default:
@@ -700,15 +733,38 @@ STATIC int32_t fcmsGroupCallMixedSegmentCmp(char *name1, char *name2)
     return FCMS_GROUP_CALL_CMP_EQ;
 }
 
-/* 中文类名称：UTF-8 字节序 strcmp；后续可替换为拼音/本地化排序 */
-STATIC int32_t fcmsGroupCallChineseNameCmp(char *name1, char *name2)
+/* 中文条目排序优先使用 alias；旧数据 alias 为空时回退 name。 */
+STATIC const char *fcmsGroupCallChineseSortKeyGet(fcmsGroupCallEntry_t *info)
 {
-    if (NULL == name1 || NULL == name2)
+    if (NULL == info)
     {
-        return strcmp(NULL == name1 ? "" : name1, NULL == name2 ? "" : name2);
+        return "";
     }
 
-    return strcmp(name1, name2);
+    return ('\0' != info->alias[0]) ? info->alias : info->name;
+}
+
+/* 中文条目之间按 alias ASCII 排序；同 alias 时回退 name。 */
+STATIC int32_t fcmsGroupCallChineseNameCmp(fcmsGroupCallEntry_t *info1, fcmsGroupCallEntry_t *info2)
+{
+    const char *sortKey1 = NULL;
+    const char *sortKey2 = NULL;
+    int32_t ret = 0;
+
+    if (NULL == info1 || NULL == info2)
+    {
+        return strcmp((NULL == info1) ? "" : info1->name, (NULL == info2) ? "" : info2->name);
+    }
+
+    sortKey1 = fcmsGroupCallChineseSortKeyGet(info1);
+    sortKey2 = fcmsGroupCallChineseSortKeyGet(info2);
+    ret = strcmp(sortKey1, sortKey2);
+    if (0 != ret)
+    {
+        return ret;
+    }
+
+    return strcmp(info1->name, info2->name);
 }
 
 /* 两条目展示名、rule、parentRule 字典序比较 */
@@ -716,6 +772,8 @@ STATIC int32_t fcmsGroupCallInfoNameCmp(const void *arg1, const void *arg2)
 {
     fcmsGroupCallEntry_t *info1 = (fcmsGroupCallEntry_t *)arg1;
     fcmsGroupCallEntry_t *info2 = (fcmsGroupCallEntry_t *)arg2;
+    fcmsGroupCallNameCategory_e category1 = FCMS_GROUP_CALL_NAME_CATEGORY_OTHER;
+    fcmsGroupCallNameCategory_e category2 = FCMS_GROUP_CALL_NAME_CATEGORY_OTHER;
     int32_t ret = 0;
 
     if (NULL == info1 && NULL == info2)
@@ -731,7 +789,17 @@ STATIC int32_t fcmsGroupCallInfoNameCmp(const void *arg1, const void *arg2)
         return FCMS_GROUP_CALL_CMP_GT;
     }
 
-    ret = strcmp(info1->name, info2->name);
+    category1 = fcmsGroupCallNameCategoryGet(info1->name);
+    category2 = fcmsGroupCallNameCategoryGet(info2->name);
+    if (FCMS_GROUP_CALL_NAME_CATEGORY_CHINESE == category1
+        && FCMS_GROUP_CALL_NAME_CATEGORY_CHINESE == category2)
+    {
+        ret = fcmsGroupCallChineseNameCmp(info1, info2);
+    }
+    else
+    {
+        ret = strcmp(info1->name, info2->name);
+    }
     if (0 != ret)
     {
         return ret;
@@ -884,7 +952,7 @@ STATIC bool_t fcmsGroupCallNameContainsIgnoreCase(const char *name, const char *
     return FALSE;
 }
 
-/* 仅保留名称子串匹配 nameFilter 的项及其祖先，就地压缩列表 */
+/* 仅保留 name/alias 子串匹配 nameFilter 的项及其祖先，就地压缩列表 */
 STATIC void fcmsGroupCallShareMemInfoListFilterByName(fcmsGroupCallEntry_t *infoList, int32_t *pDbSize, const char *nameFilter)
 {
     int32_t dbSize = 0;
@@ -912,7 +980,9 @@ STATIC void fcmsGroupCallShareMemInfoListFilterByName(fcmsGroupCallEntry_t *info
 
     for (i = 0; i < dbSize; i++)
     {
-        if (TRUE == fcmsGroupCallNameContainsIgnoreCase(infoList[i].name, nameFilter))
+        if (TRUE == fcmsGroupCallNameContainsIgnoreCase(infoList[i].name, nameFilter)
+            || ('\0' != infoList[i].alias[0]
+                && TRUE == fcmsGroupCallNameContainsIgnoreCase(infoList[i].alias, nameFilter)))
         {
             keep[i] = TRUE;
             fcmsGroupCallShareMemMarkAncestors(infoList, dbSize, i, keep);

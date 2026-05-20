@@ -276,6 +276,7 @@ STATIC void fcmsGroupCallBuildingCloudEnsure(const char *belongGroup)
     memset(&info, 0, sizeof(info));
     uStrSafeCopy(info.name, (int32_t)sizeof(info.name), belongGroup);
     uStrSafeCopy(info.rule, (int32_t)sizeof(info.rule), belongGroup);
+    fcmsGroupCallAliasBuildByName(belongGroup, info.alias, (int32_t)sizeof(info.alias));
     info.parentRule[0] = '\0';
     info.type = FCMS_GROUP_CALL_TYPE_BUILDING;
     info.source = FCMS_PNP_SOURCE_CLOUD;
@@ -861,6 +862,7 @@ STATIC void fcmsGroupCallRuleBlockApplySet(pnpMqttGroupCallRuleBlock_t *block)
     memset(&rowInfo, 0, sizeof(rowInfo));
     uStrSafeCopy(rowInfo.name, (int32_t)sizeof(rowInfo.name), header->name);
     uStrSafeCopy(rowInfo.rule, (int32_t)sizeof(rowInfo.rule), header->number);
+    fcmsGroupCallAliasBuildByName(header->name, rowInfo.alias, (int32_t)sizeof(rowInfo.alias));
     if (NULL != header->belongGroup && '\0' != header->belongGroup[0])
     {
         uStrSafeCopy(rowInfo.parentRule, (int32_t)sizeof(rowInfo.parentRule), header->belongGroup);
@@ -897,6 +899,7 @@ STATIC void fcmsGroupCallRuleBlockApplySet(pnpMqttGroupCallRuleBlock_t *block)
         memset(&rowInfo, 0, sizeof(rowInfo));
         uStrSafeCopy(rowInfo.name, (int32_t)sizeof(rowInfo.name), row->name);
         uStrSafeCopy(rowInfo.rule, (int32_t)sizeof(rowInfo.rule), row->number);
+        fcmsGroupCallAliasBuildByName(row->name, rowInfo.alias, (int32_t)sizeof(rowInfo.alias));
         uStrSafeCopy(rowInfo.parentRule, (int32_t)sizeof(rowInfo.parentRule), header->number);
         rowInfo.type = (fcmsGroupCallEntryType_e)row->deviceType;
         rowInfo.source = FCMS_PNP_SOURCE_CLOUD;
