@@ -553,6 +553,7 @@ status_t imCallInfoChangedProcess(int32_t chan, cfmCallState_e state)
             }
             imCoreSetEnableLineIn(LINEIN_DISABLE_ONLY);
             imAppStateComeBackIdle();
+            cfmStopRingWithReason(CFM_RING_REASON_INCOMING);
         }
         
         releaseCall(chan, IMCALL_REGISTER_CFM_NAME);
