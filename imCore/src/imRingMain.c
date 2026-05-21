@@ -339,6 +339,8 @@ STATIC status_t imRingStopProcess(imRingInfo_t *imRingInfo, imPlayInfo_t *playIn
     int32_t status = FALSE;
     int32_t pos = 0;
     imPlayInfo_t *tempPlayInfo = NULL;
+    int32_t curCallChan = imCallCallInfoGetCurrentChan();
+    cfmCallState_e curCallState = imCallCallInfoGetCallState(curCallChan);
     if (imRingInfo == NULL || playInfo == NULL)
     {
         vSotInfo(imRingLogName, "imRingInfo is null.\n");
@@ -405,7 +407,7 @@ STATIC status_t imRingStopProcess(imRingInfo_t *imRingInfo, imPlayInfo_t *playIn
     {
         uEventRaise("IM_EVENT_RING_CHANGED", &status, sizeof(int32_t));
     }
-
+    imLineoutControlProcess(curCallChan, curCallState);
     imRingRestore(imRingInfo);
     return OK;
 }
