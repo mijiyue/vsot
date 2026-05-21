@@ -328,6 +328,8 @@
 #define MQTT_EGS_RELAY_MAX  4
 #define MQTT_EGS_RELAY_LEN  4
 
+#define MQTT_BLE_MAC_RETRY_MAX 3
+
 /**
  * @brief 获取时间戳转为字符串
  * 
@@ -607,6 +609,7 @@ char *fvInformMsgCreate(int32_t eventCode)
     mqttFcmsAlarmMode_e alarmMode = MQTT_ALARM_MODE_NONE;
     char url[URL_LEN_MAX];
     char username[USERNAME_LEN_MAX], password[PASSWORD_LEN_MAX];
+    int32_t retryCount = 0;
 
     root = cJSON_CreateObject();
     if (NULL == root)
@@ -749,9 +752,20 @@ char *fvInformMsgCreate(int32_t eventCode)
     configItemValueGetWithLen(CONFIG_UI_MODULE,NULL,CONFIG_UI_KIT_MODE, itemValue, sizeof(itemValue));
     cJSON_AddNumberToObject(data, FV_JSON_KEY_SUPPORT_KIT, atoi(itemValue));
 
-    memset(bleMac, 0, sizeof(bleMac));
-    mqttGetEgsDeviceBluetoothMac(bleMac, sizeof(bleMac));
-    cJSON_AddStringToObject(data, FV_JSON_KEY_BLUETOOTH_MAC, bleMac);
+    if(bluetoothSupport)
+    {        
+        memset(bleMac, 0, sizeof(bleMac));
+        mqttGetEgsDeviceBluetoothMac(bleMac, sizeof(bleMac));
+        while(retryCount < MQTT_BLE_MAC_RETRY_MAX && 0 == strlen(bleMac))
+        {
+            logInfo(mqttFvJsonLogName, "retryCount: %d\n", retryCount);
+            usleep(200 * 1000);
+            retryCount++;
+            mqttGetEgsDeviceBluetoothMac(bleMac, sizeof(bleMac));
+        }
+        logInfo(mqttFvJsonLogName, "bleMac: %s\n", bleMac);
+        cJSON_AddStringToObject(data, FV_JSON_KEY_BLUETOOTH_MAC, bleMac);
+    }
 
     cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
     msg = cJSON_PrintUnformatted(root);
