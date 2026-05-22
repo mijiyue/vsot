@@ -1556,6 +1556,7 @@ char *egsGetPostAccessLogByIndex(cJSON *root, char *subtypeStr)
                     cJSONAddItemToObjectForHttpApi(logDataItem, "openType", searchResult->result[i+2]);
                     cJSONAddItemToObjectForHttpApi(logDataItem, "openResult", searchResult->result[i+3]);
                     cJSONAddItemToObjectForHttpApi(logDataItem, "openTime", searchResult->result[i+4]);
+                    cJSONAddItemToObjectForHttpApi(logDataItem, "reason", searchResult->result[i+10]);
                     cJSONAddItemToObjectForHttpApi(logDataItem, "faceSimilarity", searchResult->result[i+13]);
                     cJSONAddItemToObjectForHttpApi(logDataItem, "facePosition", searchResult->result[i+14]);
                     if (OK == egsRelayExtraInfoHeaderCheck(searchResult->result[i+6]))
@@ -1581,7 +1582,6 @@ char *egsGetPostAccessLogByIndex(cJSON *root, char *subtypeStr)
                         cJSONAddItemToObjectForHttpApi(logDataItem, "extraJson", "");
                     }
 
-                    //reason
                     cJSON_AddItemToArray(dataItem, logDataItem);
                 }
                 egsSearchResultFree(searchResult);
@@ -1702,6 +1702,7 @@ char *egsPostAccessLogByJson(cJSON *logItem, char *subtypeStr)
             cJSONAddItemToObjectForHttpApi(logDataItem, "openType", searchResult->result[i+2]);
             cJSONAddItemToObjectForHttpApi(logDataItem, "openResult", searchResult->result[i+3]);
             cJSONAddItemToObjectForHttpApi(logDataItem, "openTime", searchResult->result[i+4]);
+            cJSONAddItemToObjectForHttpApi(logDataItem, "reason", searchResult->result[i+10]);
             cJSONAddItemToObjectForHttpApi(logDataItem, "faceSimilarity", searchResult->result[i+13]);
             cJSONAddItemToObjectForHttpApi(logDataItem, "facePosition", searchResult->result[i+14]);
             if (OK == egsRelayExtraInfoHeaderCheck(searchResult->result[i+6]))
@@ -1727,7 +1728,6 @@ char *egsPostAccessLogByJson(cJSON *logItem, char *subtypeStr)
                 cJSONAddItemToObjectForHttpApi(logDataItem, "extraJson", "");
             }
 
-            //reason
             cJSON_AddItemToArray(dataItem, logDataItem);
         }
         egsSearchResultFree(searchResult);
