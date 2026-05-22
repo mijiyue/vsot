@@ -33,6 +33,7 @@ STATIC configItem_t gImHttpApiConfigTable[] =
     /*name                                   address                                        type                       length                         level                    error check                dscp         group id  */
     {CONFIG_VOST_HTTPAPI_USERNAME,        (addr_t)&gImHttpApiConfig.userName,        CONFIG_ITEM_DATA_STRING,       USERNAME_LEN_MAX,            CONFIG_ITEM_ACCESS_NORMAL,   imHttpApiConfigUrlErrorCheckCb,      NULL,          0},
     {CONFIG_VOST_HTTPAPI_PASSWORD,        (addr_t)&gImHttpApiConfig.passWard,        CONFIG_ITEM_DATA_STRING,       PASSWORD_LEN_MAX,            CONFIG_ITEM_ACCESS_NORMAL,   imHttpApiConfigUrlErrorCheckCb,      NULL,          0},
+    {CONFIG_VOST_HTTPAPI_VERIFYCODE,      (addr_t)&gImHttpApiConfig.verifyCode,      CONFIG_ITEM_DATA_STRING,       PASSWORD_LEN_MAX,            CONFIG_ITEM_ACCESS_NORMAL,   imHttpApiConfigUrlErrorCheckCb,      NULL,          0},
 };
 #define IM_HTTPAPI_CONFIG_ITEM_NUM (sizeof(gImHttpApiConfigTable)/sizeof(configItem_t))
 
@@ -46,6 +47,7 @@ STATIC void imHttpApiConfigInitByDefault()
     memset(&gImHttpApiConfig, 0, sizeof(imHttpApiConfig_t));
    	gImHttpApiConfig.userName  = uStrGetCopy(IM_HTTP_API_USERNAME_DEFAULT);
     gImHttpApiConfig.passWard  = uStrGetCopy(IM_HTTP_API_PASSWARD_DEFAULT);
+    gImHttpApiConfig.verifyCode= uStrGetCopy("");
 }
 
 
@@ -103,6 +105,7 @@ STATIC addr_t imHttpApiConfigTableCopy(int32_t index)
 
     dataTable->userName  = uStrGetCopy(gImHttpApiConfig.userName);
     dataTable->passWard  = uStrGetCopy(gImHttpApiConfig.passWard);
+    dataTable->verifyCode= uStrGetCopy(gImHttpApiConfig.verifyCode);
     return (addr_t)dataTable;    
 }
 
@@ -117,6 +120,7 @@ STATIC void imHttpApiConfigTableDestroy(addr_t dataTable)
     {        
         uFree(tmp->userName);
         uFree(tmp->passWard);
+        uFree(tmp->verifyCode);
         uFree(tmp);
     }
 }

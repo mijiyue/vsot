@@ -21,6 +21,7 @@ typedef struct
 {
     char *userName;
     char *passWard;
+    char *verifyCode;
     
 }imHttpApiConfig_t;
 

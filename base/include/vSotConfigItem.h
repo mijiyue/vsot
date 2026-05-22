@@ -473,6 +473,7 @@ extern "C" {
 #define CONFIG_VSOT_HTTPAPI_ALIAS         "vhttpApi"
 #define CONFIG_VOST_HTTPAPI_USERNAME      "HttpApi UserName   :"
 #define CONFIG_VOST_HTTPAPI_PASSWORD	  "HttpApi PassWord   :"
+#define CONFIG_VOST_HTTPAPI_VERIFYCODE    "Device Verify Code :"
 
 /*egs globle*/
 #define CONFIG_EGS_MODULE        "<EGS CONFIG MODULE>"
