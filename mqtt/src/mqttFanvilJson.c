@@ -3249,7 +3249,7 @@ STATIC const char *mqttGroupCallRuleRoomNumberGet(cJSON *arrayItem, const char *
     return roomRule;
 }
 
-/* 解析 FCMS group_contacts_act 的一条 data，成员 rule 存 mac，ip/sipNumber 独立存储。 */
+/* 解析 FCMS group_contacts_act 的一条 data；unitNumber/unitName 成对下发，前者为楼栋 rule 键，后者为展示名。 */
 STATIC status_t mqttGroupCallRuleParse(cJSON *arrayItem, ulist_t *blockList)
 {
     cJSON *contactsArray = NULL;
@@ -3261,7 +3261,9 @@ STATIC status_t mqttGroupCallRuleParse(cJSON *arrayItem, ulist_t *blockList)
     cJSON *devTypeNode = NULL;
     mqttGroupCallRuleBlock_t *block = NULL;
     mqttGroupCallRuleContact_t *row = NULL;
+    char unitNumberBuf[MQTT_BUFFER_SIZE_64] = {0};
     char unitNameBuf[MQTT_BUFFER_SIZE_64] = {0};
+    const char *belongGroup = NULL;
     const char *roomRule = NULL;
     const char *roomDisplay = NULL;
     const char *memberNumber = NULL;
@@ -3297,10 +3299,24 @@ STATIC status_t mqttGroupCallRuleParse(cJSON *arrayItem, ulist_t *blockList)
         return ERROR;
     }
 
+    (void)mqttGroupCallRuleUnitNameToBuf(cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_UNIT_NUMBER), unitNumberBuf,
+        sizeof(unitNumberBuf));
     (void)mqttGroupCallRuleUnitNameToBuf(cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_UNIT_NAME), unitNameBuf,
         sizeof(unitNameBuf));
 
-    row = mqttGroupCallRuleContactNew(roomDisplay ? roomDisplay : roomRule, roomRule, unitNameBuf,
+    belongGroup = "";
+    if(unitNumberBuf[0] && unitNameBuf[0])
+    {
+        belongGroup = unitNumberBuf;
+        uStrSafeCopy(block->buildingName, sizeof(block->buildingName), unitNameBuf);
+    }
+    else if(unitNumberBuf[0] || unitNameBuf[0])
+    {
+        logWarn(mqttFvJsonLogName, "[%s][%d] unitNumber and unitName must both be present or both absent",
+            __FUNCTION__, __LINE__);
+    }
+
+    row = mqttGroupCallRuleContactNew(roomDisplay ? roomDisplay : roomRule, roomRule, belongGroup,
         (int32_t)MQTT_GROUP_CALL_ENTRY_TYPE_ROOM, MQTT_GROUP_CALL_RULE_SIP_LINE_AUTO, NULL, NULL);
     if(!row)
     {

@@ -23,7 +23,7 @@ STATIC int32_t fcmsGroupCallCloudChildContactIdGet(const char *parentRule, const
 STATIC int32_t fcmsGroupCallCloudRoomCountWithParentRule(const char *belongGroup);
 STATIC void fcmsGroupCallBuildingCloudRemoveIfUnused(const char *belongGroup);
 STATIC void fcmsGroupCallMqttRuleCloudDeleteSubtree(const char *roomName, const char *childParentKey);
-STATIC void fcmsGroupCallBuildingCloudEnsure(const char *belongGroup);
+STATIC void fcmsGroupCallBuildingCloudEnsure(const char *belongGroup, const char *buildingName);
 STATIC void fcmsGroupCallContactInfoGroupListFree(contactInfo_t *cinfo);
 STATIC const char *fcmsGroupCallRuleContactDeviceContactNumberGet(pnpMqttGroupCallRuleContact_t *row,
                                                                   pnpMqttCallMode_e callMode);
@@ -252,10 +252,11 @@ STATIC void fcmsGroupCallMqttRuleCloudDeleteSubtree(const char *roomName, const 
     }
 }
 
-/* 确保云端存在对应楼栋（BUILDING）记录，供房间挂 parentRule */
-STATIC void fcmsGroupCallBuildingCloudEnsure(const char *belongGroup)
+/* 确保云端存在对应楼栋（BUILDING）记录，供房间挂 parentRule；belongGroup 为 rule 键，buildingName 为展示名 */
+STATIC void fcmsGroupCallBuildingCloudEnsure(const char *belongGroup, const char *buildingName)
 {
     fcmsGroupCallEntry_t info = {0};
+    const char *displayName = NULL;
 
     if (NULL == belongGroup || '\0' == belongGroup[0])
     {
@@ -273,10 +274,16 @@ STATIC void fcmsGroupCallBuildingCloudEnsure(const char *belongGroup)
         return;
     }
 
+    displayName = belongGroup;
+    if (NULL != buildingName && '\0' != buildingName[0])
+    {
+        displayName = buildingName;
+    }
+
     memset(&info, 0, sizeof(info));
-    uStrSafeCopy(info.name, (int32_t)sizeof(info.name), belongGroup);
+    uStrSafeCopy(info.name, (int32_t)sizeof(info.name), displayName);
     uStrSafeCopy(info.rule, (int32_t)sizeof(info.rule), belongGroup);
-    fcmsGroupCallAliasBuildByName(belongGroup, info.alias, (int32_t)sizeof(info.alias));
+    fcmsGroupCallAliasBuildByName(displayName, info.alias, (int32_t)sizeof(info.alias));
     info.parentRule[0] = '\0';
     info.type = FCMS_GROUP_CALL_TYPE_BUILDING;
     info.source = FCMS_PNP_SOURCE_CLOUD;
@@ -856,7 +863,7 @@ STATIC void fcmsGroupCallRuleBlockApplySet(pnpMqttGroupCallRuleBlock_t *block)
 
     if (NULL != header->belongGroup && '\0' != header->belongGroup[0])
     {
-        fcmsGroupCallBuildingCloudEnsure(header->belongGroup);
+        fcmsGroupCallBuildingCloudEnsure(header->belongGroup, block->buildingName);
     }
 
     memset(&rowInfo, 0, sizeof(rowInfo));

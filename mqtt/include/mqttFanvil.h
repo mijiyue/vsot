@@ -222,7 +222,7 @@ typedef enum
 #define MQTT_GROUP_CALL_RULE_CUSTOM_LEN      128
 
 /**
- * @brief FCMS 群呼规则：单条联系人/群组行（房间行 number 为房间 rule；成员行 number 为成员键值/当前存 mac，拨号值走 ip/sipNumber；与 fcmsPnpMain.h 中 pnpMqttGroupCallRuleContact_t 布局一致）
+ * @brief FCMS 群呼规则：单条联系人/群组行（房间行 number 为房间 rule、belongGroup 为楼栋 rule 键/unitNumber；成员行 number 为成员键值/当前存 mac，拨号值走 ip/sipNumber；与 fcmsPnpMain.h 中 pnpMqttGroupCallRuleContact_t 布局一致）
  */
 typedef struct
 {
@@ -242,6 +242,8 @@ typedef struct
 typedef struct
 {
     ulist_t *contactList;
+    /** 楼栋展示名（unitName）；与头节点 belongGroup（unitNumber）成对出现 */
+    char buildingName[MQTT_BUFFER_SIZE_64];
 } mqttGroupCallRuleBlock_t;
 /** 云端 ipc_camera_set_act 单条（url/refid/name 与 pnp 侧链表节点布局一致） */
 typedef struct
