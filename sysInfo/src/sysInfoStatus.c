@@ -893,6 +893,16 @@ status_t webExportFileProcess(int32_t sock, appExportFileType_e fileType)
             vSystem(cmd);
         }
 
+        /*4g卡日志*/
+        memset(filePath, 0, sizeof(filePath));
+        sIoctl(SDEV_4G_LOG_FILE_PATH, SDEV_4G_LOG_FILE_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
+        if(0 == access(filePath,F_OK))
+        {
+            memset(cmd, 0, sizeof(cmd));
+            snprintf(cmd,sizeof(cmd), "cp %s %s",filePath,tarPath);
+            vSystem(cmd);
+        }
+
         /*kernel log*/
         memset(filePath, 0, sizeof(filePath));
         sIoctl(SDEV_VAR_KERNEL_LOG_NAME, WEB_KERNEL_LOG_NAME, STORAGE_IOCTL_FILE_FULL_PATH_GET, filePath);
