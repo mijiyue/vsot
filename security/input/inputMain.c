@@ -19,6 +19,7 @@
 #include "imApi.h"
 #include "uTimer.h"
 #include "configApi.h"
+#include "configItemDefine.h"
 #include "inputLogsApi.h"
 #include "securityConfig.h"
 #include "uString.h"
@@ -34,6 +35,7 @@
 #define IM_SECURITY_OUTPUT_INPUT_PREFIX  "input"
 #define INPUT_DEVICE_RESETCODE_LEN 40
 #define PROGRAMMABLE_KEY_MAX_NUMBER 10
+#define IM_INPUT_FDDP_DEVICE_TYPE_INDOOR  1
 
 typedef struct
 {
@@ -255,6 +257,7 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
     imAlarmStatus_e inputAlarmJudge = 0;
     inputTimer_t *inputTimer = NULL;
     int32_t alarmDelay = 0;
+    int32_t fddpDeviceType = configItemValueGetInteger(FDDP_CONFIG_MODULE, NULL, FDDP_DEVICE_TYPE);
 
     inputAlarmMode = securityConfigGetInputAlarmMode();
     if(IM_ALARM_MODE_DISARMED == inputAlarmMode)
@@ -341,7 +344,15 @@ STATIC status_t imSecurityInputTriggerProcess(int32_t index)
         logsInfo.issuingTime = time(NULL);
         logsInfo.zone_type = inputZoneConfigGetInputZoneType(index);
         logsInfo.is_read = 1;//新的log表示未读
-        inputLogsInfoAdd(&logsInfo);
+        if (INPUT_TYPE_IO != logsInfo.type || 
+            IM_INPUT_FDDP_DEVICE_TYPE_INDOOR != fddpDeviceType)
+        {
+            inputLogsInfoAdd(&logsInfo);
+        }
+        else
+        {
+            vSotInfo(imInputLogName, "skip inputLogsInfoAdd: type=[%d] fddpDeviceType=[%d]\n", logsInfo.type, fddpDeviceType);
+        }
     }
 
     memset(ringName, 0, sizeof(ringName));
