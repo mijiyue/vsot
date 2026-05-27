@@ -167,6 +167,12 @@ const char *egsOpenReasonStrGet(relayReason_e type)
         case RELAY_REASON_CARD_TIMEOUT:    return "card Timeout";
         case RELAY_REASON_PWD_TIMEOUT:     return "pwd Timeout";
         case RELAY_REASON_FACE_TIMEOUT:    return "face Timeout";
+        case RELAY_REASON_PWD_NOT_SUPPORT: return "Password Not Support";
+        case RELAY_REASON_CARD_NOT_SUPPORT: return "Card Not Support";
+        case RELAY_REASON_FACE_NOT_SUPPORT: return "Face Not Support";
+        case RELAY_REASON_IDENTIFY_NOT_SUPPORT: return "Identify Not Support";
+        case RELAY_REASON_QR_CODE_NOT_SUPPORT: return "QR Code Not Support";
+        case RELAY_REASON_BLUETOOTH_NOT_SUPPORT: return "Bluetooth Not Support";
 
         default:                           return "Unknown";
     }    
