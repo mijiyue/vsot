@@ -2465,6 +2465,8 @@ STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list, bool_t is
     listItem = (mqttDeviceManagerInfo_t *)uMalloc(sizeof(mqttDeviceManagerInfo_t));
     if(listItem)
     {
+        memset(listItem, 0, sizeof(mqttDeviceManagerInfo_t));
+
         if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_NAME))
         {
             uStrSafeCopy(listItem->name,sizeof(listItem->name),jsonItem->valuestring);

@@ -158,6 +158,7 @@ typedef struct
     char doorPassword[MQTT_BUFFER_SIZE_64];
     egsDoorInfo_t egsDoors[MQTT_EGS_DOORS_MAX_NUM];
     mqttClientAppType_e appType;
+    char bluetoothMac[MAC_LEN_MAX]; /* 与 pnpMqttDeviceManagerInfo_t 布局对齐 */
     bool_t isPublicEgs;
 }mqttDeviceManagerInfo_t;
 
