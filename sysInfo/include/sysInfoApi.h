@@ -26,6 +26,8 @@ extern "C" {
 #define SDEV_WLAN_LOG_FILE_NAME           "wifi-log.txt"
 #define SDEV_WLAN_LOG_FILE_PATH           "/tmp"
 #define SDEV_DEMSG_LOG_FILE_NAME          "demsg_log.txt"
+#define SDEV_4G_LOG_FILE_NAME             "4G_exceptions.txt"
+#define SDEV_4G_LOG_FILE_PATH             "/userdata/etc/user"
 
 #define SYSINFO_SD_DEVICE_PATH     "/dev/sdcard"       /*SD卡的设备路径*/
 #define SYSINFO_SD_MOUNT_PATH      "/mnt/sd"           /*SD卡的挂载路径*/
