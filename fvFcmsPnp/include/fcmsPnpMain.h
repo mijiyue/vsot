@@ -40,6 +40,38 @@ typedef struct
 
 }pnpMqttGroupMemberInfo_t;
 
+/**
+ * @brief FCMS 群呼规则：单条联系人/群组行（房间行 number 为房间 rule、belongGroup 为楼栋 rule 键/unitNumber；成员行 number 为成员键值/当前存 mac，拨号值走 ip/sipNumber；内存布局须与 mqttFanvil.h 中 mqttGroupCallRuleContact_t 一致）
+ */
+typedef struct
+{
+    char name[NAME_LEN_MAX];
+    char number[PNP_MQTT_NUMBER_LEN];
+    char belongGroup[PNP_MQTT_BUFFER_SIZE_64];
+    int32_t deviceType;
+    int32_t sipLine;
+    char ip[PNP_MQTT_BUFFER_SIZE_16];
+    char sipNumber[PNP_MQTT_NUMBER_LEN];
+    char custom[FCMS_GROUP_CALL_CUSTOM_LEN];
+} pnpMqttGroupCallRuleContact_t;
+
+/**
+ * @brief FCMS 群呼规则：data 数组中一项对应一条联系人子链表（内存布局须与 mqttFanvil.h 中 mqttGroupCallRuleBlock_t 一致）
+ */
+typedef struct
+{
+    ulist_t *contactList;
+    /** 楼栋展示名（unitName）；与头节点 belongGroup（unitNumber）成对出现 */
+    char buildingName[PNP_MQTT_BUFFER_SIZE_64];
+} pnpMqttGroupCallRuleBlock_t;
+
+/** 云端 ipc 摄像头 MQTT 链表节点（与 mqttIpcCameraInfo_t 布局一致） */
+typedef struct
+{
+    char url[FCMS_PNP_BIND_INFO_LEN];
+    char refid[PNP_MQTT_BUFFER_SIZE_64];
+    char name[NAME_LEN_MAX];
+} pnpMqttIpcCameraInfo_t;
 
 // 定义门禁URL创建所需的参数结构体
 typedef struct {
@@ -72,6 +104,7 @@ typedef struct
     char doorPassword[PNP_MQTT_BUFFER_SIZE_64];
     mqttEgsDoorInfo_t egsDoors[PNP_MQTT_DOORS_MUN_MAX];
     pnpMqttClientAppType_e appType;
+    char bluetoothMac[MAC_LEN_MAX];
     bool_t isPublicEgs;  //标识是否是公共区域门禁
 }pnpMqttDeviceManagerInfo_t;
 
@@ -98,6 +131,7 @@ typedef enum
     FCMS_PNP_UNKNOWN_EVENT = -1,
     FCMS_PNP_CLOUD_DEVICE_MANAGE_EVENT,
     FCMS_PNP_CALL_GROUP_EVENT,
+    FCMS_PNP_GROUP_CALL_RULE_EVENT,
     FCMS_PNP_FDDP_DEVICE_MANAGE_EVENT,
     FCMS_PNP_BASE_INFO_UPDATE_EVENT,
     FCMS_PNP_CALL_MODE_SET_EVENT,
@@ -106,6 +140,7 @@ typedef enum
     FCMS_PNP_LIFT_CONTROL_CONFIG_EVENT,
     FCMS_PNP_RECV_CONFERENCE_DISABLE_EVENT,
     FCMS_PNP_FDDP_CONFERENCE_DEVICE_MANAGE_EVENT,
+    FCMS_PNP_IPC_CAMERA_EVENT,
 }fcmsPnpMsgEvent_e;
 
 /**
@@ -125,6 +160,20 @@ typedef struct
     pnpMqttListAction_e action;
     ulist_t *groupCallList;
 }fcmsPnpGroupCallInfo_t;
+typedef struct
+{
+    pnpMqttListAction_e action;
+    ulist_t *ipcCameraList;
+} fcmsPnpIpcCameraManageInfo_t;
+
+/**
+ * @brief 云端群呼规则（FCMS）异步处理载荷
+ */
+typedef struct
+{
+    pnpMqttListAction_e action;
+    ulist_t *ruleList;
+}fcmsPnpGroupCallRuleInfo_t;
 
 /**
  * @brief 设备信息改变
@@ -139,6 +188,7 @@ typedef struct
     char password[FCMS_PNP_PASSWORD_LEN];
     char doorUsername[FCMS_PNP_USERNAME_LEN];
     char doorPassword[FCMS_PNP_PASSWORD_LEN];
+    char bluetoothMac[MAC_LEN_MAX];
 }fcmsPnpBaseInfoUpdateInfo_t;
 
 typedef struct
@@ -241,6 +291,7 @@ typedef struct
     {
         fcmsPnpDeviceManageInfo_t *deviceManage;
         fcmsPnpGroupCallInfo_t *groupCall;
+        fcmsPnpGroupCallRuleInfo_t *groupCallRule;
         fcmsPnpBaseInfoUpdateInfo_t *updateInfo;
         fcmsPnpCallModeInfo_t *callMode;
         fcmsPnpClearInfo_t *clearInfo;
@@ -248,6 +299,7 @@ typedef struct
         fcmsPnpRecvPnpDisableInfo_t *disableInfo;
         fcmsPnpDoorphoneLiftConfigInfo_t *doorphoneLiftConfigInfo;
         fcmsPnpIndoorLiftConfigInfo_t *indoorLiftConfigInfo;
+        fcmsPnpIpcCameraManageInfo_t *ipcCameraManage;
     }data;
 }fcmsPnpMsgInfo_t;
 
@@ -331,7 +383,10 @@ bool_t fcmsPnpDeviceSupportCheck(pnpConferenceMatchResult_e service, pnpMqttClie
 
 status_t fcmsPnpCloudMsgSend(ulist_t *infoList,pnpMqttListAction_e action);
 status_t fcmsPnpCallGroupMsgSend(ulist_t *infoList,pnpMqttListAction_e action);
+status_t fcmsPnpGroupCallRuleMqttHandle(ulist_t *infoList, pnpMqttListAction_e action);
+status_t fcmsPnpIpcCameraMsgSend(ulist_t *infoList, pnpMqttListAction_e action);
 status_t fcmsPnpCallModeSet(pnpMqttCallMode_e mode);
+pnpMqttCallMode_e fcmsPnpCallModeGet(void);
 status_t fcmsPnpLiftControlMsgSend(liftControlConfigInfo_t *liftInfo);
 
 /**

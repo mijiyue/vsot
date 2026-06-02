@@ -268,6 +268,7 @@ typedef enum
     EGS_PROFILE_REPAT_DAILY = 1,      /* 每天 */
     EGS_PROFILE_REPAT_WEEKLY = 2,     /* 每周 */
     EGS_PROFILE_REPAT_MONTHLY = 3,    /* 每月 */
+    EGS_PROFILE_REPAT_LEASE = 4,        /* 租期类型 */
     EGS_PROFILE_REPAT_TYPE_MAX
 }egsProfileRepeatType_e;
 

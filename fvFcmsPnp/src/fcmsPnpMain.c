@@ -1,5 +1,6 @@
 #include "fcmsPnpMain.h"
 #include "fcmsPnpApi.h"
+#include "fcmsGroupCall.h"
 #include "pfmEvent.h"
 #include "osaTask.h"
 #include "osaSem.h"
@@ -17,7 +18,9 @@
 #include "lcConfig.h"
 #include "configApi.h"
 #include "pfmDoorAccess.h"
+#include "mqttApi.h"
 
+#include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
 #include <arpa/inet.h>
@@ -58,12 +61,14 @@ STATIC const char *fcmsPnpEventToString(fcmsPnpMsgEvent_e event)
     {
         case FCMS_PNP_CLOUD_DEVICE_MANAGE_EVENT:     	return "cloud device mange";
 		case FCMS_PNP_CALL_GROUP_EVENT:  	            return "cloud group call";
+        case FCMS_PNP_GROUP_CALL_RULE_EVENT:            return "cloud group call rule";
         case FCMS_PNP_FDDP_DEVICE_MANAGE_EVENT:  	    return "fddp device mange";
         case FCMS_PNP_BASE_INFO_UPDATE_EVENT:  	        return "base info update";
         case FCMS_PNP_CALL_MODE_SET_EVENT:  	        return "call mode set";
         case FCMS_PNP_CLEAR_EVENT:  	                return "info clear";
         case FCMS_PNP_RECV_PNP_DISABLE_EVENT:  	        return "recv pnp disable";
         case FCMS_PNP_RECV_CONFERENCE_DISABLE_EVENT:  	return "conference disable";
+        case FCMS_PNP_IPC_CAMERA_EVENT:                 return "ipc camera cloud";
         default:									    return "invalid event";
     }
 }
@@ -77,6 +82,11 @@ status_t fcmsPnpBindHandleCbRegistry(fcmsPnpBindHandleCbRegistry_t *infoHandle)
     }
     memcpy(&gfcmsPnpBindHandle,infoHandle,sizeof(fcmsPnpBindHandleCbRegistry_t));
     return OK;
+}
+
+pnpMqttCallMode_e fcmsPnpCallModeGet(void)
+{
+    return gCallMode;
 }
 
 bool_t fcmsPnpDeviceSupportCheck(pnpConferenceMatchResult_e service, pnpMqttClientDeviceType_e deviceType)
@@ -442,6 +452,86 @@ status_t fcmsPnpCallGroupMsgSend(ulist_t *infoList,pnpMqttListAction_e action)
     return OK;
 }
 
+/** 与 mqttGroupCallRuleListFree 等价的释放逻辑；链表节点须与 mqttFanvil.h 中布局一致（见 pnpMqttGroupCallRule*）。 */
+STATIC void fcmsPnpGroupCallRuleListFree(ulist_t *ruleList)
+{
+    pnpMqttGroupCallRuleBlock_t *block = NULL;
+    pnpMqttGroupCallRuleContact_t *row = NULL;
+
+    if (NULL == ruleList)
+    {
+        return;
+    }
+
+    while (NULL != (block = (pnpMqttGroupCallRuleBlock_t *)uListRemove(ruleList, 0)))
+    {
+        if (block->contactList)
+        {
+            while (NULL != (row = (pnpMqttGroupCallRuleContact_t *)uListRemove(block->contactList, 0)))
+            {
+                uFree(row);
+                row = NULL;
+            }
+            uListUninit(block->contactList);
+            block->contactList = NULL;
+        }
+        uFree(block);
+        block = NULL;
+    }
+    uListUninit(ruleList);
+}
+
+status_t fcmsPnpGroupCallRuleMqttHandle(ulist_t *infoList, pnpMqttListAction_e action)
+{
+    fcmsPnpMsgInfo_t msg;
+    status_t ret = ERROR;
+    pnpMqttListAction_e normalized = action;
+
+    if (NULL == infoList)
+    {
+        logError(gFcmsPnpLogName, "%s params is NULL !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (PNP_MQTT_LIST_SET == action || PNP_MQTT_LIST_MODIFY == action)
+    {
+        normalized = PNP_MQTT_LIST_SET;
+    }
+    else if (PNP_MQTT_LIST_DEL == action)
+    {
+        normalized = PNP_MQTT_LIST_DEL;
+    }
+    else
+    {
+        logError(gFcmsPnpLogName, "%s invalid action=%d\n", __FUNCTION__, (int)action);
+        fcmsPnpGroupCallRuleListFree(infoList);
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(fcmsPnpMsgInfo_t));
+    msg.event = FCMS_PNP_GROUP_CALL_RULE_EVENT;
+    msg.data.groupCallRule = (fcmsPnpGroupCallRuleInfo_t *)uMalloc(sizeof(fcmsPnpGroupCallRuleInfo_t));
+    if (!msg.data.groupCallRule)
+    {
+        fcmsPnpGroupCallRuleListFree(infoList);
+        logError(gFcmsPnpLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    msg.data.groupCallRule->action = normalized;
+    msg.data.groupCallRule->ruleList = infoList;
+    ret = fcmsPnpMsgSend(&msg);
+    if (ret != OK)
+    {
+        fcmsPnpGroupCallRuleListFree(infoList);
+        uFree(msg.data.groupCallRule);
+        msg.data.groupCallRule = NULL;
+        logError(gFcmsPnpLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
+}
+
 /**
  * @brief 释放即插即用list
  */
@@ -540,6 +630,7 @@ status_t fcmsPnpBaseInfoUpdateMsgSend(pnpMqttBaseInfoChangeInfo_t *baseInfo)
     uStrSafeCopy(msg.data.updateInfo->name,sizeof(msg.data.updateInfo->name),baseInfo->name);
     uStrSafeCopy(msg.data.updateInfo->doorUsername,sizeof(msg.data.updateInfo->doorUsername),baseInfo->doorUsername);
     uStrSafeCopy(msg.data.updateInfo->doorPassword,sizeof(msg.data.updateInfo->doorPassword),baseInfo->doorPassword);
+    uStrSafeCopy(msg.data.updateInfo->bluetoothMac,sizeof(msg.data.updateInfo->doorPassword),baseInfo->bluetoothMac);
     msg.data.updateInfo->port = baseInfo->port;
 
     ret = fcmsPnpMsgSend(&msg);
@@ -964,6 +1055,7 @@ STATIC void processDoorPhonePnpDeviceAdd(pnpMqttDeviceManagerInfo_t *device, fcm
         {
             uStrSafeCopy(baseInfo->ip, sizeof(baseInfo->ip), member->ip);
             uStrSafeCopy(baseInfo->mac, sizeof(baseInfo->mac), member->mac);
+            uStrSafeCopy(baseInfo->bluetoothMac, sizeof(baseInfo->bluetoothMac), device->bluetoothMac);
             fcmsPnpBaseInfoUpdateMsgSend(baseInfo);
 
             memset(baseInfo, 0, sizeof(*baseInfo));
@@ -1063,6 +1155,7 @@ STATIC void processIndoorPnpDeviceAdd(pnpMqttDeviceManagerInfo_t *device, fcmsPn
         uStrSafeCopy(baseInfo.doorUsername, sizeof(baseInfo.doorUsername), device->doorUsername);
         uStrSafeCopy(baseInfo.doorPassword, sizeof(baseInfo.doorPassword), device->doorPassword);
         uStrSafeCopy(baseInfo.name, sizeof(baseInfo.name), device->name);
+        uStrSafeCopy(baseInfo.bluetoothMac, sizeof(baseInfo.bluetoothMac), device->bluetoothMac);
       
         fcmsPnpBaseInfoUpdateMsgSend(&baseInfo);
     } 
@@ -1203,9 +1296,80 @@ STATIC void rtspDelSpecialHandle(fcmsPnpDbInfo_t *dbInfo, fcmsPnpBindInfo_t *bin
     return;
 }
 
+STATIC void ipcCloudRtspDelSpecialHandle(fcmsPnpDbInfo_t *dbInfo, fcmsPnpBindInfo_t *bindInfo)
+{
+    uStrSafeCopy(bindInfo->newInfo, sizeof(bindInfo->newInfo), dbInfo->ip);
+}
+
+/**
+ * @brief 释放云端下发的 IPC 摄像头 list
+ */
+STATIC status_t fcmsPnpIpcCameraListFree(ulist_t *infoList)
+{
+    pnpMqttIpcCameraInfo_t *cam = NULL;
+
+    while (NULL != (cam = (pnpMqttIpcCameraInfo_t *)uListRemove(infoList, 0)))
+    {
+        uFree(cam);
+        cam = NULL;
+    }
+    uListUninit(infoList);
+    infoList = NULL;
+    return OK;
+}
+
+/**
+ * @brief 深拷贝云端下发的 IPC 摄像头 list，避免跨模块共享所有权
+ */
+STATIC ulist_t *fcmsPnpIpcCameraListDup(ulist_t *infoList)
+{
+    pnpMqttIpcCameraInfo_t *srcCam = NULL;
+    pnpMqttIpcCameraInfo_t *dstCam = NULL;
+    ulist_t *dupList = NULL;
+    int32_t listSize = 0;
+    int32_t i = 0;
+
+    if (NULL == infoList)
+    {
+        return NULL;
+    }
+
+    dupList = uListInit(FALSE);
+    if (NULL == dupList)
+    {
+        return NULL;
+    }
+
+    listSize = uListSize(infoList);
+    for (i = 0; i < listSize; i++)
+    {
+        srcCam = (pnpMqttIpcCameraInfo_t *)uListGet(infoList, i);
+        if (NULL == srcCam)
+        {
+            continue;
+        }
+
+        dstCam = (pnpMqttIpcCameraInfo_t *)uMalloc(sizeof(pnpMqttIpcCameraInfo_t));
+        if (NULL == dstCam)
+        {
+            fcmsPnpIpcCameraListFree(dupList);
+            return NULL;
+        }
+
+        memset(dstCam, 0, sizeof(*dstCam));
+        uStrSafeCopy(dstCam->url, sizeof(dstCam->url), srcCam->url);
+        uStrSafeCopy(dstCam->refid, sizeof(dstCam->refid), srcCam->refid);
+        uStrSafeCopy(dstCam->name, sizeof(dstCam->name), srcCam->name);
+        uListAppend(dupList, (addr_t)dstCam);
+    }
+
+    return dupList;
+}
+
 
 /**
  * 门相关特殊处理函数：解析门编号、生成访问URL、循环触发门删除回调
+ *
  * @param dbInfo 设备数据库信息
  * @param bindInfo 绑定信息
  */
@@ -1339,6 +1503,247 @@ STATIC void processPnpDeviceDel(fcmsPnpDbInfo_t *dbInfo, fcmsPnpBindInfo_t *bind
     }
 
     return;
+}
+
+
+/**
+ * @brief 云端下发 IPC 摄像头列表：按 refid 新增或更新并同步 RTSP 绑定与数据库
+ */
+STATIC status_t fcmsPnpIpcCameraUpsertListProcess(fcmsPnpIpcCameraManageInfo_t *ipcManage)
+{
+    fcmsPnpDbInfo_t dbInfo = {0};
+    fcmsPnpBindInfo_t bindInfo = {0};
+    pnpMqttIpcCameraInfo_t *item = NULL;
+    int32_t id = 0;
+    status_t ret = OK;
+    status_t saveRet = ERROR;
+    char *locationPtr = NULL;
+    ulist_t *list = NULL;
+
+    if (NULL == ipcManage || NULL == ipcManage->ipcCameraList)
+    {
+        logError(gFcmsPnpLogName, "%s invalid param", __FUNCTION__);
+        return ERROR;
+    }
+
+    list = ipcManage->ipcCameraList;
+    while (NULL != uListGet(list, 0))
+    {
+        item = (pnpMqttIpcCameraInfo_t *)uListRemove(list, 0);
+        if (NULL == item)
+        {
+            break;
+        }
+        memset(&dbInfo, 0, sizeof(dbInfo));
+        memset(&bindInfo, 0, sizeof(bindInfo));
+        id = fcmsPnpGetIdByMac(item->refid);
+        if (0 < id)
+        {
+            if (OK != fcmsPnpInfoGetByMac(item->refid, &dbInfo))
+            {
+                uFree(item);
+                ret = ERROR;
+                continue;
+            }
+            if (FCMS_PNP_DEVICE_IP_CAMERA != (fcmsPnpDeviceType_e)dbInfo.deviceType)
+            {
+                logWarn(gFcmsPnpLogName, "%s refid=%s exists as other type", __FUNCTION__, item->refid);
+                uFree(item);
+                continue;
+            }
+            locationPtr = strstr(dbInfo.location, FCMS_PNP_LOCALTION_RTSP);
+            if (locationPtr)
+            {
+                fcmsPnpLocationParse(locationPtr, FCMS_PNP_LOCALTION_RTSP, bindInfo.location, sizeof(bindInfo.location));
+            }
+            uStrSafeCopy(bindInfo.oldInfo, sizeof(bindInfo.oldInfo), dbInfo.ip);
+            uStrSafeCopy(bindInfo.newInfo, sizeof(bindInfo.newInfo), item->url);
+            uStrSafeCopy(bindInfo.oldName, sizeof(bindInfo.oldName), dbInfo.deviceName);
+            uStrSafeCopy(bindInfo.newName, sizeof(bindInfo.newName), item->name);
+            bindInfo.deviceType = PNP_DEVICE_CLIENT_IP_CAMERA;
+            if (gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb)
+            {
+                gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb(FCMS_PNP_MODIFY, &bindInfo);
+            }
+            uStrSafeCopy(dbInfo.ip, sizeof(dbInfo.ip), item->url);
+            uStrSafeCopy(dbInfo.deviceName, sizeof(dbInfo.deviceName), item->name);
+            if ('\0' != bindInfo.location[0])
+            {
+                snprintf(dbInfo.location, sizeof(dbInfo.location), "%s%s;",
+                         FCMS_PNP_LOCALTION_RTSP, bindInfo.location);
+            }
+            fcmsPnpInfoSetById(id, &dbInfo);
+        }
+        else
+        {
+            uStrSafeCopy(dbInfo.mac, sizeof(dbInfo.mac), item->refid);
+            dbInfo.source = FCMS_PNP_SOURCE_CLOUD;
+            dbInfo.deviceType = FCMS_PNP_DEVICE_IP_CAMERA;
+            uStrSafeCopy(dbInfo.deviceName, sizeof(dbInfo.deviceName), item->name);
+            uStrSafeCopy(dbInfo.ip, sizeof(dbInfo.ip), item->url);
+            dbInfo.callMode = gCallMode;
+            fcmsPnpInfoAdd(&dbInfo);
+            uStrSafeCopy(bindInfo.newInfo, sizeof(bindInfo.newInfo), item->url);
+            uStrSafeCopy(bindInfo.newName, sizeof(bindInfo.newName), item->name);
+            bindInfo.deviceType = PNP_DEVICE_CLIENT_IP_CAMERA;
+            if (gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb)
+            {
+                gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb(FCMS_PNP_SET, &bindInfo);
+                uStrSafeCat(dbInfo.location, sizeof(dbInfo.location), bindInfo.location);
+                uStrSafeCat(dbInfo.location, sizeof(dbInfo.location), ";");
+            }
+            fcmsPnpInfoSetById(dbInfo.id, &dbInfo);
+        }
+        uFree(item);
+        item = NULL;
+    }
+    uListUninit(list);
+    ipcManage->ipcCameraList = NULL;
+
+    saveRet = configSave();
+    if (saveRet)
+    {
+        logWarn(gFcmsPnpLogName, "%s configSave error code=%d", __FUNCTION__, configErrNoGet());
+    }
+    return ret;
+}
+
+/**
+ * @brief 云端下发 IPC 摄像头－删除处理
+ */
+STATIC status_t fcmsPnpIpcCameraDelProcess(fcmsPnpIpcCameraManageInfo_t *ipcManage)
+{
+    fcmsPnpDbInfo_t dbInfo = {0};
+    fcmsPnpBindInfo_t bindInfo = {0};
+    pnpMqttIpcCameraInfo_t *item = NULL;
+    status_t saveRet = ERROR;
+    ulist_t *list = NULL;
+
+    if (NULL == ipcManage || NULL == ipcManage->ipcCameraList)
+    {
+        logError(gFcmsPnpLogName, "%s invalid param", __FUNCTION__);
+        return ERROR;
+    }
+
+    list = ipcManage->ipcCameraList;
+    while (NULL != uListGet(list, 0))
+    {
+        item = (pnpMqttIpcCameraInfo_t *)uListRemove(list, 0);
+        if (NULL == item)
+        {
+            break;
+        }
+        memset(&dbInfo, 0, sizeof(dbInfo));
+        memset(&bindInfo, 0, sizeof(bindInfo));
+        if (OK != fcmsPnpInfoGetByMac(item->refid, &dbInfo))
+        {
+            uFree(item);
+            continue;
+        }
+        if (FCMS_PNP_DEVICE_IP_CAMERA != (fcmsPnpDeviceType_e)dbInfo.deviceType)
+        {
+            logWarn(gFcmsPnpLogName, "%s refid=%s not ipc camera type", __FUNCTION__, item->refid);
+            uFree(item);
+            continue;
+        }
+        if (FCMS_PNP_SOURCE_CLOUD != dbInfo.source)
+        {
+            logWarn(gFcmsPnpLogName, "%s refid=%s source mismatch", __FUNCTION__, item->refid);
+            uFree(item);
+            continue;
+        }
+        processPnpDeviceDel(&dbInfo, &bindInfo, FCMS_PNP_LOCALTION_RTSP,
+                            gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb, ipcCloudRtspDelSpecialHandle);
+        fcmsPnpInfoDelById(dbInfo.id);
+        uFree(item);
+        item = NULL;
+    }
+    uListUninit(list);
+    ipcManage->ipcCameraList = NULL;
+    saveRet = configSave();
+    if (saveRet)
+    {
+        logWarn(gFcmsPnpLogName, "%s configSave error code=%d", __FUNCTION__, configErrNoGet());
+    }
+    return OK;
+}
+
+/**
+ * @brief 主任务事件处理－云端下发 IPC 摄像头数据处理
+ */
+STATIC status_t fcmsPnpCloudIpcCameraHandle(fcmsPnpIpcCameraManageInfo_t *ipcManage)
+{
+    if (NULL == ipcManage || NULL == ipcManage->ipcCameraList)
+    {
+        logError(gFcmsPnpLogName, "%s invalid param", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (PNP_DEVICE_CLIENT_INDOORS != fcmsPnpDeviceTypeGet())
+    {
+        logWarn(gFcmsPnpLogName, "%s skip: not indoor device", __FUNCTION__);
+        fcmsPnpIpcCameraListFree(ipcManage->ipcCameraList);
+        ipcManage->ipcCameraList = NULL;
+        return OK;
+    }
+
+    if (PNP_MQTT_LIST_SET == ipcManage->action)
+    {
+        fcmsPnpIpcCameraUpsertListProcess(ipcManage);
+    }
+    else if (PNP_MQTT_LIST_DEL == ipcManage->action)
+    {
+        fcmsPnpIpcCameraDelProcess(ipcManage);
+    }
+    else
+    {
+        logError(gFcmsPnpLogName, "%s unknown action = [%d]", __FUNCTION__,ipcManage->action);
+        fcmsPnpIpcCameraListFree(ipcManage->ipcCameraList);
+        ipcManage->ipcCameraList = NULL;
+    }
+    return OK;
+}
+
+status_t fcmsPnpIpcCameraMsgSend(ulist_t *infoList, pnpMqttListAction_e action)
+{
+    fcmsPnpMsgInfo_t msg;
+    ulist_t *dupList = NULL;
+    status_t ret = ERROR;
+
+    if (NULL == infoList)
+    {
+        logError(gFcmsPnpLogName, "%s params is NULL !\n", __FUNCTION__);
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(fcmsPnpMsgInfo_t));
+    msg.event = FCMS_PNP_IPC_CAMERA_EVENT;
+    dupList = fcmsPnpIpcCameraListDup(infoList);
+    if (NULL == dupList)
+    {
+        logError(gFcmsPnpLogName, "%s dup list error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    msg.data.ipcCameraManage = (fcmsPnpIpcCameraManageInfo_t *)uMalloc(sizeof(fcmsPnpIpcCameraManageInfo_t));
+    if (!msg.data.ipcCameraManage)
+    {
+        fcmsPnpIpcCameraListFree(dupList);
+        logError(gFcmsPnpLogName, "%s malloc error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    msg.data.ipcCameraManage->action = action;
+    msg.data.ipcCameraManage->ipcCameraList = dupList;
+
+    ret = fcmsPnpMsgSend(&msg);
+    if (ret != OK)
+    {
+        fcmsPnpIpcCameraListFree(dupList);
+        uFree(msg.data.ipcCameraManage);
+        msg.data.ipcCameraManage = NULL;
+        logError(gFcmsPnpLogName, "%s send error !\n", __FUNCTION__);
+        return ERROR;
+    }
+    return OK;
 }
 
 
@@ -2435,6 +2840,11 @@ STATIC status_t fcmsPnpIpAndAuthChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBas
     int32_t index = 0;
     int32_t deviceLocation = 0;
     char itemName[NAME_LEN_MAX] = {0};
+
+#ifdef __FCMS_GROUP_CALL__
+    (void)fcmsGroupCallLanDeviceIpSync(dbInfo->mac, updateInfo->ip);
+#endif
+
     pnpMqttClientDeviceType_e deviceType = PNP_DEVICE_CLIENT_INDOORS;
     int i = 0;
 
@@ -2599,6 +3009,10 @@ STATIC status_t fcmsPnpIpChangeProcess(fcmsPnpDbInfo_t *dbInfo,fcmsPnpBaseInfoUp
     char itemName[NAME_LEN_MAX] = {0};
     pnpMqttClientDeviceType_e deviceType = PNP_DEVICE_CLIENT_INDOORS;
     int i = 0; 
+
+#ifdef __FCMS_GROUP_CALL__
+    (void)fcmsGroupCallLanDeviceIpSync(dbInfo->mac, updateInfo->ip);
+#endif
 
     if(PNP_MQTT_CALL_MODE_LOCAL == gCallMode)
     {
@@ -3232,6 +3646,13 @@ STATIC status_t fcmsPnpCallModeSetHandle(fcmsPnpCallModeInfo_t *callMode)
         logWarn(gFcmsPnpLogName, "%s configSave error! error code = [%d]", __FUNCTION__,configErrNoGet());
     }
     gCallMode = callMode->mode;
+#ifdef __FCMS_GROUP_CALL__
+    if (OK != fcmsGroupCallMemberContactSyncByCallMode(gCallMode))
+    {
+        logWarn(gFcmsPnpLogName, "%s sync cloud group-call contacts failed after mode switch[%d]",
+                __FUNCTION__, gCallMode);
+    }
+#endif
     return OK;
 }
 
@@ -3981,6 +4402,21 @@ STATIC void fcmsPnpTaskCenter()
                 msg.data.groupCall = NULL;
             }
 		}
+        else if(FCMS_PNP_GROUP_CALL_RULE_EVENT == msg.event)
+        {
+            if (msg.data.groupCallRule)
+            {
+                (void)fcmsGroupCallRuleMqttApply((int32_t)msg.data.groupCallRule->action,
+                    msg.data.groupCallRule->ruleList);
+                if (msg.data.groupCallRule->ruleList)
+                {
+                    fcmsPnpGroupCallRuleListFree(msg.data.groupCallRule->ruleList);
+                    msg.data.groupCallRule->ruleList = NULL;
+                }
+                uFree(msg.data.groupCallRule);
+                msg.data.groupCallRule = NULL;
+            }
+        }
         else if(FCMS_PNP_FDDP_DEVICE_MANAGE_EVENT == msg.event)
         {
             if(msg.data.fddpList)
@@ -4062,6 +4498,15 @@ STATIC void fcmsPnpTaskCenter()
                 fcmsPnpFddpConferenceDeviceManageHandle(msg.data.fddpList);
             }
         }
+        else if(FCMS_PNP_IPC_CAMERA_EVENT == msg.event)
+        {
+            if(msg.data.ipcCameraManage)
+            {
+                fcmsPnpCloudIpcCameraHandle(msg.data.ipcCameraManage);
+                uFree(msg.data.ipcCameraManage);
+                msg.data.ipcCameraManage = NULL;
+            }
+        }
         else
         {
             logWarn(gFcmsPnpLogName, "[%s] event error",__FUNCTION__);
@@ -4079,6 +4524,7 @@ STATIC status_t fcmsPnpAuthConfigChangeCb(char *eventName, void *handle, int32_t
     char itemName[NAME_LEN_MAX] = {0};
     char username[FCMS_PNP_USERNAME_LEN] = {0};
     char password[FCMS_PNP_PASSWORD_LEN] = {0};
+    char bluetoothMac[MAC_LEN_MAX] = {0};
 
     configChangeEvent_t *newEventParam = (configChangeEvent_t*)eventParam;
 
@@ -4095,6 +4541,7 @@ STATIC status_t fcmsPnpAuthConfigChangeCb(char *eventName, void *handle, int32_t
             uStrSafeCopy(baseInfo.doorUsername,sizeof(baseInfo.doorUsername),username);
             uStrSafeCopy(baseInfo.doorPassword,sizeof(baseInfo.doorPassword),password);
             nmGetMacAddress(baseInfo.mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+            mqttGetEgsDeviceBluetoothMac(baseInfo.bluetoothMac, sizeof(baseInfo.bluetoothMac));
             uEventRaise("MQTT_CLINET_BASE_INFO_EVENT", &baseInfo, sizeof(pnpMqttBaseInfoChangeInfo_t));
 
             uStrSafeCopy(gDoorUsername,sizeof(gDoorUsername),username);
@@ -4113,6 +4560,7 @@ STATIC status_t fcmsPnpAuthConfigChangeCb(char *eventName, void *handle, int32_t
             uStrSafeCopy(baseInfo.username,sizeof(baseInfo.username),username);
             uStrSafeCopy(baseInfo.password,sizeof(baseInfo.password),password);
             nmGetMacAddress(baseInfo.mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+            mqttGetEgsDeviceBluetoothMac(baseInfo.bluetoothMac, sizeof(baseInfo.bluetoothMac));
             uEventRaise("MQTT_CLINET_BASE_INFO_EVENT", &baseInfo, sizeof(pnpMqttBaseInfoChangeInfo_t));
 
             uStrSafeCopy(gRtspUsername,sizeof(gRtspUsername),username);
@@ -4130,6 +4578,7 @@ STATIC int32_t fcmsPnpIpChangeEventProcessCb(char *eventName, void *handle,int32
 {
     pfmEventChanged_t *pfmEvent = NULL;
     pnpMqttBaseInfoChangeInfo_t baseInfo = {0};
+    fcmsPnpGroupCallConfigSyncReason_e syncReason = FCMS_PNP_GROUP_CALL_CONFIG_SYNC_REASON_OTHER;
     
     pfmEvent = (pfmEventChanged_t*)eventParam;
     if (NULL == pfmEvent)
@@ -4144,11 +4593,20 @@ STATIC int32_t fcmsPnpIpChangeEventProcessCb(char *eventName, void *handle,int32
         {
             uStrSafeCopy(baseInfo.ip,sizeof(baseInfo.ip),pfmEvent->u.netChanged.ip);
             nmGetMacAddress(baseInfo.mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+            mqttGetEgsDeviceBluetoothMac(baseInfo.bluetoothMac, sizeof(baseInfo.bluetoothMac));
             uEventRaise("MQTT_CLINET_BASE_INFO_EVENT", &baseInfo, sizeof(pnpMqttBaseInfoChangeInfo_t));
 
             fcmsPnpBaseChangeSend(&baseInfo);
             break;
         }
+#ifdef __FCMS_GROUP_CALL__
+        case PFM_CONTACT_CHANGED:
+        {
+            fcmsGroupCallDbSync();
+            uEventRaise(FCMS_PNP_GROUP_CALL_CONFIG_SYNCED_EVENT, &syncReason, sizeof(syncReason));
+            break;
+        }
+#endif
         default:
         {
             break;
@@ -4200,6 +4658,7 @@ STATIC status_t fcmsPnpSysStartProcess(const char *eventName, void *handle, int3
     uStrSafeCopy(baseInfo.doorUsername,sizeof(baseInfo.doorUsername),gDoorUsername);
     uStrSafeCopy(baseInfo.doorPassword,sizeof(baseInfo.doorPassword),gDoorPassword);
     nmGetMacAddress(baseInfo.mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    mqttGetEgsDeviceBluetoothMac(baseInfo.bluetoothMac, sizeof(baseInfo.bluetoothMac));
     fcmsPnpBaseChangeSend(&baseInfo);
     uEventCare(PFM_EVENT_REPORT_NAME, (EVENTPROCESS)fcmsPnpIpChangeEventProcessCb, NULL);
     return OK;
@@ -4362,6 +4821,9 @@ status_t fcmsPnpMoudleInit()
     }
     fcmsPnpOpenDatabase();
     fcmsPnpFddpAdapterInit();
+#ifdef __FCMS_GROUP_CALL__
+    fcmsGroupCallInit();
+#endif
 
     gFcmsPnpMsgQ = msgQCreate(FCMS_PNP_MSG_NUM_MAX, sizeof(fcmsPnpMsgInfo_t), MSG_Q_FIFO);
 
@@ -4371,6 +4833,7 @@ status_t fcmsPnpMoudleInit()
     uEventCare(STORAGE_RESET_EVENT_NAME, (EVENTPROCESS)fcmsPnpResetPhoneProcess, NULL);
     uEventCare("VCORE_START_EVENT", (EVENTPROCESS)fcmsPnpSysStartProcess, NULL);
     uEventCare("FCMS_DIAL_CALL_TYPE_SET", (EVENTPROCESS)fcmsPnpDialCallTypeSetProcess, NULL);
+    gFcmsPnpInitStatus = TRUE;
     logInfo(gFcmsPnpLogName, "fcmsPnp init finished!\n");
     return OK;
 }
@@ -4382,6 +4845,9 @@ status_t fcmsPnpMoudleUninit()
         logInfo(gFcmsPnpLogName, "fcmsPnp already uninit!\n");
         return OK;
     }
+#ifdef __FCMS_GROUP_CALL__
+    fcmsGroupCallUninit();
+#endif
     fcmsPnpFddpMoudleUninit();
     gFcmsPnpInitStatus = FALSE;
     logInfo(gFcmsPnpLogName, "fcmsPnp uninit finished!\n");

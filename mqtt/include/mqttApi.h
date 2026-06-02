@@ -36,6 +36,7 @@ extern "C" {
 
 #define MQTT_NUMBER_LEN     32
 #define MQTT_REFID_LEN      64
+#define MQTT_IPC_CAMERA_URL_MAX     128
 #define MQTT_TIME_LEN       128
 #define MQTT_EXTRA_LEN      128
 
@@ -126,6 +127,7 @@ typedef enum
     MQTT_TIMES_DAILY,
     MQTT_TIMES_WEEKLY,
     MQTT_TIMES_MONTHLY,
+    MQTT_TIMES_LEASE,
 }mqttTimesType_e;
 
 typedef struct
@@ -197,6 +199,7 @@ typedef struct
     char password[MQTT_BUFFER_SIZE_64];
     char doorUsername[MQTT_BUFFER_SIZE_32];
     char doorPassword[MQTT_BUFFER_SIZE_64];
+    char bluetoothMac[MAC_LEN_MAX];
 }mqttBaseInfoChangeInfo_t;
 
 /**
@@ -245,6 +248,7 @@ typedef status_t (*mqttEgsSummaryDelWithConditionsCb)(deleteCondition_t info);
 typedef status_t (*mqttEgsBluetoothGetByIdCb)(char *bluetoothUsrId, egsSummaryInfo_t *cardInfo, int32_t exceptId);
 typedef status_t (*mqttEgsFacePicRemoveCb)(int32_t id);
 typedef status_t (*mqttEgsFacePicSaveCb)(char *faceData,int32_t faceDataLen,char *picturePath);
+typedef status_t (*mqttBluetoothMacGetCb)(char *mac, int32_t bufLen);
 
 typedef struct
 {
@@ -270,6 +274,7 @@ typedef status_t (*mqttGroupCalleHandleCb)(ulist_t *infoList,mqttListAction_e ac
 typedef status_t (*mqttCallModeSetCb)(mqttCallMode_e mode);
 typedef status_t (*mqttBaseInfoChangeHandleCb)(mqttBaseInfoChangeInfo_t *info);
 typedef status_t (*mqttLiftControlHandleCb)(ulist_t *info);
+typedef status_t (*mqttIpcCameraHandleCb)(ulist_t *infoList, mqttListAction_e action);
 
 /**
  * @brief 服务器下发的数据处理回调结构体
@@ -278,9 +283,11 @@ typedef struct
 {
     mqttDeviceManageHandleCb onMqttDeviceManageHandleCb;
     mqttGroupCalleHandleCb onMqttGroupCalleHandleCb;
+    mqttGroupCalleHandleCb onMqttFcmsGroupCallRuleHandleCb;
     mqttCallModeSetCb onMqttCallModeSetCb;
     mqttBaseInfoChangeHandleCb onMqttBaseInfoChangeHandleCb;
     mqttLiftControlHandleCb onMqttLiftControlHandleCb;
+    mqttIpcCameraHandleCb onMqttIpcCameraHandleCb;
 }mqttInfoHandleCbRegistry_t;
 
 status_t mqttSaveEgsFacePic(char *faceData,int32_t faceDataLen,char *picturePath);
@@ -309,6 +316,18 @@ status_t mqttFanvilIpcameraListEnableSet(bool_t flag);
  * @return OK/ERROR 成功/失败
  */
 int32_t mqttSetEgsCbRegister(mqttCbRegistry_t *mqttCbRegistry);
+
+/**
+ * @brief 产品层注册：获取本机蓝牙 MAC。
+ * @param cb 实现函数；
+ * @return OK/ERROR
+ */
+int32_t mqttBluetoothMacGetCbRegister(mqttBluetoothMacGetCb cb);
+
+/**
+ * @brief 取本机蓝牙 MAC
+ */
+status_t mqttGetEgsDeviceBluetoothMac(char *mac, int32_t bufLen);
 
 /**
 * @brief 获取当前mqtt 是否启用报警铃声
@@ -400,6 +419,12 @@ mqttSipRegisterType_e mqttSipRegGet();
 * @return OK/ERROR
 */
 status_t mqttInfoHandleCbRegistry(mqttInfoHandleCbRegistry_t *infoHandle);
+
+/**
+ * @brief 释放 FCMS 群呼规则 MQTT 解析生成的 blockList（含各 block 内联系人子链表）
+ * @param blockList uListInit 创建的外层链表，可为 NULL
+ */
+void mqttGroupCallRuleListFree(ulist_t *blockList);
 
 /**
 * @brief 设备基本信息改变上报服务器

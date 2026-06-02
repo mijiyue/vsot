@@ -22,6 +22,151 @@
 STATIC char *gFcmsPnpDbLog = "fcmsPnp.db";
 
 STATIC sDB *gfcmsPnpDbPtr = NULL;
+STATIC bool_t gFcmsGroupCallDbBatchMode = FALSE;
+
+STATIC void fcmsGroupCallDbTransactionBegin(void)
+{
+    if (NULL == gfcmsPnpDbPtr || TRUE == gFcmsGroupCallDbBatchMode)
+    {
+        return;
+    }
+
+    sDbBeginTransaction(gfcmsPnpDbPtr);
+}
+
+STATIC void fcmsGroupCallDbTransactionEnd(void)
+{
+    if (NULL == gfcmsPnpDbPtr || TRUE == gFcmsGroupCallDbBatchMode)
+    {
+        return;
+    }
+
+    sDbEndTransaction(gfcmsPnpDbPtr);
+}
+
+STATIC status_t fcmsPnpDbRecreateGroupCallTable(sqlite3 *db)
+{
+    int32_t rc = SQLITE_OK;
+    char *errmsg = NULL;
+    char cmdStr[128] = {0};
+
+    if (NULL == db)
+    {
+        logError(gFcmsPnpDbLog, "%s: db is NULL.", __FUNCTION__);
+        return ERROR;
+    }
+
+    snprintf(cmdStr, sizeof(cmdStr), "DROP TABLE IF EXISTS %s;", FCMS_PNP_TABLE_NAME_GROUP_CALL);
+    rc = sqlite3_exec(db, cmdStr, NULL, NULL, &errmsg);
+    if (rc != SQLITE_OK)
+    {
+        logError(gFcmsPnpDbLog, "%s: cmdStr[%s] error '%s'.",
+            __FUNCTION__, cmdStr, NULL == errmsg ? "" : errmsg);
+        sqlite3_free(errmsg);
+        errmsg = NULL;
+        return ERROR;
+    }
+
+    rc = sqlite3_exec(db, DB_CREATE_FCMS_GROUP_CALL_TABLE, NULL, NULL, &errmsg);
+    if (rc != SQLITE_OK)
+    {
+        logError(gFcmsPnpDbLog, "%s: cmdStr[%s] error '%s'.",
+            __FUNCTION__, DB_CREATE_FCMS_GROUP_CALL_TABLE, NULL == errmsg ? "" : errmsg);
+        sqlite3_free(errmsg);
+        errmsg = NULL;
+        return ERROR;
+    }
+
+    return OK;
+}
+
+STATIC status_t fcmsPnpDbEnsureGroupCallTable(sqlite3 *db)
+{
+    sqlite3_stmt *stmt = NULL;
+    int32_t rc = SQLITE_OK;
+    int32_t columnCount = 0;
+    char checkColumnCmd[128] = {0};
+    const char *expectedColumns[] =
+    {
+        FCMS_GROUP_CALL_ITEM_ID,
+        FCMS_GROUP_CALL_ITEM_NAME,
+        FCMS_GROUP_CALL_ITEM_RULE,
+        FCMS_GROUP_CALL_ITEM_PARENT_RULE,
+        FCMS_GROUP_CALL_ITEM_TYPE,
+        FCMS_GROUP_CALL_ITEM_SOURCE,
+        FCMS_GROUP_CALL_ITEM_SIP_LINE,
+        FCMS_GROUP_CALL_ITEM_IP,
+        FCMS_GROUP_CALL_ITEM_SIP_NUMBER,
+        FCMS_GROUP_CALL_ITEM_ALIAS,
+        FCMS_GROUP_CALL_ITEM_CONTECT_ID,
+        FCMS_GROUP_CALL_ITEM_CUSTOM,
+    };
+    bool_t expectedSchemaMatch = TRUE;
+
+    if (NULL == db)
+    {
+        logError(gFcmsPnpDbLog, "%s: db is NULL.", __FUNCTION__);
+        return ERROR;
+    }
+
+    snprintf(checkColumnCmd, sizeof(checkColumnCmd), "PRAGMA table_info(%s);", FCMS_PNP_TABLE_NAME_GROUP_CALL);
+    rc = sqlite3_prepare_v2(db, checkColumnCmd, -1, &stmt, NULL);
+    if (rc != SQLITE_OK)
+    {
+        logError(gFcmsPnpDbLog, "%s: prepare error '%s'.", __FUNCTION__, sqlite3_errmsg(db));
+        return ERROR;
+    }
+
+    while (SQLITE_ROW == sqlite3_step(stmt))
+    {
+        const char *currentColumn = (const char *)sqlite3_column_text(stmt, 1);
+
+        if (columnCount >= sizeof(expectedColumns) / sizeof(expectedColumns[0])
+            || NULL == currentColumn || 0 != strcmp(currentColumn, expectedColumns[columnCount]))
+        {
+            expectedSchemaMatch = FALSE;
+        }
+        columnCount++;
+    }
+    sqlite3_finalize(stmt);
+    stmt = NULL;
+
+    if (columnCount == sizeof(expectedColumns) / sizeof(expectedColumns[0]) && TRUE == expectedSchemaMatch)
+    {
+        return OK;
+    }
+
+    return fcmsPnpDbRecreateGroupCallTable(db);
+}
+
+STATIC status_t fcmsPnpDbEnsureExtraTables(sqlite3 *db)
+{
+    int32_t rc = SQLITE_OK;
+    char *errmsg = NULL;
+
+    if (NULL == db)
+    {
+        logError(gFcmsPnpDbLog, "%s: db is NULL.", __FUNCTION__);
+        return ERROR;
+    }
+
+    rc = sqlite3_exec(db, DB_CREATE_FCMS_PNP_TABLE_CONFERENCE, NULL, NULL, &errmsg);
+    if (rc != SQLITE_OK)
+    {
+        logInfo(gFcmsPnpDbLog, "%s: cmdStr[%s] error '%s'.",
+            __FUNCTION__, DB_CREATE_FCMS_PNP_TABLE_CONFERENCE, NULL == errmsg ? "" : errmsg);
+        sqlite3_free(errmsg);
+        errmsg = NULL;
+    }
+
+    rc = fcmsPnpDbEnsureGroupCallTable(db);
+    if (OK != rc)
+    {
+        logError(gFcmsPnpDbLog, "%s: ensure group call table failed.", __FUNCTION__);
+    }
+
+    return OK;
+}
 
 void fcmsPnpSearchResultFree(sDbResult_t *searchResult)
 {
@@ -121,6 +266,109 @@ STATIC status_t fcmsPnpGetListToInfo(sDbResult_t searchResult, fcmsPnpDbInfo_t *
     {
         info->port = atoi(searchResult.result[column+13]);
     }
+
+    return OK;
+}
+
+STATIC status_t fcmsGroupCallGetInfoToList(columnValue_t *columnValueList, fcmsGroupCallEntry_t *info)
+{
+    if (NULL == columnValueList || NULL == info)
+    {
+        logError(gFcmsPnpDbLog, "%s: param error.", __FUNCTION__);
+        return ERROR;
+    }
+
+    uStrSafeCopy(columnValueList[0].columnName, MAX_DB_ITEM_LEN, FCMS_GROUP_CALL_ITEM_NAME);
+    snprintf(columnValueList[0].columnValue, URL_LEN_MAX, "%s", info->name);
+    uStrSafeCopy(columnValueList[1].columnName, MAX_DB_ITEM_LEN, FCMS_GROUP_CALL_ITEM_RULE);
+    snprintf(columnValueList[1].columnValue, URL_LEN_MAX, "%s", info->rule);
+    uStrSafeCopy(columnValueList[2].columnName, MAX_DB_ITEM_LEN, FCMS_GROUP_CALL_ITEM_PARENT_RULE);
+    snprintf(columnValueList[2].columnValue, URL_LEN_MAX, "%s", info->parentRule);
+    uStrSafeCopy(columnValueList[3].columnName, MAX_DB_ITEM_LEN, FCMS_GROUP_CALL_ITEM_TYPE);
+    snprintf(columnValueList[3].columnValue, URL_LEN_MAX, "%d", info->type);
+    uStrSafeCopy(columnValueList[4].columnName, MAX_DB_ITEM_LEN, FCMS_GROUP_CALL_ITEM_SOURCE);
+    snprintf(columnValueList[4].columnValue, URL_LEN_MAX, "%d", info->source);
+    uStrSafeCopy(columnValueList[5].columnName, MAX_DB_ITEM_LEN, FCMS_GROUP_CALL_ITEM_SIP_LINE);
+    snprintf(columnValueList[5].columnValue, URL_LEN_MAX, "%d", info->sipLine);
+    uStrSafeCopy(columnValueList[6].columnName, MAX_DB_ITEM_LEN, FCMS_GROUP_CALL_ITEM_IP);
+    snprintf(columnValueList[6].columnValue, URL_LEN_MAX, "%s", info->ip);
+    uStrSafeCopy(columnValueList[7].columnName, MAX_DB_ITEM_LEN, FCMS_GROUP_CALL_ITEM_SIP_NUMBER);
+    snprintf(columnValueList[7].columnValue, URL_LEN_MAX, "%s", info->sipNumber);
+    uStrSafeCopy(columnValueList[8].columnName, MAX_DB_ITEM_LEN, FCMS_GROUP_CALL_ITEM_ALIAS);
+    snprintf(columnValueList[8].columnValue, URL_LEN_MAX, "%s", info->alias);
+    uStrSafeCopy(columnValueList[9].columnName, MAX_DB_ITEM_LEN, FCMS_GROUP_CALL_ITEM_CONTECT_ID);
+    snprintf(columnValueList[9].columnValue, URL_LEN_MAX, "%d", info->contectId);
+    uStrSafeCopy(columnValueList[10].columnName, MAX_DB_ITEM_LEN, FCMS_GROUP_CALL_ITEM_CUSTOM);
+    snprintf(columnValueList[10].columnValue, URL_LEN_MAX, "%s", info->custom);
+
+    return OK;
+}
+
+STATIC status_t fcmsGroupCallGetListToInfo(sDbResult_t searchResult, int32_t rowIndex, fcmsGroupCallEntry_t *info)
+{
+    int32_t baseIndex = 0;
+
+    if (NULL == info || rowIndex < 0)
+    {
+        logError(gFcmsPnpDbLog, "%s: param error.", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (searchResult.column != FCMS_GROUP_CALL_COLUMN_NUM || rowIndex >= searchResult.row)
+    {
+        logError(gFcmsPnpDbLog, "%s: result invalid column=%d row=%d rowIndex=%d.",
+            __FUNCTION__, searchResult.column, searchResult.row, rowIndex);
+        return ERROR;
+    }
+
+    baseIndex = searchResult.column * (rowIndex + 1);
+
+    if (searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_ID_DB_NUM])
+    {
+        info->id = atoi(searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_ID_DB_NUM]);
+    }
+
+    snprintf(info->name, sizeof(info->name), "%s",
+        searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_NAME_DB_NUM] ?
+        searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_NAME_DB_NUM] : "");
+    snprintf(info->rule, sizeof(info->rule), "%s",
+        searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_RULE_DB_NUM] ?
+        searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_RULE_DB_NUM] : "");
+    snprintf(info->parentRule, sizeof(info->parentRule), "%s",
+        searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_PARENT_RULE_DB_NUM] ?
+        searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_PARENT_RULE_DB_NUM] : "");
+
+    if (searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_TYPE_DB_NUM])
+    {
+        info->type = atoi(searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_TYPE_DB_NUM]);
+    }
+
+    if (searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_SOURCE_DB_NUM])
+    {
+        info->source = atoi(searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_SOURCE_DB_NUM]);
+    }
+
+    if (searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_SIP_LINE_DB_NUM])
+    {
+        info->sipLine = atoi(searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_SIP_LINE_DB_NUM]);
+    }
+
+    snprintf(info->ip, sizeof(info->ip), "%s",
+        searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_IP_DB_NUM] ?
+        searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_IP_DB_NUM] : "");
+    snprintf(info->sipNumber, sizeof(info->sipNumber), "%s",
+        searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_SIP_NUMBER_DB_NUM] ?
+        searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_SIP_NUMBER_DB_NUM] : "");
+    snprintf(info->alias, sizeof(info->alias), "%s",
+        searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_ALIAS_DB_NUM] ?
+        searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_ALIAS_DB_NUM] : "");
+    if (searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_CONTECT_ID_DB_NUM])
+    {
+        info->contectId = atoi(searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_CONTECT_ID_DB_NUM]);
+    }
+    snprintf(info->custom, sizeof(info->custom), "%s",
+        searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_CUSTOM_DB_NUM] ?
+        searchResult.result[baseIndex + FCMS_GROUP_CALL_ITEM_CUSTOM_DB_NUM] : "");
 
     return OK;
 }
@@ -686,7 +934,6 @@ fcmsPnpDeviceType_e fcmsPnpGetDeviceTypeByNumber(char *number)
  */
 STATIC status_t fcmsPnpDbTableInit(const char *fileName)
 {
-    int32_t i = 0;
     int32_t rc = SQLITE_OK;
     sqlite3 *db = NULL;
     char* errmsg = NULL;
@@ -718,13 +965,7 @@ STATIC status_t fcmsPnpDbTableInit(const char *fileName)
         sqlite3_free(errmsg);
     }
 
-    rc = sqlite3_exec(db, DB_CREATE_FCMS_PNP_TABLE_CONFERENCE, NULL, NULL, &errmsg);
-    if (rc != SQLITE_OK)
-    {
-        logInfo(gFcmsPnpDbLog, "%s: cmdStr[%s] error '%s'.", 
-            __FUNCTION__, DB_CREATE_FCMS_PNP_TABLE_CONFERENCE, NULL==errmsg?"":errmsg);
-        sqlite3_free(errmsg);
-    }
+    fcmsPnpDbEnsureExtraTables(db);
 
     sqlite3_close(db);
 
@@ -771,9 +1012,7 @@ STATIC void fcmsPnpDbTableDrop(const char *tableName)
 
 STATIC status_t fcmsPnpDbTableNew()
 {
-    int32_t i = 0;
     int32_t rc = SQLITE_OK;
-    sqlite3 *db = NULL;
     char* errmsg = NULL;
 
     rc = sqlite3_exec(gfcmsPnpDbPtr->db, DB_CREATE_FCMS_PNP_TABLE, NULL, NULL, &errmsg);
@@ -783,6 +1022,9 @@ STATIC status_t fcmsPnpDbTableNew()
             __FUNCTION__, NULL==errmsg?"":errmsg);
         sqlite3_free(errmsg);
     }
+
+    fcmsPnpDbEnsureExtraTables(gfcmsPnpDbPtr->db);
+
     return OK;
     
 }
@@ -1035,6 +1277,364 @@ status_t fcmsPnpOpenDatabase()
         logError(gFcmsPnpDbLog, "%s: sDbOpen error.", __FUNCTION__);
         return ERROR;
     }
+
+    fcmsPnpDbEnsureExtraTables(gfcmsPnpDbPtr->db);
+
+    return OK;
+}
+
+/*---------------群呼接口------------------*/
+
+int32_t fcmsGroupCallDbListTotalGet()
+{
+    return fcmsPnpListTotalGetByTableName(FCMS_PNP_TABLE_NAME_GROUP_CALL);
+}
+
+status_t fcmsGroupCallDbTableClear()
+{
+    status_t status = ERROR;
+
+    if (NULL == gfcmsPnpDbPtr)
+    {
+        logError(gFcmsPnpDbLog, "%s: gfcmsPnpDbPtr is NULL.", __FUNCTION__);
+        return ERROR;
+    }
+
+    fcmsGroupCallDbTransactionBegin();
+    status = sDbClearTable(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_GROUP_CALL);
+    if (OK != status)
+    {
+        fcmsGroupCallDbTransactionEnd();
+        logError(gFcmsPnpDbLog, "%s error.", __FUNCTION__);
+        return ERROR;
+    }
+    fcmsGroupCallDbTransactionEnd();
+    logInfo(gFcmsPnpDbLog, "%s OK.", __FUNCTION__);
+    return OK;
+}
+
+status_t fcmsGroupCallDbInfoAdd(fcmsGroupCallEntry_t *info)
+{
+    columnValue_t *columnValueList = NULL;
+    int32_t ret = -1;
+    int32_t column = 0;
+
+    if (NULL == gfcmsPnpDbPtr)
+    {
+        logError(gFcmsPnpDbLog, "%s: gfcmsPnpDbPtr is NULL.", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (NULL == info)
+    {
+        logError(gFcmsPnpDbLog, "%s: param error.", __FUNCTION__);
+        return ERROR;
+    }
+
+    column = FCMS_GROUP_CALL_COLUMN_NUM - 1;
+    columnValueList = (columnValue_t *)uMalloc(sizeof(columnValue_t) * column);
+    if (NULL == columnValueList)
+    {
+        logError(gFcmsPnpDbLog, "%s: uMalloc error.", __FUNCTION__);
+        return ERROR;
+    }
+
+    fcmsGroupCallGetInfoToList(columnValueList, info);
+    fcmsGroupCallDbTransactionBegin();
+    ret = sDbAddRow(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_GROUP_CALL, column, columnValueList);
+    if (ret < 0)
+    {
+        uFree(columnValueList);
+        columnValueList = NULL;
+        fcmsGroupCallDbTransactionEnd();
+        logError(gFcmsPnpDbLog, "%s: sDbAddRow error.", __FUNCTION__);
+        return ERROR;
+    }
+    info->id = ret;
+    fcmsGroupCallDbTransactionEnd();
+    uFree(columnValueList);
+    columnValueList = NULL;
+
+    return OK;
+}
+
+status_t fcmsGroupCallDbInfoDelById(int32_t id)
+{
+    status_t status = ERROR;
+
+    if (NULL == gfcmsPnpDbPtr)
+    {
+        logError(gFcmsPnpDbLog, "%s: gfcmsPnpDbPtr is NULL.", __FUNCTION__);
+        return ERROR;
+    }
+
+    fcmsGroupCallDbTransactionBegin();
+    status = sDbDeleteRow(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_GROUP_CALL, id);
+    if (OK != status)
+    {
+        fcmsGroupCallDbTransactionEnd();
+        logError(gFcmsPnpDbLog, "%s: id=[%d] error.", __FUNCTION__, id);
+        return ERROR;
+    }
+    fcmsGroupCallDbTransactionEnd();
+
+    return OK;
+}
+
+status_t fcmsGroupCallDbInfoGetByRule(char *rule, int32_t source, fcmsGroupCallEntry_t *info)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    int32_t rowIndex = 0;
+    fcmsGroupCallEntry_t infoTemp = {0};
+
+    if (NULL == gfcmsPnpDbPtr)
+    {
+        logError(gFcmsPnpDbLog, "%s: gfcmsPnpDbPtr is NULL.", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (NULL == rule || 0 == strlen(rule) || NULL == info)
+    {
+        logError(gFcmsPnpDbLog, "%s: param error.", __FUNCTION__);
+        return ERROR;
+    }
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_EQUAL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, FCMS_GROUP_CALL_ITEM_RULE);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", rule);
+
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_GROUP_CALL, &searchInfo, &searchResult);
+    if (OK != status)
+    {
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return ERROR;
+    }
+
+    for (rowIndex = 0; rowIndex < searchResult.row; rowIndex++)
+    {
+        memset(&infoTemp, 0, sizeof(infoTemp));
+        if (OK != fcmsGroupCallGetListToInfo(searchResult, rowIndex, &infoTemp))
+        {
+            continue;
+        }
+
+        if (infoTemp.source == source)
+        {
+            *info = infoTemp;
+            sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+            return OK;
+        }
+    }
+
+    sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+    return ERROR;
+}
+
+status_t fcmsGroupCallDbInfoSetById(int32_t id, fcmsGroupCallEntry_t *info)
+{
+    status_t status = ERROR;
+    int32_t column = 0;
+    columnValue_t *columnValueList = NULL;
+
+    if (NULL == gfcmsPnpDbPtr)
+    {
+        logError(gFcmsPnpDbLog, "%s: gfcmsPnpDbPtr is NULL.", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (NULL == info)
+    {
+        logError(gFcmsPnpDbLog, "%s: param error.", __FUNCTION__);
+        return ERROR;
+    }
+
+    column = FCMS_GROUP_CALL_COLUMN_NUM - 1;
+    columnValueList = (columnValue_t *)uMalloc(column * sizeof(columnValue_t));
+    if (NULL == columnValueList)
+    {
+        logError(gFcmsPnpDbLog, "%s: uMalloc error.", __FUNCTION__);
+        return ERROR;
+    }
+
+    fcmsGroupCallGetInfoToList(columnValueList, info);
+
+    fcmsGroupCallDbTransactionBegin();
+    status = sDbSetRow(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_GROUP_CALL, id, column, columnValueList);
+    uFree(columnValueList);
+    columnValueList = NULL;
+    fcmsGroupCallDbTransactionEnd();
+
+    if (OK != status)
+    {
+        logError(gFcmsPnpDbLog, "%s: error.", __FUNCTION__);
+        return ERROR;
+    }
+
+    return OK;
+}
+
+status_t fcmsGroupCallDbInfoGetByIndex(int32_t rowIndex, fcmsGroupCallEntry_t *info)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+
+    if (NULL == gfcmsPnpDbPtr)
+    {
+        logError(gFcmsPnpDbLog, "%s: gfcmsPnpDbPtr is NULL.", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (NULL == info || rowIndex < 0)
+    {
+        logError(gFcmsPnpDbLog, "%s: param error.", __FUNCTION__);
+        return ERROR;
+    }
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_ALL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    searchInfo.sort = SORT_ASC;
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, FCMS_GROUP_CALL_ITEM_ID);
+    searchInfo.limitNums = 1;
+    searchInfo.offset = rowIndex;
+
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_GROUP_CALL, &searchInfo, &searchResult);
+    if (OK != status)
+    {
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return ERROR;
+    }
+
+    status = fcmsGroupCallGetListToInfo(searchResult, 0, info);
+    sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+
+    return status;
+}
+
+status_t fcmsGroupCallDbAllInfoGet(fcmsGroupCallEntry_t **infoList, int32_t *count)
+{
+    searchInfo_t searchInfo;
+    sDbResult_t searchResult;
+    status_t status = ERROR;
+    fcmsGroupCallEntry_t *list = NULL;
+    int32_t i = 0;
+    int32_t totalRows = 0;
+
+    if (NULL == gfcmsPnpDbPtr)
+    {
+        logError(gFcmsPnpDbLog, "%s: gfcmsPnpDbPtr is NULL.", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (NULL == infoList || NULL == count)
+    {
+        logError(gFcmsPnpDbLog, "%s: param error.", __FUNCTION__);
+        return ERROR;
+    }
+
+    *infoList = NULL;
+    *count = 0;
+
+    totalRows = fcmsGroupCallDbListTotalGet();
+    if (totalRows <= 0)
+    {
+        return OK;
+    }
+
+    memset(&searchInfo, 0, sizeof(searchInfo_t));
+    searchInfo.type = TYPE_ALL;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
+    searchInfo.sort = SORT_ASC;
+    uStrSafeCopy(searchInfo.sortByColumn, MAX_DB_ITEM_LEN, FCMS_GROUP_CALL_ITEM_ID);
+    searchInfo.limitNums = totalRows;
+
+    memset(&searchResult, 0, sizeof(sDbResult_t));
+    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_GROUP_CALL, &searchInfo, &searchResult);
+    if (OK != status)
+    {
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return ERROR;
+    }
+
+    if (searchResult.row <= 0)
+    {
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return OK;
+    }
+
+    if (searchResult.column != FCMS_GROUP_CALL_COLUMN_NUM)
+    {
+        logError(gFcmsPnpDbLog, "%s: result invalid column=%d row=%d.",
+                 __FUNCTION__, searchResult.column, searchResult.row);
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return ERROR;
+    }
+
+    list = (fcmsGroupCallEntry_t *)malloc(sizeof(fcmsGroupCallEntry_t) * searchResult.row);
+    if (NULL == list)
+    {
+        logError(gFcmsPnpDbLog, "%s: malloc failed. row=%d", __FUNCTION__, searchResult.row);
+        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+        return ERROR;
+    }
+
+    memset(list, 0, sizeof(fcmsGroupCallEntry_t) * searchResult.row);
+    for (i = 0; i < searchResult.row; i++)
+    {
+        if (OK != fcmsGroupCallGetListToInfo(searchResult, i, &list[i]))
+        {
+            free(list);
+            sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+            return ERROR;
+        }
+    }
+
+    *infoList = list;
+    *count = searchResult.row;
+    sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
+    return OK;
+}
+
+status_t fcmsGroupCallDbBatchBegin(void)
+{
+    if (NULL == gfcmsPnpDbPtr)
+    {
+        logError(gFcmsPnpDbLog, "%s: gfcmsPnpDbPtr is NULL.", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (TRUE == gFcmsGroupCallDbBatchMode)
+    {
+        return OK;
+    }
+
+    gFcmsGroupCallDbBatchMode = TRUE;
+    sDbBeginTransaction(gfcmsPnpDbPtr);
+    return OK;
+}
+
+status_t fcmsGroupCallDbBatchEnd(void)
+{
+    if (NULL == gfcmsPnpDbPtr)
+    {
+        logError(gFcmsPnpDbLog, "%s: gfcmsPnpDbPtr is NULL.", __FUNCTION__);
+        return ERROR;
+    }
+
+    if (FALSE == gFcmsGroupCallDbBatchMode)
+    {
+        return OK;
+    }
+
+    sDbEndTransaction(gfcmsPnpDbPtr);
+    gFcmsGroupCallDbBatchMode = FALSE;
     return OK;
 }
 

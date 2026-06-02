@@ -46,6 +46,7 @@ STATIC int32_t gMqttMsgBufLen = MQTT_NOT_SUPPORT_FACE_BUFFER_SIZE;
 STATIC mqttContext_t gMqttContext = {0};
 STATIC fcmsReconnectCb gFcmsReconnectCb = NULL;
 STATIC mqttCbRegistry_t gMqttSetEgsCb;
+STATIC mqttBluetoothMacGetCb gMqttBluetoothMacGetCb = NULL;
 STATIC bool_t gEnableMqttTls = FALSE;
 
 STATIC status_t mqttMsgSend(mqttMsgInfo_t *msg);
@@ -1736,6 +1737,23 @@ int32_t mqttSetEgsCbRegister(mqttCbRegistry_t *mqttCbRegistry)
 
     memcpy(&gMqttSetEgsCb, mqttCbRegistry, sizeof(mqttCbRegistry_t));
     return OK;
+}
+
+int32_t mqttBluetoothMacGetCbRegister(mqttBluetoothMacGetCb cb)
+{
+    gMqttBluetoothMacGetCb = cb;
+    return OK;
+}
+
+status_t mqttGetEgsDeviceBluetoothMac(char *mac, int32_t bufLen)
+{
+    if (NULL == mac || bufLen < 0) {
+        return ERROR;
+    }
+    if (gMqttBluetoothMacGetCb != NULL) {
+        return gMqttBluetoothMacGetCb(mac, bufLen);
+    }
+    return ERROR;
 }
 
 status_t mqttGetEgsProfileIdByRefId(char* refId)

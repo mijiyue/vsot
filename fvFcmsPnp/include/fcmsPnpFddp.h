@@ -68,6 +68,7 @@ typedef struct
     char password[PNP_MQTT_BUFFER_SIZE_64];
     char doorUsername[PNP_MQTT_BUFFER_SIZE_32];
     char doorPassword[PNP_MQTT_BUFFER_SIZE_64];
+    char bluetoothMac[MAC_LEN_MAX];
 }pnpMqttBaseInfoChangeInfo_t;
 
 typedef struct

@@ -642,24 +642,78 @@ imTableExecResult_e egsProfileInfoAdd(egsProfileInfo_t *info)
 }
 
 /**
- * @brief 删除所有的信息
+ * @brief 删除所有本地来源的 Profile（egsSource_e 约定：source < EGS_SOURCE_MANUAL_HTTPAPI 为本地）
  * @param void
  * @return 返回执行结果
  */
 imTableExecResult_e egsProfileInfoDelAll()
 {
+    searchInfo_t searchInfo = {0};
+    sDbResult_t *searchResult = NULL;
     status_t status = ERROR;
+    int32_t i = 0;
+    int32_t id = 0;
+    int32_t total = 0;
 
-    sDbBeginTransaction(sDbPtr);
-    status = sDbClearTable(sDbPtr, EGS_PROFILE_TABLE_NAME_STR);
-    if (OK != status)
+    if (NULL == sDbPtr)
     {
-        sDbEndTransaction(sDbPtr);
-        logError(egsProfileLogName, "%s error.", __FUNCTION__);
+        logError(egsProfileLogName, "%s: sDbPtr is NULL.", __FUNCTION__);
         return IM_TABLE_ERROR;
     }
 
-    sDbEndTransaction(sDbPtr);
+    total = egsProfileListTotalGet();
+    if (0 == total)
+    {
+        return IM_TABLE_SUCCESS;
+    }
+
+    searchInfo.type = TYPE_LESS;
+    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_ID);
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, EGS_ITEM_PROFILE_SOURCE);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%d", (int)EGS_SOURCE_MANUAL_HTTPAPI);
+
+    searchResult = (sDbResult_t *)uMalloc(sizeof(sDbResult_t));
+    if (NULL == searchResult)
+    {
+        logError(egsProfileLogName, "%s: searchResult uMalloc error.", __FUNCTION__);
+        return IM_TABLE_ERROR;
+    }
+
+    status = sDbSearch(sDbPtr, EGS_PROFILE_TABLE_NAME_STR, &searchInfo, searchResult);
+    if (OK != status)
+    {
+        logError(egsProfileLogName, "%s: sDbSearch ..error '%s'.", __FUNCTION__,
+                 searchResult->erroMsg ? searchResult->erroMsg : "param invalid");
+        egsSearchResultFree(searchResult);
+        return IM_TABLE_ERROR;
+    }
+
+    if (total == searchResult->row)
+    {
+        sDbBeginTransaction(sDbPtr);
+        status = sDbClearTable(sDbPtr, EGS_PROFILE_TABLE_NAME_STR);
+        if (OK != status)
+        {
+            sDbEndTransaction(sDbPtr);
+            logError(egsProfileLogName, "%s error.", __FUNCTION__);
+            egsSearchResultFree(searchResult);
+            return IM_TABLE_ERROR;
+        }
+        sDbEndTransaction(sDbPtr);
+    }
+    else if (0 != searchResult->row)
+    {
+        for (i = 1; i <= searchResult->row; i++)
+        {
+            if (searchResult->result[i] && strlen(searchResult->result[i]) > 0)
+            {
+                id = atoi(searchResult->result[i]);
+                egsProfileInfoDelById(id);
+            }
+        }
+    }
+
+    egsSearchResultFree(searchResult);
     logInfo(egsProfileLogName, "%s OK.", __FUNCTION__);
     return IM_TABLE_SUCCESS;
 }
@@ -1973,16 +2027,98 @@ STATIC bool_t egsTimeProfileSectionTypeSelect(egsProfileInfo_t *info)
     return ret;
 }
 
+/**
+ * @brief 预扫时间段组中的具名配置；跳过 T:/T1: 前缀项；若命中租期(LEASE)则按不重复窗口立即判定。
+ * @param num dataList 项数
+ * @param[out] outResult 当返回 TRUE 时为调用方应直接返回的判定结果
+ * @return TRUE 表示已得出最终结论；FALSE 表示继续 egsTimeProfileCheck 后续逻辑
+ */
+STATIC bool_t egsTimeProfileCheckLeasePrefetch(int num, char dataList[][NAME_LEN_MAX], bool_t *outResult)
+{
+    int i;
+    egsProfileInfo_t profileInfo;
+
+    if (NULL == outResult)
+    {
+        return FALSE;
+    }
+
+    for (i = 0; i < num; i++)
+    {
+        if (dataList[i][0] == '\0')
+        {
+            continue;
+        }
+        if (strstr(dataList[i], "T:") != NULL && 0 == strncasecmp(dataList[i], "T:", strlen("T:")))
+        {
+            continue;
+        }
+        if (strstr(dataList[i], "T1:") != NULL && 0 == strncasecmp(dataList[i], "T1:", strlen("T1:")))
+        {
+            continue;
+        }
+        memset(&profileInfo, 0, sizeof(profileInfo));
+        if (IM_TABLE_SUCCESS == egsProfileInfoGetByName(dataList[i], &profileInfo, -1))
+        {
+            if (EGS_PROFILE_REPAT_LEASE == profileInfo.type)
+            {
+                /* 复用不重复类型时间段逻辑：租期转为 NONE 再做窗口判断 */
+                profileInfo.type = EGS_PROFILE_REPAT_NONE;
+                if (egsTimeProfileSectionTypeSelect(&profileInfo))
+                {
+                    logInfo(egsProfileLogName,
+                            "%s: prefetch profile[%s] type LEASE coerced to NONE, window OK -> return TRUE.\n",
+                            __FUNCTION__, dataList[i]);
+                    *outResult = TRUE;
+                    return TRUE;
+                }
+                else
+                {
+                    logInfo(egsProfileLogName,
+                            "%s: prefetch profile[%s] type LEASE coerced to NONE, window NOT in range -> return FALSE.\n",
+                            __FUNCTION__, dataList[i]);
+                    *outResult = FALSE;
+                    return TRUE;
+                }
+            }
+            else
+            {
+                logDebug(egsProfileLogName,
+                         "%s: prefetch profile[%s] found, type=%d (not LEASE), no early return.\n",
+                         __FUNCTION__, dataList[i], (int)profileInfo.type);
+            }
+        }
+        else
+        {
+            logInfo(egsProfileLogName,
+                    "%s: prefetch segment[%d] name[%s] not found in profile DB (egsProfileInfoGetByName failed).\n",
+                    __FUNCTION__, i, dataList[i]);
+        }
+    }
+
+    return FALSE;
+}
+
 bool_t egsTimeProfileCheck(const char* timeGroup)
 {
     int i=0,num=0;
     bool_t periodCheck = FALSE;
+    bool_t leasePrefetchResult = FALSE;
     egsProfileInfo_t profileInfo;
     char cronString[NAME_LEN_MAX*EGS_PROFILE_ARRAY_NUM] = {'\0'};
     char dataList[EGS_PROFILE_ARRAY_NUM][NAME_LEN_MAX];
 
     memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
     num = uStrListGet(timeGroup, dataList, EGS_PROFILE_ARRAY_NUM, NAME_LEN_MAX, ';');
+
+    if (egsTimeProfileCheckLeasePrefetch(num, dataList, &leasePrefetchResult))
+    {
+        return leasePrefetchResult;
+    }
+
+    i = 0;
+    memset(&profileInfo, 0, sizeof(egsProfileInfo_t));
+
     while(i < num)
     {
         if (strstr(dataList[i], "T:") && 0 == strncasecmp(dataList[i], "T:", strlen("T:")))
