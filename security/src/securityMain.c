@@ -1965,6 +1965,62 @@ status_t securityAlarmZoneChangeProcess(imAlarmMode_e mode)
     return OK;
 }
 
+STATIC char *securityModeToString(imAlarmMode_e mode)
+{
+    switch(mode)
+    {
+        case IM_ALARM_MODE_NONE:        return "None";
+        case IM_ALARM_MODE_DISARMED:    return "Disarm";
+        case IM_ALARM_MODE_HOME:        return "Home";
+        case IM_ALARM_MODE_AWAY:        return "Away";
+        case IM_ALARM_MODE_NIGHT:       return "Night";
+        default:                        return "invalid Mode";
+    }
+}
+
+/**
+ * @brief security模块的布防模式改变后触发url处理函数
+ * @param mode 布防模式
+ * @param OK/ERROR
+ */
+status_t securityActionUrlTriggerProcess(imAlarmMode_e mode)
+{
+    char url[IM_EXTRA_DATA_LEN] = {0};
+    char modeStr[16] = {0};
+    status_t ret = ERROR;
+
+    ret = configItemValueGetWithLen(CONFIG_MODULE_CTI, "", CONFIG_CTI_ALARM_MODE_URL, url, sizeof(url));
+    vSotInfo(imsecurityLogName, "%s: get alarm url = %s", __FUNCTION__, url);
+    
+    if (ret != OK)
+    {
+        vSotError(imsecurityLogName, "%s:get action url failed", __FUNCTION__);
+        return ERROR;
+    }
+
+    if ('\0' != url[0])
+    {
+        if (strstr(url, "$mode") != NULL)
+        {
+            snprintf(modeStr, sizeof(modeStr), "%s", securityModeToString(mode));
+            uStrReplaceKey(url, sizeof(url), "$mode", modeStr);
+        }
+        else
+        {
+            vSotError(imsecurityLogName, "%s: action url does not contain $mode, url = %s", __FUNCTION__, url);
+            return ERROR;
+        }
+        /* 执行url */
+        ctiActionUrlWithoutParseMsgSend(url);
+        return OK;
+    }
+    else
+    {
+        vSotError(imsecurityLogName, "%s: action url not set, url = %s", __FUNCTION__, url);
+        return ERROR;
+    }
+}
+
 /**
  * @brief security模块的初始化
  * @param void

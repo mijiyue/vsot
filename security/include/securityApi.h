@@ -352,6 +352,11 @@ status_t securityModuleUnInit();
  */
 status_t imSecurityArmedDelayHdl(imAlarmMode_e mode, int32_t index);
 
+/**
+ * @brief security模块的布防模式改变后触发url处理函数
+ */
+status_t securityActionUrlTriggerProcess(imAlarmMode_e mode);
+
 #ifdef __cplusplus
 }
 #endif
