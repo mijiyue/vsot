@@ -26,6 +26,7 @@ extern "C"
 #define IM_HTTP_API_AUDIO_FILE_NAME "/api/audio_file"
 #define IM_HTTP_API_USERLIST_SOURCE_NAME "/api/userlist"
 #define IM_HTTP_API_SYSINFO_CGI_SOURCE_NAME "/cgi-bin/sysInfo"
+#define IM_HTTP_API_PERIOD_SOURCE_NAME "/api/period"
 
 
 #define IM_BYTE_256K    (1<<18)

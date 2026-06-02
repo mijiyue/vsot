@@ -5134,6 +5134,110 @@ STATIC int32_t egsApiProductGetUserlistsProcess(int32_t socket, const char *clie
     }
 }
 
+STATIC status_t egsApiPostPeriodProcess(mtHttpPostParam_t *param)
+{
+    cJSON *root = NULL;
+    cJSON *typeItem = NULL;
+    cJSON *periodItem = NULL;
+    egsProfileInfo_t info = {0};
+    char cmdStr[64] = {0};
+    char tmpTypeStr[8] = {0};
+    imTableExecResult_e dbRet = IM_TABLE_ERROR;
+
+    if (NULL == param || NULL == param->data)
+    {
+        return ERROR;
+    }
+
+    root = cJSON_Parse(param->data);
+    if (NULL == root)
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "data is NULL");
+        return ERROR;
+    }
+
+    typeItem = cJSON_GetObjectItem(root, "type");
+    periodItem = cJSON_GetObjectItem(root, "period");
+    if (NULL == typeItem || NULL == periodItem)
+    {
+        cJSON_Delete(root);
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "type or period is NULL");
+        return ERROR;
+    }
+
+    imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem);
+    if (0 != strcmp(cmdStr, "set"))
+    {
+        cJSON_Delete(root);
+        imApiSendResult(param->sock, IM_ERRORCODE_404, "cmd is not set");
+        return ERROR;
+    }
+
+    imGetItemValueFromObject("name", info.name, sizeof(info.name), periodItem);
+    if(0 == strlen(info.name))
+    {
+        cJSON_Delete(root);
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "name is NULL");
+        return ERROR;
+    }
+
+    imGetItemValueFromObject("type", tmpTypeStr, sizeof(tmpTypeStr), periodItem);
+    info.type = (egsProfileRepeatType_e)atoi(tmpTypeStr);
+    if (info.type < EGS_PROFILE_REPAT_NONE || info.type >= EGS_PROFILE_REPAT_TYPE_MAX)
+    {
+        cJSON_Delete(root);
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "type is invalid");
+        return ERROR;
+    }
+
+    imGetItemValueFromObject("sTime", info.sTime, sizeof(info.sTime), periodItem);
+    imGetItemValueFromObject("eTime", info.eTime, sizeof(info.eTime), periodItem);
+
+    if(0 == strlen(info.sTime) || 0 == strlen(info.eTime))
+    {
+        cJSON_Delete(root);
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "sTime or eTime is NULL");
+        return ERROR;
+    }
+
+    // 每周/每月时需要date；不重复时没有年份时需要date；有年份时候不检查date，年份用是否包含空格判断
+    if(info.type == EGS_PROFILE_REPAT_WEEKLY || info.type == EGS_PROFILE_REPAT_MONTHLY ||
+        (info.type == EGS_PROFILE_REPAT_NONE && NULL == strstr(info.sTime, " ") && NULL == strstr(info.eTime, " ")))
+    {
+        imGetItemValueFromObject("date", info.date, sizeof(info.date), periodItem);
+        if(0 == strlen(info.date))
+        {
+            cJSON_Delete(root);
+            imApiSendResult(param->sock, IM_ERRORCODE_301, "date is NULL");
+            return ERROR;
+        }
+    }
+
+    info.issuingTime = time(NULL);
+
+    info.source = EGS_SOURCE_MANUAL_HTTPAPI;
+
+    if(OK != egsProfilePeriodCheck(&info))
+    {
+        cJSON_Delete(root);
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "period check failed");
+        return ERROR;
+    }
+
+
+    dbRet = egsProfileInfoAdd(&info);
+    cJSON_Delete(root);
+
+    if (IM_TABLE_SUCCESS > dbRet)
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_500, "add profile failed");
+        return ERROR;
+    }
+
+    imApiSendResult(param->sock, IM_SUCCESSCODE_200, "add profile success");
+    return OK;
+}
+
 status_t egsApiProductHttpInit()
 {
     bool_t customAuth = TRUE;
@@ -5147,6 +5251,7 @@ status_t egsApiProductHttpInit()
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)egsApiPostDeviceLogProcess, IM_HTTP_API_RELAYLOGS_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)egsApiPostCardInfoProcess, IM_HTTP_API_CARDINFO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)egsApiPostPwdInfoProcess, IM_HTTP_API_PWDINFO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
+    mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)egsApiPostPeriodProcess, IM_HTTP_API_PERIOD_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_PERSONS_SOURCE_NAME, (FUNCPTR)egsApiProductGetPersionsInfoProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_USERLIST_SOURCE_NAME, (FUNCPTR)egsApiProductGetUserlistsProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
 

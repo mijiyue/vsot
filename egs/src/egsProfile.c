@@ -883,7 +883,7 @@ void egsCurProfileInfoPrint()
  * @param profile 输入时间
  * @return int32_t 不符合使用时间返回ERROR 符合返回OK
  */
-STATIC int32_t egsTimeSyncopation(const char* profile)
+STATIC int32_t egsTimeSyncopation(const char* profile, bool_t checkCurTime)
 {
     int32_t num,i;
     time_t curTime,startTime,endTime;
@@ -971,7 +971,9 @@ STATIC int32_t egsTimeSyncopation(const char* profile)
         return ERROR;
     }
 
-    if (curTime >= startTime && curTime <= endTime)
+    logDebug(egsProfileLogName, "[%s] | startTime: %ld, endTime: %ld, curTime: %ld\n", __FUNCTION__, startTime, endTime, curTime);
+
+    if ((curTime >= startTime && curTime <= endTime) || FALSE == checkCurTime)
     {
         return OK;
     }
@@ -1540,6 +1542,7 @@ STATIC bool_t egsTimeProfileSection(egsProfileInfo_t *info)
     localTime->tm_min = eMinute;
     localTime->tm_sec = 59;
     endTime = mktime(localTime);
+    logDebug(egsProfileLogName, "[%s] | startTime: %ld, curTime: %ld, endTime: %ld\n", __FUNCTION__, startTime, curTime, endTime);
     if (endTime < startTime) /* 配置时间允许跨天 比如 9:00~2:00 */
     {
         time_t tempTime;
@@ -1637,6 +1640,125 @@ STATIC bool_t egsTimeProfileNone(char* profile)
     }
 
     return FALSE;
+}
+
+
+/**
+ * @brief 校验 WEEKLY/MONTHLY 的 date：仅数字与分号；只能是字符串结束
+ */
+STATIC int32_t egsProfileWeeklyAndMonthlyDateJudgment(const char *date, int32_t type)
+{
+    int32_t i = 0;
+    int32_t val = 0;
+    int32_t minVal = 0;
+    int32_t maxVal = 0;
+    /*空字符串或以分号开头或结尾*/
+    if (NULL == date || 0 == strlen(date) || '\0' == date[0] || ';' == date[0] || ';' == date[strlen(date) - 1])
+    {
+        return ERROR;
+    }
+    if (EGS_PROFILE_REPAT_WEEKLY == type)
+    {
+        minVal = 0;
+        maxVal = 6;
+    }
+    else if (EGS_PROFILE_REPAT_MONTHLY == type)
+    {
+        minVal = 1;
+        maxVal = 31;
+    }
+    else
+    {
+        return ERROR;
+    }
+    while (i < strlen(date))
+    {
+        if (date[i] == ';')
+        {
+            i++;
+            continue;
+        }
+        if (date[i] < '0' || date[i] > '9')
+        {
+            return ERROR;
+        }
+        val = 0;
+        while (date[i] >= '0' && date[i] <= '9')
+        {
+            val = val * 10 + (date[i] - '0');
+            i++;
+        }
+        if (val < minVal || val > maxVal)
+        {
+            return ERROR;
+        }
+        if (date[i] != ';' && date[i] != '\0')
+        {
+            return ERROR;
+        }
+    }
+    return OK;
+}
+
+/**
+ * @brief 提交时合法性检查
+ * @return OK/ERROR
+ */
+status_t egsProfilePeriodCheck(egsProfileInfo_t *info)
+{
+    char timeStr[EGS_TIME_MAX_LEN * 2] = {0};
+
+
+    if(NULL == info || 0 == strlen(info->sTime) || 0 == strlen(info->eTime))
+    {
+        return ERROR;
+    }
+
+    snprintf(timeStr, sizeof(timeStr), "%s-%s", info->sTime, info->eTime);
+    // 不带空格，认为是无年份的时间段
+    if(NULL == strstr(info->sTime," ") && NULL == strstr(info->eTime," "))
+    {
+        // 检查不带年份时间段
+        if(OK != egsTimeJudgment(timeStr))
+        {
+            return ERROR;
+        }
+    }
+    else if (NULL != strstr(info->sTime," ") && NULL != strstr(info->eTime," "))
+    {
+        if(OK != egsTimeSyncopation(timeStr, FALSE))
+        {
+            return ERROR;
+        }
+    }
+    else 
+    {
+        return ERROR;
+    }
+
+    switch (info->type) {
+        case EGS_PROFILE_REPAT_NONE:
+            if (NULL == strstr(info->sTime," ") && NULL == strstr(info->eTime," "))
+            {
+                if(OK != egsProfileWeeklyAndMonthlyDateJudgment(info->date, EGS_PROFILE_REPAT_MONTHLY))
+                {
+                    return ERROR;
+                }
+            }
+            break;
+        case EGS_PROFILE_REPAT_DAILY:
+            break;
+        case EGS_PROFILE_REPAT_WEEKLY:
+        case EGS_PROFILE_REPAT_MONTHLY:
+            if(OK != egsProfileWeeklyAndMonthlyDateJudgment(info->date, info->type))
+            {
+                return ERROR;
+            }
+            break;
+        default:
+            return ERROR;
+    }
+    return OK;
 }
 
 STATIC bool_t egsTimeProfileDaily(egsProfileInfo_t *info)
@@ -1800,7 +1922,7 @@ STATIC bool_t egsTimeProfileSectionNewSpecifications(egsProfileInfo_t *info)
 
     sprintf(cronStr,"%s-%s",info->sTime,info->eTime);
     logDebug(egsProfileLogName, "%s cronStr = [%s] info->type = [%d]\n", __FUNCTION__,cronStr,info->type);
-    if (OK == egsTimeSyncopation(cronStr))
+    if (OK == egsTimeSyncopation(cronStr, TRUE))
     {
         if(EGS_PROFILE_REPAT_NONE == info->type)
         {
@@ -1874,7 +1996,7 @@ bool_t egsTimeProfileCheck(const char* timeGroup)
         else if (strstr(dataList[i], "T1:") && 0 == strncasecmp(dataList[i], "T1:", strlen("T1:")))
         {
             uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T1:"));
-            if (OK == egsTimeSyncopation(cronString)) 
+            if (OK == egsTimeSyncopation(cronString, TRUE))
             {
                 return TRUE;
             }

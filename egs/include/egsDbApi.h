@@ -710,6 +710,14 @@ status_t egsFacePictureSave(char *faceData,int32_t faceDataLen,char *picturePath
  * @return OK/ERROR
  */
 int32_t egsProfileGetIDByRefId(char *refId);
+
+/**
+ * @brief 提交时校验时间段信息
+ * @param info
+ * @return OK/ERROR
+ */
+status_t egsProfilePeriodCheck(egsProfileInfo_t *info);
+
 #ifdef __cplusplus
 }
 #endif
