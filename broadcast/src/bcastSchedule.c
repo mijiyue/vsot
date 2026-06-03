@@ -64,6 +64,11 @@ STATIC void bcastScheduleStart(int32_t uniqueId)
                                 logInfo(bcastScheduleLogName, "%s start index=%d \n", __FUNCTION__, i);
                                 bcastMediaAction(BCAST_SOURCE_SHEDULE, BCAST_SOURCE_SHEDULE, 1, i, NULL);
                                 timePlanInfo->state = TIME_PLAN_STARTED;
+                                if (confInfo->endTime == NULL || confInfo->startTime == NULL
+                                    || 0 == strcmp(confInfo->endTime, confInfo->startTime))
+                                {
+                                    timePlanInfo->state = TIME_PLAN_ENDED;
+                                }
                             }
                             else
                             {
@@ -88,6 +93,11 @@ STATIC void bcastScheduleStart(int32_t uniqueId)
                             logInfo(bcastScheduleLogName, "%s start index=%d \n", __FUNCTION__, i);
                             bcastMediaAction(BCAST_SOURCE_SHEDULE, BCAST_SOURCE_SHEDULE, 1, i, NULL);
                             timePlanInfo->state = TIME_PLAN_STARTED;
+                            if (confInfo->endTime == NULL || confInfo->startTime == NULL
+                                || 0 == strcmp(confInfo->endTime, confInfo->startTime))
+                            {
+                                timePlanInfo->state = TIME_PLAN_ENDED;
+                            }
                         }
                         else
                         {
@@ -270,7 +280,7 @@ status_t bcastScheduleAdd(int32_t index)
         timePlanId = uTimePlanAdd(&timePlan);
         uListAppend(timePlanInfo->timePlanIdList, timePlanId);
         i++;
-    }while (0<atoi(dateList[i]) && i<dateNum);   
+    }while (i < dateNum && 0 < atoi(dateList[i]));  
 
     logInfo(bcastScheduleLogName, "%s add success index=%d uniqueId=%d \n", __FUNCTION__, index, confInfo->uniqueId);
     return OK;
