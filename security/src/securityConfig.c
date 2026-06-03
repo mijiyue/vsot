@@ -245,6 +245,7 @@ STATIC status_t securityConfigGroupPostModifyCb(int32_t dataTableIndex)
     {
         securityAlarmZoneChangeProcess(alarmZoneMode);
         inputModuleArmedDelayTimeUpdate();
+        securityActionUrlTriggerProcess(alarmZoneMode);
     }
 
     return OK;
