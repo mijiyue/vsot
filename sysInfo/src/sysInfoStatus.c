@@ -46,6 +46,7 @@
 #define SYSINFO_UPTIME_VALUE_DEFAULT "0x00"
 #define SYSINFO_REBOOT_INFO_SIZE_MAX  256
 #define SYS_NET_SPEED_PATH "/sys/class/net/eth0"
+#define SYS_NET_1_SPEED_PATH "/sys/class/net/eth1"
 #define SYS_WIFI_SPEED_PATH "/sys/class/net/wlan0"
 
 char gSysInfoLastUptime[SYSINFO_UPTIME_SIZE_MAX] = {'\0'};
@@ -657,10 +658,38 @@ status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, sysRomP
     return OK;
 }
 
+STATIC int32_t sysInfoCarrierStatusGet()
+{
+    int32_t sd = 0;
+    char buff[32] = {0};
+    int32_t readSize = 0;
+
+    sd = sOpen(SYS_NET_SPEED_PATH, "carrier");
+    if (0 >= sd)
+    {
+        vSotDebug(sysInfoStatusLogName, "Cannot open the file %s/carrier!\n", SYS_NET_SPEED_PATH);
+        return 0;
+    }
+    
+    readSize = sRead(sd, 0, buff, sizeof(buff));
+    if (0 < sd)
+    {
+        sClose(sd);
+    }
+    if (0 >= readSize)
+    {
+        vSotDebug(sysInfoStatusLogName, "Cannot read the file %s/carrier!\n", SYS_NET_SPEED_PATH);
+        return 0;
+    }
+
+    return atoi(buff);
+}
+
 STATIC status_t sysInfoVlanSpeedGet(unsigned long *vlanSpeed)
 {
     unsigned long temp = 0;
     int32_t sd = 0;
+    int32_t carrierStatus = 0;
     char buff[32] = {0};
     int32_t readSize = 0;
     nmNetType_e netType = NM_NET_TYPE_NONE;
@@ -676,7 +705,20 @@ STATIC status_t sysInfoVlanSpeedGet(unsigned long *vlanSpeed)
     switch (netType)
     {
         case NM_NET_TYPE_ETHERNET:
+#ifdef __DUAL_ETHERNET_SUPPORT__
+            carrierStatus = sysInfoCarrierStatusGet();
+            /* 双网口设备如果eth0没有连接，默认显示eth1的速率；如果eth0连接了，则显示eth0的速率 */
+            if (carrierStatus == 1)
+            {
+                netSpeedPath = SYS_NET_SPEED_PATH;
+            }
+            else
+            {
+                netSpeedPath = SYS_NET_1_SPEED_PATH;
+            }
+#else
             netSpeedPath = SYS_NET_SPEED_PATH;
+#endif
             break;
         case NM_NET_TYPE_WIFI:
             netSpeedPath = SYS_WIFI_SPEED_PATH;
@@ -699,7 +741,7 @@ STATIC status_t sysInfoVlanSpeedGet(unsigned long *vlanSpeed)
     if (0 >= sd)
     {
         *vlanSpeed = temp;
-        vSotDebug(sysInfoStatusLogName, "Cannot open the file %s/speed!\n", SYS_NET_SPEED_PATH);
+        vSotDebug(sysInfoStatusLogName, "Cannot open the file %s/speed!\n", netSpeedPath);
         return ERROR;
     }
     
@@ -711,7 +753,7 @@ STATIC status_t sysInfoVlanSpeedGet(unsigned long *vlanSpeed)
     if (0 >= readSize)
     {
         *vlanSpeed = temp;
-        vSotDebug(sysInfoStatusLogName, "Cannot read the file %s/speed!\n", SYS_NET_SPEED_PATH);
+        vSotDebug(sysInfoStatusLogName, "Cannot read the file %s/speed!\n", netSpeedPath);
         return ERROR;
     }
 
