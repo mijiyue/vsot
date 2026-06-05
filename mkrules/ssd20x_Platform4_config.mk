@@ -6,4 +6,5 @@ __RTSP_SUPPORT__ =0
 __FCMS_CAMERA_SUPPORT__ =0
 __PLATFORM_MASTER_V4__ =1
 __DUAL_ETHERNET_SUPPORT__ =1
+__NETWORK_GROUP_SUPPORT__ =1
 #add compile option before this line

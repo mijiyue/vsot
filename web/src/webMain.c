@@ -25,6 +25,7 @@
 #include "sysInfoApi.h"
 #include "webUnit.h"
 #include "webSerial.h"
+#include "webNetworkGroup.h"
 #include "storageApi.h"
 
 #include <stdio.h>
@@ -745,6 +746,14 @@ status_t webModuleInit()
 
     /*FCMS*/
     DB_CreateEntry("Door_Source_R", NULL, kDTchar, kReadAccess, 0, 0, NULL, webDoorSourceConfigRead, NULL, NULL, 0);
+
+#ifdef __NETWORK_GROUP_SUPPORT__
+    /* network group (two-line PLC products) */
+    DB_CreateEntry("NatShare_NetworkGroupKey_Current_R", NULL, kDTstring, kReadAccess, 0, 0, NULL,
+                   webNetworkGroupKeyCurrentRead, NULL, NULL, 0);
+    DB_CreateEntry("NatShare_NetworkGroupKey_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL,
+                   webNetworkGroupKeyInputRead, webNetworkGroupKeyWrite, NULL, 0);
+#endif
 
     vSotDebug(imWebLogName, "web module init finished!");
     return OK;
