@@ -31,13 +31,6 @@ typedef enum
 
 }pnpConferenceMatchResult_e;
 
-typedef enum
-{
-    SEND_TYPE_FDDP = 0,
-    SEND_TYPE_UDP,
-    SEND_TYPE_ALL,
-}fcmsPnpSendMethod_e;
-
 /*
 * @brief 获取鉴权信息
 */
@@ -106,10 +99,12 @@ status_t fcmsPnpBaseChangeSend(pnpMqttBaseInfoChangeInfo_t *info);
 
 /**
  * @brief 套装通知请求fdps接口
- * @param mac 
+ * @param mac 目的设备mac，二层发送时使用
+ * @param ip 目的设备ip，三层发送时使用
+ * @param method 发送方式，支持二层、三层或同时发送
  * @return OK/ERROR
  */
-status_t fcmsPnpFdpsStarSend(char *mac);
+status_t fcmsPnpFdpsStarSend(char *mac, char *ip, fcmsPnpSendMethod_e method);
 
 /**
  * @brief 获取设备类型

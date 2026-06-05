@@ -270,6 +270,7 @@ STATIC void fdpsStartHandle()
 {
     otaUpdateResult_e ret;
 
+    logDebug(gFddpLogName, "[%s][%d] begin\n", __FUNCTION__, __LINE__);
     gFdpsRun = TRUE;
     ret = otaFdpsManualRun(FCMS_PNP_FDPS_TIMES,FCMS_PNP_FDPS_INTERVAL,fdpsRequestResultCheck);
     if(OTA_UPDATE_RESULT_OK != ret)
@@ -278,7 +279,7 @@ STATIC void fdpsStartHandle()
     }
     else
     {
-        //do nothing
+        logDebug(gFddpLogName, "[%s][%d] request fdps success\n", __FUNCTION__, __LINE__);
     }
     gFdpsRun = FALSE;
     return;
@@ -293,12 +294,7 @@ STATIC status_t fcmsPnpSendNotify(fcmsPnpNotify_t *info, fcmsPnpSendMethod_e met
     char devMac[MAC_LEN_MAX];
     nmNetType_e nicType = fcmsPnpUsedNicMacGet(NULL);
 
-#ifdef __DUAL_ETHERNET_SUPPORT__
-    if ((NM_NET_TYPE_ETHERNET == nicType || NM_NET_TYPE_ETHERNET_1 == nicType) &&
-        (SEND_TYPE_FDDP == method || SEND_TYPE_ALL == method))
-#else
-    if (NM_NET_TYPE_ETHERNET == nicType && (SEND_TYPE_FDDP == method || SEND_TYPE_ALL == method))
-#endif
+    if (SEND_TYPE_FDDP == method || SEND_TYPE_ALL == method)
     {
         reqData.data = cJSON_PrintUnformatted(info->root);
         if(reqData.data)
@@ -917,13 +913,24 @@ status_t fcmsPnpBaseChangeSend(pnpMqttBaseInfoChangeInfo_t *info)
     return OK;
 }
 
-status_t fcmsPnpFdpsStarSend(char *mac)
+status_t fcmsPnpFdpsStarSend(char *mac, char *ip, fcmsPnpSendMethod_e method)
 {
     cJSON *root = NULL;
     ulist_t *response = NULL;
-    fddpClientNotifyRequest_t reqData = {0};
-    fddpClientOption_t clientInfo = {0};
+    fcmsPnpNotify_t notifyInfo = {0};
     status_t ret = ERROR;
+
+    if ((SEND_TYPE_FDDP == method || SEND_TYPE_ALL == method) && (NULL == mac || 0 == strlen(mac)))
+    {
+        logError(gFddpLogName, "[%s][%d] mac info error!\n", __FUNCTION__,__LINE__);
+        return ERROR;
+    }
+
+    if ((SEND_TYPE_UDP == method || SEND_TYPE_ALL == method) && (NULL == ip || 0 == strlen(ip)))
+    {
+        logError(gFddpLogName, "[%s][%d] ip info error!\n", __FUNCTION__,__LINE__);
+        return ERROR;
+    }
 
     root = cJSON_CreateObject();
     if(NULL == root)
@@ -940,24 +947,18 @@ status_t fcmsPnpFdpsStarSend(char *mac)
         return ERROR;
     }
 
-    logDebug(gFddpLogName, "[%s][%d] dest mac = [%s]!\n", __FUNCTION__,__LINE__,mac);
+    logDebug(gFddpLogName, "[%s][%d] dest mac = [%s], ip = [%s], method = [%d]!\n",
+             __FUNCTION__,__LINE__, (NULL == mac) ? "" : mac, (NULL == ip) ? "" : ip, method);
 
     cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_MSG,FCMS_PNP_FDDP_VALUE_KIT_START);
-    reqData.data = cJSON_PrintUnformatted(root);
-    if(reqData.data)
-    {
-        reqData.dataLen = strlen(reqData.data);
-        uStrSafeCopy(clientInfo.dstMac,sizeof(clientInfo.dstMac),mac);
-        clientInfo.ifName = nmDevNicFullNameGet();
-        clientInfo.recvTimeout = 0;
-        ret = fddpClientSendNotify(&clientInfo,&reqData,response);
-        if(OK != ret)
-        {
-            logError(gFddpLogName, "[%s][%d] send notify error!\n", __FUNCTION__,__LINE__);
-        }
-        uFree(reqData.data);
-        reqData.data = NULL;
-    }
+    notifyInfo.dstIp = ip;
+    notifyInfo.dstMac = mac;
+    notifyInfo.recvTimeout = 0;
+    notifyInfo.root = root;
+    notifyInfo.responseList = response;
+    notifyInfo.responseUdpList = response;
+
+    ret = fcmsPnpSendNotify(&notifyInfo, method);
 
     while (FALSE == uListEol(response, 0))
     {
@@ -968,7 +969,7 @@ status_t fcmsPnpFdpsStarSend(char *mac)
 
     cJSON_Delete(root);
     root = NULL;
-    return OK;
+    return ret;
 }
 
 STATIC status_t fcmsPnpDisabelSend(pnpConferenceMatchResult_e type)
@@ -1959,7 +1960,19 @@ fddpServerResponseParam_t *fcmsPnpNotifyHandle(fddpServerRequestParam_t *reqData
         {
             if(FALSE == gFdpsRun)
             {
-                taskSpawn(FDPS_START_TASK_NAME, FDPS_START_TASK_PRIORITY, 0, FDPS_START_TASK_STACK_SIZE, (FUNCPTR)fdpsStartHandle, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                status_t spawnRet = ERROR;
+
+                spawnRet = taskSpawn(FDPS_START_TASK_NAME, FDPS_START_TASK_PRIORITY, 0, FDPS_START_TASK_STACK_SIZE,
+                                     (FUNCPTR)fdpsStartHandle, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+                logDebug(gFddpLogName, "[%s][%d] received kit start, peerMac=%s, spawn ret=%d\n",
+                         __FUNCTION__, __LINE__,
+                         (NULL == reqData->peerMac) ? "NULL" : reqData->peerMac, spawnRet);
+            }
+            else
+            {
+                logWarn(gFddpLogName, "[%s][%d] fdps task already running, ignore kit start from %s\n",
+                        __FUNCTION__, __LINE__,
+                        (NULL == reqData->peerMac) ? "NULL" : reqData->peerMac);
             }
         }
         else if(0 == strcmp(FCMS_PNP_FDDP_VALUE_AUTH_GET,item->valuestring))

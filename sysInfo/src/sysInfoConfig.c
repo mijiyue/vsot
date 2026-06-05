@@ -8,16 +8,21 @@
 #include "sysInfoStatus.h"
 #include "configApi.h"
 #include "configItemDefine.h"
+#include "nmApi.h"
 #include "vSotBaseDefs.h"
 #include "vSotConfigItem.h"
 #include "uString.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#include <net/if.h>
 
 #define SYSINFO_DESCRIPTION_LEN         64
 #define SYSINFO_FDMS_INFO_LEN_DEFAULT   64
 #define SYSINFO_FDMS_INFO_LEN_MAX       512
+#define SYSINFO_DEVICE_NIC_MAC_LEN_MAX  160
+#define SYSINFO_NIC_MAC_ENTRY_SEP       ';'
+#define SYSINFO_NIC_MAC_FIELD_SEP       ','
 
 typedef struct 
 {
@@ -50,6 +55,8 @@ typedef struct
     char *floorNumber;  /**< 设备所在的楼栋号*/
     char *roomNumber;   /**< 设备所在的房间号*/
     char *hardVersion; /*硬件版本号*/
+    char *deviceMac;   /*设备MAC*/
+    char *deviceNicMac; /*各网口MAC列表，格式：eth0,mac;wlan0,mac;*/
     char *productId;   /*PID*/
     char *groupId;   /*GID*/
     int32_t spkType;
@@ -82,6 +89,7 @@ typedef struct
 
 STATIC configErrNo_e sysInfoFdmsInfoErrorCheckCB(const char *value);
 STATIC configErrNo_e sysInfoConferenceValueCheckCb(const char *value);
+STATIC status_t sysInfoDeviceNicMacBuild(char *buf, int32_t bufSize);
 
 STATIC char *sysInfoConfigLogName = "vsot.sysInfo.config";
 STATIC bool_t gSysInfoInitialized = FALSE; 
@@ -109,6 +117,8 @@ STATIC configItem_t gPropConfigTable[] =
 {CONFIG_VSOT_SYSINFO_FLOOR_NUM,      (addr_t)&gSysInfoConfig.floorNumber,             CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_ROOM_NUM,       (addr_t)&gSysInfoConfig.roomNumber,              CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            sysInfoFdmsInfoErrorCheckCB,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_HARD_VERSION,   (addr_t)&gSysInfoConfig.hardVersion,             CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_DEVICE_MAC,     (addr_t)&gSysInfoConfig.deviceMac,               CONFIG_ITEM_DATA_STRING,    MAC_LEN_MAX,                CONFIG_ITEM_ACCESS_NORMAL,       NULL,          NULL,          0},
+{CONFIG_VSOT_SYSINFO_DEVICE_NIC_MAC, (addr_t)&gSysInfoConfig.deviceNicMac,            CONFIG_ITEM_DATA_STRING,    SYSINFO_DEVICE_NIC_MAC_LEN_MAX, CONFIG_ITEM_ACCESS_NORMAL,     NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_PRODUCT_ID,     (addr_t)&gSysInfoConfig.productId,               CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_GROUP_ID,       (addr_t)&gSysInfoConfig.groupId,                 CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_DEFAULT,  CONFIG_ITEM_ACCESS_ONLY_IMPORT,       NULL,          NULL,          0},
 {CONFIG_VSOT_SYSINFO_ADDRESS,        (addr_t)&gSysInfoConfig.address,                 CONFIG_ITEM_DATA_STRING,    SYSINFO_FDMS_INFO_LEN_MAX,  CONFIG_ITEM_ACCESS_NORMAL,            NULL,          NULL,          0},
@@ -167,8 +177,85 @@ status_t fcmsPnpConferenceBindHandleCbRegistry(pnpConferenceFddpConfigCbRegistry
     return OK;
 }
 
+/**
+ * @brief 将单个网口信息追加到网口MAC列表缓冲区
+ */
+STATIC status_t sysInfoNicMacEntryAppend(char *buf, int32_t bufSize, int32_t *offset, nmNetType_e netType)
+{
+    char ifName[NM_NET_INTERFACE_LEN] = {0};
+    char macAddr[MAC_LEN_MAX] = {0};
+    int32_t entryLen = 0;
+
+    if (NULL == buf || NULL == offset || bufSize <= 0)
+    {
+        return ERROR;
+    }
+
+    nmNicFullNameGet(netType, ifName, sizeof(ifName));
+    if (0 == ifName[0] || 0 == if_nametoindex(ifName))
+    {
+        return OK;
+    }
+
+    if (OK != nmGetNetMacAddress(netType, macAddr, NM_MAC_ADDR_CHAR_WITHOUT_COLON) || 0 == macAddr[0])
+    {
+        return OK;
+    }
+
+    entryLen = snprintf(buf + *offset, bufSize - *offset, "%s%c%s%c",
+                        ifName, SYSINFO_NIC_MAC_FIELD_SEP, macAddr, SYSINFO_NIC_MAC_ENTRY_SEP);
+    if (entryLen <= 0 || (*offset + entryLen) >= bufSize)
+    {
+        return ERROR;
+    }
+
+    *offset += entryLen;
+    return OK;
+}
+
+/**
+ * @brief 构建本设备所有存在网口的 MAC 列表
+ * @param buf 输出缓冲区
+ * @param bufSize 缓冲区大小
+ * @return OK/ERROR
+ */
+STATIC status_t sysInfoDeviceNicMacBuild(char *buf, int32_t bufSize)
+{
+    int32_t offset = 0;
+
+    if (NULL == buf || bufSize <= 0)
+    {
+        return ERROR;
+    }
+
+    buf[0] = '\0';
+
+    if (OK != sysInfoNicMacEntryAppend(buf, bufSize, &offset, NM_NET_TYPE_ETHERNET))
+    {
+        return ERROR;
+    }
+
+#ifdef __DUAL_ETHERNET_SUPPORT__
+    if (OK != sysInfoNicMacEntryAppend(buf, bufSize, &offset, NM_NET_TYPE_ETHERNET_1))
+    {
+        return ERROR;
+    }
+#endif
+
+    if (OK != sysInfoNicMacEntryAppend(buf, bufSize, &offset, NM_NET_TYPE_WIFI))
+    {
+        return ERROR;
+    }
+
+    vSotInfo(sysInfoConfigLogName, "device nic mac list: %s\n", buf);
+    return OK;
+}
+
 STATIC void sysInfoConfigInitByDefault(int32_t groupId)
 {
+    char macAddr[MAC_LEN_MAX] = {0};
+    char nicMacList[SYSINFO_DEVICE_NIC_MAC_LEN_MAX] = {0};
+
     memset(&gSysInfoConfig, 0, sizeof(productConfig_t));
 	
     gSysInfoConfig.supportInputNuns = 1;
@@ -213,6 +300,12 @@ STATIC void sysInfoConfigInitByDefault(int32_t groupId)
     gSysInfoConfig.supportAvReord = 0;
 
     gSysInfoConfig.hardVersion = uStrGetCopy("V1.0");
+    nmGetMacAddress(macAddr, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    gSysInfoConfig.deviceMac = uStrGetCopy(macAddr);
+    if (OK == sysInfoDeviceNicMacBuild(nicMacList, sizeof(nicMacList)))
+    {
+        gSysInfoConfig.deviceNicMac = uStrGetCopy(nicMacList);
+    }
     gSysInfoConfig.keywordField = uStrGetCopy("报警,救命,着火,别打我,打架,打人,抢劫");
 }
 
@@ -229,6 +322,8 @@ STATIC addr_t sysInfoConfigTableCopyCb(int32_t groupId, int32_t index)
         dataTable->floorNumber = uStrGetCopy(gSysInfoConfig.floorNumber);
         dataTable->roomNumber = uStrGetCopy(gSysInfoConfig.roomNumber);
         dataTable->hardVersion = uStrGetCopy(gSysInfoConfig.hardVersion);
+        dataTable->deviceMac = uStrGetCopy(gSysInfoConfig.deviceMac);
+        dataTable->deviceNicMac = uStrGetCopy(gSysInfoConfig.deviceNicMac);
         dataTable->productId = uStrGetCopy(gSysInfoConfig.productId);
         dataTable->address = uStrGetCopy(gSysInfoConfig.address);
         dataTable->groupId = uStrGetCopy(gSysInfoConfig.groupId);
@@ -250,6 +345,8 @@ STATIC void sysInfoConfigTableDestroyCb(addr_t dataTable)
         uFree(tmp->floorNumber);
         uFree(tmp->roomNumber);
         uFree(tmp->hardVersion);
+        uFree(tmp->deviceMac);
+        uFree(tmp->deviceNicMac);
         uFree(tmp->productId);
         uFree(tmp->address);
         uFree(tmp->groupId);
@@ -305,6 +402,8 @@ status_t sysInfoConfigInit()
     moduleConfigRegistry_t propRegistry;
     moduleAliasInfo_t moduleAlias;
     char configName[CONFIG_ITEM_NAME_LEN_MAX] = {0};
+    char macAddr[MAC_LEN_MAX] = {0};
+    char nicMacList[SYSINFO_DEVICE_NIC_MAC_LEN_MAX] = {0};
 
     memset(&propRegistry, 0, sizeof(moduleConfigRegistry_t));
     
@@ -335,6 +434,24 @@ status_t sysInfoConfigInit()
     {
         vSotInfo(sysInfoConfigLogName, "sysInfo config register error!\n");
         return ERROR;
+    }
+
+    nmGetMacAddress(macAddr, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    if (NULL == gSysInfoConfig.deviceMac || 0 != strcmp(gSysInfoConfig.deviceMac, macAddr))
+    {
+        configItemValueSet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DEVICE_MAC, macAddr);
+        configApply();
+    }
+
+    if (OK == sysInfoDeviceNicMacBuild(nicMacList, sizeof(nicMacList)))
+    {
+        if (NULL == gSysInfoConfig.deviceNicMac || 0 != strcmp(gSysInfoConfig.deviceNicMac, nicMacList))
+        {
+            vSotInfo(sysInfoConfigLogName, "device nic mac updated: %s -> %s\n",
+                     gSysInfoConfig.deviceNicMac ? gSysInfoConfig.deviceNicMac : "", nicMacList);
+            configItemValueSet(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DEVICE_NIC_MAC, nicMacList);
+            configApply();
+        }
     }
 
     if (gSysInfoConfig.skipBootTone != -1)

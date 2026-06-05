@@ -68,6 +68,8 @@ extern "C" {
 #define CONFIG_VSOT_SYSINFO_ROOM_NUM       "Room Number        :"
 
 #define CONFIG_VSOT_SYSINFO_HARD_VERSION   "HardwareVersion   :"
+#define CONFIG_VSOT_SYSINFO_DEVICE_MAC     "Device Mac        :"
+#define CONFIG_VSOT_SYSINFO_DEVICE_NIC_MAC "Device Nic Mac    :"
 #define CONFIG_VSOT_SYSINFO_PRODUCT_ID     "ProductId         :"
 #define CONFIG_VSOT_SYSINFO_GROUP_ID       "GroupId           :"
 

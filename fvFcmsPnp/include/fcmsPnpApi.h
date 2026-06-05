@@ -36,6 +36,16 @@ typedef enum
     FCMS_GROUP_CALL_TYPE_PHONE_APP,
 } fcmsGroupCallEntryType_e;
 
+/**
+ * @brief pnp消息发送方式
+ */
+typedef enum
+{
+    SEND_TYPE_FDDP = 0,
+    SEND_TYPE_UDP,
+    SEND_TYPE_ALL,
+}fcmsPnpSendMethod_e;
+
 //存储位置格式："groupCall:xxx;contacts:xxx;dssCall:xxx;rtsp:xxxx;door:xxx,xxx;"xxx为index
 #define FCMS_PNP_LOCALTION_GROUP_CALL       "groupCall:"
 #define FCMS_PNP_LOCALTION_CONTACTS         "contacts:"
@@ -163,10 +173,12 @@ status_t fcmsPnpBindHandleCbRegistry(fcmsPnpBindHandleCbRegistry_t *infoHandle);
 
 /**
  * @brief 套装通知请求fdps接口
- * @param mac 
+ * @param mac 目的设备mac，二层发送时使用
+ * @param ip 目的设备ip，三层发送时使用
+ * @param method 发送方式，支持二层、三层或同时发送
  * @return OK/ERROR
  */
-extern status_t fcmsPnpFdpsStarSend(char *mac);
+extern status_t fcmsPnpFdpsStarSend(char *mac, char *ip, fcmsPnpSendMethod_e method);
 
 /**
  * @brief 设置是否受FCMS下发的call Type控制
