@@ -48,6 +48,19 @@ typedef enum
 
 }outputSipRegisterRestMode_e;
 
+typedef enum
+{
+    OUTPUT_SMART_HOME_TYPE_NONE = 0,        /**< 无智能家居继电器 */
+    OUTPUT_SMART_HOME_TYPE_LIGHT,           /**< 灯 */
+    OUTPUT_SMART_HOME_TYPE_ELECTRICITY,     /**< 电表 */
+    OUTPUT_SMART_HOME_TYPE_CURTAIN,         /**< 窗帘 */
+    OUTPUT_SMART_HOME_TYPE_GAS,             /**< 燃气表 */
+    OUTPUT_SMART_HOME_TYPE_DOOR,            /**< 门 */
+    OUTPUT_SMART_HOME_TYPE_AIR_CONDITIONER, /**< 空调 */
+    OUTPUT_SMART_HOME_TYPE_CUSTOM,          /**< 自定义 */
+    OUTPUT_SMART_HOME_TYPE_MAX,
+}outputSmartHomeType_e;
+
 /**
  * @brief 输出口的状态定义
  */
@@ -67,6 +80,7 @@ typedef enum
     OUTPUT_TRIGGER_BY_KEYWORD,
     OUTPUT_TRIGGER_BY_SIP_LINE,
     OUTPUT_TRIGGER_BY_BTKEY,
+    OUTPUT_TRIGGER_BY_SMART_HOME,
 }outputTriggerMode_e;
 
 typedef enum
@@ -155,6 +169,14 @@ status_t imSecurityOutputTriggerByHumanoidProcess();
  * @return OK/ERROR
  */
 status_t imSecurityOutputTriggerByKeywordProcess(int32_t index);
+
+/**
+ * @brief 智能家居页触发输出口
+ * @param relayNo 输出口编号，从1开始
+ * @param action 输出口动作，见 imSmartHomeRelayAction_e
+ * @return OK/ERROR
+ */
+status_t imSecurityOutputTriggerBySmartHomeProcess(int32_t relayNo, int32_t action);
 
 /**
  * @brief sip注册状态触发输出口

@@ -34,6 +34,19 @@ extern "C"
 
 #define IM_EVENT_RELAY_OPEN    "IM_EVENT_RELAY_OPEN"
 #define IM_EVENT_RELAY_CLOSE   "IM_EVENT_RELAY_CLOSE"
+#define IM_EVENT_SMART_HOME_RELAY_TRIGGER "IM_EVENT_SMART_HOME_RELAY_TRIGGER"
+
+typedef enum
+{
+    IM_SMART_HOME_RELAY_CLOSE = 0,
+    IM_SMART_HOME_RELAY_OPEN,
+} imSmartHomeRelayAction_e;
+
+typedef struct
+{
+    int32_t relayNo;
+    int32_t action;
+} imSmartHomeRelayInfo_t;
 
 
 typedef enum {
@@ -94,6 +107,7 @@ typedef enum
     RELAY_OPEN_TYPE_MQTT,         /*mqtt*/
     RELAY_OPEN_TYPE_BLUETOOTH,    /*蓝牙*/
     RELAY_OPEN_TYPE_LINE_REG_FAIL,     /*line线注册失败*/
+    RELAY_OPEN_TYPE_SMART_HOME,        /*智能家居*/
 
     /*多重认证*/
     RELAY_OPEN_TYPE_CARD_AND_PWD = 30,  /*卡与本地密码*/
@@ -312,6 +326,13 @@ status_t securityAlarmZoneChangeProcess(imAlarmMode_e mode);
 
 int32_t imSecurityInputStateGet(int32_t index);
 int32_t imSecurityOutputStateGet(int32_t index);
+
+/**
+ * @brief 判断输出口是否处于触发(打开)状态
+ * @param relayNo 输出口编号，从1开始
+ * @return 1=打开 0=关闭或无效
+ */
+int32_t imSecurityOutputIsActive(int32_t relayNo);
 
 /**
  * @brief 获取当前互锁规则是否正常生效(需要至少两个输出口开启互锁)

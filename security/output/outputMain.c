@@ -69,6 +69,16 @@ int32_t imSecurityOutputStateGet(int32_t index)
     return gOutputInfo.outputStatus[index];
 }
 
+int32_t imSecurityOutputIsActive(int32_t relayNo)
+{
+    if (relayNo <= 0)
+    {
+        return 0;
+    }
+
+    return (OUTPUT_LOCK_STAUS_OPEN == imSecurityOutputTriggerStatus(relayNo - 1)) ? 1 : 0;
+}
+
 
 STATIC status_t imSecurityOutputLedTimeOutProcess(int32_t index)
 {
@@ -1265,6 +1275,50 @@ status_t imSecurityOutputTriggerByKeywordProcess(int32_t index)
     else
     {
         vSotDebug(imOutputLogName, "output[%d] not enable", index);
+    }
+
+    return OK;
+}
+
+status_t imSecurityOutputTriggerBySmartHomeProcess(int32_t relayNo, int32_t action)
+{
+    int32_t index = 0;
+    int32_t outputNums = 0;
+
+    if (relayNo <= 0)
+    {
+        vSotDebug(imOutputLogName, "relayNo=[%d] error\n", relayNo);
+        return ERROR;
+    }
+
+    index = relayNo - 1;
+    outputNums = outputConfigGetOutputNums();
+    if (index < 0 || index >= outputNums)
+    {
+        return ERROR;
+    }
+
+    if (FALSE == outputConfigGetOutputEnable(index))
+    {
+        return ERROR;
+    }
+
+    if (FALSE == outputConfigGetOutputSmartHomeEnable(index))
+    {
+        return ERROR;
+    }
+
+    if (IM_SMART_HOME_RELAY_CLOSE == action)
+    {
+        imSecurityOutputResetProcess(index, OUTPUT_TRIGGER_BY_SMART_HOME);
+    }
+    else if (IM_SMART_HOME_RELAY_OPEN == action)
+    {
+        imSecurityOutputTriggerProcess(index, OUTPUT_TRIGGER_BY_SMART_HOME);
+    }
+    else
+    {
+        return ERROR;
     }
 
     return OK;

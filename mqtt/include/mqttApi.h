@@ -33,6 +33,7 @@ extern "C" {
 // #define MQTT_WEB_TOPIC_ENABLE
 
 #define MQTT_FV_DOOR_MAX    2
+#define MQTT_RELAY_OUTPUT_MAX    2
 
 #define MQTT_NUMBER_LEN     32
 #define MQTT_REFID_LEN      64

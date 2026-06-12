@@ -28,6 +28,8 @@
 #include "uMem.h"
 #include "lb.h"
 #include "nc.h"
+#include "securityApi.h"
+#include "sysInfoApi.h"
 
 #define MQTT_IPCAMERA_LIST_NAME     "Monitor"
 
@@ -183,6 +185,56 @@ STATIC status_t egsMqttEventDoorCtrlProcess(mqttEventDoorCtrlInfo_t *doorCtrlInf
     return OK;
 }
 
+STATIC status_t mqttFanvilRelayFilter(mqttFvMsgInfo_t *msgInfo)
+{
+    int32_t i = 0;
+    int32_t j = 0;
+    int32_t outputNums = sysInfoGetOutputNums();
+    status_t ret = ERROR;
+    int32_t relayNo = 0;
+
+    if (NULL == msgInfo)
+    {
+        return ERROR;
+    }
+
+    for (i = 0; i < msgInfo->u.relayInfo.num; i++)
+    {
+        relayNo = msgInfo->u.relayInfo.index[i];
+
+        if (relayNo <= 0 || relayNo > outputNums)
+        {
+            continue;
+        }
+
+        if (j != i)
+        {
+            msgInfo->u.relayInfo.index[j] = msgInfo->u.relayInfo.index[i];
+            msgInfo->u.relayInfo.action[j] = msgInfo->u.relayInfo.action[i];
+        }
+        j++;
+        ret = OK;
+    }
+
+    msgInfo->u.relayInfo.num = j;
+    msgInfo->ret = ret;
+    return ret;
+}
+
+STATIC void mqttFanvilRelaySetExecute(mqttFvMsgInfo_t *msgInfo)
+{
+    int32_t i = 0;
+    imSmartHomeRelayInfo_t relayInfo;
+
+    for (i = 0; i < msgInfo->u.relayInfo.num; i++)
+    {
+        memset(&relayInfo, 0, sizeof(relayInfo));
+        relayInfo.relayNo = msgInfo->u.relayInfo.index[i];
+        relayInfo.action = msgInfo->u.relayInfo.action[i];
+        uEventRaise(IM_EVENT_SMART_HOME_RELAY_TRIGGER, (int32_t *)&relayInfo, sizeof(relayInfo));
+    }
+}
+
 STATIC status_t mqttFanvilCmdReqProcess(void* client, message_data_t* msg)
 {
     mqttFvMsgInfo_t msgInfo;
@@ -195,6 +247,7 @@ STATIC status_t mqttFanvilCmdReqProcess(void* client, message_data_t* msg)
         logError(mqttFanvilLogName, "%s msg error !\n", __FUNCTION__);
         return ERROR;
     }
+
     memset(&msgInfo, 0, sizeof(mqttFvMsgInfo_t));
     msgInfo.ret = OK;
     ret = fvCmdMsgParse(msg->message->payload, msg->message->payloadlen, &msgInfo);
@@ -287,9 +340,32 @@ STATIC status_t mqttFanvilCmdReqProcess(void* client, message_data_t* msg)
         }
         return OK;
     }
+    else if (MQTT_FV_MSG_TYPE_RELAY_SET == msgInfo.type)
+    {
+        char *setAckMsg = NULL;
+        mqttFanvilRelayFilter(&msgInfo);
+        setAckMsg = fvCommonAckCreate(&msgInfo);
+        if (ERROR == mqttFanvilClientMsgSend(gFvTopicInfo->cmdAck, setAckMsg, QOS1, msgInfo.type))
+        {
+            return ERROR;
+        }
+
+        if (OK == msgInfo.ret)
+        {
+            mqttFanvilRelaySetExecute(&msgInfo);
+        }
+        return OK;
+    }
+    else if (MQTT_FV_MSG_TYPE_RELAY_GET == msgInfo.type)
+    {
+        char *getAckMsg = NULL;
+        mqttFanvilRelayFilter(&msgInfo);
+        getAckMsg = fvRelayGetAckMsgCreate(&msgInfo);
+        return mqttFanvilClientMsgSend(gFvTopicInfo->cmdAck, getAckMsg, QOS1, msgInfo.type);
+    }
     else
     {
-
+        logError(mqttFanvilLogName, "%s unsupported cmdType=[%s] msgId=[%s] !\n", __FUNCTION__, fvMsgTypeStrGet(msgInfo.type), msgInfo.msgId);
     }
     return OK;
 }

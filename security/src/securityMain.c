@@ -89,6 +89,7 @@ typedef enum
     IM_SECURITY_EVENT_LINEREG_STATE,/*收到line线注册的事件*/
     IM_SECURITY_EVENT_LINEREG_CONFIG, /*收到输出口line线配置发生改变事件*/
     IM_SECURITY_EVENT_BTKEY,        /*收到bt蓝牙按键*/
+    IM_SECURITY_EVENT_SMART_HOME_RELAY, /*智能家居触发输出口*/
 }imSecurityEventType_e;
 
 /**
@@ -233,6 +234,11 @@ typedef struct
 
 typedef struct
 {
+    imSmartHomeRelayInfo_t relayInfo;
+}imSecuritySmartHomeRelayEvent_t;
+
+typedef struct
+{
     int32_t on;
     egsRelayOpenInfo_t *info;
 }imSecurityEgsEvent_t;
@@ -269,6 +275,7 @@ typedef struct
         imSecurityLineRegState_t  lineRegState;     /*收到sip注册事件*/
         imOutputLineRegConfigEvent_t outputLineConfig;  /*收到line线配置发生改变事件*/
         imSecurityBtkeyEvent_t btkeyReceived;  /*收到bt蓝牙按键事件*/
+        imSecuritySmartHomeRelayEvent_t smartHomeRelay; /*智能家居触发输出口*/
     }u;
     
 }imSecurityMsg_t;
@@ -886,6 +893,7 @@ STATIC char *imSecurityEventToString(imSecurityEventType_e event)
         case IM_SECURITY_EVENT_VMD:    return "vmd";
         case IM_SECURITY_EVENT_ONVIF:    return "onvif";
         case IM_SECURITY_EVENT_BTKEY: return "btkey";
+        case IM_SECURITY_EVENT_SMART_HOME_RELAY: return "smart home relay";
         default:  return "invalid event";
     }
 }
@@ -1045,6 +1053,11 @@ STATIC void imSecurityTaskCenter()
         else if (IM_SECURITY_EVENT_LINEREG_CONFIG == msg.event)
         {
             imSecurityOutputTriggerByLineConfigChangeProcess(msg.u.outputLineConfig);
+        }
+        else if (IM_SECURITY_EVENT_SMART_HOME_RELAY == msg.event)
+        {
+            imSecurityOutputTriggerBySmartHomeProcess(msg.u.smartHomeRelay.relayInfo.relayNo,
+                msg.u.smartHomeRelay.relayInfo.action);
         }
         else
         {
@@ -1411,6 +1424,30 @@ STATIC status_t imSecurityDsskeyReceivedCb(char * eventName, void * handle, int3
     uStrSafeCopy(msg.u.dsskeyReceived.dsskeyStr, sizeof(msg.u.dsskeyReceived.dsskeyStr), dsskeyStr);
     vSotInfo(imsecurityLogName, "dsskeyStr=[%s]", dsskeyStr);
     
+    imSecurityMsgSend(&msg);
+
+    return OK;
+}
+
+STATIC status_t imSecuritySmartHomeRelayReceivedCb(char *eventName, void *handle, int32_t *eventParam, size_t paramSize)
+{
+    imSecurityMsg_t msg;
+    imSmartHomeRelayInfo_t *relayInfo = NULL;
+
+    if (NULL == eventParam || paramSize < sizeof(imSmartHomeRelayInfo_t))
+    {
+        return ERROR;
+    }
+
+    relayInfo = (imSmartHomeRelayInfo_t *)eventParam;
+    if (relayInfo->relayNo <= 0)
+    {
+        return ERROR;
+    }
+
+    memset(&msg, 0, sizeof(imSecurityMsg_t));
+    msg.event = IM_SECURITY_EVENT_SMART_HOME_RELAY;
+    msg.u.smartHomeRelay.relayInfo = *relayInfo;
     imSecurityMsgSend(&msg);
 
     return OK;
@@ -2077,6 +2114,7 @@ status_t securityModuleInit()
     uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imSecurityAteExitEventCb, NULL);
     uEventCare("ate.broadcast.event.ate.exit", (EVENTPROCESS)imSecurityAteExitEventCb, NULL);
     uEventCare(IM_EVENT_DSSKEY_EVENT, (EVENTPROCESS)imSecurityDsskeyReceivedCb, NULL);
+    uEventCare(IM_EVENT_SMART_HOME_RELAY_TRIGGER, (EVENTPROCESS)imSecuritySmartHomeRelayReceivedCb, NULL);
     uEventCare("IM_EVENT_BTKEY_EVENT", (EVENTPROCESS)imSecurityBtkeyReceivedCb, NULL);
 
     uEventCare("IM_EVENT_ONVIF_EVENT", (EVENTPROCESS)imSecurityOnvifReceivedCb, NULL);
