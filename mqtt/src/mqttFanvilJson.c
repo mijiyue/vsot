@@ -2237,15 +2237,37 @@ STATIC status_t mqttEgsRelayInfoParse(char *relayInfo,relayIndex_e *relay)
     return OK;
 }
 
+STATIC status_t mqttBlueToothPeriodParse(cJSON *periodItem, int32_t index, egsSummaryInfo_t *info)
+{
+    cJSON *arrayItem = NULL;
+
+    if (NULL == periodItem || NULL == info)
+    {
+        return ERROR;
+    }
+
+    if (!cJSON_IsArray(periodItem) || index < 0 || index >= cJSON_GetArraySize(periodItem))
+    {
+        return OK;
+    }
+
+    arrayItem = cJSON_GetArrayItem(periodItem, index);
+    if (NULL == arrayItem || NULL == arrayItem->valuestring || strlen(arrayItem->valuestring) == 0)
+    {
+        return OK;
+    }
+
+    uStrSafeCopy(info->profile, sizeof(info->profile), arrayItem->valuestring);
+    return OK;
+}
+
 STATIC status_t mqttBlueToothInfoParse(cJSON *data)
 {
     egsSummaryInfo_t info;
-    cJSON *item, *array, *arrayItem;
+    cJSON *item, *array, *arrayItem, *bluetoothPeriodItem = NULL;
     int32_t action = 0, dataType = 0, total = 0, i = 0, ret = 0;
     egsSummaryInfo_t blueToothResult;
-
-    memset(&info, 0, sizeof(egsSummaryInfo_t));
-    memset(&blueToothResult, 0, sizeof(egsSummaryInfo_t));
+    relayIndex_e relay = RELAY_INVALID;
 
     // if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_TYPE)) 
     // {
@@ -2280,7 +2302,7 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
         {
             if (arrayItem = cJSON_GetArrayItem(item, i))      
             {
-                info.status = RELAY_1;
+                relay = RELAY_1;
             }
         }
     }
@@ -2291,8 +2313,16 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
 
         for(i = 0; i < total; i++)
         {
+            memset(&info, 0, sizeof(egsSummaryInfo_t));
+            memset(&blueToothResult, 0, sizeof(egsSummaryInfo_t));
+            info.relay = relay;
             if (arrayItem = cJSON_GetArrayItem(item, i))      
             {
+                if (bluetoothPeriodItem = cJSON_GetObjectItem(data, FV_JSON_KEY_PERIOD))
+                {
+                    mqttBlueToothPeriodParse(bluetoothPeriodItem, i, &info);
+                }
+
                 logInfo(mqttFvJsonLogName, "mqtt bluetooth action[%d] dataType[%d] userId[%s] ",action, dataType, arrayItem->valuestring);
                 if(MQTT_DATA_TYPE_ALL == dataType)
                 {
@@ -2300,7 +2330,14 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
                     {
                         uStrSafeCopy(info.bluetoothUsrId, sizeof(info.bluetoothUsrId), arrayItem->valuestring);
                         uStrSafeCopy(info.name, sizeof(info.name), arrayItem->valuestring);
-                        info.status = EGS_TABLE_ENABLE;
+                        if (strlen(info.profile) > 0)
+                        {
+                            info.status = EGS_TABLE_PERIOD;
+                        }
+                        else
+                        {
+                            info.status = EGS_TABLE_ENABLE;
+                        }
                         info.source = EGS_SOURCE_MANUAL_FCMS;
                         mqttAddEgsSummary(&info);
                     }
@@ -2317,7 +2354,23 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
                     {
                         if(action == MQTT_LIST_SET)
                         {
-                            logWarn(mqttFvJsonLogName, "mqtt bluetooth userId already exist", __FUNCTION__);
+                            if (bluetoothPeriodItem)
+                            {
+                                uStrSafeCopy(blueToothResult.profile, sizeof(blueToothResult.profile), info.profile);
+                                if (strlen(blueToothResult.profile) > 0)
+                                {
+                                    blueToothResult.status = EGS_TABLE_PERIOD;
+                                }
+                                else
+                                {
+                                    blueToothResult.status = EGS_TABLE_ENABLE;
+                                }
+                            }
+                            if(cJSON_GetObjectItem(data, FV_JSON_KEY_DOORS)) 
+                            {
+                                blueToothResult.relay = relay;
+                            }
+                            mqttSetEgsSummaryById(&blueToothResult, blueToothResult.id);
                         }
                         else if(action == MQTT_LIST_DEL)
                         {
@@ -2333,7 +2386,14 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
                         {
                             uStrSafeCopy(info.bluetoothUsrId, sizeof(info.bluetoothUsrId), arrayItem->valuestring);
                             uStrSafeCopy(info.name, sizeof(info.name), arrayItem->valuestring);
-                            info.status = EGS_TABLE_ENABLE;
+                            if (strlen(info.profile) > 0)
+                            {
+                                info.status = EGS_TABLE_PERIOD;
+                            }
+                            else
+                            {
+                                info.status = EGS_TABLE_ENABLE;
+                            }
                             info.source = EGS_SOURCE_MANUAL_FCMS;
                             mqttAddEgsSummary(&info);
                         }
