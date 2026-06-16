@@ -128,6 +128,13 @@ char *fvRinoLinkListMonitorChannelGet();
 status_t fvRinoLinkListMonitorChannelReset();
 
 /**
+* @brief 清空全部监控号码列表（不清 channel/token，与 MonitorChannelReset 配合使用）
+* @param
+* @return OK or ERROR
+*/
+status_t fvRinoLinkListMonitorClean();
+
+/**
 * @brief 查询是否是最后一个监控接口
 * @param  远端号码
 * @return TRUE or FALSE

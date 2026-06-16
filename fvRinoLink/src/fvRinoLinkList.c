@@ -107,8 +107,10 @@ status_t fvRinoLinkListMonitorAdd(char *remoteNum, char *channelName)
     char *monitorItem = NULL;
     int32_t res = 0;
 
-    if(NULL == remoteNum || NULL == channelName)
+    if(NULL == remoteNum || NULL == channelName || 0 == strlen(channelName))
     {
+        logError(fvRinoLinkListLogName, "%s invalid params, remote=[%s]!",__FUNCTION__,
+                 remoteNum ? remoteNum : "NULL");
         return ERROR;
     }
 
@@ -118,10 +120,7 @@ status_t fvRinoLinkListMonitorAdd(char *remoteNum, char *channelName)
         if(gMonitorInfo)
         {
             gMonitorInfo->monitorList = uListInit(TRUE);
-            if(gMonitorInfo->monitorList)
-            {
-            }
-            else
+            if(!gMonitorInfo->monitorList)
             {
                 uFree(gMonitorInfo);
                 gMonitorInfo = NULL;
@@ -133,6 +132,7 @@ status_t fvRinoLinkListMonitorAdd(char *remoteNum, char *channelName)
             return ERROR;
         }
     }
+
     monitorItem = (char *)uMalloc(sizeof(char)*FV_RINO_LINK_NUMBER_LEN);
     if(monitorItem)
     {
@@ -436,6 +436,33 @@ status_t fvRinoLinkListMonitorChannelReset()
         return ERROR;
     }
     memset(&gMonitorInfo->tokenInfo,0,sizeof(Agora_RTCToken));
+    return OK;
+}
+
+status_t fvRinoLinkListMonitorClean()
+{
+    int32_t pos = 0;
+    char *monitorItem = NULL;
+
+    if (NULL == gMonitorInfo || NULL == gMonitorInfo->monitorList)
+    {
+        return OK;
+    }
+
+    if (0 >= uListSize(gMonitorInfo->monitorList))
+    {
+        return OK;
+    }
+
+    while(!uListEol(gMonitorInfo->monitorList, pos))
+    {
+        monitorItem = (char *)uListRemove(gMonitorInfo->monitorList, pos);
+        if(monitorItem)
+        {
+            uFree(monitorItem);
+            monitorItem = NULL;
+        }
+    }
     return OK;
 }
 
