@@ -3832,7 +3832,7 @@ STATIC status_t mqttEgsUpdateProcess(char *updateUrl)
     uEventRaise("EGS_SUMMARY_INFO_DEL_DEFAULT_PWD_DB", NULL, 0);
 
     memset(&requestInfo, 0, sizeof(mtRequestInfo_t));
-    requestInfo.mode = MT_FILE_UPDATE_NOBLOCKING;
+    requestInfo.mode = MT_FILE_UPDATE_BLOCKING;
     requestInfo.infc = MT_UPDATE_INTERFACE_WEB;
     requestInfo.from = MT_UPDATE_FROM_URL;
     requestInfo.fileType = MT_FILE_UPDATE_USERLIST;
