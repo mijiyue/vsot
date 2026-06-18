@@ -106,6 +106,7 @@ typedef struct
     pnpMqttClientAppType_e appType;
     char bluetoothMac[MAC_LEN_MAX];
     bool_t isPublicEgs;  //标识是否是公共区域门禁
+    int32_t allowMonitorDevice;     /* 0=不允许终端用户监控, 1=允许 */
 }pnpMqttDeviceManagerInfo_t;
 
 typedef enum

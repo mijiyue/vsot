@@ -102,6 +102,7 @@
 #define FV_JSON_KEY_DEVICE_TYPE   "deviceType"
 #define FV_JSON_KEY_RELAY_TOTAL   "relayTotal"
 #define FV_JSON_KEY_RTSP_STREAM   "rtspStream"
+#define FV_JSON_KEY_ALLOW_MONITOR_DEVICE "allowMonitorDevice"
 #define FV_JSON_KEY_APP_TYPE      "appType"
 
 #define FV_JSON_KEY_LIFT_LIST     "liftList"
@@ -2842,6 +2843,14 @@ STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list, bool_t is
         else
         {
             listItem->isPublicEgs = FALSE;
+        }
+
+        if(jsonItem = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_ALLOW_MONITOR_DEVICE))
+        {
+            if(cJSON_IsNumber(jsonItem))
+            {
+                listItem->allowMonitorDevice = jsonItem->valueint;
+            }
         }
         
         if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_APP_TYPE))

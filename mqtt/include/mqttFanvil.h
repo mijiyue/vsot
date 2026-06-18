@@ -162,6 +162,7 @@ typedef struct
     mqttClientAppType_e appType;
     char bluetoothMac[MAC_LEN_MAX]; /* 与 pnpMqttDeviceManagerInfo_t 布局对齐 */
     bool_t isPublicEgs;
+    int32_t allowMonitorDevice;     /* 0=不允许终端用户监控, 1=允许 */
 }mqttDeviceManagerInfo_t;
 
 typedef struct
