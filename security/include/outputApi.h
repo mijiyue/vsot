@@ -54,6 +54,7 @@ typedef enum
     OUTPUT_SMART_HOME_TYPE_NONE = 0,        /**< 无智能家居继电器 */
     OUTPUT_SMART_HOME_TYPE_LIGHT,           /**< 灯 */
     OUTPUT_SMART_HOME_TYPE_ELECTRICITY,     /**< 电表 */
+    OUTPUT_SMART_HOME_TYPE_WATER,           /**< 水表 */
     OUTPUT_SMART_HOME_TYPE_CURTAIN,         /**< 窗帘 */
     OUTPUT_SMART_HOME_TYPE_GAS,             /**< 燃气表 */
     OUTPUT_SMART_HOME_TYPE_DOOR,            /**< 门 */

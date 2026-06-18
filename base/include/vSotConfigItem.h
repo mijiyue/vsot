@@ -387,6 +387,7 @@ extern "C" {
 #define CONFIG_VSOT_OUTPUT_SMART_HOME_ENABLE "Smart Home Enable :"
 #define CONFIG_VSOT_OUTPUT_SMART_HOME_NAME "Smart Home Name :"
 #define CONFIG_VSOT_OUTPUT_SMART_HOME_TYPE "Smart Home Type :"
+#define CONFIG_VSOT_OUTPUT_SMART_CUSTOM_NAME "Smart Custom Name :"
 
 /*security tamper*/
 #define CONFIG_VSOT_TAMPER_ALIAS          "vtamper"

@@ -64,6 +64,7 @@ typedef struct
     int32_t smartHomeEnable;    /* 智能家居继电器是否启用 */
     char * smartHomeName;       /* 智能家居继电器名字 */
     int32_t smartHomeType;      /* 智能家居继电器类型 */
+    char * smartCustomName;     /* 智能家居自定义类型名字 */
 
 }vSotOutputConfig_t;
 
@@ -132,7 +133,7 @@ STATIC configItem_t gOutputConfigTable[] =
 {CONFIG_VSOT_OUTPUT_SMART_HOME_ENABLE, (addr_t)&gOutputConfig[0].smartHomeEnable, CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,               NULL,          0},
 {CONFIG_VSOT_OUTPUT_SMART_HOME_NAME,   (addr_t)&gOutputConfig[0].smartHomeName,   CONFIG_ITEM_DATA_STRING,    OUTPUT_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerValueErrorCheckCB,     NULL,          0},
 {CONFIG_VSOT_OUTPUT_SMART_HOME_TYPE,   (addr_t)&gOutputConfig[0].smartHomeType,   CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,   outputSmartHomeTypeErrorCheckCB,    NULL,          0},
-
+{CONFIG_VSOT_OUTPUT_SMART_CUSTOM_NAME, (addr_t)&gOutputConfig[0].smartCustomName, CONFIG_ITEM_DATA_STRING,    OUTPUT_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerValueErrorCheckCB,     NULL,          0},
 };
 
 //URI、SMS Trigger默认配置
@@ -484,6 +485,7 @@ STATIC void outputConfigInitByDefault()
         gOutputConfig[i].smartHomeType = OUTPUT_SMART_HOME_TYPE_NONE;
         snprintf(smartHomeName, sizeof(smartHomeName), "%s%d", OUTPUT_TRIGGER_SMART_HOME_NAME_DEFAULT, i + 1);
         gOutputConfig[i].smartHomeName = uStrGetCopy(smartHomeName);
+        gOutputConfig[i].smartCustomName = uStrGetCopy("");
 
     }
 
@@ -521,6 +523,7 @@ STATIC addr_t outputConfigTableCopyCb(int32_t groupId, int32_t index)
             dataTable->dsskey = uStrGetCopy(gOutputConfig[index].dsskey);
             dataTable->lines = uStrGetCopy(gOutputConfig[index].lines);
             dataTable->smartHomeName = uStrGetCopy(gOutputConfig[index].smartHomeName);
+            dataTable->smartCustomName = uStrGetCopy(gOutputConfig[index].smartCustomName);
         }
     }
 
@@ -545,6 +548,7 @@ STATIC void outputConfigTableDestroyCb(addr_t dataTable)
         uFree(tmp->dsskey);
         uFree(tmp->lines);
         uFree(tmp->smartHomeName);
+        uFree(tmp->smartCustomName);
         uFree(tmp);
     }
 }
@@ -1184,4 +1188,20 @@ int32_t outputConfigGetOutputSmartHomeType(int32_t index)
     }
 
     return gOutputConfig[index].smartHomeType;
+}
+
+char *outputConfigGetOutputSmartCustomName(int32_t index, char *name, int32_t maxLen)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return "";
+    }
+
+    if (name)
+    {
+        uStrSafeCopy(name, maxLen, (NULL!=gOutputConfig[index].smartCustomName) ? gOutputConfig[index].smartCustomName : "");
+    }
+
+    return gOutputConfig[index].smartCustomName;
 }
