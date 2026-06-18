@@ -623,6 +623,7 @@ char *fvInformMsgCreate(int32_t eventCode)
     char itemName[64], itemValue[64];
     int32_t devType;
     int32_t doorNum = 0;
+    int32_t relayNum = 0;
     int32_t faceSupport = 0;
     int32_t bluetoothSupport = 0;
     mqttFcmsAlarmMode_e alarmMode = MQTT_ALARM_MODE_NONE;
@@ -690,21 +691,22 @@ char *fvInformMsgCreate(int32_t eventCode)
 
     //从配置项获取当前的设备类型，此处先固定写为室内机
     doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
+    relayNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_OUTPUT_NUMS);
     if(0 == doorNum)
     {
         devType = DEVICE_CLIENT_INDOORS;
+        cJSON_AddNumberToObject(data, FV_JSON_KEY_RELAY_TOTAL,relayNum);
     }
     else
     {
         devType = DEVICE_CLIENT_DOOR_PHONE;
+        cJSON_AddNumberToObject(data, FV_JSON_KEY_RELAY_TOTAL,doorNum);
     }
 
     cJSON_AddNumberToObject(data, FV_JSON_KEY_DEVICE_TYPE, devType);
 
     if(DEVICE_CLIENT_DOOR_PHONE == devType)
     {
-        cJSON_AddNumberToObject(data, FV_JSON_KEY_RELAY_TOTAL,doorNum);
-
         inetAddr.s_addr = activeIp;
 
         configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_USER, username, sizeof(username));

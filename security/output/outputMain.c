@@ -20,6 +20,7 @@
 #include "relayLogs.h"
 #include "pmProtocol.h"
 #include "securityConfig.h"
+#include "uEvent.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1320,6 +1321,8 @@ status_t imSecurityOutputTriggerBySmartHomeProcess(int32_t relayNo, int32_t acti
     {
         return ERROR;
     }
+
+    uEventRaise(SMART_HOME_RELAY_UPDATE, &relayNo, sizeof(int32_t));
 
     return OK;
 }

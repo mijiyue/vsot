@@ -20,6 +20,7 @@ extern "C"
 #define OUTPUT_TRIGGER_CODE_MAX  40
 #define OUTPUT_TRIGGER_VALUE_MAX 100
 #define IM_SECURITY_OUTPUT_URI_PREFIX    "output"
+#define SMART_HOME_RELAY_UPDATE          "SMART_HOME_RELAY_UPDATE"
 
 /**
  * @brief 输出口由DTMF触发后重置的方式
