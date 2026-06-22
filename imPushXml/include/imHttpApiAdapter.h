@@ -27,6 +27,9 @@ extern "C"
 #define IM_HTTP_API_USERLIST_SOURCE_NAME "/api/userlist"
 #define IM_HTTP_API_SYSINFO_CGI_SOURCE_NAME "/cgi-bin/sysInfo"
 #define IM_HTTP_API_PERIOD_SOURCE_NAME "/api/period"
+#define IM_HTTP_API_CALL_STATUS_CGI_NAME "/cgi-bin/call-status"
+#define IM_HTTP_API_KEY_PRESS_CGI_NAME "/cgi-bin/key/press"
+#define IM_HTTP_API_KEY_RELEASE_CGI_NAME "/cgi-bin/key/release"
 
 
 #define IM_BYTE_256K    (1<<18)

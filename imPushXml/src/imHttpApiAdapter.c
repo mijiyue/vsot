@@ -53,9 +53,13 @@
 #include "uEvent.h"
 #include "egsMain.h"
 #include "imCallApi.h"
+#include "imAppApi.h"
 #include "imApi.h"
+#include "dmApi.h"
+#include "coreKeyDefs.h"
 #include "vSotBaseDefs.h"
 
+#define IM_HTTP_API_CALL_STATUS_BUF_LEN 512
 #define IM_WEB_EGS_FACE_PICTURE_LENGTH_MAX   (1024*256)
 #define BYTE0(xxx) ((int)((xxx)&0x0ff))
 
@@ -723,6 +727,148 @@ STATIC int32_t imApiProductGetConfigDataProcess(int32_t socket, const char *clie
 
     uFree(strData);
     return OK;
+}
+
+
+
+STATIC const char *imHttpApiGetCallStateString(cfmCallState_e state)
+{
+    switch (state)
+    {
+        case CALL_STATE_IDLE: return "CALL_STATE_IDLE";
+        case CALL_STATE_INCOMING: return "CALL_STATE_INCOMING";
+        case CALL_STATE_PREDIAL: return "CALL_STATE_PREDIAL";
+        case CALL_STATE_DIALING: return "CALL_STATE_DIALING";
+        case CALL_STATE_TRYING: return "CALL_STATE_TRYING";
+        case CALL_STATE_ALERTING: return "CALL_STATE_ALERTING";
+        case CALL_STATE_RECEIVED: return "CALL_STATE_RECEIVED";
+        case CALL_STATE_RING: return "CALL_STATE_RING";
+        case CALL_STATE_TALKING: return "CALL_STATE_TALKING";
+        case CALL_STATE_HOLDING: return "CALL_STATE_HOLDING";
+        case CALL_STATE_HELD: return "CALL_STATE_HELD";
+        case CALL_STATE_TRANSFERRING: return "CALL_STATE_TRANSFERRING";
+        case CALL_STATE_ENDING: return "CALL_STATE_ENDING";
+        default: return "Unknown";
+    }
+}
+
+STATIC const char *imHttpApiGetAppStateString(imCoreAppState_e state)
+{
+    switch (state)
+    {
+        case IMCORE_APP_STATE_IDLE: return "idle";
+        case IMCORE_APP_STATE_CMD: return "cmd";
+        case IMCORE_APP_STATE_ATE: return "ate";
+        case IMCORE_APP_STATE_AGINGTEST: return "agingTest";
+        case IMCORE_APP_STATE_LINEIN_ECHO: return "lineInEcho";
+        default: return "unknown";
+    }
+}
+
+/**
+ * @brief 备通话状态查询
+ * @param socket 套接字
+ * @param clientIp 客户端 IP（未用）
+ * @param query URL 查询串（未用）
+ * @return OK
+ */
+STATIC status_t imApiProductGetCallStatusCgiProcess(int32_t socket, const char *clientIp, char *query)
+{
+    char buffer[IM_HTTP_API_CALL_STATUS_BUF_LEN] = {0};
+    int32_t curChan = 0;
+    cfmCallState_e curCallState = CALL_STATE_IDLE;
+    imCoreAppState_e curAppState = IMCORE_APP_STATE_IDLE;
+    const char *callStateStr = NULL;
+    const char *appStateStr = NULL;
+    int32_t bodyLen = 0;
+
+    (void)clientIp;
+    (void)query;
+
+    curChan = imCallCallInfoGetCurrentChan();
+    curCallState = imCallCallInfoGetCallState(curChan);
+    curAppState = imAppGetCurrentState();
+    callStateStr = imHttpApiGetCallStateString(curCallState);
+    appStateStr = imHttpApiGetAppStateString(curAppState);
+
+    bodyLen = snprintf(buffer, sizeof(buffer),
+        "<?xml version=\"1.0\"?><window winId=\"%d\" winName=\"%s\"><callStatus>%s</callStatus></window>",
+        curChan, appStateStr, callStateStr);
+    if (bodyLen <= 0 || (size_t)bodyLen >= sizeof(buffer))
+    {
+        logError(imHttpApiLogName, "%s: build call status xml failed.", __FUNCTION__);
+        return ERROR;
+    }
+
+    HTTP11_RESP_SendMsgHdr(socket, NULL, "application/xml", NULL, NULL);
+    mtHttpSendMsgBody(socket, buffer, (int32_t)strlen(buffer));
+    mtHttpSendMsgBody(socket, "0", strlen("0"));
+
+    return OK;
+}
+
+STATIC status_t imHttpApiGetKeyValueFromRequest(const char *query, char *keyValue, size_t keyValueLen)
+{
+    ulist_t *queryList = NULL;
+
+    if (NULL == keyValue || 0 == keyValueLen)
+    {
+        return ERROR;
+    }
+
+    keyValue[0] = '\0';
+
+    if (NULL == query || '\0' == query[0])
+    {
+        return ERROR;
+    }
+
+    queryList = uParaUrlQuery(query);
+    if (NULL == queryList)
+    {
+        return ERROR;
+    }
+
+    if (OK != uParaQueryValueGet(queryList, "key-value", keyValue, (int32_t)keyValueLen) || '\0' == keyValue[0])
+    {
+        uParaUrlQueryListDestroy(queryList);
+        return ERROR;
+    }
+
+    uParaUrlQueryListDestroy(queryList);
+    return OK;
+}
+
+STATIC status_t imApiProductKeyNotifyCgiProcess(int32_t socket, const char *query, vCoreKeyStatus_e keyStatus)
+{
+    char buffer[64] = {0};
+    char keyValue[32] = {0};
+
+    if (OK != imHttpApiGetKeyValueFromRequest(query, keyValue, sizeof(keyValue)))
+    {
+        logWarn(imHttpApiLogName, "%s: key-value not found.", __FUNCTION__);
+    }
+
+    dmKeyNotifyProcess(atoi(keyValue), keyStatus);
+
+    snprintf(buffer, sizeof(buffer), "%s", "OK");
+    HTTP11_RESP_SendMsgHdr(socket, NULL, "text/plain", NULL, NULL);
+    mtHttpSendMsgBody(socket, buffer, (int32_t)strlen(buffer));
+    mtHttpSendMsgBody(socket, "0", strlen("0"));
+
+    return OK;
+}
+
+STATIC status_t imApiProductKeyPressCgiProcess(int32_t socket, const char *clientIp, char *query)
+{
+    (void)clientIp;
+    return imApiProductKeyNotifyCgiProcess(socket, query, KEY_STATUS_PRESSED);
+}
+
+STATIC status_t imApiProductKeyReleaseCgiProcess(int32_t socket, const char *clientIp, char *query)
+{
+    (void)clientIp;
+    return imApiProductKeyNotifyCgiProcess(socket, query, KEY_STATUS_RELEASED);
 }
 
 /**
@@ -3000,6 +3146,9 @@ status_t imApiProductHttpInit()
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_ACCESSLOG_SOURCE_NAME, (FUNCPTR)imApiProductGetAccessLogInfoProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_CONFIGFILE_SOURCE_NAME, (FUNCPTR)imApiProductGetConfigDataProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_SYSINFO_CGI_SOURCE_NAME, (FUNCPTR)imApiProductGetSysInfoCgiProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
+    mtAddHttpGetFunc(NULL, IM_HTTP_API_CALL_STATUS_CGI_NAME, (FUNCPTR)imApiProductGetCallStatusCgiProcess, MT_HTTP_GET_SYNC_SELF_RSP);
+    mtAddHttpGetFunc(NULL, IM_HTTP_API_KEY_PRESS_CGI_NAME, (FUNCPTR)imApiProductKeyPressCgiProcess, MT_HTTP_GET_SYNC_SELF_RSP);
+    mtAddHttpGetFunc(NULL, IM_HTTP_API_KEY_RELEASE_CGI_NAME, (FUNCPTR)imApiProductKeyReleaseCgiProcess, MT_HTTP_GET_SYNC_SELF_RSP);
 
     uEventCare(IM_SECURITY_INPUT_TRIGGER, (EVENTPROCESS)imHttpApiInputChangedEventProcess, NULL);
     uEventCare(IM_SECURITY_OUTPUT_TRIGGER, (EVENTPROCESS)imHttpApiOutputChangedEventProcess, NULL);
