@@ -2099,6 +2099,39 @@ STATIC bool_t egsTimeProfileCheckLeasePrefetch(int num, char dataList[][NAME_LEN
     return FALSE;
 }
 
+/**
+ * @brief 判断时间段组中是否含有除租期外的可检项。
+ */
+STATIC bool_t egsTimeProfileHasNonLeaseSegment(int num, char dataList[][NAME_LEN_MAX])
+{
+    int32_t i = 0;
+    egsProfileInfo_t profileInfo;
+
+    for (i = 0; i < num; i++)
+    {
+        if (dataList[i][0] == '\0')
+        {
+            continue;
+        }
+        if (strstr(dataList[i], "T:") != NULL && 0 == strncasecmp(dataList[i], "T:", strlen("T:")))
+        {
+            return TRUE;
+        }
+        if (strstr(dataList[i], "T1:") != NULL && 0 == strncasecmp(dataList[i], "T1:", strlen("T1:")))
+        {
+            return TRUE;
+        }
+        memset(&profileInfo, 0, sizeof(profileInfo));
+        if (IM_TABLE_SUCCESS == egsProfileInfoGetByName(dataList[i], &profileInfo, -1)
+            && EGS_PROFILE_REPAT_LEASE != profileInfo.type)
+        {
+            return TRUE;
+        }
+    }
+
+    return FALSE;
+}
+
 bool_t egsTimeProfileCheck(const char* timeGroup)
 {
     int i=0,num=0;
@@ -2113,7 +2146,11 @@ bool_t egsTimeProfileCheck(const char* timeGroup)
 
     if (egsTimeProfileCheckLeasePrefetch(num, dataList, &leasePrefetchResult))
     {
-        return leasePrefetchResult;
+        if (FALSE == leasePrefetchResult ||
+            (TRUE == leasePrefetchResult && !egsTimeProfileHasNonLeaseSegment(num, dataList)))
+        {
+            return leasePrefetchResult;
+        }
     }
 
     i = 0;
@@ -2121,6 +2158,7 @@ bool_t egsTimeProfileCheck(const char* timeGroup)
 
     while(i < num)
     {
+        periodCheck = FALSE;
         if (strstr(dataList[i], "T:") && 0 == strncasecmp(dataList[i], "T:", strlen("T:")))
         {
             uStrSafeCopy(cronString, NAME_LEN_MAX, dataList[i]+strlen("T:"));
@@ -2144,6 +2182,11 @@ bool_t egsTimeProfileCheck(const char* timeGroup)
 
         if (TRUE == periodCheck)
         {
+            if (EGS_PROFILE_REPAT_LEASE == profileInfo.type)
+            {
+                i++;
+                continue;
+            }
             if (egsTimeProfileSectionTypeSelect(&profileInfo))
             {
                 return TRUE;
