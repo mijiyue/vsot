@@ -10,6 +10,12 @@ extern "C"
 #endif
 
 /**
+ * @brief 获取反透传时，对端设备（客户端）使用的socket
+ * @return 反透传客户端使用的socket
+ */
+int imSerialGetRecvClientSocket();
+
+/**
  * @brief 初始化TCP/UDP接收模块
  * 
  * 根据配置创建TCP或UDP套接字并绑定到指定端口

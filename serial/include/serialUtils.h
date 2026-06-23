@@ -59,6 +59,14 @@ status_t serialWriteDataByLen(char *data, int32_t len);
  */
 imSerialSendMode_e imSerialUrlParse(imSerialSendInfo_t * info, char *url);
 
+/**
+ * @brief 比较socket对端ip和端口号是否与目标ip和端口匹配
+ * @param ipStr 目标ip
+ * @param port 目标端口
+ * @param socket
+ */
+bool_t imSerialIpAndPortMatches(const char *ipStr, int32_t port, int32_t socket);
+
 #ifdef __cplusplus
 }
 #endif

@@ -7,6 +7,7 @@
 #include "osaMsg.h"
 #include "osaTask.h"
 #include "serialSend.h"
+#include "serialRecv.h"
 #include "serialEventLister.h"
 #include "serialUtils.h"
 #include "vSotConfigItem.h"
@@ -181,13 +182,28 @@ status_t imSerialTimerOutProcess()
 
     if((OK != configItemValueGetWithLen(CONFIG_MODULE_CTI, CONFIG_VSOT_IMCTI_LIST, CONFIG_VSOT_UART_URL, url, sizeof(url)-1)) || 0 >= strlen(url))
     {
+        imSerialInfoCleanProcess();
+        imSerialUnLock();
         return ERROR;
     }
 
     mode = imSerialUrlParse(&info, url);
     if (IM_SERIAL_SEND_BY_TCP == mode)
     {
-        imSerialTcpSendProcess(info);
+        int recvClientSocket = imSerialGetRecvClientSocket();
+        vSotDebug(imSerialLogName, "target=%s:%d, clientSock=%d\n",
+                  info.ipStr, info.port, recvClientSocket);
+        if (TRUE == serialConfigServerToSerialEnableGet()
+            && IM_SERIAL_SEND_BY_TCP == serialConfigServerToSerialProtocolGet()
+            && imSerialIpAndPortMatches(info.ipStr, info.port, recvClientSocket))
+        {
+            vSotInfo(imSerialLogName, "Reuse existing TCP connection\n");
+            imSerialTcpSendOnClientSocket(info);
+        }
+        else
+        {
+            imSerialTcpSendProcess(info);
+        }
     }
     else if (IM_SERIAL_SEND_BY_UDP == mode)
     {

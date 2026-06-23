@@ -13,6 +13,7 @@
 #include <unistd.h>
 #include <errno.h>
 
+/* 反透传接收信息结构体类型 */
 typedef struct
 {
     int32_t socket;
@@ -22,6 +23,13 @@ typedef struct
 
 STATIC char *imSerialRecvLogName = "vsot.serial.recv";
 STATIC imSerialRecvInfo_t gSerialRecvInfo = {-1, -1, IM_SERIAL_SEND_BY_INVALID};
+
+int32_t imSerialGetRecvClientSocket()
+{
+    int32_t socket = -1;
+    socket = gSerialRecvInfo.clientSocket;
+    return socket;
+}
 
 int32_t imSerialRecvInit()
 {
