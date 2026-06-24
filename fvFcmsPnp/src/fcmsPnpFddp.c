@@ -15,6 +15,7 @@
 #include "cJSON.h"
 #include "otaApi.h"
 #include <string.h>
+#include <strings.h>
 #include <stdio.h>
 #include "sysInfoApi.h"
 #include "fcmsPnpMsgIdList.h"
@@ -33,6 +34,10 @@
 #define PNP_BROADCAST_TIMEOUT               3
 #define PNP_UNICAST_TIMEOUT                 1
 #define CONFERENCE_UNICAST_TIMEOUT         1
+#define FCMS_PNP_FDDP_CONFIG_TIMEOUT        1
+
+#define FCMS_PNP_NC_CONFIG_LINE_LEN         256
+#define FCMS_PNP_NC_CONFIG_KEYS             "cfg.sysInfo.DeviceMac\r\n"
 
 #define FCMS_PNP_FDPS_TIMES                 50
 #define FCMS_PNP_FDPS_INTERVAL              60
@@ -137,6 +142,220 @@ STATIC nmNetType_e fcmsPnpUsedNicMacGet(char *mac)
     return NM_NET_TYPE_NONE;
 }
 
+STATIC const char *fcmsPnpSendMethodStringGet(fcmsPnpSendMethod_e method)
+{
+    switch (method)
+    {
+        case SEND_TYPE_FDDP:
+            return "layer2";
+        case SEND_TYPE_UDP:
+            return "udp";
+        case SEND_TYPE_ALL:
+            return "all";
+        default:
+            return "unknown";
+    }
+}
+
+STATIC void fcmsPnpLayer2IfNameGet(char *ifName, int32_t ifNameSize)
+{
+    nmNetType_e netType = NM_NET_TYPE_NONE;
+
+    if (NULL == ifName || ifNameSize <= 0)
+    {
+        return;
+    }
+
+    ifName[0] = '\0';
+    netType = fcmsPnpUsedNicMacGet(NULL);
+#ifdef __DUAL_ETHERNET_SUPPORT__
+    if (NM_NET_TYPE_ETHERNET_1 == netType)
+    {
+        uStrSafeCopy(ifName, ifNameSize, FCMS_PNP_FDDP_ETH1);
+    }
+    else
+#endif
+    if (NM_NET_TYPE_ETHERNET == netType)
+    {
+        uStrSafeCopy(ifName, ifNameSize, nmDevNicFullNameGet());
+    }
+}
+
+/**
+ * @brief 获取扫描结果对应的设备身份 MAC
+ */
+STATIC status_t fcmsPnpDeviceIdentifyInfoGet(const char *scanMac, const char *ip, fcmsPnpSendMethod_e method,
+    char *deviceMac, int32_t deviceMacSize)
+{
+    int32_t ret = ERROR;
+    fddpClientOption_t client = {0};
+    fddpClientGetConfigRequest_t dataInfo = {0};
+    fddpClientGetConfigResponse_t *configResponse = NULL;
+    fddpClientGetAdminAccountResponse_t *adminAccount = NULL;
+    char layer2IfName[NM_NET_INTERFACE_LEN] = {0};
+    char configLine[FCMS_PNP_NC_CONFIG_LINE_LEN] = {0};
+    const char *delimiter = " = ";
+    const char *cursor = NULL;
+    const char *endOfLine = NULL;
+    char configKeys[] = FCMS_PNP_NC_CONFIG_KEYS;
+    char *equalsPos = NULL;
+    int32_t lineLen = 0;
+
+    if (NULL == scanMac || '\0' == scanMac[0] || NULL == deviceMac || deviceMacSize <= 0)
+    {
+        return ERROR;
+    }
+
+    deviceMac[0] = '\0';
+
+    logDebug(gFddpLogName, "[%s] scanMac=%s ip=%s via=%s\n",
+        __FUNCTION__, scanMac, (NULL != ip) ? ip : "", fcmsPnpSendMethodStringGet(method));
+
+    dataInfo.ncCfgName = (char *)uMalloc(sizeof(configKeys));
+    if (NULL == dataInfo.ncCfgName)
+    {
+        logError(gFddpLogName, "[%s][%d] malloc error!\n", __FUNCTION__, __LINE__);
+        goto cleanup;
+    }
+    snprintf(dataInfo.ncCfgName, sizeof(configKeys), "%s", configKeys);
+
+    uStrSafeCopy(client.dstMac, sizeof(client.dstMac), scanMac);
+    client.recvTimeout = FCMS_PNP_FDDP_CONFIG_TIMEOUT;
+
+    if (SEND_TYPE_UDP == method)
+    {
+        if (NULL == ip || '\0' == ip[0])
+        {
+            logWarn(gFddpLogName, "[%s][%d] udp ip empty, mac=%s\n", __FUNCTION__, __LINE__, scanMac);
+            goto cleanup;
+        }
+        ret = fddpClientUdpSendGetAdminAccount((char *)ip, (char *)scanMac, FCMS_PNP_FDDP_CONFIG_TIMEOUT, &adminAccount);
+    }
+    else
+    {
+        fcmsPnpLayer2IfNameGet(layer2IfName, sizeof(layer2IfName));
+        if ('\0' == layer2IfName[0])
+        {
+            logWarn(gFddpLogName, "[%s][%d] layer2 ifname empty, mac=%s\n", __FUNCTION__, __LINE__, scanMac);
+            goto cleanup;
+        }
+        client.ifName = layer2IfName;
+        ret = fddpClientSendGetAdminAccount(&client, &adminAccount);
+    }
+
+    if (OK != ret || NULL == adminAccount || NULL == adminAccount->username || NULL == adminAccount->password)
+    {
+        logWarn(gFddpLogName, "[%s][%d] get admin account failed, mac=%s ret=%d\n",
+            __FUNCTION__, __LINE__, scanMac, ret);
+        goto cleanup;
+    }
+
+    client.username = adminAccount->username;
+    client.password = adminAccount->password;
+    if (SEND_TYPE_UDP == method)
+    {
+        ret = fddpClientUdpSendGetConfig((char *)ip, FCMS_PNP_FDDP_CONFIG_TIMEOUT, client.username,
+            client.password, &dataInfo, &configResponse);
+    }
+    else
+    {
+        ret = fddpClientSendGetConfig(&client, &dataInfo, &configResponse);
+    }
+
+    if (OK != ret || NULL == configResponse || NULL == configResponse->ncCfgData)
+    {
+        logWarn(gFddpLogName, "[%s][%d] get config failed, mac=%s ret=%d\n",
+            __FUNCTION__, __LINE__, scanMac, ret);
+        goto cleanup;
+    }
+
+    cursor = configResponse->ncCfgData;
+    while ('\0' != *cursor)
+    {
+        char *key = NULL;
+        char *value = NULL;
+
+        endOfLine = strstr(cursor, "\r\n");
+        if (NULL == endOfLine)
+        {
+            break;
+        }
+
+        lineLen = (int32_t)(endOfLine - cursor);
+        if (lineLen >= (int32_t)sizeof(configLine))
+        {
+            lineLen = sizeof(configLine) - 1;
+        }
+
+        strncpy(configLine, cursor, lineLen);
+        configLine[lineLen] = '\0';
+        cursor = endOfLine + 2;
+
+        equalsPos = strstr(configLine, delimiter);
+        if (NULL == equalsPos)
+        {
+            continue;
+        }
+
+        *equalsPos = '\0';
+        key = configLine;
+        value = equalsPos + strlen(delimiter);
+
+        if (0 == strcmp(key, "cfg.sysInfo.DeviceMac"))
+        {
+            uStrSafeCopy(deviceMac, deviceMacSize, value);
+        }
+    }
+
+    logDebug(gFddpLogName, "[%s] deviceMac=%s scanMac=%s\n",
+        __FUNCTION__, ('\0' != deviceMac[0]) ? deviceMac : scanMac, scanMac);
+    ret = OK;
+
+cleanup:
+    if (NULL != dataInfo.ncCfgName)
+    {
+        uFree(dataInfo.ncCfgName);
+        dataInfo.ncCfgName = NULL;
+    }
+
+    if (NULL != configResponse)
+    {
+        fddpClientGetConfigResponseFree(configResponse);
+        configResponse = NULL;
+    }
+
+    if (NULL != adminAccount)
+    {
+        fddpClientGetAdminAccountResponseFree(adminAccount);
+        adminAccount = NULL;
+    }
+
+    return ret;
+}
+
+STATIC fcmsPnpFddpInfo_t *fcmsPnpInfoFindByMac(ulist_t *list, const char *mac)
+{
+    fcmsPnpFddpInfo_t *fcmsPnpInfo = NULL;
+    int32_t pos = 0;
+
+    if (NULL == list || NULL == mac || '\0' == mac[0])
+    {
+        return NULL;
+    }
+
+    while (NULL != (fcmsPnpInfo = uListGet(list, pos)))
+    {
+        if ('\0' != fcmsPnpInfo->deviceMac[0]
+            && 0 == strcasecmp(mac, fcmsPnpInfo->deviceMac))
+        {
+            return fcmsPnpInfo;
+        }
+        pos++;
+    }
+
+    return NULL;
+}
+
 /**
  * @brief 等待网络连接就绪
  * 
@@ -191,35 +410,40 @@ STATIC status_t fcmsPnpWaitInternet()
  */
 STATIC bool_t fcmsPnpInfoHaveCheck(ulist_t *list,char *mac)
 {
-    fcmsPnpFddpInfo_t *fcmsPnpInfo = NULL;
-    int pos = 0;
-    char deviceEthMac[MAC_LEN_MAX];
-    char deviceWifiMac[MAC_LEN_MAX];
+    char localDeviceMac[MAC_LEN_MAX] = {0};
+    char deviceEthMac[MAC_LEN_MAX] = {0};
+    char deviceWifiMac[MAC_LEN_MAX] = {0};
+#ifdef __DUAL_ETHERNET_SUPPORT__
+    char deviceEth1Mac[MAC_LEN_MAX] = {0};
+#endif
 
-    nmGetNetMacAddress(NM_NET_TYPE_ETHERNET, deviceEthMac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
-    nmGetNetMacAddress(NM_NET_TYPE_WIFI, deviceWifiMac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
-
-    if(0 == strcmp(mac,deviceEthMac) || 0 == strcmp(mac,deviceWifiMac))
+    if (NULL == mac || 0 == strlen(mac))
     {
-        return TRUE;
-    }
-
-    if (NULL == list || NULL == mac || 0 == strlen(mac)) {
         logWarn(gFddpLogName, "[%s][%d] Invalid parameters: list=%p, mac=%p\n", 
                 __FUNCTION__, __LINE__, list, mac);
         return FALSE;
     }
 
-    while(NULL != (fcmsPnpInfo = uListGet(list,pos)))
+    configItemValueGetWithLen(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DEVICE_MAC,
+        localDeviceMac, sizeof(localDeviceMac));
+    nmGetNetMacAddress(NM_NET_TYPE_ETHERNET, deviceEthMac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+    nmGetNetMacAddress(NM_NET_TYPE_WIFI, deviceWifiMac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+#ifdef __DUAL_ETHERNET_SUPPORT__
+    nmGetNetMacAddress(NM_NET_TYPE_ETHERNET_1, deviceEth1Mac, NM_MAC_ADDR_CHAR_WITHOUT_COLON);
+#endif
+
+    if (('\0' != localDeviceMac[0] && 0 == strcasecmp(mac, localDeviceMac))
+        || ('\0' != deviceEthMac[0] && 0 == strcasecmp(mac, deviceEthMac))
+        || ('\0' != deviceWifiMac[0] && 0 == strcasecmp(mac, deviceWifiMac))
+#ifdef __DUAL_ETHERNET_SUPPORT__
+        || ('\0' != deviceEth1Mac[0] && 0 == strcasecmp(mac, deviceEth1Mac))
+#endif
+        )
     {
-        if(0 == strcmp(mac,fcmsPnpInfo->response->mac))
-        {
-            return TRUE;
-        }
-        pos++;
+        return TRUE;
     }
 
-    return FALSE;
+    return (NULL != fcmsPnpInfoFindByMac(list, mac));
 }
 
 STATIC bool_t fcmsPnpDiscoveryInfoHaveCheck(ulist_t *list,char *mac)
@@ -1042,6 +1266,8 @@ STATIC void fcmsPnpSetDeviceList(ulist_t *resultList, ulist_t *deviceListPnp, ul
     fddpDiscoveryInfo_t *listItemTemp = NULL;
     fcmsPnpAuthInfo_t *authInfo = NULL;
     fcmsPnpFddpInfo_t *fcmsPnpInfo = NULL;
+    char deviceMac[MAC_LEN_MAX] = {0};
+    char scanMac[MAC_LEN_MAX] = {0};
 
     while(NULL != (listItem = (fddpDiscoveryInfo_t *)uListRemove(resultList,0)))
     {
@@ -1053,9 +1279,45 @@ STATIC void fcmsPnpSetDeviceList(ulist_t *resultList, ulist_t *deviceListPnp, ul
             continue;
         }
 
+        if (0 != strcmp(gLocation, listItem->deviceLocation))
+        {
+            fddpDiscoveryInfoFree(listItem);
+            continue;
+        }
+
+        if (TRUE != fcmsPnpDeviceSupportCheck(FCMS_PNP_TYPE, listItem->deviceType)
+            && TRUE != fcmsPnpDeviceSupportCheck(PNP_CONFERENCE_TYPE, listItem->deviceType))
+        {
+            fddpDiscoveryInfoFree(listItem);
+            continue;
+        }
+
+        uStrSafeCopy(scanMac, sizeof(scanMac), listItem->mac);
+        memset(deviceMac, 0, sizeof(deviceMac));
+        if (OK != fcmsPnpDeviceIdentifyInfoGet(scanMac, listItem->ip, method,
+            deviceMac, sizeof(deviceMac)))
+        {
+            logWarn(gFddpLogName, "[%s][%d] skip device, scanMac=%s ip=%s via=%s\n",
+                __FUNCTION__, __LINE__, scanMac, listItem->ip, fcmsPnpSendMethodStringGet(method));
+            fddpDiscoveryInfoFree(listItem);
+            continue;
+        }
+
+        if ('\0' == deviceMac[0])
+        {
+            uStrSafeCopy(deviceMac, sizeof(deviceMac), scanMac);
+        }
+
+        if (0 != strcasecmp(deviceMac, scanMac))
+        {
+            logDebug(gFddpLogName, "[%s] map device mac, scanMac=%s deviceMac=%s\n",
+                __FUNCTION__, scanMac, deviceMac);
+        }
+
         if (TRUE == fcmsPnpDeviceSupportCheck(FCMS_PNP_TYPE, listItem->deviceType))
         {
-            if (TRUE == listItem->autoDiscovery && TRUE != fcmsPnpInfoHaveCheck(deviceListPnp,listItem->mac) && 0 == strcmp(gLocation,listItem->deviceLocation))
+            if (TRUE == listItem->autoDiscovery && TRUE != fcmsPnpInfoHaveCheck(deviceListPnp, deviceMac)
+                && 0 == strcmp(gLocation, listItem->deviceLocation))
             {
                 listItemTemp = (fddpDiscoveryInfo_t *)uMalloc(sizeof(fddpDiscoveryInfo_t));
                 if (listItemTemp)
@@ -1065,23 +1327,27 @@ STATIC void fcmsPnpSetDeviceList(ulist_t *resultList, ulist_t *deviceListPnp, ul
                     listItemTemp->deviceName = uStrGetCopy(listItem->deviceName);
                     listItemTemp->deviceType = listItem->deviceType;
                     listItemTemp->ip = uStrGetCopy(listItem->ip);
-                    listItemTemp->mac = uStrGetCopy(listItem->mac);
+                    listItemTemp->mac = uStrGetCopy(scanMac);
                     listItemTemp->model = uStrGetCopy(listItem->model);
                     listItemTemp->softwareVersion = uStrGetCopy(listItem->softwareVersion);
 
                     if(PNP_DEVICE_CLIENT_DOOR_PHONE == listItem->deviceType)
                     {
-                        authInfo = fcmsPnpAuthGetHandle(listItem->mac, listItem->ip, method);
+                        authInfo = fcmsPnpAuthGetHandle(scanMac, listItem->ip, method);
                     }
 
                     fcmsPnpInfo = (fcmsPnpFddpInfo_t *)uMalloc(sizeof(fcmsPnpFddpInfo_t));
                     if(fcmsPnpInfo)
                     {
+                        memset(fcmsPnpInfo, 0, sizeof(fcmsPnpFddpInfo_t));
                         fcmsPnpInfo->response = listItemTemp;
                         fcmsPnpInfo->authInfo = authInfo;
+                        uStrSafeCopy(fcmsPnpInfo->scanMac, sizeof(fcmsPnpInfo->scanMac), scanMac);
+                        uStrSafeCopy(fcmsPnpInfo->deviceMac, sizeof(fcmsPnpInfo->deviceMac), deviceMac);
                         uListAppend(deviceListPnp,(addr_t)fcmsPnpInfo);
 
-                        logDebug(gFddpLogName, "[%s] Pnp add new devcie, ip: %s, mac: %s!\n", __FUNCTION__, listItemTemp->ip, listItemTemp->mac);
+                        logDebug(gFddpLogName, "[%s] Pnp add new devcie, ip: %s, scanMac: %s, deviceMac: %s!\n",
+                            __FUNCTION__, listItemTemp->ip, listItemTemp->mac, fcmsPnpInfo->deviceMac);
 
                         authInfo = NULL;
                         fcmsPnpInfo = NULL;
@@ -1108,7 +1374,9 @@ STATIC void fcmsPnpSetDeviceList(ulist_t *resultList, ulist_t *deviceListPnp, ul
 
         if (TRUE == fcmsPnpDeviceSupportCheck(PNP_CONFERENCE_TYPE, listItem->deviceType))
         {
-            if (TRUE != fcmsPnpInfoHaveCheck(deviceListConference,listItem->mac) && TRUE == conferenceEnableGetHandle(listItem->mac, listItem->ip, method) && 0 == strcmp(gLocation,listItem->deviceLocation))
+            if (TRUE != fcmsPnpInfoHaveCheck(deviceListConference, deviceMac)
+                && TRUE == conferenceEnableGetHandle(scanMac, listItem->ip, method)
+                && 0 == strcmp(gLocation, listItem->deviceLocation))
             {
                 listItemTemp = (fddpDiscoveryInfo_t *)uMalloc(sizeof(fddpDiscoveryInfo_t));
                 if (listItemTemp)
@@ -1118,23 +1386,27 @@ STATIC void fcmsPnpSetDeviceList(ulist_t *resultList, ulist_t *deviceListPnp, ul
                     listItemTemp->deviceName = uStrGetCopy(listItem->deviceName);
                     listItemTemp->deviceType = listItem->deviceType;
                     listItemTemp->ip = uStrGetCopy(listItem->ip);
-                    listItemTemp->mac = uStrGetCopy(listItem->mac);
+                    listItemTemp->mac = uStrGetCopy(scanMac);
                     listItemTemp->model = uStrGetCopy(listItem->model);
                     listItemTemp->softwareVersion = uStrGetCopy(listItem->softwareVersion);
 
                     if(PNP_DEVICE_CLIENT_DOOR_PHONE == listItem->deviceType)
                     {
-                        authInfo = fcmsPnpAuthGetHandle(listItem->mac, listItem->ip, method);
+                        authInfo = fcmsPnpAuthGetHandle(scanMac, listItem->ip, method);
                     }
 
                     fcmsPnpInfo = (fcmsPnpFddpInfo_t *)uMalloc(sizeof(fcmsPnpFddpInfo_t));
                     if(fcmsPnpInfo)
                     {
+                        memset(fcmsPnpInfo, 0, sizeof(fcmsPnpFddpInfo_t));
                         fcmsPnpInfo->response = listItemTemp;
                         fcmsPnpInfo->authInfo = authInfo;
+                        uStrSafeCopy(fcmsPnpInfo->scanMac, sizeof(fcmsPnpInfo->scanMac), scanMac);
+                        uStrSafeCopy(fcmsPnpInfo->deviceMac, sizeof(fcmsPnpInfo->deviceMac), deviceMac);
                         uListAppend(deviceListConference,(addr_t)fcmsPnpInfo);
 
-                        logDebug(gFddpLogName, "[%s] Conference add new devcie, ip: %s, mac: %s!\n", __FUNCTION__, listItemTemp->ip, listItemTemp->mac);
+                        logDebug(gFddpLogName, "[%s] Conference add new devcie, ip: %s, scanMac: %s, deviceMac: %s!\n",
+                            __FUNCTION__, listItemTemp->ip, listItemTemp->mac, fcmsPnpInfo->deviceMac);
 
                         authInfo = NULL;
                         fcmsPnpInfo = NULL;
@@ -1619,7 +1891,9 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
     ulist_t *deviceList = NULL;
     ulist_t *deviceConferenceList = NULL;
     fddpStatusCode_e retCode = -1;
-    char deviceMac[MAC_LEN_MAX];
+    char localNicMac[MAC_LEN_MAX] = {0};
+    char scanMac[MAC_LEN_MAX] = {0};
+    char identifyDeviceMac[MAC_LEN_MAX] = {0};
 
     int32_t deviceListSent = FALSE;
     int32_t deviceConferenceListSent = FALSE;
@@ -1627,9 +1901,9 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
     int PnpEnable = configItemValueGetInteger(FDDP_CONFIG_MODULE, NULL, FDDP_AUTO_DISCOVER);
     int ConferenceEnable = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_CONFERENCE_ENABLE);
 
-    if(NM_NET_TYPE_NONE != fcmsPnpUsedNicMacGet(deviceMac) && NULL != discoveryInfo && NULL != discoveryInfo->mac)
+    if(NM_NET_TYPE_NONE != fcmsPnpUsedNicMacGet(localNicMac) && NULL != discoveryInfo && NULL != discoveryInfo->mac)
     {
-        if (0 == strcmp(deviceMac, discoveryInfo->mac))
+        if (0 == strcmp(localNicMac, discoveryInfo->mac))
         {
             logWarn(gFddpLogName, "[%s][%d] mac same error!\n", __FUNCTION__,__LINE__);
             return;
@@ -1671,22 +1945,50 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
         return;
     }
 
+    uStrSafeCopy(scanMac, sizeof(scanMac), discoveryInfo->mac);
+    if (OK != fcmsPnpDeviceIdentifyInfoGet(scanMac, discoveryInfo->ip, SEND_TYPE_ALL,
+        identifyDeviceMac, sizeof(identifyDeviceMac)))
+    {
+        logWarn(gFddpLogName, "[%s][%d] skip device, scanMac=%s ip=%s via=%s\n",
+            __FUNCTION__, __LINE__, scanMac, discoveryInfo->ip, fcmsPnpSendMethodStringGet(SEND_TYPE_ALL));
+
+        uListUninit(deviceList);
+        deviceList = NULL;
+
+        uListUninit(deviceConferenceList);
+        deviceConferenceList = NULL;
+        return;
+    }
+
+    if ('\0' == identifyDeviceMac[0])
+    {
+        uStrSafeCopy(identifyDeviceMac, sizeof(identifyDeviceMac), scanMac);
+    }
+
+    if (0 != strcasecmp(identifyDeviceMac, scanMac))
+    {
+        logDebug(gFddpLogName, "[%s] map device mac, scanMac=%s deviceMac=%s\n",
+            __FUNCTION__, scanMac, identifyDeviceMac);
+    }
+
     if (TRUE == fcmsPnpDeviceSupportCheck(FCMS_PNP_TYPE, discoveryInfo->deviceType))
     {
-        if (TRUE == PnpEnable && TRUE == discoveryInfo->autoDiscovery && 0 == strcmp(gLocation,discoveryInfo->deviceLocation))
+        if (TRUE == PnpEnable && TRUE == discoveryInfo->autoDiscovery && 0 == strcmp(gLocation,discoveryInfo->deviceLocation)
+            && TRUE != fcmsPnpInfoHaveCheck(deviceList, identifyDeviceMac))
         {
             logDebug(gFddpLogName, "[%s][%d] mac = [%s] type = [%d] location = [%s]!\n", 
                         __FUNCTION__,__LINE__,discoveryInfo->mac,discoveryInfo->deviceType,discoveryInfo->deviceLocation);
 
             if(PNP_DEVICE_CLIENT_DOOR_PHONE == discoveryInfo->deviceType)
             {
-                authInfo = fcmsPnpAuthGetHandle(discoveryInfo->mac, discoveryInfo->ip, SEND_TYPE_ALL);
+                authInfo = fcmsPnpAuthGetHandle(scanMac, discoveryInfo->ip, SEND_TYPE_ALL);
             }
 
             fcmsPnpInfo = (fcmsPnpFddpInfo_t *)uMalloc(sizeof(fcmsPnpFddpInfo_t));
 
             if(fcmsPnpInfo)
             {
+                memset(fcmsPnpInfo, 0, sizeof(fcmsPnpFddpInfo_t));
                 listItem = (fddpDiscoveryInfo_t *)uMalloc(sizeof(fddpDiscoveryInfo_t));
                 if(listItem)
                 {
@@ -1695,15 +1997,18 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
                     listItem->deviceName = uStrGetCopy(discoveryInfo->deviceName);
                     listItem->deviceType = discoveryInfo->deviceType;
                     listItem->ip = uStrGetCopy(discoveryInfo->ip);
-                    listItem->mac = uStrGetCopy(discoveryInfo->mac);
+                    listItem->mac = uStrGetCopy(scanMac);
                     listItem->model = uStrGetCopy(discoveryInfo->model);
                     listItem->softwareVersion = uStrGetCopy(discoveryInfo->softwareVersion);
 
                     fcmsPnpInfo->response = listItem;
                     fcmsPnpInfo->authInfo = authInfo;
+                    uStrSafeCopy(fcmsPnpInfo->scanMac, sizeof(fcmsPnpInfo->scanMac), scanMac);
+                    uStrSafeCopy(fcmsPnpInfo->deviceMac, sizeof(fcmsPnpInfo->deviceMac), identifyDeviceMac);
                     uListAppend(deviceList,(addr_t)fcmsPnpInfo);
 
-                    logDebug(gFddpLogName, "[%s] Pnp add new devcie, ip: %s, mac: %s!\n", __FUNCTION__, listItem->ip, listItem->mac);
+                    logDebug(gFddpLogName, "[%s] Pnp add new devcie, ip: %s, scanMac: %s, deviceMac: %s!\n",
+                        __FUNCTION__, listItem->ip, listItem->mac, fcmsPnpInfo->deviceMac);
                 }
 
                 authInfo = NULL;
@@ -1731,19 +2036,22 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
 
     if (TRUE == fcmsPnpDeviceSupportCheck(PNP_CONFERENCE_TYPE, discoveryInfo->deviceType))
     {
-        if (TRUE == ConferenceEnable && TRUE == conferenceEnableGetHandle(discoveryInfo->mac, discoveryInfo->ip, SEND_TYPE_ALL) && 0 == strcmp(gLocation,discoveryInfo->deviceLocation))
+        if (TRUE == ConferenceEnable && TRUE == conferenceEnableGetHandle(scanMac, discoveryInfo->ip, SEND_TYPE_ALL)
+            && 0 == strcmp(gLocation,discoveryInfo->deviceLocation)
+            && TRUE != fcmsPnpInfoHaveCheck(deviceConferenceList, identifyDeviceMac))
         {
             logDebug(gFddpLogName, "[%s][%d] mac = [%s] type = [%d] location = [%s]!\n", 
                         __FUNCTION__,__LINE__,discoveryInfo->mac,discoveryInfo->deviceType,discoveryInfo->deviceLocation);
 
             if(PNP_DEVICE_CLIENT_DOOR_PHONE == discoveryInfo->deviceType)
             {
-                authInfo = fcmsPnpAuthGetHandle(discoveryInfo->mac, discoveryInfo->ip, SEND_TYPE_ALL);
+                authInfo = fcmsPnpAuthGetHandle(scanMac, discoveryInfo->ip, SEND_TYPE_ALL);
             }
 
             fcmsPnpInfo = (fcmsPnpFddpInfo_t *)uMalloc(sizeof(fcmsPnpFddpInfo_t));
             if(fcmsPnpInfo)
             {
+                memset(fcmsPnpInfo, 0, sizeof(fcmsPnpFddpInfo_t));
                 listItem = (fddpDiscoveryInfo_t *)uMalloc(sizeof(fddpDiscoveryInfo_t));
                 if(listItem)
                 {
@@ -1752,15 +2060,18 @@ void fcmsPnpFddpRecvHandle(fddpDiscoveryInfo_t *discoveryInfo)
                     listItem->deviceName = uStrGetCopy(discoveryInfo->deviceName);
                     listItem->deviceType = discoveryInfo->deviceType;
                     listItem->ip = uStrGetCopy(discoveryInfo->ip);
-                    listItem->mac = uStrGetCopy(discoveryInfo->mac);
+                    listItem->mac = uStrGetCopy(scanMac);
                     listItem->model = uStrGetCopy(discoveryInfo->model);
                     listItem->softwareVersion = uStrGetCopy(discoveryInfo->softwareVersion);
 
                     fcmsPnpInfo->response = listItem;
                     fcmsPnpInfo->authInfo = authInfo;
+                    uStrSafeCopy(fcmsPnpInfo->scanMac, sizeof(fcmsPnpInfo->scanMac), scanMac);
+                    uStrSafeCopy(fcmsPnpInfo->deviceMac, sizeof(fcmsPnpInfo->deviceMac), identifyDeviceMac);
                     uListAppend(deviceConferenceList,(addr_t)fcmsPnpInfo);
 
-                    logDebug(gFddpLogName, "[%s] Conference add new devcie, ip: %s, mac: %s!\n", __FUNCTION__, listItem->ip, listItem->mac);
+                    logDebug(gFddpLogName, "[%s] Conference add new devcie, ip: %s, scanMac: %s, deviceMac: %s!\n",
+                        __FUNCTION__, listItem->ip, listItem->mac, fcmsPnpInfo->deviceMac);
                 }
 
                 authInfo = NULL;

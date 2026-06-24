@@ -2455,6 +2455,7 @@ STATIC status_t fcmsPnpFddpDeviceManageHandle(ulist_t *fddpList)
         if(NULL != listItem->response)
         {
             uStrSafeCopy(dbInfo.mac,sizeof(dbInfo.mac),listItem->response->mac);
+            uStrSafeCopy(dbInfo.deviceMac, sizeof(dbInfo.deviceMac), listItem->deviceMac);
             uStrSafeCopy(dbInfo.ip,sizeof(dbInfo.ip),listItem->response->ip);
             dbInfo.deviceType = listItem->response->deviceType;
             uStrSafeCopy(dbInfo.deviceName,sizeof(dbInfo.deviceName),listItem->response->deviceName);
@@ -2475,7 +2476,7 @@ STATIC status_t fcmsPnpFddpDeviceManageHandle(ulist_t *fddpList)
         uFree(listItem);
         listItem = NULL;
 
-        id = fcmsPnpGetIdByMac(dbInfo.mac);
+        id = fcmsPnpGetIdByDeviceMac(dbInfo.deviceMac);
 
         if(0 < id)
         {
@@ -2566,6 +2567,7 @@ STATIC status_t fcmsPnpFddpConferenceDeviceManageHandle(ulist_t *fddpList)
         if(NULL != listItem->response)
         {
             uStrSafeCopy(dbInfo.mac,sizeof(dbInfo.mac),listItem->response->mac);
+            uStrSafeCopy(dbInfo.deviceMac, sizeof(dbInfo.deviceMac), listItem->deviceMac);
             uStrSafeCopy(dbInfo.ip,sizeof(dbInfo.ip),listItem->response->ip);
             dbInfo.deviceType = listItem->response->deviceType;
             uStrSafeCopy(dbInfo.deviceName,sizeof(dbInfo.deviceName),listItem->response->deviceName);
@@ -2586,7 +2588,7 @@ STATIC status_t fcmsPnpFddpConferenceDeviceManageHandle(ulist_t *fddpList)
         uFree(listItem);
         listItem = NULL;
 
-        id = fcmsPnpGetConfIdByMac(dbInfo.mac);
+        id = fcmsPnpGetConfIdByDeviceMac(dbInfo.deviceMac);
 
         if(0 < id)
         {

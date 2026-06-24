@@ -49,6 +49,10 @@ typedef struct
 {
     fddpDiscoveryInfo_t *response;
     fcmsPnpAuthInfo_t *authInfo;
+    /* 扫描命中的网口 MAC，用于二层单播鉴权等场景 */
+    char scanMac[MAC_LEN_MAX];
+    /* 设备身份 MAC，仅用于扫描结果去重 */
+    char deviceMac[MAC_LEN_MAX];
 }fcmsPnpFddpInfo_t;
 
 typedef struct
