@@ -33,6 +33,15 @@
 
 STATIC char *gFcmsPnpLogName = "fcmsPnp.main";
 
+#define FCMS_PNP_ALLOW_MONITOR_DEVICE_OFF    0
+#define FCMS_PNP_ALLOW_MONITOR_DEVICE_ON     1
+
+STATIC void fcmsPnpLocationSegmentRemove(char *location, const char *keyword);
+STATIC void rtspDelSpecialHandle(fcmsPnpDbInfo_t *dbInfo, fcmsPnpBindInfo_t *bindInfo);
+STATIC void processPublicEgsMonitorBind(pnpMqttDeviceManagerInfo_t *device,
+                                        fcmsPnpDbInfo_t *dbInfo,
+                                        fcmsPnpBindInfo_t *bindInfo);
+
 STATIC MSG_Q_ID gFcmsPnpMsgQ = NULL;
 STATIC char gRtspUsername[FCMS_PNP_USERNAME_LEN] = {0};
 STATIC char gRtspPassword[FCMS_PNP_PASSWORD_LEN] = {0};
@@ -765,6 +774,38 @@ STATIC status_t fcmsPnpLocationParse(char *startPtr,char *locationStr,char *loca
 }
 
 /**
+ * @brief 从 location 字符串中移除指定关键字对应的一段（如 rtsp:1;）
+ */
+STATIC void fcmsPnpLocationSegmentRemove(char *location, const char *keyword)
+{
+    char *segmentStart = NULL;
+    char *segmentEnd = NULL;
+    size_t tailLen = 0;
+
+    if (NULL == location || NULL == keyword || '\0' == location[0])
+    {
+        return;
+    }
+
+    segmentStart = strstr(location, keyword);
+    if (NULL == segmentStart)
+    {
+        return;
+    }
+
+    segmentEnd = strchr(segmentStart, ';');
+    if (NULL == segmentEnd)
+    {
+        *segmentStart = '\0';
+        return;
+    }
+
+    segmentEnd++;
+    tailLen = strlen(segmentEnd);
+    memmove(segmentStart, segmentEnd, tailLen + 1);
+}
+
+/**
  * @brief 根据呼叫模式决定获取ip还是sip
  */
 STATIC status_t fcmsPnpBindCallInfoGet(fcmsPnpBindInfo_t *bindInfo,fcmsPnpDbInfo_t *dbInfo)
@@ -1138,6 +1179,114 @@ STATIC void processH501XPnpDeviceAdd(pnpMqttDeviceManagerInfo_t *device, fcmsPnp
     return;
 }
 
+/**
+ * @brief 将公共门禁下发字段同步到 PNP 数据库结构体
+ */
+STATIC void syncPublicEgsDbInfoFields(pnpMqttDeviceManagerInfo_t *device, fcmsPnpDbInfo_t *dbInfo)
+{
+    uStrSafeCopy(dbInfo->deviceName, sizeof(dbInfo->deviceName), device->name);
+    uStrSafeCopy(dbInfo->ip, sizeof(dbInfo->ip), device->ip);
+    uStrSafeCopy(dbInfo->username, sizeof(dbInfo->username), device->username);
+    uStrSafeCopy(dbInfo->password, sizeof(dbInfo->password), device->password);
+    uStrSafeCopy(dbInfo->doorUsername, sizeof(dbInfo->doorUsername), device->doorUsername);
+    uStrSafeCopy(dbInfo->doorPassword, sizeof(dbInfo->doorPassword), device->doorPassword);
+    uStrSafeCopy(dbInfo->sip, sizeof(dbInfo->sip), device->sipNumber);
+}
+
+/**
+ * @brief 公共门禁按 allowMonitorDevice 增删改 RTSP 监控绑定
+ */
+STATIC void processPublicEgsMonitorBind(pnpMqttDeviceManagerInfo_t *device,
+                                        fcmsPnpDbInfo_t *dbInfo,
+                                        fcmsPnpBindInfo_t *bindInfo)
+{
+    char *locationPtr = NULL;
+    char oldUsername[FCMS_PNP_USERNAME_LEN] = {0};
+    char oldPassword[FCMS_PNP_PASSWORD_LEN] = {0};
+    char oldIp[FCMS_PNP_IP_LEN] = {0};
+    char oldName[FCMS_PNP_NAME_LEN] = {0};
+    bool_t hasRtspLocation = FALSE;
+
+    if (NULL == device || NULL == dbInfo || NULL == bindInfo || TRUE != device->isPublicEgs)
+    {
+        return;
+    }
+
+    locationPtr = strstr(dbInfo->location, FCMS_PNP_LOCALTION_RTSP);
+    hasRtspLocation = (NULL != locationPtr);
+
+    if (FCMS_PNP_ALLOW_MONITOR_DEVICE_ON == device->allowMonitorDevice)
+    {
+        if (0 == strlen(device->ip) || 0 == strlen(device->username) || 0 == strlen(device->password))
+        {
+            logWarn(gFcmsPnpLogName, "%s public egs mac[%s] allowMonitor=1 but rtsp creds incomplete",
+                    __FUNCTION__, device->mac);
+            syncPublicEgsDbInfoFields(device, dbInfo);
+            return;
+        }
+
+        if (NULL == gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb)
+        {
+            logWarn(gFcmsPnpLogName, "%s rtsp callback NULL mac[%s]", __FUNCTION__, device->mac);
+            syncPublicEgsDbInfoFields(device, dbInfo);
+            return;
+        }
+
+        memset(bindInfo, 0, sizeof(*bindInfo));
+        snprintf(bindInfo->newInfo, sizeof(bindInfo->newInfo),
+                 "rtsp://%s:%s@%s/h264/stream.live0",
+                 device->username, device->password, device->ip);
+        uStrSafeCopy(bindInfo->newName, sizeof(bindInfo->newName), device->name);
+
+        if (hasRtspLocation)
+        {
+            uStrSafeCopy(oldUsername, sizeof(oldUsername), dbInfo->username);
+            uStrSafeCopy(oldPassword, sizeof(oldPassword), dbInfo->password);
+            uStrSafeCopy(oldIp, sizeof(oldIp), dbInfo->ip);
+            uStrSafeCopy(oldName, sizeof(oldName), dbInfo->deviceName);
+
+            fcmsPnpLocationParse(locationPtr, FCMS_PNP_LOCALTION_RTSP,
+                                 bindInfo->location, sizeof(bindInfo->location));
+            snprintf(bindInfo->oldInfo, sizeof(bindInfo->oldInfo),
+                     "rtsp://%s:%s@%s/h264/stream.live0",
+                     oldUsername, oldPassword, oldIp);
+            uStrSafeCopy(bindInfo->oldName, sizeof(bindInfo->oldName), oldName);
+            gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb(FCMS_PNP_MODIFY, bindInfo);
+        }
+        else
+        {
+            gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb(FCMS_PNP_SET, bindInfo);
+            uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), bindInfo->location);
+            uStrSafeCat(dbInfo->location, sizeof(dbInfo->location), ";");
+        }
+
+        syncPublicEgsDbInfoFields(device, dbInfo);
+        logInfo(gFcmsPnpLogName, "%s public egs monitor enabled mac[%s] location[%s]",
+                __FUNCTION__, device->mac, dbInfo->location);
+    }
+    else if (hasRtspLocation)
+    {
+        if (NULL != gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb)
+        {
+            memset(bindInfo, 0, sizeof(*bindInfo));
+            fcmsPnpLocationParse(locationPtr, FCMS_PNP_LOCALTION_RTSP,
+                                 bindInfo->location, sizeof(bindInfo->location));
+            rtspDelSpecialHandle(dbInfo, bindInfo);
+            gfcmsPnpBindHandle.onFcmsPnpRtspHandleCb(FCMS_PNP_DEL, bindInfo);
+        }
+        fcmsPnpLocationSegmentRemove(dbInfo->location, FCMS_PNP_LOCALTION_RTSP);
+        syncPublicEgsDbInfoFields(device, dbInfo);
+        logInfo(gFcmsPnpLogName, "%s public egs monitor disabled mac[%s] location[%s]",
+                __FUNCTION__, device->mac, dbInfo->location);
+    }
+    else
+    {
+        syncPublicEgsDbInfoFields(device, dbInfo);
+    }
+
+    memset(bindInfo, 0, sizeof(*bindInfo));
+}
+
 
 // 处理室内机设备
 STATIC void processIndoorPnpDeviceAdd(pnpMqttDeviceManagerInfo_t *device, fcmsPnpDbInfo_t *dbInfo, fcmsPnpBindInfo_t *bindInfo, doorAccessInfo_t *doorAccessInfo) 
@@ -1148,16 +1297,34 @@ STATIC void processIndoorPnpDeviceAdd(pnpMqttDeviceManagerInfo_t *device, fcmsPn
 
     if (0 < id) 
     {
-        uStrSafeCopy(baseInfo.ip, sizeof(baseInfo.ip), device->ip);
-        uStrSafeCopy(baseInfo.mac, sizeof(baseInfo.mac), device->mac);
-        uStrSafeCopy(baseInfo.username, sizeof(baseInfo.username), device->username);
-        uStrSafeCopy(baseInfo.password, sizeof(baseInfo.password), device->password);
-        uStrSafeCopy(baseInfo.doorUsername, sizeof(baseInfo.doorUsername), device->doorUsername);
-        uStrSafeCopy(baseInfo.doorPassword, sizeof(baseInfo.doorPassword), device->doorPassword);
-        uStrSafeCopy(baseInfo.name, sizeof(baseInfo.name), device->name);
-        uStrSafeCopy(baseInfo.bluetoothMac, sizeof(baseInfo.bluetoothMac), device->bluetoothMac);
-      
-        fcmsPnpBaseInfoUpdateMsgSend(&baseInfo);
+        if (TRUE == device->isPublicEgs)
+        {
+            if (OK == fcmsPnpInfoGetByMac(device->mac, dbInfo))
+            {
+                processPublicEgsMonitorBind(device, dbInfo, bindInfo);
+                fcmsPnpInfoSetById(dbInfo->id, dbInfo);
+            }
+            else
+            {
+                logWarn(gFcmsPnpLogName, "%s public egs mac[%s] exists id=%d but getByMac failed",
+                        __FUNCTION__, device->mac, id);
+            }
+            memset(dbInfo, 0, sizeof(*dbInfo));
+            memset(bindInfo, 0, sizeof(*bindInfo));
+        }
+        else
+        {
+            uStrSafeCopy(baseInfo.ip, sizeof(baseInfo.ip), device->ip);
+            uStrSafeCopy(baseInfo.mac, sizeof(baseInfo.mac), device->mac);
+            uStrSafeCopy(baseInfo.username, sizeof(baseInfo.username), device->username);
+            uStrSafeCopy(baseInfo.password, sizeof(baseInfo.password), device->password);
+            uStrSafeCopy(baseInfo.doorUsername, sizeof(baseInfo.doorUsername), device->doorUsername);
+            uStrSafeCopy(baseInfo.doorPassword, sizeof(baseInfo.doorPassword), device->doorPassword);
+            uStrSafeCopy(baseInfo.name, sizeof(baseInfo.name), device->name);
+            uStrSafeCopy(baseInfo.bluetoothMac, sizeof(baseInfo.bluetoothMac), device->bluetoothMac);
+
+            fcmsPnpBaseInfoUpdateMsgSend(&baseInfo);
+        }
     } 
     else 
     {
@@ -1203,6 +1370,8 @@ STATIC void processIndoorPnpDeviceAdd(pnpMqttDeviceManagerInfo_t *device, fcmsPn
         {
             processOpenDoorHandleAndLocation(device->egsDoors, dbInfo, device, bindInfo);
         }
+
+        processPublicEgsMonitorBind(device, dbInfo, bindInfo);
 
         fcmsPnpInfoSetById(dbInfo->id, dbInfo);
         memset(dbInfo, 0, sizeof(*dbInfo));

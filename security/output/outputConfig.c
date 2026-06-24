@@ -29,6 +29,7 @@
 #define OUTPUT_TRIGGER_CALL_STATE_DEFAULT "Calling,Ringing,Talking(Calling),Talking(Called),Talking(Intercom),Talking(Mcast),"
 #define OUTPUT_TRIGGER_INPUT_DEFAULT      "input1"
 #define OUTPUT_TRIGGER_DSSKEY_DEFAULT     "None"
+#define OUTPUT_TRIGGER_SMART_HOME_NAME_DEFAULT "Relay"
 
 typedef struct 
 {
@@ -60,6 +61,10 @@ typedef struct
     char *lines;        /**< line线 */
     int32_t waitingTime;    /**< sip注册检测时间 */
     outputSipRegisterRestMode_e resetMode;     /**< sip注册失败 复位方式 */
+    int32_t smartHomeEnable;    /* 智能家居继电器是否启用 */
+    char * smartHomeName;       /* 智能家居继电器名字 */
+    int32_t smartHomeType;      /* 智能家居继电器类型 */
+    char * smartCustomName;     /* 智能家居自定义类型名字 */
 
 }vSotOutputConfig_t;
 
@@ -73,6 +78,7 @@ STATIC configErrNo_e outputDsskeyConditionErrorCheckCB(const char *value);
 STATIC configErrNo_e outputSipRestModeErrorCheckCB(const char *value);
 STATIC configErrNo_e outputSipLinesErrorCheckCB(const char *value);
 STATIC configErrNo_e outputSipWaitingTimeErrorCheckCB(const char *value);
+STATIC configErrNo_e outputSmartHomeTypeErrorCheckCB(const char *value);
 
 STATIC char *outputConfigLogName = "vsot.output.config";
 STATIC bool_t gOutputEnableChanged[OUTPUT_NUMS_MAX];
@@ -123,7 +129,11 @@ STATIC configItem_t gOutputConfigTable[] =
 {CONFIG_VSOT_OUTPUT_LINES,          (addr_t)&gOutputConfig[0].lines,              CONFIG_ITEM_DATA_STRING,    OUTPUT_TRIGGER_CODE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   outputSipLinesErrorCheckCB,        NULL,          0},
 {CONFIG_VSOT_OUTPUT_WAITING_TIME,   (addr_t)&gOutputConfig[0].waitingTime,        CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,   outputSipWaitingTimeErrorCheckCB,  NULL,          0},
 {CONFIG_VSOT_OUTPUT_RESET_MODE,     (addr_t)&gOutputConfig[0].resetMode,          CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,   outputSipRestModeErrorCheckCB,     NULL,          0},
-
+/*Smart Home*/
+{CONFIG_VSOT_OUTPUT_SMART_HOME_ENABLE, (addr_t)&gOutputConfig[0].smartHomeEnable, CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,   checkBoxErrorCheckCB,               NULL,          0},
+{CONFIG_VSOT_OUTPUT_SMART_HOME_NAME,   (addr_t)&gOutputConfig[0].smartHomeName,   CONFIG_ITEM_DATA_STRING,    OUTPUT_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerValueErrorCheckCB,     NULL,          0},
+{CONFIG_VSOT_OUTPUT_SMART_HOME_TYPE,   (addr_t)&gOutputConfig[0].smartHomeType,   CONFIG_ITEM_DATA_INT32,             8,                  CONFIG_ITEM_ACCESS_NORMAL,   outputSmartHomeTypeErrorCheckCB,    NULL,          0},
+{CONFIG_VSOT_OUTPUT_SMART_CUSTOM_NAME, (addr_t)&gOutputConfig[0].smartCustomName, CONFIG_ITEM_DATA_STRING,    OUTPUT_TRIGGER_VALUE_MAX,   CONFIG_ITEM_ACCESS_NORMAL,   outputTriggerValueErrorCheckCB,     NULL,          0},
 };
 
 //URI、SMS Trigger默认配置
@@ -181,6 +191,16 @@ STATIC configErrNo_e outputDurationErrorCheckCB(const char *value)
 STATIC configErrNo_e outputSipRestModeErrorCheckCB(const char *value)
 {
     if ((atoi(value)>=OUTPUT_SIP_RESET_BY_LINE) && (atoi(value)<=OUTPUT_SIP_RESET_BY_MAX))
+    {
+        return CONF_OK;
+    }
+
+    return CONF_EVAL_OUT_OF_RANGE;
+}
+
+STATIC configErrNo_e outputSmartHomeTypeErrorCheckCB(const char *value)
+{
+    if ((atoi(value) >= OUTPUT_SMART_HOME_TYPE_NONE) && (atoi(value) < OUTPUT_SMART_HOME_TYPE_MAX))
     {
         return CONF_OK;
     }
@@ -432,6 +452,8 @@ STATIC void outputConfigInitByDefault()
 
     for (i=0; i<OUTPUT_NUMS_MAX; i++)
     {
+        char smartHomeName[32] = {0};
+
         gOutputConfig[i].outputEnable = 1;
         gOutputConfig[i].outputDuration = OUTPUT_CONFIG_DURATION_DEFAULT;
         gOutputConfig[i].hangupEnable = 0;
@@ -459,6 +481,11 @@ STATIC void outputConfigInitByDefault()
         gOutputConfig[i].inputNo = uStrGetCopy(OUTPUT_TRIGGER_INPUT_DEFAULT);
         gOutputConfig[i].dsskey = uStrGetCopy(OUTPUT_TRIGGER_DSSKEY_DEFAULT);
         gOutputConfig[i].interlockEnable = 0;
+        gOutputConfig[i].smartHomeEnable = 0;
+        gOutputConfig[i].smartHomeType = OUTPUT_SMART_HOME_TYPE_NONE;
+        snprintf(smartHomeName, sizeof(smartHomeName), "%s%d", OUTPUT_TRIGGER_SMART_HOME_NAME_DEFAULT, i + 1);
+        gOutputConfig[i].smartHomeName = uStrGetCopy(smartHomeName);
+        gOutputConfig[i].smartCustomName = uStrGetCopy("");
 
     }
 
@@ -495,6 +522,8 @@ STATIC addr_t outputConfigTableCopyCb(int32_t groupId, int32_t index)
             dataTable->inputNo = uStrGetCopy(gOutputConfig[index].inputNo);
             dataTable->dsskey = uStrGetCopy(gOutputConfig[index].dsskey);
             dataTable->lines = uStrGetCopy(gOutputConfig[index].lines);
+            dataTable->smartHomeName = uStrGetCopy(gOutputConfig[index].smartHomeName);
+            dataTable->smartCustomName = uStrGetCopy(gOutputConfig[index].smartCustomName);
         }
     }
 
@@ -518,6 +547,8 @@ STATIC void outputConfigTableDestroyCb(addr_t dataTable)
         uFree(tmp->inputNo);
         uFree(tmp->dsskey);
         uFree(tmp->lines);
+        uFree(tmp->smartHomeName);
+        uFree(tmp->smartCustomName);
         uFree(tmp);
     }
 }
@@ -1119,4 +1150,58 @@ outputSipRegisterRestMode_e outputConfigGetResetMode(int32_t index)
     }
     
     return gOutputConfig[index].resetMode;
+}
+
+int32_t outputConfigGetOutputSmartHomeEnable(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return 0;
+    }
+
+    return gOutputConfig[index].smartHomeEnable;
+}
+
+char *outputConfigGetOutputSmartHomeName(int32_t index, char *name, int32_t maxLen)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return "";
+    }
+
+    if (name)
+    {
+        uStrSafeCopy(name, maxLen, (NULL!=gOutputConfig[index].smartHomeName) ? gOutputConfig[index].smartHomeName : "");
+    }
+
+    return gOutputConfig[index].smartHomeName;
+}
+
+int32_t outputConfigGetOutputSmartHomeType(int32_t index)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return OUTPUT_SMART_HOME_TYPE_NONE;
+    }
+
+    return gOutputConfig[index].smartHomeType;
+}
+
+char *outputConfigGetOutputSmartCustomName(int32_t index, char *name, int32_t maxLen)
+{
+    if (0>index || index>=gOutputConfDateTotalNum)
+    {
+        vSotInfo(outputConfigLogName, "index=[%d] error\n", index);
+        return "";
+    }
+
+    if (name)
+    {
+        uStrSafeCopy(name, maxLen, (NULL!=gOutputConfig[index].smartCustomName) ? gOutputConfig[index].smartCustomName : "");
+    }
+
+    return gOutputConfig[index].smartCustomName;
 }

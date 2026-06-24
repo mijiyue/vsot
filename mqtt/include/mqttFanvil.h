@@ -72,6 +72,8 @@ typedef enum
     MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE,
     MQTT_FV_MSG_TYPE_DOOR_OPEN_TYPE,
     MQTT_FV_MSG_TYPE_IPC_CAMERA_SET,
+    MQTT_FV_MSG_TYPE_RELAY_SET,
+    MQTT_FV_MSG_TYPE_RELAY_GET,
     MQTT_FV_MSG_TYPE_MAX,
 }mqttFvMsgType_e;
 
@@ -160,6 +162,7 @@ typedef struct
     mqttClientAppType_e appType;
     char bluetoothMac[MAC_LEN_MAX]; /* 与 pnpMqttDeviceManagerInfo_t 布局对齐 */
     bool_t isPublicEgs;
+    int32_t allowMonitorDevice;     /* 0=不允许终端用户监控, 1=允许 */
 }mqttDeviceManagerInfo_t;
 
 typedef struct
@@ -256,12 +259,21 @@ typedef struct
 
 typedef struct
 {
+    char mac[MQTT_BUFFER_SIZE_16];
+    int32_t num;
+    int32_t index[MQTT_RELAY_OUTPUT_MAX];
+    int32_t action[MQTT_RELAY_OUTPUT_MAX];
+} mqttRelayInfo_t;
+
+typedef struct
+{
     mqttFvMsgType_e type;
     char msgId[MQTT_MSG_ID_LEN];
     union
     {
         /*cmd*/
         mqttDoorCtrlInfo_t doorCtrlInfo;
+        mqttRelayInfo_t relayInfo;
         mqttOtaInfo_t otaInfo;
         mqttAlarmHandleInfo_t alarmInfo;
         /*cfg*/
@@ -358,6 +370,7 @@ char *fvInformMsgCreate(int32_t eventCode);
  * @brief 通用设备回复ACK消息创建
  */
 char *fvCommonAckCreate(mqttFvMsgInfo_t *reqMsg);
+char *fvRelayGetAckMsgCreate(mqttFvMsgInfo_t *cmdMsg);
 
 /**
  * @brief 开门指令复ACK消息创建

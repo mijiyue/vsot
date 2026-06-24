@@ -27,6 +27,7 @@
 #include "uSocket.h"
 #include "osaSystem.h"
 #include "egsApi.h"
+#include "securityApi.h"
 
 #include <unistd.h>
 #include <openssl/aes.h>
@@ -58,6 +59,9 @@
 #define FV_JSON_KEY_DNS           "dns"
 #define FV_JSON_KEY_USER          "user"
 #define FV_JSON_KEY_DOORS         "doors"
+#define FV_JSON_KEY_OUTPUTS       "outputs"
+#define FV_JSON_KEY_INDEXES       "indexes"
+#define FV_JSON_KEY_STATE         "state"
 #define FV_JSON_KEY_INDEX         "index"
 #define FV_JSON_KEY_ACTION        "action"
 #define FV_JSON_KEY_RESULT        "result"
@@ -98,6 +102,7 @@
 #define FV_JSON_KEY_DEVICE_TYPE   "deviceType"
 #define FV_JSON_KEY_RELAY_TOTAL   "relayTotal"
 #define FV_JSON_KEY_RTSP_STREAM   "rtspStream"
+#define FV_JSON_KEY_ALLOW_MONITOR_DEVICE "allowMonitorDevice"
 #define FV_JSON_KEY_APP_TYPE      "appType"
 
 #define FV_JSON_KEY_LIFT_LIST     "liftList"
@@ -326,6 +331,11 @@
 #define FV_JSON_MSG_TYPE_IPC_CAMERA_SET_ACT          "ipc_camera_set_act"
 #define FV_JSON_MSG_TYPE_IPC_CAMERA_SET_ACK          "ipc_camera_set_ack"
 
+#define FV_JSON_MSG_TYPE_RELAY_SET_ACT          "relay_set_act"
+#define FV_JSON_MSG_TYPE_RELAY_SET_ACK          "relay_set_ack"
+#define FV_JSON_MSG_TYPE_RELAY_GET_ACT          "relay_get_act"
+#define FV_JSON_MSG_TYPE_RELAY_GET_ACK          "relay_get_ack"
+
 #define MQTT_RTSP_PREFIX	                     "rtsp://"
 
 #define MQTT_EGS_RELAY_MAX  4
@@ -475,6 +485,8 @@ const char *fvMsgTypeStrGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE:         return FV_JSON_MSG_TYPE_PUBLIC_EGS_DELETE_ACT;
         case MQTT_FV_MSG_TYPE_DOOR_OPEN_TYPE:         return FV_JSON_MSG_TYPE_DOOR_OPEN_TYPE_ACT;
         case MQTT_FV_MSG_TYPE_IPC_CAMERA_SET:         return FV_JSON_MSG_TYPE_IPC_CAMERA_SET_ACT;
+        case MQTT_FV_MSG_TYPE_RELAY_SET:              return FV_JSON_MSG_TYPE_RELAY_SET_ACT;
+        case MQTT_FV_MSG_TYPE_RELAY_GET:              return FV_JSON_MSG_TYPE_RELAY_GET_ACT;
 
         default:                                 return "";
     }    
@@ -520,6 +532,8 @@ const char *fvMsgTypeAckGet(mqttFvMsgType_e type)
         case MQTT_FV_MSG_TYPE_PUBLIC_EGS_ADD:                   return FV_JSON_MSG_TYPE_PUBLIC_EGS_ADD_ACK;
         case MQTT_FV_MSG_TYPE_PUBLIC_EGS_DELETE:                   return FV_JSON_MSG_TYPE_PUBLIC_EGS_DELETE_ACK;
         case MQTT_FV_MSG_TYPE_IPC_CAMERA_SET:         return FV_JSON_MSG_TYPE_IPC_CAMERA_SET_ACK;
+        case MQTT_FV_MSG_TYPE_RELAY_SET:              return FV_JSON_MSG_TYPE_RELAY_SET_ACK;
+        case MQTT_FV_MSG_TYPE_RELAY_GET:              return FV_JSON_MSG_TYPE_RELAY_GET_ACK;
 
         default:                                 return "";
     }    
@@ -610,6 +624,7 @@ char *fvInformMsgCreate(int32_t eventCode)
     char itemName[64], itemValue[64];
     int32_t devType;
     int32_t doorNum = 0;
+    int32_t relayNum = 0;
     int32_t faceSupport = 0;
     int32_t bluetoothSupport = 0;
     mqttFcmsAlarmMode_e alarmMode = MQTT_ALARM_MODE_NONE;
@@ -677,21 +692,22 @@ char *fvInformMsgCreate(int32_t eventCode)
 
     //从配置项获取当前的设备类型，此处先固定写为室内机
     doorNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_DOOR_NUMS);
+    relayNum = configItemValueGetInteger(CONFIG_VSOT_MODULE_SYSINFO, "", CONFIG_VSOT_SYSINFO_OUTPUT_NUMS);
     if(0 == doorNum)
     {
         devType = DEVICE_CLIENT_INDOORS;
+        cJSON_AddNumberToObject(data, FV_JSON_KEY_RELAY_TOTAL,relayNum);
     }
     else
     {
         devType = DEVICE_CLIENT_DOOR_PHONE;
+        cJSON_AddNumberToObject(data, FV_JSON_KEY_RELAY_TOTAL,doorNum);
     }
 
     cJSON_AddNumberToObject(data, FV_JSON_KEY_DEVICE_TYPE, devType);
 
     if(DEVICE_CLIENT_DOOR_PHONE == devType)
     {
-        cJSON_AddNumberToObject(data, FV_JSON_KEY_RELAY_TOTAL,doorNum);
-
         inetAddr.s_addr = activeIp;
 
         configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_USER, username, sizeof(username));
@@ -863,6 +879,77 @@ char *fvAlarmResetMsgCreate(mqttAlarmReportInfo_t *alarmReportInfo)
     return msg;
 }
 
+STATIC char *fvMqttAckCodeGet(mqttFvMsgInfo_t *reqMsg)
+{
+    if (NULL == reqMsg)
+    {
+        return "200";
+    }
+
+    if (ERROR == reqMsg->ret)
+    {
+        return "404";
+    }
+
+    return "200";
+}
+
+char *fvRelayGetAckMsgCreate(mqttFvMsgInfo_t *cmdMsg)
+{
+    cJSON *root = NULL;
+    cJSON *data = NULL;
+    cJSON *outputArray = NULL;
+    cJSON *outputItem = NULL;
+    char *msg = NULL;
+    char timeStr[64];
+    int32_t i = 0;
+
+    if (!cmdMsg)
+    {
+        return NULL;
+    }
+
+    root = cJSON_CreateObject();
+    if (NULL == root)
+    {
+        return NULL;
+    }
+
+    cJSON_AddStringToObject(root, FV_JSON_KEY_VERSION, FV_SERVER_VERSION);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_TYPE, FV_JSON_MSG_TYPE_RELAY_GET_ACK);
+    fvCurTimeGet(timeStr, 64);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, cmdMsg->msgId);
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CODE, fvMqttAckCodeGet(cmdMsg));
+
+    data = cJSON_CreateObject();
+    if (cmdMsg->u.relayInfo.mac[0] != '\0')
+    {
+        cJSON_AddStringToObject(data, FV_JSON_KEY_MAC, cmdMsg->u.relayInfo.mac);
+    }
+
+    outputArray = cJSON_CreateArray();
+    for (i = 0; i < cmdMsg->u.relayInfo.num && i < MQTT_RELAY_OUTPUT_MAX; i++)
+    {
+        if (cmdMsg->u.relayInfo.index[i] <= 0)
+        {
+            continue;
+        }
+
+        outputItem = cJSON_CreateObject();
+        cJSON_AddNumberToObject(outputItem, FV_JSON_KEY_INDEX, cmdMsg->u.relayInfo.index[i]);
+        cJSON_AddNumberToObject(outputItem, FV_JSON_KEY_STATE, imSecurityOutputIsActive(cmdMsg->u.relayInfo.index[i]));
+        cJSON_AddItemToArray(outputArray, outputItem);
+    }
+    cJSON_AddItemToObject(data, FV_JSON_KEY_OUTPUTS, outputArray);
+    cJSON_AddItemToObject(root, FV_JSON_KEY_DATA, data);
+
+    msg = cJSON_PrintUnformatted(root);
+    cJSON_Delete(root);
+
+    return msg;
+}
+
 char *fvCommonAckCreate(mqttFvMsgInfo_t *reqMsg)
 {
     cJSON *root = NULL;
@@ -886,14 +973,7 @@ char *fvCommonAckCreate(mqttFvMsgInfo_t *reqMsg)
     fvCurTimeGet(timeStr, 64);
     cJSON_AddStringToObject(root, FV_JSON_KEY_CURRENT_TIME, timeStr);
     cJSON_AddStringToObject(root, FV_JSON_KEY_MSG_ID, reqMsg->msgId);
-    if(ERROR == reqMsg->ret)
-    {
-        cJSON_AddStringToObject(root, FV_JSON_KEY_CODE, "405");
-    }
-    else
-    {
-        cJSON_AddStringToObject(root, FV_JSON_KEY_CODE, "200");
-    }
+    cJSON_AddStringToObject(root, FV_JSON_KEY_CODE, fvMqttAckCodeGet(reqMsg));
     
     msg = cJSON_PrintUnformatted(root);
     
@@ -1400,6 +1480,126 @@ STATIC status_t profilePeriodTimeMake(char *startTimeStr,char *endTimeStr,char *
     return OK;
 }
 
+STATIC status_t fvCmdRelayDataParse(cJSON *root, mqttFvMsgInfo_t *dst)
+{
+    cJSON *data = NULL;
+    cJSON *item = NULL;
+    cJSON *outputArray = NULL;
+    cJSON *outputItem = NULL;
+    int32_t total = 0;
+    int32_t i = 0;
+
+    if (NULL == root || NULL == dst)
+    {
+        return ERROR;
+    }
+
+    if (data = cJSON_GetObjectItem(root, FV_JSON_KEY_DATA))
+    {
+        if (item = cJSON_GetObjectItem(data, FV_JSON_KEY_MAC))
+        {
+            if (item->valuestring)
+            {
+                uStrSafeCopy(dst->u.relayInfo.mac, sizeof(dst->u.relayInfo.mac), item->valuestring);
+            }
+        }
+
+        if (MQTT_FV_MSG_TYPE_RELAY_SET == dst->type)
+        {
+            if (outputArray = cJSON_GetObjectItem(data, FV_JSON_KEY_OUTPUTS))
+            {
+                if (!cJSON_IsArray(outputArray))
+                {
+                    return ERROR;
+                }
+
+                total = cJSON_GetArraySize(outputArray);
+                if (total > MQTT_RELAY_OUTPUT_MAX)
+                {
+                    total = MQTT_RELAY_OUTPUT_MAX;
+                }
+                dst->u.relayInfo.num = total;
+                for (i = 0; i < total; i++)
+                {
+                    if (outputItem = cJSON_GetArrayItem(outputArray, i))
+                    {
+                        if (item = cJSON_GetObjectItem(outputItem, FV_JSON_KEY_INDEX))
+                        {
+                            if (!cJSON_IsNumber(item))
+                            {
+                                return ERROR;
+                            }
+                            dst->u.relayInfo.index[i] = item->valueint;
+                        }
+                        else
+                        {
+                            return ERROR;
+                        }
+
+                        if (item = cJSON_GetObjectItem(outputItem, FV_JSON_KEY_ACTION))
+                        {
+                            if (!cJSON_IsNumber(item))
+                            {
+                                return ERROR;
+                            }
+                            dst->u.relayInfo.action[i] = item->valueint;
+                        }
+                        else
+                        {
+                            return ERROR;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                return ERROR;
+            }
+        }
+        else
+        {
+            if (outputArray = cJSON_GetObjectItem(data, FV_JSON_KEY_INDEXES))
+            {
+                if (!cJSON_IsArray(outputArray))
+                {
+                    logWarn(mqttFvJsonLogName, "%s get indexes array fail ", __FUNCTION__);
+                    return ERROR;
+                }
+
+                total = cJSON_GetArraySize(outputArray);
+                if (total > MQTT_RELAY_OUTPUT_MAX)
+                {
+                    total = MQTT_RELAY_OUTPUT_MAX;
+                }
+                dst->u.relayInfo.num = total;
+                for (i = 0; i < total; i++)
+                {
+                    if (outputItem = cJSON_GetArrayItem(outputArray, i))
+                    {
+                        if (!cJSON_IsNumber(outputItem))
+                        {
+                            return ERROR;
+                        }
+                        dst->u.relayInfo.index[i] = outputItem->valueint;
+                    }
+                }
+            }
+            else
+            {
+                logWarn(mqttFvJsonLogName, "%s get indexes array fail ", __FUNCTION__);
+                return ERROR;
+            }
+        }
+    }
+    else
+    {
+        logWarn(mqttFvJsonLogName, "%s get data fail ", __FUNCTION__);
+        return ERROR;
+    }
+
+    return OK;
+}
+
 status_t fvCmdMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
 {
     cJSON *root, *item, *data, *doorArray, *doorItem;
@@ -1441,6 +1641,14 @@ status_t fvCmdMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
         else if (0==strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_ALARM_HANDLE_ACT))
         {
             dst->type = MQTT_FV_MSG_TYPE_ALARM_HANDLE;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_RELAY_SET_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_RELAY_SET;
+        }
+        else if (0 == strcasecmp(item->valuestring, FV_JSON_MSG_TYPE_RELAY_GET_ACT))
+        {
+            dst->type = MQTT_FV_MSG_TYPE_RELAY_GET;
         }
         else
         {
@@ -1567,6 +1775,14 @@ status_t fvCmdMsgParse(char *src, int32_t size, mqttFvMsgInfo_t *dst)
             {
                 dst->u.alarmInfo.index = item->valueint;
             }
+        }
+    }
+    else if (MQTT_FV_MSG_TYPE_RELAY_SET == dst->type || MQTT_FV_MSG_TYPE_RELAY_GET == dst->type)
+    {
+        ret = fvCmdRelayDataParse(root, dst);
+        if (ERROR == ret)
+        {
+            goto funcExit;
         }
     }
 funcExit:
@@ -2024,15 +2240,37 @@ STATIC status_t mqttEgsRelayInfoParse(char *relayInfo,relayIndex_e *relay)
     return OK;
 }
 
+STATIC status_t mqttBlueToothPeriodParse(cJSON *periodItem, int32_t index, egsSummaryInfo_t *info)
+{
+    cJSON *arrayItem = NULL;
+
+    if (NULL == periodItem || NULL == info)
+    {
+        return ERROR;
+    }
+
+    if (!cJSON_IsArray(periodItem) || index < 0 || index >= cJSON_GetArraySize(periodItem))
+    {
+        return OK;
+    }
+
+    arrayItem = cJSON_GetArrayItem(periodItem, index);
+    if (NULL == arrayItem || NULL == arrayItem->valuestring || strlen(arrayItem->valuestring) == 0)
+    {
+        return OK;
+    }
+
+    uStrSafeCopy(info->profile, sizeof(info->profile), arrayItem->valuestring);
+    return OK;
+}
+
 STATIC status_t mqttBlueToothInfoParse(cJSON *data)
 {
     egsSummaryInfo_t info;
-    cJSON *item, *array, *arrayItem;
+    cJSON *item, *array, *arrayItem, *bluetoothPeriodItem = NULL;
     int32_t action = 0, dataType = 0, total = 0, i = 0, ret = 0;
     egsSummaryInfo_t blueToothResult;
-
-    memset(&info, 0, sizeof(egsSummaryInfo_t));
-    memset(&blueToothResult, 0, sizeof(egsSummaryInfo_t));
+    relayIndex_e relay = RELAY_INVALID;
 
     // if(item = cJSON_GetObjectItem(data, FV_JSON_KEY_TYPE)) 
     // {
@@ -2067,7 +2305,7 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
         {
             if (arrayItem = cJSON_GetArrayItem(item, i))      
             {
-                info.status = RELAY_1;
+                relay = RELAY_1;
             }
         }
     }
@@ -2078,8 +2316,16 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
 
         for(i = 0; i < total; i++)
         {
+            memset(&info, 0, sizeof(egsSummaryInfo_t));
+            memset(&blueToothResult, 0, sizeof(egsSummaryInfo_t));
+            info.relay = relay;
             if (arrayItem = cJSON_GetArrayItem(item, i))      
             {
+                if (bluetoothPeriodItem = cJSON_GetObjectItem(data, FV_JSON_KEY_PERIOD))
+                {
+                    mqttBlueToothPeriodParse(bluetoothPeriodItem, i, &info);
+                }
+
                 logInfo(mqttFvJsonLogName, "mqtt bluetooth action[%d] dataType[%d] userId[%s] ",action, dataType, arrayItem->valuestring);
                 if(MQTT_DATA_TYPE_ALL == dataType)
                 {
@@ -2087,7 +2333,14 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
                     {
                         uStrSafeCopy(info.bluetoothUsrId, sizeof(info.bluetoothUsrId), arrayItem->valuestring);
                         uStrSafeCopy(info.name, sizeof(info.name), arrayItem->valuestring);
-                        info.status = EGS_TABLE_ENABLE;
+                        if (strlen(info.profile) > 0)
+                        {
+                            info.status = EGS_TABLE_PERIOD;
+                        }
+                        else
+                        {
+                            info.status = EGS_TABLE_ENABLE;
+                        }
                         info.source = EGS_SOURCE_MANUAL_FCMS;
                         mqttAddEgsSummary(&info);
                     }
@@ -2104,7 +2357,23 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
                     {
                         if(action == MQTT_LIST_SET)
                         {
-                            logWarn(mqttFvJsonLogName, "mqtt bluetooth userId already exist", __FUNCTION__);
+                            if (bluetoothPeriodItem)
+                            {
+                                uStrSafeCopy(blueToothResult.profile, sizeof(blueToothResult.profile), info.profile);
+                                if (strlen(blueToothResult.profile) > 0)
+                                {
+                                    blueToothResult.status = EGS_TABLE_PERIOD;
+                                }
+                                else
+                                {
+                                    blueToothResult.status = EGS_TABLE_ENABLE;
+                                }
+                            }
+                            if(cJSON_GetObjectItem(data, FV_JSON_KEY_DOORS)) 
+                            {
+                                blueToothResult.relay = relay;
+                            }
+                            mqttSetEgsSummaryById(&blueToothResult, blueToothResult.id);
                         }
                         else if(action == MQTT_LIST_DEL)
                         {
@@ -2120,7 +2389,14 @@ STATIC status_t mqttBlueToothInfoParse(cJSON *data)
                         {
                             uStrSafeCopy(info.bluetoothUsrId, sizeof(info.bluetoothUsrId), arrayItem->valuestring);
                             uStrSafeCopy(info.name, sizeof(info.name), arrayItem->valuestring);
-                            info.status = EGS_TABLE_ENABLE;
+                            if (strlen(info.profile) > 0)
+                            {
+                                info.status = EGS_TABLE_PERIOD;
+                            }
+                            else
+                            {
+                                info.status = EGS_TABLE_ENABLE;
+                            }
                             info.source = EGS_SOURCE_MANUAL_FCMS;
                             mqttAddEgsSummary(&info);
                         }
@@ -2567,6 +2843,14 @@ STATIC status_t mqttDeviceManageParse(cJSON *arrayItem ,ulist_t *list, bool_t is
         else
         {
             listItem->isPublicEgs = FALSE;
+        }
+
+        if(jsonItem = cJSON_GetObjectItem(arrayItem, FV_JSON_KEY_ALLOW_MONITOR_DEVICE))
+        {
+            if(cJSON_IsNumber(jsonItem))
+            {
+                listItem->allowMonitorDevice = jsonItem->valueint;
+            }
         }
         
         if(jsonItem = cJSON_GetObjectItem(arrayItem,FV_JSON_KEY_APP_TYPE))
@@ -3557,7 +3841,7 @@ STATIC status_t mqttEgsUpdateProcess(char *updateUrl)
     uEventRaise("EGS_SUMMARY_INFO_DEL_DEFAULT_PWD_DB", NULL, 0);
 
     memset(&requestInfo, 0, sizeof(mtRequestInfo_t));
-    requestInfo.mode = MT_FILE_UPDATE_NOBLOCKING;
+    requestInfo.mode = MT_FILE_UPDATE_BLOCKING;
     requestInfo.infc = MT_UPDATE_INTERFACE_WEB;
     requestInfo.from = MT_UPDATE_FROM_URL;
     requestInfo.fileType = MT_FILE_UPDATE_USERLIST;

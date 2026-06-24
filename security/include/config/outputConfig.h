@@ -53,6 +53,10 @@ bool_t outputConfigCheckOutputDtmfCode(int32_t index, char *code);
 bool_t outputConfigCheckOutputDtmfReset(int32_t index, char *code);
 outputDtmfResetBy_e outputConfigGetOutputDtmfResetMode(int32_t index);
 bool_t outputConfigCheckOutputByDsskey(int32_t index, char *dsskeyStr);
+int32_t outputConfigGetOutputSmartHomeEnable(int32_t index);
+char *outputConfigGetOutputSmartHomeName(int32_t index, char *name, int32_t maxLen);
+int32_t outputConfigGetOutputSmartHomeType(int32_t index);
+char *outputConfigGetOutputSmartCustomName(int32_t index, char *name, int32_t maxLen);
 
 #ifdef __cplusplus
 }
