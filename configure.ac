@@ -210,6 +210,8 @@ AC_CONFIG_FILES([Makefile
                  automated/include/Makefile
                  avRecord/Makefile
                  avRecord/include/Makefile
+                 networkGroup/Makefile
+                 networkGroup/include/Makefile
                  test/Makefile
                  test/demo/Makefile])
 AC_OUTPUT

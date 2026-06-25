@@ -714,6 +714,11 @@ extern "C" {
 #define CONFIG_BCAST_KEY_PATTERN       "Pattern  :"
 #define CONFIG_BCAST_KEY_PROMPTTONE    "Prompt Tone  :"
 
+/* 两线网络分组配置模块 (two-line PLC products) */
+#define CONFIG_NETWORK_GROUP_MODULE        "<NET GROUP CONFIG MODULE>"
+#define CONFIG_NETWORK_GROUP_ALIAS         "networkGroup"
+#define CONFIG_NETWORK_GROUP_KEY_ITEM      "Network Group Key      :"
+
 /*serial globle*/
 #define CONFIG_SERIAL_MODE           "<SERIAL CONFIG MODULE>"
 #define CONFIG_SERIAL_ALIAS          "serialConf"
