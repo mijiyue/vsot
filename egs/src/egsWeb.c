@@ -1275,6 +1275,48 @@ RLSTATUS egsWiegandPwdOutputWrite(environment *pEnv,void *pObject,  void *pInput
     return OK;
 }
 
+void egsCardIgnoreFcNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sbyte4 receivedOption;
+    char pTempString[40];
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = ATOI(pTempString);
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if (receivedOption == egsConfigCardIgnoreFcNumberGet())
+            STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
+    }
+}
+
+RLSTATUS egsCardIgnoreFcNumberWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_CARD_IGNORE_FCNUMBER, pInputBuf);
+    return OK;
+}
+
+void egsWiegandCardIgnoreFcNumberRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
+{
+    sbyte4 receivedOption;
+    char pTempString[40];
+
+    if (OK == WCTOOLS_RetrieveArgument(pArgs, 0, pTempString, 32))
+    {
+        receivedOption = ATOI(pTempString);
+        *((sbyte *)pOutputBuf) = '\0';
+
+        if (receivedOption == egsConfigWiegandCardIgnoreFcNumberGet())
+            STRCPY((sbyte *)pOutputBuf, kVD_SelectedString);
+    }
+}
+
+RLSTATUS egsWiegandCardIgnoreFcNumberWrite(environment *pEnv,void *pObject,  void *pInputBuf, sbyte *pArgs)
+{
+    configItemValueSet(CONFIG_EGS_MODULE, NULL, CONFIG_EGS_WIEGAND_CARD_IGNORE_FCNUMBER, pInputBuf);
+    return OK;
+}
+
 void egsPhantomPwdRead(environment *pEnv, void *pOutputBuf, void *pObject, sbyte *pArgs)
 {
     if (1 == egsConfigPhantomPwdGet())
@@ -1925,6 +1967,8 @@ status_t egsWebModuleInit()
     DB_CreateEntry("EgsAsteriskKeypadMode", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsAsteriskKeypadModeChangeRead, egsAsteriskKeypadModeChangeWrite, NULL, 0);
     DB_CreateEntry("EgsAuthMethodEnable_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsAuthMethodEnableRead, egsAuthMethodEnableWrite, NULL, 0);
     DB_CreateEntry("EgsAllAuthMethod_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsAllAuthMethodRead, egsAllAuthMethodWrite, NULL, 0);
+    DB_CreateEntry("EgsCardIgnoreFcNumber_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsCardIgnoreFcNumberRead, egsCardIgnoreFcNumberWrite, NULL, 0);
+    DB_CreateEntry("EgsWiegandCardIgnoreCardNumber_RW", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsWiegandCardIgnoreFcNumberRead, egsWiegandCardIgnoreFcNumberWrite, NULL, 0);
 
     DB_CreateEntry("EgsDoorSensor1Enable", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsEnableDoorSensor1Read, egsEnableDoorSensor1Write, NULL, 0);
     DB_CreateEntry("EgsDoorSensor2Enable", NULL, kDTstring, kReadWriteAccess, 0, 0, NULL, egsEnableDoorSensor2Read, egsEnableDoorSensor2Write, NULL, 0);

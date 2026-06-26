@@ -521,6 +521,8 @@ extern "C" {
 #define CONFIG_EGS_RELAY1_UNLOCK_METHOD         "Relay1 Interlock Unlock Method:"
 #define CONFIG_EGS_RELAY2_UNLOCK_METHOD         "Relay2 Interlock Unlock Method:"
 #define CONFIG_EGS_REPORT_SIP_INFO_ENABLE       "Report SIP Info Enable    :"  //收到DTMF后是否上报sip信息
+#define CONFIG_EGS_CARD_IGNORE_FCNUMBER         "Card Ignore FC Number :"
+#define CONFIG_EGS_WIEGAND_CARD_IGNORE_FCNUMBER         "Wiegand Card Ignore FC Number :"
 
 #define CONFIG_EGS_RULE_LIST              "--EGS RULE LIST--   :"
 #define CONFIG_EGS_RULE_ALIAS             "egsRule"

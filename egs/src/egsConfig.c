@@ -67,8 +67,8 @@ typedef struct
     int32_t nucleicAcidTimeout;
     int32_t cardReadOrder; /*1:高位 2:低位*/
     int32_t reportSipInfoEnable;
-
-
+    int32_t cardIgnoreFcNumber; /*是否忽略卡号中的前三位fc码，0：不忽略 1：忽略*/
+    int32_t wiegandCardIgnoreFcNumber; /*韦根卡是否忽略fc码，0：不忽略 1：忽略*/
 }egsConfig_t;
 
 STATIC configErrNo_e securityRingNameErrorCheckCB(const char *value);
@@ -121,6 +121,8 @@ STATIC configItem_t gEgsConfigTable[] =
     {CONFIG_EGS_ASTERISK_TOGGLES_KEYPAD_MODE, (addr_t)&gEgsConfig.asteriskTogglesKeypadMode,      CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_CARD_READ_ORDER,              (addr_t)&gEgsConfig.cardReadOrder,                  CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
     {CONFIG_EGS_REPORT_SIP_INFO_ENABLE,       (addr_t)&gEgsConfig.reportSipInfoEnable,            CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_CARD_IGNORE_FCNUMBER,         (addr_t)&gEgsConfig.cardIgnoreFcNumber,             CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
+    {CONFIG_EGS_WIEGAND_CARD_IGNORE_FCNUMBER, (addr_t)&gEgsConfig.wiegandCardIgnoreFcNumber,      CONFIG_ITEM_DATA_INT32,             8,                    CONFIG_ITEM_ACCESS_NORMAL,        NULL,        NULL,          0},
 }; 
 
 STATIC int32_t gEgsRuleConfigTableTotal = EGS_RULE_NUMS_MAX;
@@ -247,6 +249,8 @@ STATIC void egsConfigInitByDefault()
     gEgsConfig.verificationAnomalyPrompting = uStrGetCopy("2");
     gEgsConfig.faceTempRange = uStrGetCopy("3630-3720");
     gEgsConfig.wiegandPwdEscape = uStrGetCopy("11110000;11100001;11010010;11000011;10110100;10100101;10010110;10000111;01111000;01101001;01011010;01001011");
+    gEgsConfig.cardIgnoreFcNumber = 0;
+    gEgsConfig.wiegandCardIgnoreFcNumber = 0;
 }
 
 
@@ -563,6 +567,15 @@ int32_t egsConfigWiegandPwdOutputGet()
     return gEgsConfig.wiegandPwdOutput;
 }
 
+int32_t egsConfigCardIgnoreFcNumberGet()
+{
+    return gEgsConfig.cardIgnoreFcNumber;
+}
+
+int32_t egsConfigWiegandCardIgnoreFcNumberGet()
+{
+    return gEgsConfig.wiegandCardIgnoreFcNumber;
+}
 
 int32_t egsConfigPhantomPwdGet()
 {
