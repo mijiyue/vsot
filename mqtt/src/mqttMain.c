@@ -1893,6 +1893,7 @@ status_t mqttClientMoudleInit()
     lbMqttCB_t cbs = {0};
 
     mqttConfigInit();
+    mqttFanvilJsonInit();
     cbs.mqttLinkCheck = mqttSipLinkCheck;
     cbs.mqttSend = mqttSipMessageSend;
     lbMqttCallBackRegister(&cbs);
@@ -1908,6 +1909,7 @@ status_t mqttClientMoudleUninit()
 {
     mqttStop();
     mqttConfigUnInit();
+    mqttFanvilJsonUninit();
     uEventClear(PFM_EVENT_NEW_CALL_LOG, (EVENTPROCESS)mqttClientCallLogAddCb, NULL);
     logInfo(mqttMainLogName, "mqtt uninit finished.");
     return OK;

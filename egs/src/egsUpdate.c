@@ -27,6 +27,11 @@
 STATIC char *egsUpdateLogName = "egs.update";
 extern const MD5_params Curl_DIGEST_MD5[1];
 
+/* 升级包下载单次读写块大小：取 10KB 而非更大块，是为了在门禁升级重置后
+ * 内存碎片化的场景下降低 uMalloc 失败概率（2MB 连续内存易失败，会直接
+ * 导致人脸/人员信息拉取失败，见 T125997）。 */
+#define EGS_UPDATE_RW_CHUNK_SIZE    (10 * 1024)
+
 typedef enum
 {
     EGS_UPDATE_LIST_NONE = 0,
@@ -1112,7 +1117,7 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
     egsUpdateListType_e listType = EGS_UPDATE_LIST_NONE;
     int32_t readLen=0, writeLen=0;
     int32_t num,i,ret,offset=0;
-    int32_t maxFileSingleOptSize = 2 * 1024 * 1024;
+    int32_t maxFileSingleOptSize = EGS_UPDATE_RW_CHUNK_SIZE;
     int32_t egsFaceMaxNums = 0;
     int32_t egsFaceCurrentNums = 0;
     FILE *file = NULL;
@@ -1175,7 +1180,7 @@ STATIC mtUpdateResult_e faceUpdate(mtUpadateTaskContext_t *updateInfo)
 
     while(1)
     {
-        memset(buf,0,sizeof(buf));
+        memset(buf,0,maxFileSingleOptSize);
         readLen = uSocketReadNormalData(updateInfo->fd, buf, maxFileSingleOptSize);
         if (readLen<=0)
         {
@@ -1498,7 +1503,7 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
     egsUpdateListType_e listType = EGS_UPDATE_NEW_SUMMARY_LIST;
     int32_t readLen=0, writeLen=0;
     int32_t num,i,ret,offset=0;
-    int32_t maxFileSingleOptSize = 2 * 1024 * 1024;
+    int32_t maxFileSingleOptSize = EGS_UPDATE_RW_CHUNK_SIZE;
     int32_t egsMaxNums = 0;
     int32_t egsCurrentNums = 0;
     FILE *file = NULL;
@@ -1575,7 +1580,7 @@ STATIC mtUpdateResult_e personUpdate(mtUpadateTaskContext_t *updateInfo)
 
     while(1)
     {
-        memset(buf,0,sizeof(buf));
+        memset(buf,0,maxFileSingleOptSize);
         readLen = uSocketReadNormalData(updateInfo->fd, buf, maxFileSingleOptSize);
         if (readLen<=0)
         {
