@@ -495,6 +495,15 @@ status_t imSecuritySmsSendRequest(char *prefix, int32_t line, char *number, char
                 inputConfigGetInputDeviceName(index-1, triggerName, sizeof(triggerName));
                 uStrReplaceKey(value, sizeof(value), IM_SECURITY_MESSAGE_TRIGGER_NAME, triggerName);
             }
+            else
+            {
+                snprintf(portStrSms, sizeof(portStrSms), "%s", portStr);
+                uStrReplaceKey(value, sizeof(value), IM_SECURITY_MESSAGE_TRIGGER_NAME, portStr);
+            }
+        }
+        else if (NULL == portStr)
+        {
+            uStrReplaceKey(value, sizeof(value), IM_SECURITY_MESSAGE_TRIGGER_NAME, "Name"); 
         }
 
         if (portStrSms && strstr(value, IM_SECURITY_MESSAGE_TRIGGER))
