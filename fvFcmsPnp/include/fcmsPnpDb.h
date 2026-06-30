@@ -47,7 +47,7 @@ extern "C" {
 
 #define FCMS_PNP_TABLE_NAME_LATEST       FCMS_PNP_TABLE_NAME_STR_V2
 
-#define FCMS_PNP_COLUMN_NUM             14
+#define FCMS_PNP_COLUMN_NUM             15
 #define FCMS_GROUP_CALL_COLUMN_NUM       12
 
 #define FCMS_PNP_ITEM_ID                "ID"
@@ -64,6 +64,7 @@ extern "C" {
 #define FCMS_PNP_ITEM_DEV_SIP           "devSip"
 #define FCMS_PNP_ITEM_CALL_MODE         "callMode"
 #define FCMS_PNP_ITEM_DEV_PORT          "devPort"
+#define FCMS_PNP_ITEM_DEVICE_MAC        "deviceMac"
 
 #define FCMS_GROUP_CALL_ITEM_ID          "ID"
 #define FCMS_GROUP_CALL_ITEM_NAME        "name"
@@ -92,6 +93,7 @@ extern "C" {
 #define FCMS_PNP_ITEM_DOOR_USERNAME_DB_NUM     11
 #define FCMS_PNP_ITEM_DOOR_PASSWORD_DB_NUM     12
 #define FCMS_PNP_ITEM_DEV_PORT_DB_NUM          13
+#define FCMS_PNP_ITEM_DEVICE_MAC_DB_NUM        14
 
 #define FCMS_GROUP_CALL_ITEM_ID_DB_NUM          0
 #define FCMS_GROUP_CALL_ITEM_NAME_DB_NUM        1
@@ -121,7 +123,8 @@ extern "C" {
     "FCMS_PNP_ITEM_CALL_MODE"     INTEGER,\
     "FCMS_PNP_ITEM_DOOR_USERNAME"    text,\
     "FCMS_PNP_ITEM_DOOR_PASSWORD"    text,\
-    "FCMS_PNP_ITEM_DEV_PORT"         INTEGER\
+    "FCMS_PNP_ITEM_DEV_PORT"         INTEGER,\
+    "FCMS_PNP_ITEM_DEVICE_MAC"       text\
 );"
 
 #define DB_CREATE_FCMS_PNP_TABLE_CONFERENCE \
@@ -139,7 +142,8 @@ extern "C" {
     "FCMS_PNP_ITEM_CALL_MODE"     INTEGER,\
     "FCMS_PNP_ITEM_DOOR_USERNAME"    text,\
     "FCMS_PNP_ITEM_DOOR_PASSWORD"    text,\
-    "FCMS_PNP_ITEM_DEV_PORT"         INTEGER\
+    "FCMS_PNP_ITEM_DEV_PORT"         INTEGER,\
+    "FCMS_PNP_ITEM_DEVICE_MAC"       text\
 );"
 
 #define DB_CREATE_FCMS_GROUP_CALL_TABLE \
@@ -196,7 +200,10 @@ typedef enum
 typedef struct
 {
     int32_t id;
+    /* 扫描命中的网口 MAC，用于后续二层通信 */
     char mac[MAC_LEN_MAX];
+    /* 设备身份 MAC，用于数据库查重 */
+    char deviceMac[MAC_LEN_MAX];
     fcmsPnpSource_e source;
     char location[FCMS_PNP_LOCATION_LEN];
     fcmsPnpDeviceType_e deviceType;
@@ -246,6 +253,13 @@ status_t fcmsPnpInfoDelById(int32_t id);
  * @return 返回执行结果
  */
 int32_t fcmsPnpGetIdByMac(char *mac);
+
+/**
+ * @brief 根据deviceMac获取id
+ * @param deviceMac 设备标识mac
+ * @return 返回执行结果
+ */
+int32_t fcmsPnpGetIdByDeviceMac(char *deviceMac);
 
 /**
  * @brief 删除模糊匹配　dial plan number　成功的数据
@@ -416,6 +430,13 @@ status_t fcmsPnpConfInfoDelById(int32_t id);
  * @return 返回执行结果
  */
 int32_t fcmsPnpGetConfIdByMac(char *mac);
+
+/**
+ * @brief 根据deviceMac获取会议设备id
+ * @param deviceMac 设备标识mac
+ * @return 返回执行结果
+ */
+int32_t fcmsPnpGetConfIdByDeviceMac(char *deviceMac);
 
 /**
  * @brief 根据mac获取表2中的信息

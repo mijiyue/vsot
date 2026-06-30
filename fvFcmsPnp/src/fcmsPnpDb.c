@@ -139,6 +139,76 @@ STATIC status_t fcmsPnpDbEnsureGroupCallTable(sqlite3 *db)
     return fcmsPnpDbRecreateGroupCallTable(db);
 }
 
+/**
+ * @brief 确保设备表包含deviceMac列，旧库缺失时自动补齐并回填
+ */
+STATIC status_t fcmsPnpDbEnsureDeviceMacColumn(sqlite3 *db, const char *tableName)
+{
+    sqlite3_stmt *stmt = NULL;
+    int32_t rc = SQLITE_OK;
+    bool_t hasDeviceMac = FALSE;
+    char pragmaCmd[128] = {0};
+    char alterCmd[160] = {0};
+    char updateCmd[160] = {0};
+    char *errmsg = NULL;
+
+    if (NULL == db || NULL == tableName || '\0' == tableName[0])
+    {
+        return ERROR;
+    }
+
+    snprintf(pragmaCmd, sizeof(pragmaCmd), "PRAGMA table_info(%s);", tableName);
+    rc = sqlite3_prepare_v2(db, pragmaCmd, -1, &stmt, NULL);
+    if (rc != SQLITE_OK)
+    {
+        logError(gFcmsPnpDbLog, "%s: prepare error '%s'.", __FUNCTION__, sqlite3_errmsg(db));
+        return ERROR;
+    }
+
+    while (SQLITE_ROW == sqlite3_step(stmt))
+    {
+        const char *currentColumn = (const char *)sqlite3_column_text(stmt, 1);
+
+        if (NULL != currentColumn && 0 == strcmp(currentColumn, FCMS_PNP_ITEM_DEVICE_MAC))
+        {
+            hasDeviceMac = TRUE;
+            break;
+        }
+    }
+    sqlite3_finalize(stmt);
+    stmt = NULL;
+
+    if (TRUE == hasDeviceMac)
+    {
+        return OK;
+    }
+
+    snprintf(alterCmd, sizeof(alterCmd), "ALTER TABLE %s ADD COLUMN %s text;", tableName, FCMS_PNP_ITEM_DEVICE_MAC);
+    rc = sqlite3_exec(db, alterCmd, NULL, NULL, &errmsg);
+    if (rc != SQLITE_OK)
+    {
+        logError(gFcmsPnpDbLog, "%s: cmdStr[%s] error '%s'.",
+            __FUNCTION__, alterCmd, NULL == errmsg ? "" : errmsg);
+        sqlite3_free(errmsg);
+        errmsg = NULL;
+        return ERROR;
+    }
+
+    snprintf(updateCmd, sizeof(updateCmd), "UPDATE %s SET %s = %s WHERE %s IS NULL OR %s = '';",
+        tableName, FCMS_PNP_ITEM_DEVICE_MAC, FCMS_PNP_ITEM_MAC, FCMS_PNP_ITEM_DEVICE_MAC, FCMS_PNP_ITEM_DEVICE_MAC);
+    rc = sqlite3_exec(db, updateCmd, NULL, NULL, &errmsg);
+    if (rc != SQLITE_OK)
+    {
+        logError(gFcmsPnpDbLog, "%s: cmdStr[%s] error '%s'.",
+            __FUNCTION__, updateCmd, NULL == errmsg ? "" : errmsg);
+        sqlite3_free(errmsg);
+        errmsg = NULL;
+        return ERROR;
+    }
+
+    return OK;
+}
+
 STATIC status_t fcmsPnpDbEnsureExtraTables(sqlite3 *db)
 {
     int32_t rc = SQLITE_OK;
@@ -157,6 +227,16 @@ STATIC status_t fcmsPnpDbEnsureExtraTables(sqlite3 *db)
             __FUNCTION__, DB_CREATE_FCMS_PNP_TABLE_CONFERENCE, NULL == errmsg ? "" : errmsg);
         sqlite3_free(errmsg);
         errmsg = NULL;
+    }
+
+    if (OK != fcmsPnpDbEnsureDeviceMacColumn(db, FCMS_PNP_TABLE_NAME_LATEST))
+    {
+        logError(gFcmsPnpDbLog, "%s: ensure latest table deviceMac failed.", __FUNCTION__);
+    }
+
+    if (OK != fcmsPnpDbEnsureDeviceMacColumn(db, FCMS_PNP_TABLE_NAME_CONFERENCE))
+    {
+        logError(gFcmsPnpDbLog, "%s: ensure conference table deviceMac failed.", __FUNCTION__);
     }
 
     rc = fcmsPnpDbEnsureGroupCallTable(db);
@@ -215,7 +295,8 @@ STATIC status_t fcmsPnpGetInfoToList(columnValue_t *columnValueList, fcmsPnpDbIn
     snprintf(columnValueList[11].columnValue, URL_LEN_MAX, "%s", info->doorPassword);
     uStrSafeCopy(columnValueList[12].columnName, MAX_DB_ITEM_LEN, FCMS_PNP_ITEM_DEV_PORT);
     snprintf(columnValueList[12].columnValue, URL_LEN_MAX, "%d", info->port);
-
+    uStrSafeCopy(columnValueList[13].columnName, MAX_DB_ITEM_LEN, FCMS_PNP_ITEM_DEVICE_MAC);
+    snprintf(columnValueList[13].columnValue, URL_LEN_MAX, "%s", info->deviceMac);
 
     return OK;
 }
@@ -238,6 +319,14 @@ STATIC status_t fcmsPnpGetListToInfo(sDbResult_t searchResult, fcmsPnpDbInfo_t *
     }
 
     snprintf(info->mac, sizeof(info->mac), "%s", searchResult.result[column+1]);
+    if (searchResult.column > FCMS_PNP_ITEM_DEVICE_MAC_DB_NUM && NULL != searchResult.result[column+FCMS_PNP_ITEM_DEVICE_MAC_DB_NUM])
+    {
+        snprintf(info->deviceMac, sizeof(info->deviceMac), "%s", searchResult.result[column+FCMS_PNP_ITEM_DEVICE_MAC_DB_NUM]);
+    }
+    else
+    {
+        snprintf(info->deviceMac, sizeof(info->deviceMac), "%s", info->mac);
+    }
 
     if (searchResult.result[column+2])
     {
@@ -452,11 +541,11 @@ status_t fcmsPnpInfoAdd(fcmsPnpDbInfo_t *info)
     columnValueList = NULL;
 
     logDebug(gFcmsPnpDbLog, "[%s] fcmsPnpInfoAdd success id=[%d] "
-                                "mac = [%s] source = [%d] location = [%s] "
+                                "mac = [%s] deviceMac = [%s] source = [%d] location = [%s] "
                                 "devType = [%d] devName = [%s] username = [%s] "
                                 "doorUsername = [%s] devIp = [%s] devPort = [%d] devSip = [%s]",
                             __FUNCTION__,ret,
-                                info->mac,info->source,info->location,
+                                info->mac,info->deviceMac,info->source,info->location,
                                 info->deviceType,info->deviceName,info->username,
                                 info->doorUsername, info->ip, info->port, info->sip);
 
@@ -486,7 +575,10 @@ status_t fcmsPnpInfoDelById(int32_t id)
     return OK; 
 }
 
-int32_t fcmsPnpGetIdByMac(char *mac)
+/**
+ * @brief 根据表名和列名查询对应记录ID
+ */
+STATIC int32_t fcmsPnpDbGetIdByColumn(const char *tableName, const char *columnName, const char *columnValue)
 {
     searchInfo_t searchInfo;
     sDbResult_t searchResult;
@@ -495,43 +587,43 @@ int32_t fcmsPnpGetIdByMac(char *mac)
     int32_t i = 0;
     int32_t id = 0;
 
-    if(NULL == gfcmsPnpDbPtr)
+    if (NULL == gfcmsPnpDbPtr)
     {
         logError(gFcmsPnpDbLog, "%s: gfcmsPnpDbPtr is NULL.", __FUNCTION__);
         return id;
     }
 
-    if (NULL == mac || 0 == strlen(mac))
+    if (NULL == tableName || NULL == columnName || NULL == columnValue || 0 == strlen(columnValue))
     {
         logWarn(gFcmsPnpDbLog, "%s: param error.", __FUNCTION__);
         return id;
     }
-    
+
     memset(&searchInfo, 0, sizeof(searchInfo_t));
     searchInfo.type = TYPE_EQUAL;
     uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
-    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, FCMS_PNP_ITEM_MAC);
-    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", mac);
+    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, columnName);
+    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", columnValue);
     searchInfo.limitNums = 1;
-    
+
     memset(&searchResult, 0, sizeof(sDbResult_t));
-    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_LATEST, &searchInfo, &searchResult);
+    status = sDbSearch(gfcmsPnpDbPtr, tableName, &searchInfo, &searchResult);
     if (OK != status)
     {
-        logInfo(gFcmsPnpDbLog, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
-            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
+        logInfo(gFcmsPnpDbLog, "%s: sDbSearch ..error '%s'.", __FUNCTION__,
+            searchResult.erroMsg ? searchResult.erroMsg : "param invalid");
         sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
         return id;
     }
 
     if (1 != searchResult.row)
     {
-        logInfo(gFcmsPnpDbLog, "%s: result error column %d row %d.", 
+        logInfo(gFcmsPnpDbLog, "%s: result error column %d row %d.",
             __FUNCTION__, searchResult.column, searchResult.row);
         sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
         return id;
     }
-    
+
     column = searchResult.column;
     for (i = 0; i < column; i++)
     {
@@ -539,17 +631,27 @@ int32_t fcmsPnpGetIdByMac(char *mac)
         {
             continue;
         }
-        
+
         if (0 == strcasecmp(FCMS_PNP_ITEM_ID, searchResult.result[i]))
         {
-            id = atoi(searchResult.result[column+i]);   
+            id = atoi(searchResult.result[column+i]);
             break;
         }
     }
-    
+
     sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
-    
+
     return id;
+}
+
+int32_t fcmsPnpGetIdByMac(char *mac)
+{
+    return fcmsPnpDbGetIdByColumn(FCMS_PNP_TABLE_NAME_LATEST, FCMS_PNP_ITEM_MAC, mac);
+}
+
+int32_t fcmsPnpGetIdByDeviceMac(char *deviceMac)
+{
+    return fcmsPnpDbGetIdByColumn(FCMS_PNP_TABLE_NAME_LATEST, FCMS_PNP_ITEM_DEVICE_MAC, deviceMac);
 }
 
 status_t fcmsPnpInfoDeleteByGroupCallNumber(char *groupCallNumber)
@@ -682,12 +784,12 @@ status_t fcmsPnpInfoSetById(int32_t id, fcmsPnpDbInfo_t *info)
     }
 
     logDebug(gFcmsPnpDbLog, "[%s] fcmsPnpInfoSetById success id=[%d] "
-                                "mac = [%s] source = [%d] location = [%s] "
+                                "mac = [%s] deviceMac = [%s] source = [%d] location = [%s] "
                                 "devType = [%d] devName = [%s] username = [%s] "
                                 "doorUsername = [%s] devIp = [%s] devSip = [%s]"
                                 "devPort = [%d]",
                             __FUNCTION__,id,
-                                info->mac,info->source,info->location,
+                                info->mac,info->deviceMac,info->source,info->location,
                                 info->deviceType,info->deviceName,info->username,
                                 info->doorUsername, info->ip, info->sip, info->port);
 
@@ -1058,11 +1160,11 @@ STATIC status_t fcmsPnpDbTransfer(const char *oldTableName)
         }
 
         memset(sql, 0, sizeof(sql));
-        snprintf(sql,sizeof(sql),"INSERT INTO %s(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?);",
+        snprintf(sql,sizeof(sql),"INSERT INTO %s(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?);",
                                         FCMS_PNP_TABLE_NAME_LATEST,FCMS_PNP_ITEM_MAC,FCMS_PNP_ITEM_SOURCE,FCMS_PNP_ITEM_LOCATION,
                                         FCMS_PNP_ITEM_DEV_TYPE,FCMS_PNP_ITEM_DEV_NAME,FCMS_PNP_ITEM_USERNAME,FCMS_PNP_ITEM_PASSWORD,
                                         FCMS_PNP_ITEM_DEV_IP,FCMS_PNP_ITEM_DEV_SIP,FCMS_PNP_ITEM_CALL_MODE,FCMS_PNP_ITEM_DOOR_USERNAME,
-                                        FCMS_PNP_ITEM_DOOR_PASSWORD,FCMS_PNP_ITEM_DEV_PORT);
+                                        FCMS_PNP_ITEM_DOOR_PASSWORD,FCMS_PNP_ITEM_DEV_PORT,FCMS_PNP_ITEM_DEVICE_MAC);
         result = sqlite3_prepare_v2(gfcmsPnpDbPtr->db, sql, strlen(sql), &stmtNew, NULL);
         if (SQLITE_OK != result)
         {
@@ -1171,6 +1273,16 @@ STATIC status_t fcmsPnpDbTransfer(const char *oldTableName)
             }
 
             sqlite3_bind_int(stmtNew, FCMS_PNP_ITEM_DEV_PORT_DB_NUM, sqlite3_column_int(stmtOld, FCMS_PNP_ITEM_DEV_PORT_DB_NUM));
+
+            msg = sqlite3_column_text(stmtOld, FCMS_PNP_ITEM_MAC_DB_NUM);
+            if (msg)
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_DEVICE_MAC_DB_NUM, msg, strlen(msg), NULL);
+            }
+            else
+            {
+                sqlite3_bind_text(stmtNew, FCMS_PNP_ITEM_DEVICE_MAC_DB_NUM, "", 0, NULL);
+            }
 
             ret = sqlite3_step(stmtNew);
             if (SQLITE_DONE != ret)
@@ -1688,11 +1800,11 @@ status_t fcmsPnpConfInfoAdd(fcmsPnpDbInfo_t *info)
     columnValueList = NULL;
 
     logDebug(gFcmsPnpDbLog, "[%s] fcmsPnpInfoAdd success id=[%d] "
-                                "mac = [%s] source = [%d] location = [%s] "
+                                "mac = [%s] deviceMac = [%s] source = [%d] location = [%s] "
                                 "devType = [%d] devName = [%s] username = [%s] "
                                 "doorUsername = [%s] devIp = [%s] devSip = [%s]",
                             __FUNCTION__,ret,
-                                info->mac,info->source,info->location,
+                                info->mac,info->deviceMac,info->source,info->location,
                                 info->deviceType,info->deviceName,info->username,
                                 info->doorUsername, info->ip, info->sip);
 
@@ -1724,68 +1836,12 @@ status_t fcmsPnpConfInfoDelById(int32_t id)
 
 int32_t fcmsPnpGetConfIdByMac(char *mac)
 {
-    searchInfo_t searchInfo;
-    sDbResult_t searchResult;
-    status_t status = ERROR;
-    int32_t column = 0;
-    int32_t i = 0;
-    int32_t id = 0;
+    return fcmsPnpDbGetIdByColumn(FCMS_PNP_TABLE_NAME_CONFERENCE, FCMS_PNP_ITEM_MAC, mac);
+}
 
-    if(NULL == gfcmsPnpDbPtr)
-    {
-        logError(gFcmsPnpDbLog, "%s: gfcmsPnpDbPtr is NULL.", __FUNCTION__);
-        return id;
-    }
-
-    if (NULL == mac || 0 == strlen(mac))
-    {
-        logWarn(gFcmsPnpDbLog, "%s: param error.", __FUNCTION__);
-        return id;
-    }
-    
-    memset(&searchInfo, 0, sizeof(searchInfo_t));
-    searchInfo.type = TYPE_EQUAL;
-    uStrSafeCopy(searchInfo.targetColumn, MAX_DB_ITEM_LEN, "*");
-    uStrSafeCopy(searchInfo.column, MAX_DB_ITEM_LEN, FCMS_PNP_ITEM_MAC);
-    snprintf(searchInfo.columnValue, URL_LEN_MAX, "%s", mac);
-    searchInfo.limitNums = 1;
-    
-    memset(&searchResult, 0, sizeof(sDbResult_t));
-    status = sDbSearch(gfcmsPnpDbPtr, FCMS_PNP_TABLE_NAME_CONFERENCE, &searchInfo, &searchResult);
-    if (OK != status)
-    {
-        logInfo(gFcmsPnpDbLog, "%s: sDbSearch ..error '%s'.", __FUNCTION__, 
-            searchResult.erroMsg?searchResult.erroMsg:"param invalid");
-        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
-        return id;
-    }
-
-    if (1 != searchResult.row)
-    {
-        logInfo(gFcmsPnpDbLog, "%s: result error column %d row %d.", 
-            __FUNCTION__, searchResult.column, searchResult.row);
-        sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
-        return id;
-    }
-    
-    column = searchResult.column;
-    for (i = 0; i < column; i++)
-    {
-        if (!searchResult.result[i] || !searchResult.result[column+i])
-        {
-            continue;
-        }
-        
-        if (0 == strcasecmp(FCMS_PNP_ITEM_ID, searchResult.result[i]))
-        {
-            id = atoi(searchResult.result[column+i]);   
-            break;
-        }
-    }
-    
-    sDbFreeResult(gfcmsPnpDbPtr, &searchResult);
-    
-    return id;
+int32_t fcmsPnpGetConfIdByDeviceMac(char *deviceMac)
+{
+    return fcmsPnpDbGetIdByColumn(FCMS_PNP_TABLE_NAME_CONFERENCE, FCMS_PNP_ITEM_DEVICE_MAC, deviceMac);
 }
 
 status_t fcmsPnpConfInfoGetByMac(char *mac, fcmsPnpDbInfo_t *info)
@@ -1867,11 +1923,11 @@ status_t fcmsPnpConfInfoSetById(int32_t id, fcmsPnpDbInfo_t *info)
     }
 
     logDebug(gFcmsPnpDbLog, "[%s] fcmsPnpInfoSetById success id=[%d] "
-                                "mac = [%s] source = [%d] location = [%s] "
+                                "mac = [%s] deviceMac = [%s] source = [%d] location = [%s] "
                                 "devType = [%d] devName = [%s] username = [%s] "
                                 "doorUsername = [%s] devIp = [%s] devSip = [%s]",
                             __FUNCTION__,id,
-                                info->mac,info->source,info->location,
+                                info->mac,info->deviceMac,info->source,info->location,
                                 info->deviceType,info->deviceName,info->username,
                                 info->doorUsername, info->ip, info->sip);
 
