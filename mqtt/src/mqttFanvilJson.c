@@ -938,7 +938,7 @@ char *fvRelayGetAckMsgCreate(mqttFvMsgInfo_t *cmdMsg)
 
         outputItem = cJSON_CreateObject();
         cJSON_AddNumberToObject(outputItem, FV_JSON_KEY_INDEX, cmdMsg->u.relayInfo.index[i]);
-        cJSON_AddNumberToObject(outputItem, FV_JSON_KEY_STATE, imSecurityOutputIsActive(cmdMsg->u.relayInfo.index[i]));
+        cJSON_AddNumberToObject(outputItem, FV_JSON_KEY_STATE, mqttOutputStatusGet(cmdMsg->u.relayInfo.index[i]));
         cJSON_AddItemToArray(outputArray, outputItem);
     }
     cJSON_AddItemToObject(data, FV_JSON_KEY_OUTPUTS, outputArray);
