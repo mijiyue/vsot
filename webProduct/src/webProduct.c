@@ -1673,6 +1673,7 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
     char fileName[FILE_PATH_LEN_MAX];
     // char *strInfo = NULL;
     cJSON *item = NULL;
+    cJSON *faceIdItem = NULL;
     int32_t facePictureDisplayMode = 0;
 
     if (NULL==array)
@@ -1730,6 +1731,18 @@ status_t webAddEgsPersonByJson(cJSON *array, bool_t modify)
                 getItemValueFromObject("floor", info.floorAccess, sizeof(info.floorAccess), array); 
                 info.times = atoi(timeStr);
                 item = cJSON_GetObjectItem(array, "picture"); 
+                faceIdItem = cJSON_GetObjectItem(array, "faceId");
+
+                /* faceId与picture均为空：删除人像 */
+                if (faceIdItem && faceIdItem->valuestring && 0 == strlen(faceIdItem->valuestring)
+                    && item && item->valuestring && 0 == strlen(item->valuestring)
+                    && info.faceId > 0)
+                {
+                    egsFacePicRemove(info.id);
+                    info.faceId = 0;
+                    memset(info.picturePath, 0, sizeof(info.picturePath));
+                    memset(info.featurePath, 0, sizeof(info.featurePath));
+                }
 
                 if (item && item->valuestring && strlen(item->valuestring) > 0 && (0 == strncasecmp(item->valuestring, "data:image/", strlen("data:image/")) || 0 == strncasecmp(item->valuestring, EGS_PICTURE_PHOTO_PATH, strlen(EGS_PICTURE_PHOTO_PATH))))
                 {
