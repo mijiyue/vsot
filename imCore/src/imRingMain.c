@@ -82,6 +82,7 @@ STATIC imRingTonePriorityInfo_t g_priorityTable[]={
                                         {PLAY_TYPE_RING,CFM_RING_REASON_TAMPER,      11},
                                         {PLAY_TYPE_RING,CFM_RING_REASON_433,         10},
                                         {PLAY_TYPE_RING,CFM_RING_REASON_FORCE_ENTRY, 11}, 
+                                        {PLAY_TYPE_RING,CFM_RING_REASON_CALL_FAIL,   11}, 
                                         {PLAY_TYPE_RING,CFM_RING_REASON_MAX,         1}, //各种提示音的reason，比如开门等
                                         /*tone*/
                                         {PLAY_TYPE_TONE,TONE_NONE,                   12},//特殊指代停止tone时候的类型(0)，方便参数统一处理 
@@ -431,6 +432,31 @@ status_t imRingStopWithEvent(char *name)
 }
 
 
+//是否打断当前播放：数值更高优先级，或特定低优先级的reason 也要能播放
+STATIC bool_t imRingShouldInterrupt(uint32_t newPriority, imPlayInfo_t *playInfo)
+{
+    if (newPriority > gImRingInfo.curPriority)
+    {
+        return TRUE;
+    }
+
+    if (playInfo->playType == PLAY_TYPE_RING)
+    {
+        switch (playInfo->ringInfo.reason)
+        {
+            case CFM_RING_REASON_MAX:         /* 提示音，低优先级但需立即播放 */
+            case CFM_RING_REASON_TAMPER:
+            case CFM_RING_REASON_FORCE_ENTRY:
+            case CFM_RING_REASON_CALL_FAIL:   /*某些重要的reason也要能播放*/
+                return TRUE;
+            default:
+                break;
+        }
+    }
+
+    return FALSE;
+}
+
 STATIC bool_t imRingTonePriorityCheckProcess(imPlayInfo_t * playInfo)
 {
     int32_t newPriority;
@@ -444,7 +470,7 @@ STATIC bool_t imRingTonePriorityCheckProcess(imPlayInfo_t * playInfo)
     newPriority = imRingGetEventPriority(playInfo);
     if (gImRingInfo.is_start)                       /*当前正在播铃声*/
     {
-        if (newPriority > gImRingInfo.curPriority || (playInfo->playType == PLAY_TYPE_RING && (playInfo->ringInfo.reason == CFM_RING_REASON_MAX || playInfo->ringInfo.reason == CFM_RING_REASON_TAMPER || playInfo->ringInfo.reason == CFM_RING_REASON_FORCE_ENTRY) )) //高优先级打断，要保存当前信息到待恢复链表
+        if (imRingShouldInterrupt(newPriority, playInfo)) /* 高优先级或强制抢占，保存当前到待恢复链表 */
         {
             vSotInfo(imRingLogName, "Interrupt.\n");
 
