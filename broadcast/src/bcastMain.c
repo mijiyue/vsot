@@ -545,6 +545,8 @@ STATIC status_t bcastMediaPlay(bcastPlayInfo_t *playInfo)
     bool_t playPrompt = FALSE;
     int32_t localPause = 0;
     char *file = NULL;
+    int32_t curCallChan = imCallCallInfoGetCurrentChan();
+    cfmCallState_e curCallState = imCallCallInfoGetCallState(curCallChan);
 
     if (!playInfo)
     {
@@ -603,6 +605,8 @@ STATIC status_t bcastMediaPlay(bcastPlayInfo_t *playInfo)
         localPause = 1;
     }
     
+    imLineoutControlProcess(curCallChan, curCallState);
+
     if (playInfo->playType == BCAST_PLAY_FILE_LOCAL)
     {
         if (localPause)
