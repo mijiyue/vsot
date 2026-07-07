@@ -232,6 +232,7 @@ typedef status_t (*alarmHandleResetCb)(int32_t index);
 typedef status_t (*tamperHandleResetCb)();
 typedef status_t (*inputalarmHandleResetCb)(int32_t index);
 typedef status_t (*frpStatusHandleCb)(char* config);
+typedef int32_t (*mqttOutputStatusGetCb)(int32_t relayNo);
 
 
 /*******************回调接口，函数指针声明**********************************/
@@ -363,6 +364,20 @@ status_t inputAlarmHandleResetCbRegister(inputalarmHandleResetCb cb);
 * @brief frpc回调函数注册接口
 */
 status_t frpStatusCbRegister(frpStatusHandleCb cb);
+
+/**
+* @brief 输出口状态查询回调函数注册接口
+* @param cb 回调函数
+* @return OK or ERROR
+*/
+status_t mqttOutputStatusGetCbRegister(mqttOutputStatusGetCb cb);
+
+/**
+* @brief 获取输出口状态（通过回调，不直接依赖 security 模块）
+* @param relayNo 输出口编号，从1开始
+* @return 1=打开 0=关闭或无效
+*/
+int32_t mqttOutputStatusGet(int32_t relayNo);
 
 /**
 * @brief 向云端申请加入声网通道的token

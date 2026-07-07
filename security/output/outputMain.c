@@ -22,6 +22,10 @@
 #include "securityConfig.h"
 #include "uEvent.h"
 
+#ifdef __MQTT_SUPPORT__
+#include "mqttApi.h"
+#endif
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1762,6 +1766,10 @@ status_t outputModuleInit()
     }
 
     outputConfigModuleInit(outputNums);
+
+    #ifdef __MQTT_SUPPORT__
+    mqttOutputStatusGetCbRegister(imSecurityOutputIsActive);
+    #endif
 
     memset(gOutputResetTimeValue, -1, sizeof(gOutputResetTimeValue));
     memset(&gOutputInfo, 0, sizeof(imOutputContext_t));

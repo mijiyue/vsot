@@ -53,6 +53,7 @@ STATIC alarmHandleResetCb gAlarmHandleResetCb = NULL;
 STATIC tamperHandleResetCb gTamperHandleResetCb = NULL;
 STATIC inputalarmHandleResetCb gInputAlarmHandleResetCb = NULL;
 STATIC frpStatusHandleCb gfrpHandleStatusCb = NULL;
+STATIC mqttOutputStatusGetCb gMqttOutputStatusGetCb = NULL;
 
 status_t mqttFanvilIpcameraListEnableSet(bool_t flag)
 {
@@ -82,6 +83,21 @@ status_t frpStatusCbRegister(frpStatusHandleCb cb)
 {
     gfrpHandleStatusCb = cb;
     return OK;
+}
+
+status_t mqttOutputStatusGetCbRegister(mqttOutputStatusGetCb cb)
+{
+    gMqttOutputStatusGetCb = cb;
+    return OK;
+}
+
+int32_t mqttOutputStatusGet(int32_t relayNo)
+{
+    if (gMqttOutputStatusGetCb)
+    {
+        return gMqttOutputStatusGetCb(relayNo);
+    }
+    return 0;
 }
 
 STATIC status_t mqttFanvilSetLogLevel(char *logLevel)
