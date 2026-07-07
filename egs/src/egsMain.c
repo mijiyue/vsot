@@ -6109,23 +6109,24 @@ STATIC status_t egsSummaryInfoDelSourceFcmsProcessCb(char* eventName, void* hand
  */
 imTableExecResult_e egsSummaryInfoDelDefaultPwd()
 {
-    imTableExecResult_e execResult;
-    egsSummaryInfo_t info;
-    int i = 0;
+    int32_t id = 0;
 
-    for(i=1; i <= 2; i++)
+    id = egsSummaryGetIDByRefId(EGS_SUMMARY_REFID_DEFALUT_LOCAL);
+    if (id > 0)
     {
-        if(IM_TABLE_SUCCESS == egsSummaryInfoGetById(i, &info))
+        if (IM_TABLE_SUCCESS != egsSummaryInfoDelById(id))
         {
-            if((1 == i && strcmp(info.pwd, "6789") == 0) || (2 == i && strcmp(info.pwd, "*")==0))
-            {
-                execResult = egsSummaryInfoDelById(i);
-                if(IM_TABLE_SUCCESS != execResult)
-                {
-                    logWarn(egsMainLogName, "[%s] egsSummaryInfoDelById fail, execResult = [%d]", __FUNCTION__, execResult);
-                }
-            }
-        }      
+            logWarn(egsMainLogName, "[%s] del local default fail, id=%d", __FUNCTION__, id);
+        }
+    }
+
+    id = egsSummaryGetIDByRefId(EGS_SUMMARY_REFID_DEFALUT_REMOTE);
+    if (id > 0)
+    {
+        if (IM_TABLE_SUCCESS != egsSummaryInfoDelById(id))
+        {
+            logWarn(egsMainLogName, "[%s] del remote default fail, id=%d", __FUNCTION__, id);
+        }
     }
 
     return IM_TABLE_SUCCESS;
