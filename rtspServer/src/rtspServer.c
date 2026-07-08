@@ -259,6 +259,10 @@ void rtspServerMsgParse(rtspSessionInfo_t *sessionInfo)
     {
         return;
     }
+
+    /* 新增：收到任意RTSP消息(含GET_PARAMETER保活)即刷新计时 */
+    sessionInfo->lastActiveTime = time(NULL);
+
     code = RTSPValidateMethod(sessionInfo);
 
     logDebug(rtspServerLogTag,"RTSP_validate_method is [ %d ]\n", code);

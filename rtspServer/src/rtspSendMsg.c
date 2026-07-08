@@ -6,6 +6,7 @@
 #include "uMem.h"
 #include "rtspServerApi.h"
 #include "rtspMainApi.h"
+#include "rtspConfig.h"
 
 STATIC const char *rtspSendLogTag = "vsot.rtsp.send";
 #define DEFAULT_TTL 255
@@ -194,7 +195,17 @@ int sendSetupReply(rtspSessionInfo_t *sessionInfo)
     sprintf(s8Str, "%s %d %s"RTSP_EL"CSeq: %d"RTSP_EL, RTSP_VER, 200, get_stat(200), sessionInfo->rtspCseq);
     add_time_stamp(s8Str);
     w_pos = strlen(s8Str);
-    w_pos += sprintf(s8Str + w_pos, "Session: %X"RTSP_EL, (sessionInfo->sessionId));
+    {
+        int32_t timeout = rtspServerGetSessionTimeout();
+        if (timeout > 0)
+        {
+            w_pos += sprintf(s8Str + w_pos, "Session: %X;timeout=%d"RTSP_EL, (sessionInfo->sessionId), timeout);
+        }
+        else
+        {
+            w_pos += sprintf(s8Str + w_pos, "Session: %X"RTSP_EL, (sessionInfo->sessionId));
+        }
+    }
     w_pos += sprintf(s8Str + w_pos, "Transport: ");
     switch (sessionInfo->rtpTransportInfo.type)
     {
@@ -252,7 +263,17 @@ int sendPlayReply(rtspSessionInfo_t *sessionInfo)
     sprintf(s8Str, "%s %d %s"RTSP_EL"CSeq: %d"RTSP_EL, RTSP_VER, 200, get_stat(200), sessionInfo->rtspCseq);
     add_time_stamp(s8Str);
     w_pos = strlen(s8Str);
-    w_pos += sprintf(s8Str + w_pos, "Session: %X"RTSP_EL, (sessionInfo->sessionId));
+    {
+        int32_t timeout = rtspServerGetSessionTimeout();
+        if (timeout > 0)
+        {
+            w_pos += sprintf(s8Str + w_pos, "Session: %X;timeout=%d"RTSP_EL, (sessionInfo->sessionId), timeout);
+        }
+        else
+        {
+            w_pos += sprintf(s8Str + w_pos, "Session: %X"RTSP_EL, (sessionInfo->sessionId));
+        }
+    }
     if (RTSP_REQUIRE_ONVIF_AUDIO_BACKCHANNEL != sessionInfo->rtspRequireType)
     {
         w_pos += sprintf(s8Str + w_pos, "RTP-info: ");

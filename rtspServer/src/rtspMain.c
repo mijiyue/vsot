@@ -9,6 +9,7 @@
 #include "mmVideoTypes.h"
 #include "rtspMainApi.h"
 #include "vSotConfigItem.h"
+#include "rtspConfig.h"
 #include "rtspMainApi.h"
 #include "rtspServerTcp.h"
 #include "configApi.h"
@@ -2045,6 +2046,9 @@ STATIC rtspSessionInfo_t *rtspServerSessionCreate(rtspServerContext_t *serverCon
     uStrSafeCopy(sessionInfo->serverUser, USERNAME_LEN_MAX, serverContext->serverUser);
     uStrSafeCopy(sessionInfo->serverPwd, PASSWORD_LEN_MAX, serverContext->serverPwd);
 
+    /* 新增：初始化保活计时基准 */
+    sessionInfo->lastActiveTime = time(NULL);
+
     logDebug(rtspServerLogTag, "%s Success ", __FUNCTION__);
     
     return sessionInfo;
@@ -2069,7 +2073,18 @@ STATIC void rtspServerScheduling(rtspServerContext_t *serverContext)
         
         sessionInfo = (rtspSessionInfo_t *)uListGet(sessionList, pos);
         if (sessionInfo)
-        {     
+        {
+            /* 新增：RTSP会话保活超时检测(timeout=0时禁用) */
+            int32_t timeout = rtspServerGetSessionTimeout();
+            if (timeout > 0 && (time(NULL) - sessionInfo->lastActiveTime) > timeout)
+            {
+                logInfo(rtspServerLogTag,
+                    "%s session=%d keepalive timeout(%lds > %ds), teardown.",
+                    __FUNCTION__, sessionInfo->sessionId,
+                    (long)(time(NULL) - sessionInfo->lastActiveTime), timeout);
+                goto DISCONNECT;
+            }
+
             type = RTSP_UPDATE_NONE;
             if (sessionInfo->offset < RTSP_BUFFERSIZE)
             {

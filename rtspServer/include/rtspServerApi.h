@@ -304,6 +304,7 @@ typedef struct
     rtspSession_t *sessionList;
     rtspRequireType_e rtspRequireType;
     rtspMcastInfo_t rtspMcastInfo;
+    time_t lastActiveTime;    /* 新增：最近一次收到客户端RTSP消息的时间戳 */
 }rtspSessionInfo_t;
 
 /**
