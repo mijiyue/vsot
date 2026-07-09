@@ -105,6 +105,7 @@ extern "C" {
 #define CONFIG_VSOT_ENABLE_RTSP               "Enable RTSP        :"
 #define CONFIG_VSOT_RTSP_SERVER_USER          "RTSP Server User   :"
 #define CONFIG_VSOT_RTSP_SERVER_PASSWD        "RTSP Server Passwd :"
+#define CONFIG_VSOT_RTSP_SESSION_TIMEOUT      "RTSP Session Timeout:"
 
 
 /*camera config module*/

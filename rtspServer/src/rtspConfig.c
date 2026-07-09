@@ -26,7 +26,7 @@
     int32_t enableRtsp;
     char* rtspServerUser;                   /*rtsp服务器用户名*/
     char rtspServerPasswd[SERVER_PASSWD_MAX_NUM];                 /*rtsp服务器密码*/
-
+    int32_t sessionTimeout;                /*新增：RTSP会话保活超时(秒)，0=禁用*/
 }vSotRtspGlobal_t;
 
 #define RTSP_CONFIG_DEFAULT_USER "admin"
@@ -35,6 +35,7 @@
 STATIC configErrNo_e rtspServerUserNameErrorCheckCb(const char *value);
 STATIC configErrNo_e rtspServerPasswordErrorCheckCb(const char *value);
 STATIC configErrNo_e rtspServerEnableErrorCheckCb(const char *value);
+STATIC configErrNo_e rtspServerSessionTimeoutErrorCheckCb(const char *value);
 
 STATIC char *rtspConfigLogName = "vsot.rtsp.config";
 STATIC vSotRtspGlobal_t gRtspGlobal;
@@ -46,6 +47,7 @@ STATIC configItem_t gRtspGlobalTable[] =
     {CONFIG_VSOT_ENABLE_RTSP,           (addr_t)&gRtspGlobal.enableRtsp,             CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    rtspServerEnableErrorCheckCb,        NULL,          0},
     {CONFIG_VSOT_RTSP_SERVER_USER,      (addr_t)&gRtspGlobal.rtspServerUser,         CONFIG_ITEM_DATA_STRING,     SERVER_USER_MAX_NUM,    CONFIG_ITEM_ACCESS_NORMAL,    rtspServerUserNameErrorCheckCb,      NULL,          0},
     {CONFIG_VSOT_RTSP_SERVER_PASSWD,    (addr_t)gRtspGlobal.rtspServerPasswd,        CONFIG_ITEM_DATA_PASSWD,     SERVER_PASSWD_MAX_NUM,  CONFIG_ITEM_ACCESS_NORMAL,    rtspServerPasswordErrorCheckCb,      NULL,          0},
+    {CONFIG_VSOT_RTSP_SESSION_TIMEOUT,  (addr_t)&gRtspGlobal.sessionTimeout,         CONFIG_ITEM_DATA_INT32,               8,             CONFIG_ITEM_ACCESS_NORMAL,    rtspServerSessionTimeoutErrorCheckCb, NULL,          0},
 };
 
 STATIC configErrNo_e rtspServerUserNameErrorCheckCb(const char *value)
@@ -85,6 +87,17 @@ STATIC configErrNo_e rtspServerEnableErrorCheckCb(const char * value)
         return CONF_EPRE_PROC_FAILED;
     }
 
+    return CONF_OK;
+}
+
+STATIC configErrNo_e rtspServerSessionTimeoutErrorCheckCb(const char *value)
+{
+    int32_t timeout = atoi(value);
+    /* 0=禁用超时；有效范围 15~600s */
+    if (timeout != 0 && (timeout < 15 || timeout > 600))
+    {
+        return CONF_EVAL_OUT_OF_RANGE;
+    }
     return CONF_OK;
 }
 
@@ -142,6 +155,11 @@ const char* rtspServerGetPasswd()
     return gRtspGlobal.rtspServerPasswd;
 }
 
+int32_t rtspServerGetSessionTimeout()
+{
+    return gRtspGlobal.sessionTimeout;
+}
+
 STATIC void rtspConfigGlobalInitByDefault()
 {
     memset(&gRtspGlobal, 0, sizeof(vSotRtspGlobal_t));
@@ -150,6 +168,7 @@ STATIC void rtspConfigGlobalInitByDefault()
     gRtspGlobal.enableRtsp = 1;
     gRtspGlobal.rtspServerUser = uStrGetCopy(RTSP_CONFIG_DEFAULT_USER);
     uStrSafeCopy(gRtspGlobal.rtspServerPasswd, SERVER_PASSWD_MAX_NUM, RTSP_CONFIG_DEFAULT_PASSWD);
+    gRtspGlobal.sessionTimeout = 60;   /*新增：默认60秒*/
 }
 
 STATIC addr_t rtspConfigTableCopyCb(int32_t groupId, int32_t index)

@@ -43,8 +43,14 @@ const char* rtspServerGetUser();
  * @note 该函数返回全局配置中存储的 RTSP 服务器密码
  */
 const char* rtspServerGetPasswd();
+
+/**
+ * @brief 获取 RTSP 会话保活超时时间
+ * @return int32_t 超时秒数；0=禁用超时检测(不通告timeout、不做超时断开)
+ */
+int32_t rtspServerGetSessionTimeout();
  
- #ifdef __cplusplus
+#ifdef __cplusplus
  }
  #endif
  
