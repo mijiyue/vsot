@@ -5134,6 +5134,88 @@ STATIC int32_t egsApiProductGetUserlistsProcess(int32_t socket, const char *clie
     }
 }
 
+STATIC status_t egsApiPeriodSendJsonBody(int32_t sock, cJSON *responseData)
+{
+    char *strData = NULL;
+    char msgLenStr[8] = {0};
+
+    if (NULL == responseData)
+    {
+        return ERROR;
+    }
+
+    strData = cJSON_Print(responseData);
+    cJSON_Delete(responseData);
+    if (NULL == strData)
+    {
+        imApiSendResult(sock, IM_ERRORCODE_500, "query profile failed");
+        return ERROR;
+    }
+
+    snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strData));
+    HTTP11_RESP_SendMsgHdr(sock, "200 OK", "application/json", msgLenStr, NULL);
+    HTTP11_RESP_SendMsgBody(sock, strData, strlen(strData));
+    uFree(strData);
+    return OK;
+}
+
+STATIC status_t egsApiPeriodSendCmdResult(int32_t sock, const char *cmd, const char *dataMsg, int32_t code)
+{
+    cJSON *responseData = NULL;
+    cJSON *typeItem = NULL;
+    char codeStr[8] = {0};
+
+    responseData = cJSON_CreateObject();
+    typeItem = cJSON_CreateObject();
+    if (NULL == responseData || NULL == typeItem)
+    {
+        if (responseData)
+        {
+            cJSON_Delete(responseData);
+        }
+        if (typeItem)
+        {
+            cJSON_Delete(typeItem);
+        }
+        imApiSendResult(sock, IM_ERRORCODE_500, "query profile failed");
+        return ERROR;
+    }
+
+    uParaAddObject(&responseData, "type", &typeItem);
+    uParaAddString(&typeItem, "item", "period");
+    uParaAddString(&typeItem, "cmd", cmd);
+    uParaAddString(&responseData, "data", dataMsg);
+    snprintf(codeStr, sizeof(codeStr), "%d", code);
+    uParaAddString(&responseData, "code", codeStr);
+    return egsApiPeriodSendJsonBody(sock, responseData);
+}
+
+STATIC status_t egsApiPeriodInfoAppendToArray(cJSON *dataItem, egsProfileInfo_t *info)
+{
+    cJSON *item = NULL;
+    char typeStr[8] = {0};
+
+    if (NULL == dataItem || NULL == info)
+    {
+        return ERROR;
+    }
+
+    item = cJSON_CreateObject();
+    if (NULL == item)
+    {
+        return ERROR;
+    }
+
+    uParaAddString(&item, "name", info->name);
+    snprintf(typeStr, sizeof(typeStr), "%d", info->type);
+    uParaAddString(&item, "type", typeStr);
+    uParaAddString(&item, "date", info->date);
+    uParaAddString(&item, "sTime", info->sTime);
+    uParaAddString(&item, "eTime", info->eTime);
+    cJSON_AddItemToArray(dataItem, item);
+    return OK;
+}
+
 STATIC status_t egsApiPostPeriodParseAndValidate(mtHttpPostParam_t *param, cJSON *periodItem, egsProfileInfo_t *info)
 {
     char tmpTypeStr[8] = {0};
@@ -5219,12 +5301,10 @@ STATIC status_t egsApiPostPeriodSetProcess(mtHttpPostParam_t *param, cJSON *root
     dbRet = egsProfileInfoAdd(&info);
     if (IM_TABLE_SUCCESS > dbRet)
     {
-        imApiSendResult(param->sock, IM_ERRORCODE_500, "add profile failed");
-        return ERROR;
+        return egsApiPeriodSendCmdResult(param->sock, "set", "add profile failed", IM_ERRORCODE_500);
     }
 
-    imApiSendResult(param->sock, IM_SUCCESSCODE_200, successMsg);
-    return OK;
+    return egsApiPeriodSendCmdResult(param->sock, "set", "add profile success", IM_SUCCESSCODE_200);
 }
 
 STATIC status_t egsApiPostPeriodModifyProcess(mtHttpPostParam_t *param, cJSON *root)
@@ -5256,8 +5336,7 @@ STATIC status_t egsApiPostPeriodModifyProcess(mtHttpPostParam_t *param, cJSON *r
 
     if (IM_TABLE_SUCCESS != egsProfileInfoGetByName(name, &existInfo, -1))
     {
-        imApiSendResult(param->sock, IM_ERRORCODE_404, "period not found");
-        return ERROR;
+        return egsApiPeriodSendCmdResult(param->sock, "modify", "period not found", IM_ERRORCODE_404);
     }
 
     if (OK != egsApiPostPeriodParseAndValidate(param, periodItem, &info))
@@ -5272,37 +5351,128 @@ STATIC status_t egsApiPostPeriodModifyProcess(mtHttpPostParam_t *param, cJSON *r
     dbRet = egsProfileInfoSetById(&info, existInfo.id);
     if (IM_TABLE_SUCCESS > dbRet)
     {
-        imApiSendResult(param->sock, IM_ERRORCODE_500, "modify profile failed");
-        return ERROR;
+        return egsApiPeriodSendCmdResult(param->sock, "modify", "modify profile failed", IM_ERRORCODE_500);
     }
 
-    imApiSendResult(param->sock, IM_SUCCESSCODE_200, "modify profile success");
-    return OK;
+    return egsApiPeriodSendCmdResult(param->sock, "modify", "modify profile success", IM_SUCCESSCODE_200);
 }
 
-STATIC status_t egsApiPostPeriodGetProcess(mtHttpPostParam_t *param)
+STATIC int32_t egsApiProductGetPeriodAllProcess(int32_t socket, const char *clientIp, char *query)
 {
     cJSON *responseData = NULL;
+    cJSON *typeItem = NULL;
     cJSON *dataItem = NULL;
-    char *strData = NULL;
-    char msgLenStr[8] = {0};
-    char typeStr[8] = {0};
-    int32_t total = 0;
+    int32_t dbTotal = 0;
+    int32_t dataCount = 0;
     int32_t i = 0;
     egsProfileInfo_t info = {0};
 
-    if (NULL == param)
-    {
-        return ERROR;
-    }
-
     responseData = cJSON_CreateObject();
+    typeItem = cJSON_CreateObject();
     dataItem = cJSON_CreateArray();
-    if (NULL == responseData || NULL == dataItem)
+    if (NULL == responseData || NULL == typeItem || NULL == dataItem)
     {
         if (responseData)
         {
             cJSON_Delete(responseData);
+        }
+        if (typeItem)
+        {
+            cJSON_Delete(typeItem);
+        }
+        if (dataItem)
+        {
+            cJSON_Delete(dataItem);
+        }
+        imApiSendResult(socket, IM_ERRORCODE_500, "query profile failed");
+        return OK;
+    }
+
+    uParaAddObject(&responseData, "type", &typeItem);
+    uParaAddString(&typeItem, "item", "period_all");
+    uParaAddString(&typeItem, "cmd", "get");
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+
+    dbTotal = egsProfileListTotalGet();
+    for (i = 0; i < dbTotal; i++)
+    {
+        memset(&info, 0, sizeof(info));
+        if (IM_TABLE_SUCCESS == egsProfileInfoGetByIndex(i, &info))
+        {
+            if (OK != egsApiPeriodInfoAppendToArray(dataItem, &info))
+            {
+                cJSON_Delete(responseData);
+                imApiSendResult(socket, IM_ERRORCODE_500, "query profile failed");
+                return OK;
+            }
+            dataCount++;
+        }
+    }
+
+    uParaAddInt(&responseData, "total", dataCount);
+    uParaAddString(&responseData, "code", "200");
+    egsApiPeriodSendJsonBody(socket, responseData);
+    return OK;
+}
+
+STATIC status_t egsApiPostPeriodGetInfoProcess(mtHttpPostParam_t *param, cJSON *root)
+{
+    cJSON *responseData = NULL;
+    cJSON *responseTypeItem = NULL;
+    cJSON *dataItem = NULL;
+    cJSON *typeItem = NULL;
+    cJSON *periodArray = NULL;
+    char conditionStr[64] = {0};
+    char name[NAME_LEN_MAX] = {0};
+    int32_t total = 0;
+    int32_t i = 0;
+    egsProfileInfo_t info = {0};
+
+    if (NULL == param || NULL == root)
+    {
+        return ERROR;
+    }
+
+    typeItem = cJSON_GetObjectItem(root, "type");
+    if (NULL == typeItem)
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "type is NULL");
+        return ERROR;
+    }
+
+    imGetItemValueFromObject("condition", conditionStr, sizeof(conditionStr), typeItem);
+    if (0 != strcmp(conditionStr, "name"))
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_406, "condition error");
+        return ERROR;
+    }
+
+    periodArray = cJSON_GetObjectItem(root, "period");
+    if (NULL == periodArray || cJSON_Array != periodArray->type)
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "period is invalid");
+        return ERROR;
+    }
+
+    total = cJSON_GetArraySize(periodArray);
+    if (0 == total)
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "period is invalid");
+        return ERROR;
+    }
+
+    responseData = cJSON_CreateObject();
+    responseTypeItem = cJSON_CreateObject();
+    dataItem = cJSON_CreateArray();
+    if (NULL == responseData || NULL == responseTypeItem || NULL == dataItem)
+    {
+        if (responseData)
+        {
+            cJSON_Delete(responseData);
+        }
+        if (responseTypeItem)
+        {
+            cJSON_Delete(responseTypeItem);
         }
         if (dataItem)
         {
@@ -5312,141 +5482,172 @@ STATIC status_t egsApiPostPeriodGetProcess(mtHttpPostParam_t *param)
         return ERROR;
     }
 
+    uParaAddObject(&responseData, "type", &responseTypeItem);
+    uParaAddString(&responseTypeItem, "item", "period");
+    uParaAddString(&responseTypeItem, "cmd", "get");
+    uParaAddString(&responseTypeItem, "condition", "name");
     cJSON_AddItemToObject(responseData, "data", dataItem);
-    total = egsProfileListTotalGet();
+
     for (i = 0; i < total; i++)
     {
-        memset(&info, 0, sizeof(info));
-        if (IM_TABLE_SUCCESS == egsProfileInfoGetByIndex(i, &info))
+        cJSON *periodItem = cJSON_GetArrayItem(periodArray, i);
+
+        if (NULL == periodItem)
         {
-            cJSON *item = cJSON_CreateObject();
-            if (NULL == item)
-            {
-                cJSON_Delete(responseData);
-                imApiSendResult(param->sock, IM_ERRORCODE_500, "query profile failed");
-                return ERROR;
-            }
-            uParaAddString(&item, "name", info.name);
-            snprintf(typeStr, sizeof(typeStr), "%d", info.type);
-            uParaAddString(&item, "type", typeStr);
-            uParaAddString(&item, "date", info.date);
-            uParaAddString(&item, "sTime", info.sTime);
-            uParaAddString(&item, "eTime", info.eTime);
-            cJSON_AddItemToArray(dataItem, item);
+            cJSON_Delete(responseData);
+            imApiSendResult(param->sock, IM_ERRORCODE_301, "period is invalid");
+            return ERROR;
+        }
+
+        memset(name, 0, sizeof(name));
+        imGetItemValueFromObject("name", name, sizeof(name), periodItem);
+        if (0 == strlen(name))
+        {
+            cJSON_Delete(responseData);
+            imApiSendResult(param->sock, IM_ERRORCODE_301, "period is invalid");
+            return ERROR;
+        }
+
+        memset(&info, 0, sizeof(info));
+        if (IM_TABLE_SUCCESS != egsProfileInfoGetByName(name, &info, -1))
+        {
+            continue;
+        }
+
+        if (OK != egsApiPeriodInfoAppendToArray(dataItem, &info))
+        {
+            cJSON_Delete(responseData);
+            imApiSendResult(param->sock, IM_ERRORCODE_500, "query profile failed");
+            return ERROR;
         }
     }
 
     uParaAddString(&responseData, "code", "200");
-    strData = cJSON_Print(responseData);
-    cJSON_Delete(responseData);
-    if (NULL == strData)
-    {
-        imApiSendResult(param->sock, IM_ERRORCODE_500, "query profile failed");
-        return ERROR;
-    }
-
-    snprintf(msgLenStr, sizeof(msgLenStr), "%d", strlen(strData));
-    HTTP11_RESP_SendMsgHdr(param->sock, "200 OK", "application/json", msgLenStr, NULL);
-    HTTP11_RESP_SendMsgBody(param->sock, strData, strlen(strData));
-    uFree(strData);
-    return OK;
-}
-
-STATIC void egsApiPeriodDeleteNameAppend(char *list, size_t listSize, const char *name)
-{
-    size_t len = 0;
-
-    if (NULL == list || NULL == name || 0 == name[0])
-    {
-        return;
-    }
-
-    len = strlen(list);
-    if (len > 0)
-    {
-        strncat(list, ", ", listSize - len - 1);
-        len = strlen(list);
-    }
-    strncat(list, name, listSize - len - 1);
+    return egsApiPeriodSendJsonBody(param->sock, responseData);
 }
 
 STATIC status_t egsApiPostPeriodDeleteProcess(mtHttpPostParam_t *param, cJSON *root)
 {
-    cJSON *nameArray = NULL;
+    cJSON *responseData = NULL;
+    cJSON *responseTypeItem = NULL;
+    cJSON *dataItem = NULL;
+    cJSON *typeItem = NULL;
+    cJSON *periodArray = NULL;
+    char conditionStr[64] = {0};
+    char name[NAME_LEN_MAX] = {0};
     int32_t total = 0;
     int32_t i = 0;
-    imTableExecResult_e dbRet = IM_TABLE_ERROR;
-    char successNames[128] = {0};
-    char failedNames[128] = {0};
-    char resultMsg[256] = {0};
 
     if (NULL == param || NULL == root)
     {
         return ERROR;
     }
 
-    nameArray = cJSON_GetObjectItem(root, "nameList");
-    if (NULL == nameArray || cJSON_Array != nameArray->type)
+    typeItem = cJSON_GetObjectItem(root, "type");
+    if (NULL == typeItem)
     {
-        imApiSendResult(param->sock, IM_ERRORCODE_301, "nameList is invalid");
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "type is NULL");
         return ERROR;
     }
 
-    total = cJSON_GetArraySize(nameArray);
+    imGetItemValueFromObject("condition", conditionStr, sizeof(conditionStr), typeItem);
+    if (0 != strcmp(conditionStr, "name"))
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_406, "condition error");
+        return ERROR;
+    }
+
+    periodArray = cJSON_GetObjectItem(root, "period");
+    if (NULL == periodArray || cJSON_Array != periodArray->type)
+    {
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "period is invalid");
+        return ERROR;
+    }
+
+    total = cJSON_GetArraySize(periodArray);
     if (0 == total)
     {
-        imApiSendResult(param->sock, IM_ERRORCODE_301, "nameList is invalid");
+        imApiSendResult(param->sock, IM_ERRORCODE_301, "period is invalid");
         return ERROR;
     }
 
+    responseData = cJSON_CreateObject();
+    responseTypeItem = cJSON_CreateObject();
+    dataItem = cJSON_CreateArray();
+    if (NULL == responseData || NULL == responseTypeItem || NULL == dataItem)
+    {
+        if (responseData)
+        {
+            cJSON_Delete(responseData);
+        }
+        if (responseTypeItem)
+        {
+            cJSON_Delete(responseTypeItem);
+        }
+        if (dataItem)
+        {
+            cJSON_Delete(dataItem);
+        }
+        imApiSendResult(param->sock, IM_ERRORCODE_500, "query profile failed");
+        return ERROR;
+    }
+
+    uParaAddObject(&responseData, "type", &responseTypeItem);
+    uParaAddString(&responseTypeItem, "item", "period");
+    uParaAddString(&responseTypeItem, "cmd", "del");
+    uParaAddString(&responseTypeItem, "condition", "name");
+    cJSON_AddItemToObject(responseData, "data", dataItem);
+
     for (i = 0; i < total; i++)
     {
-        cJSON *nameItem = cJSON_GetArrayItem(nameArray, i);
+        cJSON *periodItem = cJSON_GetArrayItem(periodArray, i);
+        cJSON *resultItem = NULL;
+        egsProfileInfo_t info = {0};
+        char reason[16] = {0};
+        imTableExecResult_e result = IM_TABLE_NO_EXISTING;
 
-        if (NULL == nameItem || cJSON_String != nameItem->type ||
-            NULL == nameItem->valuestring || 0 == strlen(nameItem->valuestring))
+        if (NULL == periodItem)
         {
-            imApiSendResult(param->sock, IM_ERRORCODE_301, "nameList is invalid");
+            cJSON_Delete(responseData);
+            imApiSendResult(param->sock, IM_ERRORCODE_301, "period is invalid");
             return ERROR;
         }
-    }
 
-    for (i = 0; i < total; i++)
-    {
-        cJSON *nameItem = cJSON_GetArrayItem(nameArray, i);
-        egsProfileInfo_t info = {0};
-
-        if (IM_TABLE_SUCCESS != egsProfileInfoGetByName(nameItem->valuestring, &info, -1))
+        memset(name, 0, sizeof(name));
+        imGetItemValueFromObject("name", name, sizeof(name), periodItem);
+        if (0 == strlen(name))
         {
-            egsApiPeriodDeleteNameAppend(failedNames, sizeof(failedNames), nameItem->valuestring);
-            continue;
+            cJSON_Delete(responseData);
+            imApiSendResult(param->sock, IM_ERRORCODE_301, "period is invalid");
+            return ERROR;
         }
 
-        dbRet = egsProfileInfoDelById(info.id);
-        if (IM_TABLE_SUCCESS > dbRet)
+        resultItem = cJSON_CreateObject();
+        if (NULL == resultItem)
         {
-            egsApiPeriodDeleteNameAppend(failedNames, sizeof(failedNames), nameItem->valuestring);
-            continue;
+            cJSON_Delete(responseData);
+            imApiSendResult(param->sock, IM_ERRORCODE_500, "query profile failed");
+            return ERROR;
         }
 
-        egsApiPeriodDeleteNameAppend(successNames, sizeof(successNames), nameItem->valuestring);
+        uParaAddString(&resultItem, "name", name);
+        result = egsProfileInfoGetByName(name, &info, -1);
+        if (IM_TABLE_SUCCESS == result)
+        {
+            result = egsProfileInfoDelById(info.id);
+        }
+
+        if (result < 0)
+        {
+            result -= 80000;
+        }
+        snprintf(reason, sizeof(reason), "%d", result);
+        uParaAddString(&resultItem, "reason", reason);
+        cJSON_AddItemToArray(dataItem, resultItem);
     }
 
-    if (0 == strlen(failedNames))
-    {
-        snprintf(resultMsg, sizeof(resultMsg), "%s delete success", successNames);
-    }
-    else if (0 == strlen(successNames))
-    {
-        snprintf(resultMsg, sizeof(resultMsg), "%s delete failed", failedNames);
-    }
-    else
-    {
-        snprintf(resultMsg, sizeof(resultMsg), "%s delete success; %s delete failed",
-                 successNames, failedNames);
-    }
-    imApiSendResult(param->sock, IM_SUCCESSCODE_200, resultMsg);
-    return OK;
+    uParaAddString(&responseData, "code", "200");
+    return egsApiPeriodSendJsonBody(param->sock, responseData);
 }
 
 STATIC status_t egsApiPostPeriodProcess(mtHttpPostParam_t *param)
@@ -5479,7 +5680,7 @@ STATIC status_t egsApiPostPeriodProcess(mtHttpPostParam_t *param)
     imGetItemValueFromObject("cmd", cmdStr, sizeof(cmdStr), typeItem);
     if (0 == strcmp(cmdStr, "get"))
     {
-        ret = egsApiPostPeriodGetProcess(param);
+        ret = egsApiPostPeriodGetInfoProcess(param, root);
     }
     else if (0 == strcmp(cmdStr, "set"))
     {
@@ -5489,13 +5690,13 @@ STATIC status_t egsApiPostPeriodProcess(mtHttpPostParam_t *param)
     {
         ret = egsApiPostPeriodModifyProcess(param, root);
     }
-    else if (0 == strcmp(cmdStr, "delete"))
+    else if (0 == strcmp(cmdStr, "del"))
     {
         ret = egsApiPostPeriodDeleteProcess(param, root);
     }
     else
     {
-        imApiSendResult(param->sock, IM_ERRORCODE_404, "cmd error");
+        imApiSendResult(param->sock, IM_ERRORCODE_406, "cmd error");
         ret = ERROR;
     }
 
@@ -5517,6 +5718,7 @@ status_t egsApiProductHttpInit()
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)egsApiPostCardInfoProcess, IM_HTTP_API_CARDINFO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)egsApiPostPwdInfoProcess, IM_HTTP_API_PWDINFO_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpPostSockFuncWithAuth(NULL, (FUNCPTR)egsApiPostPeriodProcess, IM_HTTP_API_PERIOD_SOURCE_NAME, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
+    mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_PERIOD_SOURCE_NAME, (FUNCPTR)egsApiProductGetPeriodAllProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_PERSONS_SOURCE_NAME, (FUNCPTR)egsApiProductGetPersionsInfoProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
     mtAddHttpGetFuncWithAuth(NULL, IM_HTTP_API_USERLIST_SOURCE_NAME, (FUNCPTR)egsApiProductGetUserlistsProcess, MT_HTTP_GET_SYNC_SELF_RSP, customAuth, (cgiHttpAuthCb)imHttpApiAuthProcess);
 
