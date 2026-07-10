@@ -30,6 +30,7 @@ extern "C"
 #define IM_HTTP_API_CALL_STATUS_CGI_NAME "/cgi-bin/call-status"
 #define IM_HTTP_API_KEY_PRESS_CGI_NAME "/cgi-bin/key/press"
 #define IM_HTTP_API_KEY_RELEASE_CGI_NAME "/cgi-bin/key/release"
+#define IM_HTTP_API_TIME_DATE_INFO_CGI_NAME "/cgi-bin/time-date-info"
 
 
 #define IM_BYTE_256K    (1<<18)

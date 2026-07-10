@@ -60,6 +60,10 @@
 #include "vSotBaseDefs.h"
 
 #define IM_HTTP_API_CALL_STATUS_BUF_LEN 512
+#define IM_HTTP_API_TIME_DATE_INFO_BUF_LEN 64
+
+typedef char sbyte;
+typedef struct environment environment;
 #define IM_WEB_EGS_FACE_PICTURE_LENGTH_MAX   (1024*256)
 #define BYTE0(xxx) ((int)((xxx)&0x0ff))
 
@@ -763,6 +767,29 @@ STATIC const char *imHttpApiGetAppStateString(imCoreAppState_e state)
         case IMCORE_APP_STATE_LINEIN_ECHO: return "lineInEcho";
         default: return "unknown";
     }
+}
+
+/**
+ * @brief 系统时间查询
+ * @param socket 套接字
+ * @param clientIp 客户端 IP（未用）
+ * @param query URL 查询串（未用）
+ * @return OK
+ */
+STATIC status_t imApiProductGetTimeDateInfoProcess(int32_t socket, const char *clientIp, char *query)
+{
+    char buffer[IM_HTTP_API_TIME_DATE_INFO_BUF_LEN] = {0};
+
+    (void)clientIp;
+    (void)query;
+
+    ReadSeverTime(NULL, buffer, NULL, NULL);
+
+    HTTP11_RESP_SendMsgHdr(socket, NULL, "text/plain", NULL, NULL);
+    mtHttpSendMsgBody(socket, buffer, (int32_t)strlen(buffer));
+    mtHttpSendMsgBody(socket, "0", strlen("0"));
+
+    return OK;
 }
 
 /**
@@ -3149,6 +3176,7 @@ status_t imApiProductHttpInit()
     mtAddHttpGetFunc(NULL, IM_HTTP_API_CALL_STATUS_CGI_NAME, (FUNCPTR)imApiProductGetCallStatusCgiProcess, MT_HTTP_GET_SYNC_SELF_RSP);
     mtAddHttpGetFunc(NULL, IM_HTTP_API_KEY_PRESS_CGI_NAME, (FUNCPTR)imApiProductKeyPressCgiProcess, MT_HTTP_GET_SYNC_SELF_RSP);
     mtAddHttpGetFunc(NULL, IM_HTTP_API_KEY_RELEASE_CGI_NAME, (FUNCPTR)imApiProductKeyReleaseCgiProcess, MT_HTTP_GET_SYNC_SELF_RSP);
+    mtAddHttpGetFunc(NULL, IM_HTTP_API_TIME_DATE_INFO_CGI_NAME, (FUNCPTR)imApiProductGetTimeDateInfoProcess, MT_HTTP_GET_SYNC_SELF_RSP);
 
     uEventCare(IM_SECURITY_INPUT_TRIGGER, (EVENTPROCESS)imHttpApiInputChangedEventProcess, NULL);
     uEventCare(IM_SECURITY_OUTPUT_TRIGGER, (EVENTPROCESS)imHttpApiOutputChangedEventProcess, NULL);
