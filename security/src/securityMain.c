@@ -293,7 +293,6 @@ typedef struct
     int32_t vmdStatus;
     uint32_t vmdTimerId;
     uint32_t vmdRingTimerId;
-    bool_t vmdFirstDetected;
 }imSecutityContext_t;
 
 
@@ -306,7 +305,6 @@ STATIC status_t imSecurityMsgSend(imSecurityMsg_t *msg);
 STATIC status_t imSecurityDtmfClearTimeoutProcess();
 STATIC status_t imSecurityAteStartedProcess();
 STATIC status_t imSecurityAteExitProcess();
-STATIC status_t imSecurityVmdWindowTimeOutProcess();
 
 STATIC char *imsecurityLogName = "vsot.security.main";
 STATIC bool_t gsecurityInitialized = FALSE;
@@ -782,18 +780,6 @@ STATIC status_t imSecurityVmdRingToneTimeOutProcess()
     return OK;
 }
 
-STATIC status_t imSecurityVmdWindowTimeOutProcess()
-{
-    int32_t status = 0;
-
-    gSecutityContext.vmdTimerId = 0;
-    gSecutityContext.vmdStatus = 0;
-    gSecutityContext.vmdFirstDetected = FALSE;
-
-    uEventRaise(IM_SECURITY_VMD_TRIGGER, &status, sizeof(int32_t));
-    return OK;
-}
-
 STATIC status_t imSecurityVmdTriggerProcess()
 {
     vCoreKey_e key = KEY_DSSKEY;
@@ -802,6 +788,7 @@ STATIC status_t imSecurityVmdTriggerProcess()
     int32_t timeOut = 0;
     int32_t status = 1;
 
+    gSecutityContext.vmdTimerId = 0;
     gSecutityContext.vmdStatus = 1;
     vSotDebug(imsecurityLogName, "start\n");
 
@@ -852,93 +839,47 @@ STATIC status_t imSecurityVmdResetProcess()
 STATIC status_t imSecurityVmdProcess(imSecurityVMDEvent_t *event)
 {
     int32_t dur = 0;
-
+    int32_t value;
+    
     if (NULL == event)
     {
         return ERROR;
     }
 
-    dur = securityConfigGetVdmDur();
-
-    vSotDebug(imsecurityLogName, "vmdStatus=[%d],value=[%d],callState=[%d]\n", gSecutityContext.vmdStatus, event->value, gSecutityContext.curState);
-
+    vSotDebug(imsecurityLogName, "vmdStatus = [%d],value = [%d],call state = [%d]\n", gSecutityContext.vmdStatus, event->value,gSecutityContext.curState);
     if (event->value > 0 && CALL_STATE_IDLE == gSecutityContext.curState)
     {
-
-        /* 已在本窗口触发过 → 静默期，忽略 */
         if (gSecutityContext.vmdStatus)
         {
-            vSotDebug(imsecurityLogName, "in silence, do nothing\n");
+            vSotDebug(imsecurityLogName, "do nothing \n");
             return OK;
         }
-
+        dur = securityConfigGetVdmDur();
         if (dur > 0)
         {
             if (!gSecutityContext.vmdTimerId)
             {
-                // 开启一个检测窗口
-                gSecutityContext.vmdFirstDetected = FALSE;
-                gSecutityContext.vmdTimerId = uTimerAddSec(imSecurityVmdWindowTimeOutProcess, NULL, dur);
-                vSotDebug(imsecurityLogName, "window started, dur=%ds\n", dur);
-            }
-
-            if (dur <= 3)
-            {
-                // 短窗口（1~3 秒）：一检测到移动就立即触发 */
-                gSecutityContext.vmdFirstDetected = TRUE;
-                imSecurityVmdTriggerProcess();
-            }
-            else
-            {
-                // 长窗口（>3 秒）：需首次检测 + 最后 3 秒内再次检测才触发 
-                int32_t remain = uTimerRemainGet(gSecutityContext.vmdTimerId);
-
-                if (!gSecutityContext.vmdFirstDetected)
-                {
-                    gSecutityContext.vmdFirstDetected = TRUE;
-                }
-                else if (remain <= 3000)
-                {
-                    imSecurityVmdTriggerProcess();
-                }
+                gSecutityContext.vmdTimerId = uTimerAddSec(imSecurityVmdTriggerProcess, NULL, dur);
             }
         }
         else
         {
-            // dur == 0：每次检测到移动就触发，触发后立即复位等待下一次 
             imSecurityVmdTriggerProcess();
-            gSecutityContext.vmdStatus = 0;
         }
     }
     else
     {
-
-        if (CALL_STATE_IDLE != gSecutityContext.curState)
+        if (gSecutityContext.vmdTimerId > 0)
         {
-            // 通话中：取消检测窗口，复位报警
-            if (gSecutityContext.vmdTimerId > 0)
-            {
-                uTimerDel(gSecutityContext.vmdTimerId);
-                gSecutityContext.vmdTimerId = 0;
-                gSecutityContext.vmdFirstDetected = FALSE;
-            }
-            if (gSecutityContext.vmdStatus)
-            {
-                imSecurityVmdResetProcess();
-            }
+            uTimerDel(gSecutityContext.vmdTimerId);
+            gSecutityContext.vmdTimerId = 0;
         }
-        else if (0 >= event->value && 0 == dur)
+        if (0 >= event->value && gSecutityContext.vmdStatus)
         {
-            // 旧模式（dur=0）：离开范围即复位
-            if (gSecutityContext.vmdStatus)
-            {
-                imSecurityVmdResetProcess();
-            }
+            imSecurityVmdResetProcess();
         }
-        // 窗口模式（dur>0）+ 离开范围：不操作，让窗口继续
     }
-
-
+    
     return OK;
 }
 
@@ -1723,7 +1664,7 @@ STATIC int32_t imSecurityVmdCb(char * eventName, void * handle, int32_t * eventP
         return -1;
     }
 
-    distance = *(int32_t *)eventParam;
+    distance = *(int32_t *)eventParam; 
     vmdRange = securityConfigGetEnableVdm(); // 实际是 range
 
     msg.event = IM_SECURITY_EVENT_VMD;
