@@ -155,7 +155,7 @@ function vsot_compile()
    	 cd $BASE_DIR/build/linux/$PRODUCT_NAME
     make distclean
    
-    ../../../configure --host="$COMPILE_PREFIX" --enable-"$PRODUCT_NAME" --prefix=$INSTALL_PATH
+    ../../../configure --host="$COMPILE_PREFIX" --enable-"$PRODUCT_NAME" --prefix=$INSTALL_PATH CFLAGS="-g -O0 -Wall"
 }
 
 function vsot_make()
