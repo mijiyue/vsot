@@ -661,16 +661,16 @@ STATIC char *fcmsPnpAuthInfoCreate()
     snprintf(itemName, sizeof(itemName), "%s1 %s", MMI_ACCOUNT_PREFIX, MMI_ACCOUNT_PASSWORD);
     configItemValueGetWithLen(MMI_CONF_TABLE_HEAD, MMI_ACCOUNT_TABLE_HEAD, itemName, password, sizeof(password));
 
-    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_USERNAME,username);
-    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_PASSWORD,password);
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_DOOR_USERNAME,username);
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_DOOR_PASSWORD,password);
 
     memset(username,0,sizeof(username));
     memset(password,0,sizeof(password));
     configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_USER, username, sizeof(username));
     configItemValueGetWithLen(CONFIG_VSOT_RTSP_SERVER_MODULE, NULL, CONFIG_VSOT_RTSP_SERVER_PASSWD, password, sizeof(password));
 
-    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_DOOR_USERNAME,username);
-    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_DOOR_PASSWORD,password);
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_USERNAME,username);
+    cJSON_AddStringToObject(root,FCMS_PNP_FDDP_KEY_PASSWORD,password);
 
     data = cJSON_PrintUnformatted(root);
 
