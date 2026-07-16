@@ -157,9 +157,36 @@ STATIC const char *fcmsPnpSendMethodStringGet(fcmsPnpSendMethod_e method)
     }
 }
 
+/**
+ * @brief 判断当前是否需经 NAT Share 网络共享口（eth/br0）做 FDDP 二层通信
+ * @note 上行走 WiFi 时，下级设备在 NAT Share 侧，wlan0 二层/三层扫描无法覆盖该网段
+ */
+STATIC bool_t fcmsPnpNatShareWifiL2ShouldUse(void)
+{
+#ifdef __NETWORK_GROUP_SUPPORT__
+    char ethIfName[NM_NET_INTERFACE_LEN] = {0};
+
+    if (NM_NET_TYPE_WIFI != fcmsPnpUsedNicMacGet(NULL))
+    {
+        return FALSE;
+    }
+
+    nmNicFullNameGet(NM_NET_TYPE_ETHERNET, ethIfName, sizeof(ethIfName));
+    if ('\0' != ethIfName[0])
+    {
+        return TRUE;
+    }
+
+    return FALSE;
+#else
+    return FALSE;
+#endif /* __NETWORK_GROUP_SUPPORT__ */
+}
+
 STATIC void fcmsPnpLayer2IfNameGet(char *ifName, int32_t ifNameSize)
 {
     nmNetType_e netType = NM_NET_TYPE_NONE;
+    char ethIfName[NM_NET_INTERFACE_LEN] = {0};
 
     if (NULL == ifName || ifNameSize <= 0)
     {
@@ -172,12 +199,31 @@ STATIC void fcmsPnpLayer2IfNameGet(char *ifName, int32_t ifNameSize)
     if (NM_NET_TYPE_ETHERNET_1 == netType)
     {
         uStrSafeCopy(ifName, ifNameSize, FCMS_PNP_FDDP_ETH1);
+        return;
     }
-    else
 #endif
     if (NM_NET_TYPE_ETHERNET == netType)
     {
-        uStrSafeCopy(ifName, ifNameSize, nmDevNicFullNameGet());
+        nmNicFullNameGet(NM_NET_TYPE_ETHERNET, ethIfName, sizeof(ethIfName));
+        if ('\0' != ethIfName[0])
+        {
+            uStrSafeCopy(ifName, ifNameSize, ethIfName);
+        }
+        else
+        {
+            uStrSafeCopy(ifName, ifNameSize, nmDevNicFullNameGet());
+        }
+        return;
+    }
+
+    /* 上行 WiFi、下级在 NAT Share 网络共享侧时，二层通信需走 eth/br0 而非 wlan0 */
+    if (NM_NET_TYPE_WIFI == netType && TRUE == fcmsPnpNatShareWifiL2ShouldUse())
+    {
+        nmNicFullNameGet(NM_NET_TYPE_ETHERNET, ethIfName, sizeof(ethIfName));
+        if ('\0' != ethIfName[0])
+        {
+            uStrSafeCopy(ifName, ifNameSize, ethIfName);
+        }
     }
 }
 
@@ -234,13 +280,35 @@ STATIC status_t fcmsPnpDeviceIdentifyInfoGet(const char *scanMac, const char *ip
     else
     {
         fcmsPnpLayer2IfNameGet(layer2IfName, sizeof(layer2IfName));
-        if ('\0' == layer2IfName[0])
+        if ('\0' != layer2IfName[0])
+        {
+            client.ifName = layer2IfName;
+            ret = fddpClientSendGetAdminAccount(&client, &adminAccount);
+        }
+        else
         {
             logWarn(gFddpLogName, "[%s][%d] layer2 ifname empty, mac=%s\n", __FUNCTION__, __LINE__, scanMac);
+            ret = ERROR;
+        }
+
+        /* 二层拉取管理员账号失败时，设备扫描结果中已有 IP，改走 UDP 继续 identify */
+        if ((OK != ret || NULL == adminAccount) && SEND_TYPE_ALL == method
+            && TRUE == fcmsPnpNatShareWifiL2ShouldUse()
+            && NULL != ip && '\0' != ip[0])
+        {
+            if (NULL != adminAccount)
+            {
+                fddpClientGetAdminAccountResponseFree(adminAccount);
+                adminAccount = NULL;
+            }
+            ret = fddpClientUdpSendGetAdminAccount((char *)ip, (char *)scanMac,
+                                                   FCMS_PNP_FDDP_CONFIG_TIMEOUT, &adminAccount);
+        }
+        else if ('\0' == layer2IfName[0]
+                 && !(SEND_TYPE_ALL == method && TRUE == fcmsPnpNatShareWifiL2ShouldUse()))
+        {
             goto cleanup;
         }
-        client.ifName = layer2IfName;
-        ret = fddpClientSendGetAdminAccount(&client, &adminAccount);
     }
 
     if (OK != ret || NULL == adminAccount || NULL == adminAccount->username || NULL == adminAccount->password)
@@ -259,7 +327,27 @@ STATIC status_t fcmsPnpDeviceIdentifyInfoGet(const char *scanMac, const char *ip
     }
     else
     {
-        ret = fddpClientSendGetConfig(&client, &dataInfo, &configResponse);
+        if ('\0' != layer2IfName[0])
+        {
+            ret = fddpClientSendGetConfig(&client, &dataInfo, &configResponse);
+        }
+        else
+        {
+            ret = ERROR;
+        }
+        /* 二层拉取配置失败时，同样可按扫描到的 IP 走 UDP 完成 identify */
+        if ((OK != ret || NULL == configResponse) && SEND_TYPE_ALL == method
+            && TRUE == fcmsPnpNatShareWifiL2ShouldUse()
+            && NULL != ip && '\0' != ip[0])
+        {
+            if (NULL != configResponse)
+            {
+                fddpClientGetConfigResponseFree(configResponse);
+                configResponse = NULL;
+            }
+            ret = fddpClientUdpSendGetConfig((char *)ip, FCMS_PNP_FDDP_CONFIG_TIMEOUT, client.username,
+                client.password, &dataInfo, &configResponse);
+        }
     }
 
     if (OK != ret || NULL == configResponse || NULL == configResponse->ncCfgData)
@@ -1455,6 +1543,7 @@ STATIC void pnpScanHandle(bool_t reboot)
     nmNetType_e nmNetType = NM_NET_TYPE_NONE;
     int receiveTimeout = 0;
     char *ifNameUdp = NULL;
+    bool_t natShareL2Used = FALSE;
 
     gPnpScanRun = TRUE;
     logDebug(gFddpLogName, "[%s][%d] start!\n", __FUNCTION__,__LINE__);
@@ -1594,9 +1683,43 @@ STATIC void pnpScanHandle(bool_t reboot)
     }
     else if (NM_NET_TYPE_WIFI == nmNetType)
     {
-        // 扫描三层设备
+        // 扫描三层设备（WiFi 上行侧）
         ifNameUdp = nmDevWifiNicFullNameGet();
         retCode = fddpClientUdpSendDiscovery(ifNameUdp, receiveTimeout, layer3Results);
+
+#ifdef __NETWORK_GROUP_SUPPORT__
+        {
+            char natShareEthIfName[NM_NET_INTERFACE_LEN] = {0};
+            bool_t needNatShareL2 = FALSE;
+
+            /* WiFi 三层扫描覆盖上行侧，NAT Share 侧下级需补做二层发现才能进入自动绑定 */
+            needNatShareL2 = fcmsPnpNatShareWifiL2ShouldUse();
+            nmNicFullNameGet(NM_NET_TYPE_ETHERNET, natShareEthIfName, sizeof(natShareEthIfName));
+            if (TRUE == needNatShareL2 && '\0' != natShareEthIfName[0])
+            {
+                uStrSafeCopy(clientInfo.dstMac, sizeof(clientInfo.dstMac), PNP_BROADCAST_FLAG);
+                clientInfo.recvTimeout = receiveTimeout;
+                clientInfo.ifName = natShareEthIfName;
+                retCode = fddpClientSendDiscovery(&clientInfo, tempResults);
+                natShareL2Used = TRUE;
+
+                while (NULL != (listItem = (fddpDiscoveryInfo_t *)uListRemove(tempResults, 0)))
+                {
+                    if (TRUE != fcmsPnpDiscoveryInfoHaveCheck(layer2Results, listItem->mac))
+                    {
+                        uListAppend(layer2Results, listItem);
+                        logDebug(gFddpLogName, "[%s] natShare layer2 device: %s ip=%s\n",
+                                 __FUNCTION__, listItem->mac,
+                                 (NULL != listItem->ip) ? listItem->ip : "");
+                    }
+                    else
+                    {
+                        fddpDiscoveryInfoFree(listItem);
+                    }
+                }
+            }
+        }
+#endif /* __NETWORK_GROUP_SUPPORT__ */
     }
     else
     {
@@ -1640,7 +1763,9 @@ STATIC void pnpScanHandle(bool_t reboot)
         logError(gFddpLogName, "[%s][%d] error code = [%d]!\n", __FUNCTION__,__LINE__,retCode);
     }
 
-    fcmsPnpSetDeviceList(layer2Results, deviceList, deviceListConference, SEND_TYPE_FDDP);
+    /* NAT Share 二层发现的设备走 ALL，identify/auth 可先二层再 UDP，避免鉴权失败被跳过 */
+    fcmsPnpSetDeviceList(layer2Results, deviceList, deviceListConference,
+                         (TRUE == natShareL2Used) ? SEND_TYPE_ALL : SEND_TYPE_FDDP);
     uListUninit(layer2Results);
     layer2Results = NULL;
 
