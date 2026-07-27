@@ -512,6 +512,16 @@ status_t mqttClientFanvilSipTopicSubcribe(mqtt_client_t *client,int32_t uid);
  */
 status_t mqttClientFanvilSipTopicUnsubcribe(mqtt_client_t *client);
 
+/**
+ * @brief 初始化mqtt Fanvil JSON处理
+ */
+status_t mqttFanvilJsonInit();
+
+/**
+ * @brief 清理mqtt Fanvil JSON处理
+ */
+status_t mqttFanvilJsonUninit();
+
 #ifdef __cplusplus
 }
 #endif

@@ -28,6 +28,7 @@
 #include "osaSystem.h"
 #include "egsApi.h"
 #include "securityApi.h"
+#include "uTimer.h"
 
 #include <unistd.h>
 #include <openssl/aes.h>
@@ -343,6 +344,8 @@
 
 #define MQTT_BLE_MAC_RETRY_MAX 3
 
+#define MQTT_MT_REUPDATE_TIME 60
+
 /**
  * @brief 获取时间戳转为字符串
  * 
@@ -365,6 +368,21 @@ typedef enum
     MQTT_EGS_PROFILE_FORMAT_TYPE_V2,
 }mqttEgsProfileFormatType_e;
 
+typedef struct {
+    mtRequestInfo_t requestInfo;
+    int32_t downloadCount;
+    int32_t timerId;
+    volatile bool_t cancelled;
+} mqttEgsUpdateRetryCtx_t;
+
+STATIC SEM_ID gLockSem = NULL;
+STATIC mqttEgsUpdateRetryCtx_t *gMqttEgsUpdateRetryCtx = NULL;
+/* gLockSem 保护 gMqttEgsUpdateRetryCtx 指针及 ctx->cancelled / ctx->timerId 的
+ * 跨线程访问。约束：mtUpdateRequest 为 BLOCKING 长调用，不得在持锁期间执行，
+ * 否则会阻塞其它线程的清理路径。锁在 mqttFanvilJsonInit 中创建。 */
+
+STATIC void mqttEgsUpdateTimeOut(void *data);
+
 STATIC char *mqttFvJsonLogName = "mqtt.json";
 STATIC mqttInfoHandleCbRegistry_t gMqttInfoHandle = {.onMqttDeviceManageHandleCb = NULL,
                                                     .onMqttGroupCalleHandleCb = NULL,
@@ -372,6 +390,22 @@ STATIC mqttInfoHandleCbRegistry_t gMqttInfoHandle = {.onMqttDeviceManageHandleCb
                                                     .onMqttCallModeSetCb = NULL,
                                                     .onMqttBaseInfoChangeHandleCb = NULL,
                                                     .onMqttIpcCameraHandleCb = NULL};
+
+STATIC void mqttUpdateLock()
+{
+    if (gLockSem)
+    {
+        semTake(gLockSem, WAIT_FOREVER);
+    }
+}
+
+STATIC void mqttUpdateUnlock()
+{
+    if (gLockSem)
+    {
+        semGive(gLockSem);
+    }
+}
 
 STATIC status_t fvProductIdGet(char *productId, int32_t len)
 {
@@ -3825,10 +3859,64 @@ STATIC status_t mqttGroupCallRuleDelete(cJSON *arrayItem)
     return OK;
 }
 
+STATIC void mqttEgsUpdateRetryProcess(void *arg)
+{
+    mtUpdateResult_e ret = MT_UPDATE_RESULT_NONE;
+
+    mqttUpdateLock();
+    if (NULL == gMqttEgsUpdateRetryCtx)
+    {
+        logWarn(mqttFvJsonLogName, "[%s] gMqttEgsUpdateRetryCtx is NULL.", __FUNCTION__);
+        mqttUpdateUnlock();
+        return;
+    }
+
+    ret = mtUpdateRequest(&gMqttEgsUpdateRetryCtx->requestInfo);
+    if ((MT_UPDATE_RESULT_OK==ret) || (MT_UPDATE_RESULT_SAME_FILE==ret)
+        || (MT_UPDATE_RESULT_ERROR_CONTACT_FULL==ret)
+        || (MT_UPDATE_RESULT_USER_LIST_FULL==ret) || (MT_UPDATE_RESULT_PERIOD_LIST_FULL==ret)
+        || (MT_UPDATE_RESULT_REBOOT_WAITING==ret))
+    {
+        logInfo(mqttFvJsonLogName, "[%s] update success, ret=%d.", __FUNCTION__, (int)ret);
+    }
+    else
+    {
+        gMqttEgsUpdateRetryCtx->downloadCount++;
+        if (gMqttEgsUpdateRetryCtx->downloadCount < gMqttEgsUpdateRetryCtx->requestInfo.retryTimes)
+        {
+            logWarn(mqttFvJsonLogName, "[%s] update fail ret=%d, retry %d/%d, url=%s.",
+                    __FUNCTION__, (int)ret, gMqttEgsUpdateRetryCtx->downloadCount, gMqttEgsUpdateRetryCtx->requestInfo.retryTimes,
+                    gMqttEgsUpdateRetryCtx->requestInfo.requestParam.fromUrl.url);
+            gMqttEgsUpdateRetryCtx->timerId = uTimerAddSec(mqttEgsUpdateTimeOut, NULL, MQTT_MT_REUPDATE_TIME);
+            mqttUpdateUnlock();
+            return;
+        }
+    }
+
+    gMqttEgsUpdateRetryCtx->downloadCount = 0;
+    uFree(gMqttEgsUpdateRetryCtx->requestInfo.requestParam.fromUrl.url);
+    gMqttEgsUpdateRetryCtx->requestInfo.requestParam.fromUrl.url = NULL;
+    uFree(gMqttEgsUpdateRetryCtx);
+    gMqttEgsUpdateRetryCtx = NULL;
+    mqttUpdateUnlock();
+}
+
+STATIC void mqttEgsUpdateTimeOut(void *arg)
+{
+    mqttUpdateLock();
+    if (gMqttEgsUpdateRetryCtx)
+    {
+        gMqttEgsUpdateRetryCtx->timerId = 0;
+    }
+    mqttUpdateUnlock();
+
+    uAsyncCall(mqttEgsUpdateRetryProcess, NULL);
+}
 
 STATIC status_t mqttEgsUpdateProcess(char *updateUrl)
 {
-    mtRequestInfo_t requestInfo = {0};
+    int32_t itemValue = 0;
+    bool_t needUpdate = TRUE;
 
     if(NULL == updateUrl)
     {
@@ -3838,27 +3926,77 @@ STATIC status_t mqttEgsUpdateProcess(char *updateUrl)
 
     logDebug(mqttFvJsonLogName, "[%s]updateUrl = [%s]",__FUNCTION__,updateUrl);
 
-    uEventRaise("EGS_SUMMARY_INFO_DEL_DEFAULT_PWD_DB", NULL, 0);
+    itemValue = configItemValueGetInteger(CONFIG_MODULE_AP, "", CONFIG_AP_CHECK_FAILTIMES);
 
-    memset(&requestInfo, 0, sizeof(mtRequestInfo_t));
-    requestInfo.mode = MT_FILE_UPDATE_BLOCKING;
-    requestInfo.infc = MT_UPDATE_INTERFACE_WEB;
-    requestInfo.from = MT_UPDATE_FROM_URL;
-    requestInfo.fileType = MT_FILE_UPDATE_USERLIST;
-    requestInfo.fileName = NULL;
-    requestInfo.digest = NULL;
-    requestInfo.key = NULL;
-    requestInfo.requestParam.fromUrl.url = updateUrl;
-    requestInfo.requestParam.fromUrl.user = NULL;
-    requestInfo.requestParam.fromUrl.password = NULL;
-    // uEventRaise("EGS_SUMMARY_INFO_DELALL_DB", NULL, 0);
-    uEventRaise("EGS_SUMMARY_INFO_DEL_FCMS_SOURCE_DB", NULL, 0);
-    // uEventRaise("EGS_SUMMARY_INFO_DELALL_DB", NULL, 0);
-    //uEventRaise("EGS_SUMMARY_INFO_INIT_DB", NULL, 0);
-    mtUpdateRequest(&requestInfo);
+    mqttUpdateLock();
+    if (NULL == gMqttEgsUpdateRetryCtx)
+    {
+        gMqttEgsUpdateRetryCtx = (mqttEgsUpdateRetryCtx_t *)uMalloc(sizeof(mqttEgsUpdateRetryCtx_t));
+        if (NULL == gMqttEgsUpdateRetryCtx)
+        {
+            uFree(updateUrl);
+            mqttUpdateUnlock();
+            return ERROR;
+        }
+        memset(gMqttEgsUpdateRetryCtx, 0, sizeof(mqttEgsUpdateRetryCtx_t));
+
+        gMqttEgsUpdateRetryCtx->requestInfo.mode = MT_FILE_UPDATE_BLOCKING;
+        gMqttEgsUpdateRetryCtx->requestInfo.infc = MT_UPDATE_INTERFACE_WEB;
+        gMqttEgsUpdateRetryCtx->requestInfo.from = MT_UPDATE_FROM_URL;
+        gMqttEgsUpdateRetryCtx->requestInfo.fileType = MT_FILE_UPDATE_USERLIST;
+        gMqttEgsUpdateRetryCtx->requestInfo.fileName = NULL;
+        gMqttEgsUpdateRetryCtx->requestInfo.digest = NULL;
+        gMqttEgsUpdateRetryCtx->requestInfo.key = NULL;
+        gMqttEgsUpdateRetryCtx->requestInfo.requestParam.fromUrl.url = uStrGetCopy(updateUrl);
+        gMqttEgsUpdateRetryCtx->requestInfo.requestParam.fromUrl.user = NULL;
+        gMqttEgsUpdateRetryCtx->requestInfo.requestParam.fromUrl.password = NULL;
+    }
+    else
+    {
+        if (gMqttEgsUpdateRetryCtx->timerId)
+        {
+            uTimerDel(gMqttEgsUpdateRetryCtx->timerId);
+            gMqttEgsUpdateRetryCtx->timerId = 0;
+        }
+        else
+        {
+            needUpdate = FALSE;
+        }
+
+        uFree(gMqttEgsUpdateRetryCtx->requestInfo.requestParam.fromUrl.url);
+        gMqttEgsUpdateRetryCtx->requestInfo.requestParam.fromUrl.url = uStrGetCopy(updateUrl);
+    }
 
     uFree(updateUrl);
     updateUrl = NULL;
+
+    if (itemValue > 0)
+    {
+        gMqttEgsUpdateRetryCtx->requestInfo.retryTimes = itemValue;
+    }
+    else
+    {
+        gMqttEgsUpdateRetryCtx->requestInfo.retryTimes = 1;
+    }
+    
+    if (NULL == gMqttEgsUpdateRetryCtx->requestInfo.requestParam.fromUrl.url)
+    {
+        logError(mqttFvJsonLogName, "[%s] uStrGetCopy fail.", __FUNCTION__);
+        uFree(gMqttEgsUpdateRetryCtx->requestInfo.requestParam.fromUrl.url);
+        uFree(gMqttEgsUpdateRetryCtx);
+        gMqttEgsUpdateRetryCtx = NULL;
+        mqttUpdateUnlock();
+        return ERROR;
+    }
+    mqttUpdateUnlock();
+
+    uEventRaise("EGS_SUMMARY_INFO_DEL_DEFAULT_PWD_DB", NULL, 0);
+    uEventRaise("EGS_SUMMARY_INFO_DEL_FCMS_SOURCE_DB", NULL, 0);
+    
+    if (needUpdate)
+    {
+        mqttEgsUpdateTimeOut(NULL);
+    }
 
     return OK;
 }
@@ -5455,4 +5593,21 @@ funcExit:
         cJSON_Delete(root);
     }
     return ret;
+}
+
+status_t mqttFanvilJsonInit()
+{
+    gLockSem = semMCreate(SEM_Q_FIFO);
+    return OK;
+}
+
+status_t mqttFanvilJsonUninit()
+{
+    if(gLockSem)
+    {
+        semDelete(gLockSem);
+        gLockSem = NULL;
+    }
+
+    return OK;
 }
