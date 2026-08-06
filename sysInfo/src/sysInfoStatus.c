@@ -658,17 +658,23 @@ status_t sysInfoRomInfoGet(unsigned long *total, unsigned long *memfree, sysRomP
     return OK;
 }
 
-STATIC int32_t sysInfoCarrierStatusGet()
+STATIC status_t sysInfoCarrierGet(char *netPath, int32_t *carrierStatus)
 {
     int32_t sd = 0;
     char buff[32] = {0};
     int32_t readSize = 0;
 
-    sd = sOpen(SYS_NET_SPEED_PATH, "carrier");
+    if (NULL == netPath || NULL == carrierStatus)
+    {
+        return ERROR;
+    }
+
+    *carrierStatus = 0;
+    sd = sOpen(netPath, "carrier");
     if (0 >= sd)
     {
-        vSotDebug(sysInfoStatusLogName, "Cannot open the file %s/carrier!\n", SYS_NET_SPEED_PATH);
-        return 0;
+        vSotDebug(sysInfoStatusLogName, "Cannot open the file %s/carrier!\n", netPath);
+        return ERROR;
     }
     
     readSize = sRead(sd, 0, buff, sizeof(buff));
@@ -678,18 +684,47 @@ STATIC int32_t sysInfoCarrierStatusGet()
     }
     if (0 >= readSize)
     {
-        vSotDebug(sysInfoStatusLogName, "Cannot read the file %s/carrier!\n", SYS_NET_SPEED_PATH);
-        return 0;
+        vSotDebug(sysInfoStatusLogName, "Cannot read the file %s/carrier!\n", netPath);
+        return ERROR;
     }
 
-    return atoi(buff);
+    *carrierStatus = atoi(buff);
+    if (0 != *carrierStatus && 1 != *carrierStatus)
+    {
+        vSotDebug(sysInfoStatusLogName, "Invalid carrier status %d from %s/carrier!\n", *carrierStatus, netPath);
+        return ERROR;
+    }
+
+    return OK;
+}
+
+/* Get each Ethernet port's physical link state: 0 is down and 1 is up. */
+STATIC status_t sysInfoCarrierStatusGet(int32_t *eth0CarrierStatus, int32_t *eth1CarrierStatus)
+{
+    if (NULL == eth0CarrierStatus || NULL == eth1CarrierStatus)
+    {
+        return ERROR;
+    }
+
+    if (OK != sysInfoCarrierGet(SYS_NET_SPEED_PATH, eth0CarrierStatus))
+    {
+        return ERROR;
+    }
+
+    if (OK != sysInfoCarrierGet(SYS_NET_1_SPEED_PATH, eth1CarrierStatus))
+    {
+        return ERROR;
+    }
+
+    return OK;
 }
 
 STATIC status_t sysInfoVlanSpeedGet(unsigned long *vlanSpeed)
 {
     unsigned long temp = 0;
     int32_t sd = 0;
-    int32_t carrierStatus = 0;
+    int32_t eth0CarrierStatus = 0;
+    int32_t eth1CarrierStatus = 0;
     char buff[32] = {0};
     int32_t readSize = 0;
     nmNetType_e netType = NM_NET_TYPE_NONE;
@@ -704,26 +739,36 @@ STATIC status_t sysInfoVlanSpeedGet(unsigned long *vlanSpeed)
     netType = nmGetActiveNetworkType();
     switch (netType)
     {
+        //wifi模式下也会显示以太网的速率
         case NM_NET_TYPE_ETHERNET:
+        
+        case NM_NET_TYPE_WIFI:
 #ifdef __DUAL_ETHERNET_SUPPORT__
-            carrierStatus = sysInfoCarrierStatusGet();
-            /* 双网口设备如果eth0没有连接，默认显示eth1的速率；如果eth0连接了，则显示eth0的速率 */
-            if (carrierStatus == 1)
+            if (OK != sysInfoCarrierStatusGet(&eth0CarrierStatus, &eth1CarrierStatus))
+            {
+                *vlanSpeed = temp;
+                return ERROR;
+            }
+
+            if (1 == eth0CarrierStatus)
             {
                 netSpeedPath = SYS_NET_SPEED_PATH;
             }
-            else
+            else if (1 == eth1CarrierStatus)
             {
                 netSpeedPath = SYS_NET_1_SPEED_PATH;
+            }
+            else
+            {
+                *vlanSpeed = temp;
+                vSotDebug(sysInfoStatusLogName, "Both Ethernet ports have no carrier.\n");
+                return OK;
             }
 #else
             netSpeedPath = SYS_NET_SPEED_PATH;
 #endif
             break;
-        case NM_NET_TYPE_WIFI:
-            netSpeedPath = SYS_WIFI_SPEED_PATH;
-            *vlanSpeed = temp;
-            return OK;
+
         case NM_NET_TYPE_MOBILE:
             break;
         default:
@@ -1180,4 +1225,3 @@ status_t sysInfoStatusUnInit()
 
     return OK;
 }
-
